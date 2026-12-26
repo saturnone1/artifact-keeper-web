@@ -256,7 +256,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
                   )}
                   <span className="flex items-center gap-1">
                     <Calendar className="size-3" />
-                    {new Date(entry.created_at).toLocaleDateString(undefined, {
+                    {new Date(entry.created_at).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
                       year: "numeric",
