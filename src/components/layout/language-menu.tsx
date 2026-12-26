@@ -18,7 +18,11 @@ function storeLocale(locale: string) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${ONE_YEAR_SECONDS}; SameSite=Lax`;
 }
 
-/** Header language picker. Stores the choice in the NEXT_LOCALE cookie. */
+/**
+ * FORK-ONLY (not in upstream artifact-keeper-web): header language picker for
+ * the owner fork's Korean translation. Stores the choice in the NEXT_LOCALE
+ * cookie. Drop this file, its two call sites and src/i18n/ to return to upstream.
+ */
 export function LanguageMenu() {
   const locale = useLocale();
   const router = useRouter();
@@ -33,7 +37,13 @@ export function LanguageMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("changeLanguage")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("changeLanguage")}
+          title="Language (fork-only patch, not in upstream)"
+          data-fork-patch="language-menu"
+        >
           <Languages className="size-4" />
         </Button>
       </DropdownMenuTrigger>
