@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 
 import { useState } from "react";
@@ -80,6 +81,7 @@ function AdminStorageExtras({
   showReclaimable?: boolean;
 }) {
   const tk = useTranslations("repositories");
+  const td = useDyn();
   // The reclaimable estimate is a dedup-aware GC dry-run, which can be an
   // expensive full scan — so it is admin-only and computed on demand rather
   // than automatically on page load.
@@ -128,10 +130,10 @@ function AdminStorageExtras({
                 className={`size-3.5 ${gcFetching ? "animate-spin" : ""}`}
               />
               {gcFetching
-                ? "Estimating…"
+                ? td("Estimating…")
                 : reclaimRequested
-                  ? "Re-estimate"
-                  : "Estimate"}
+                  ? td("Re-estimate")
+                  : td("Estimate")}
             </Button>
           </div>
           {gcError && (
@@ -175,6 +177,7 @@ function AdminStorageExtras({
  */
 export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps) {
   const t = useTranslations("repositories");
+  const td = useDyn();
   const repoKey = repository.key;
 
   const {
@@ -297,7 +300,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
           className="text-xs font-normal"
           data-testid="storage-scope-badge"
         >
-          {isInstanceScope ? "Instance-wide dedup" : "Per-repository dedup"}
+          {isInstanceScope ? td("Instance-wide dedup") : td("Per-repository dedup")}
         </Badge>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -337,7 +340,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
             <span className="font-medium text-foreground">
               {formatBytes(savingsBytes)}
             </span>{" "}
-            ({savingsPct}%) versus the logical footprint.
+            {t("dedupVsLogical", { pct: savingsPct })}
           </p>
         )}
 

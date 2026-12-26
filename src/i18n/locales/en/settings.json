@@ -282,5 +282,6 @@
   "appliedWhenARequest_wjkV": "Applied when a request omits an expiry. Leave empty to refuse those requests instead.",
   "applyToServiceAccounts_MOXi": "Apply to service accounts",
   "offByDefaultExpiring_8Gyz": "Off by default: expiring the credential a pipeline runs on is an outage on a schedule.",
-  "savePolicy_d9Z8": "Save policy"
+  "savePolicy_d9Z8": "Save policy",
+  "webBuildDesc": "Current web frontend build: {title}."
 }

@@ -80,5 +80,14 @@
   "k1i3q76j": "Security",
   "k1kgp0hy": "Quality",
   "kfsdtk4": "License",
-  "k17ae734": "Metadata"
+  "k17ae734": "Metadata",
+  "k1txlthu": "Estimating…",
+  "k1ry79m5": "Re-estimate",
+  "kamg5ef": "Estimate",
+  "k1xvnzaq": "Instance-wide dedup",
+  "koyn7rr": "Per-repository dedup",
+  "kb73roq": "Cache-only",
+  "k1kw6xw3": "Servers",
+  "k19dyed4": "Packages",
+  "k1x1ta4n": "Cache-only: this Remote never contacts its upstream. It serves only what it has already cached, and a cache miss returns 404."
 }

@@ -325,7 +325,7 @@ export default function SettingsPage() {
               <SettingRow
                 label={t("webVersion")}
                 value={currentWebBuildLabel().label}
-                description={`Current web frontend build: ${currentWebBuildLabel().title}.`}
+                description={t("webBuildDesc", { title: currentWebBuildLabel().title })}
                 testId="app-version"
               />
               <Separator />

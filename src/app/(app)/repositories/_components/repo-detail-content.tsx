@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
@@ -231,6 +232,7 @@ type QuarantineAction = "release" | "reject";
 export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailContentProps) {
   const tk = useTranslations("repositories");
   const t = useTranslations("repoDetail");
+  const td = useDyn();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -1411,7 +1413,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           </TabsTrigger>
           <TabsTrigger value="packages">
             <PackageIcon className="size-3.5 mr-1" />
-            {isMcpFormat(repository.format) ? "Servers" : "Packages"}
+            {isMcpFormat(repository.format) ? td("Servers") : td("Packages")}
           </TabsTrigger>
           <TabsTrigger value="setup">
             <Rocket className="size-3.5 mr-1" />
