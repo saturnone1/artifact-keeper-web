@@ -78,5 +78,6 @@
   "noArtifactsInThis_2LGr": "이 스테이징 저장소에 아티팩트가 없습니다.",
   "policyStatus_EinV": "정책 상태",
   "showing_Fj2B": "표시:",
-  "of_Vstp": "/ {total}"
+  "of_Vstp": "/ {total}",
+  "targetRepository_Ayks": "대상 저장소"
 }

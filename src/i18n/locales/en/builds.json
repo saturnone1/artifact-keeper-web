@@ -44,5 +44,7 @@
   "theBuildRecordsAnd_IOuD": "The build records and their artifact lists are deleted. The artifacts in repositories are not touched.",
   "delete_9v2S": "Delete",
   "openRepository_xnmO": "{name}, open repository {repository_key}",
-  "inTrash_k4Dp": "in trash"
+  "inTrash_k4Dp": "in trash",
+  "repository_PowF": "Repository:",
+  "commit_jaVF": "Commit:"
 }

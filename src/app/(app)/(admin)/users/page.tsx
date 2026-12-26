@@ -689,7 +689,7 @@ export default function UsersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit User: {selectedUser?.username}</DialogTitle>
+            <DialogTitle>{t("editUser_amWx")} {selectedUser?.username}</DialogTitle>
             <DialogDescription>
               {t("editDesc")}
             </DialogDescription>
@@ -862,7 +862,7 @@ export default function UsersPage() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              API Tokens: {selectedUser?.username}
+              {t("apiTokens_hyz5")} {selectedUser?.username}
             </DialogTitle>
             <DialogDescription>
               {t("tokensDesc")}

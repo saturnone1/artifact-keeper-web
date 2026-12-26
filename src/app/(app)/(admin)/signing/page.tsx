@@ -309,7 +309,7 @@ export default function SigningPage() {
       <Dialog open={viewKey !== null} onOpenChange={(o) => !o && setViewKey(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Public key — {viewKey?.name}</DialogTitle>
+            <DialogTitle>{tk("publicKey_MTlc")} {viewKey?.name}</DialogTitle>
             <DialogDescription>{tk("distributeThisToVerify_Pj7X")}</DialogDescription>
           </DialogHeader>
           <div className="relative">

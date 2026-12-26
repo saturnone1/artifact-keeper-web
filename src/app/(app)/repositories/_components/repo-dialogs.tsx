@@ -918,7 +918,7 @@ export function RepoDialogs({
       }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Repository: {editRepo?.key}</DialogTitle>
+            <DialogTitle>{tk("editRepository_T8Yj")} {editRepo?.key}</DialogTitle>
             <DialogDescription>
               {tk("updateTheRepositoryName_PkmN")}
             </DialogDescription>

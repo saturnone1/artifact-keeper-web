@@ -33,5 +33,6 @@
   "serviceAccount_1aZ8": "Service account {username}",
   "someMembersAreOut_wCli": "Some members are out of reach",
   "useItInYour_ODHe": "Use it in your client",
-  "storeTheTokenAs_7eVf": "Store the token as a CI secret rather than in the repository. Where a client asks for a username and a password, any username works and the token is the password."
+  "storeTheTokenAs_7eVf": "Store the token as a CI secret rather than in the repository. Where a client asks for a username and a password, any username works and the token is the password.",
+  "setUp_2hjj": "Set Up:"
 }

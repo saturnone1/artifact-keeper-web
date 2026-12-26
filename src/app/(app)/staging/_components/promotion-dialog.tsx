@@ -202,7 +202,7 @@ export function PromotionDialog({
         <div className="space-y-4">
           {/* Target Repository */}
           <div className="space-y-2">
-            <Label>Target Repository</Label>
+            <Label>{t("targetRepository_Ayks")}</Label>
             {targetLoading ? (
               <Skeleton className="h-10 w-full" />
             ) : lockedKey ? (

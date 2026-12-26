@@ -790,7 +790,7 @@ export default function ServiceAccountsPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              Edit: {editAccount?.username}
+              {tk("edit_LHnC")} {editAccount?.username}
             </DialogTitle>
           </DialogHeader>
           <form

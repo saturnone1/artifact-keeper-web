@@ -740,5 +740,6 @@
   "noEligibleRepositoriesAvailabl_H63s": "No eligible repositories available.",
   "removeMember_9pY8": "Remove Member",
   "selectVisibility_VgqZ": "Select visibility",
-  "publicRepositoriesAreDisabled_KoQg": "Public repositories are disabled by the operator. Internal repositories are still readable by every signed-in user."
+  "publicRepositoriesAreDisabled_KoQg": "Public repositories are disabled by the operator. Internal repositories are still readable by every signed-in user.",
+  "editRepository_T8Yj": "Edit Repository:"
 }

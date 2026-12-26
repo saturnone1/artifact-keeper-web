@@ -57,5 +57,6 @@
   "trustedKeys_vqIg": "신뢰하는 키",
   "noKeysKeySigned_tU94": "키 없음: 키로 서명된 번들은 거부됩니다",
   "oidcIssuers_NQcp": "OIDC 발급자",
-  "identities_QsJI": "ID"
+  "identities_QsJI": "ID",
+  "publicKey_MTlc": "공개 키 —"
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { tDyn } from "@/i18n/dynamic";
 
 import { useState, useMemo } from "react";
 import {
@@ -208,6 +209,7 @@ const FORMAT_CATEGORIES: { key: string; label: string; formats: string[] }[] = [
 
 export default function SetupPage() {
   const t = useTranslations("setup");
+  const ts = useTranslations("setupSteps");
   const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<CICDPlatform | null>(null);
   const [search, setSearch] = useState("");
@@ -305,7 +307,7 @@ export default function SetupPage() {
                   setCategoryFilter(categoryFilter === cat.key ? "all" : cat.key)
                 }
               >
-                {cat.label}
+                {tDyn(ts, cat.label)}
               </Button>
             ))}
           </div>
@@ -383,7 +385,7 @@ export default function SetupPage() {
                   </div>
                   <p className="font-semibold text-sm">{platform.name}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {platform.description}
+                    {tDyn(ts, platform.description)}
                   </p>
                   <Button className="mt-3" size="sm" variant="outline">
                     {t("getStarted_vSyw")}
@@ -405,7 +407,7 @@ export default function SetupPage() {
         <DialogContent className="sm:max-w-4xl max-h-[80vh]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              Set Up: {selectedRepo?.key}
+              {t("setUp_2hjj")} {selectedRepo?.key}
               <Badge variant="secondary" className="text-xs uppercase">
                 {selectedRepo?.format}
               </Badge>

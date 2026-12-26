@@ -32,6 +32,7 @@ vi.mock("next-intl", () => ({
       const msg = lookup(ns ? `${ns}.${key}` : key);
       return msg === undefined ? (ns ? `${ns}.${key}` : key) : fill(msg, values);
     };
+    t.has = (key: string) => lookup(ns ? `${ns}.${key}` : key) !== undefined;
     t.rich = (key: string, values?: Record<string, unknown>) => {
       const msg = lookup(ns ? `${ns}.${key}` : key) ?? key;
       const out: ReactNode[] = [];

@@ -44,5 +44,7 @@
   "theBuildRecordsAnd_IOuD": "빌드 기록과 아티팩트 목록이 삭제됩니다. 저장소의 아티팩트는 영향을 받지 않습니다.",
   "delete_9v2S": "삭제",
   "openRepository_xnmO": "{name}, 저장소 {repository_key} 열기",
-  "inTrash_k4Dp": "휴지통에 있음"
+  "inTrash_k4Dp": "휴지통에 있음",
+  "repository_PowF": "저장소:",
+  "commit_jaVF": "커밋:"
 }

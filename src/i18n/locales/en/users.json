@@ -69,5 +69,7 @@
   "failedToRevokeToken_HfLE": "Failed to revoke token",
   "created_rM9A": "Created",
   "expires_qZvj": "Expires",
-  "lastUsed_8RCd": "Last used"
+  "lastUsed_8RCd": "Last used",
+  "editUser_amWx": "Edit User:",
+  "apiTokens_hyz5": "API Tokens:"
 }

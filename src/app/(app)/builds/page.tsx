@@ -236,14 +236,14 @@ function BuildDetailDialog({
 
               {build.vcs_url && (
                 <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Repository:</span>{" "}
+                  <span className="font-medium text-foreground">{t("repository_PowF")}</span>{" "}
                   <BuildUrl url={build.vcs_url} />
                 </div>
               )}
 
               {build.vcs_message && (
                 <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Commit:</span>{" "}
+                  <span className="font-medium text-foreground">{t("commit_jaVF")}</span>{" "}
                   {build.vcs_message}
                 </div>
               )}

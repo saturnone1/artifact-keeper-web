@@ -78,5 +78,6 @@
   "noArtifactsInThis_2LGr": "No artifacts in this staging repository.",
   "policyStatus_EinV": "Policy Status",
   "showing_Fj2B": "Showing",
-  "of_Vstp": "of {total}"
+  "of_Vstp": "of {total}",
+  "targetRepository_Ayks": "Target Repository"
 }

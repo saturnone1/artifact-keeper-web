@@ -57,5 +57,6 @@
   "trustedKeys_vqIg": "Trusted keys",
   "noKeysKeySigned_tU94": "No keys: key-signed bundles are refused",
   "oidcIssuers_NQcp": "OIDC issuers",
-  "identities_QsJI": "Identities"
+  "identities_QsJI": "Identities",
+  "publicKey_MTlc": "Public key —"
 }

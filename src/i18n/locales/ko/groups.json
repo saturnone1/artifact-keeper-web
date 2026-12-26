@@ -35,5 +35,7 @@
   "filterMembers_pkiy": "멤버 필터...",
   "loadingMembers_N6oP": "멤버를 불러오는 중...",
   "done_6bRQ": "완료",
-  "deleteGroup_4dg7": "그룹 삭제"
+  "deleteGroup_4dg7": "그룹 삭제",
+  "editGroup_VIBC": "그룹 수정:",
+  "manageMembers_tizT": "멤버 관리:"
 }

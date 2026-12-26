@@ -46,6 +46,7 @@ import enSecurity from "./locales/en/security.json";
 import enServiceAccounts from "./locales/en/serviceAccounts.json";
 import enSettings from "./locales/en/settings.json";
 import enSetup from "./locales/en/setup.json";
+import enSetupSteps from "./locales/en/setupSteps.json";
 import enSigning from "./locales/en/signing.json";
 import enStaging from "./locales/en/staging.json";
 import enSyncPolicies from "./locales/en/syncPolicies.json";
@@ -100,6 +101,7 @@ import koSecurity from "./locales/ko/security.json";
 import koServiceAccounts from "./locales/ko/serviceAccounts.json";
 import koSettings from "./locales/ko/settings.json";
 import koSetup from "./locales/ko/setup.json";
+import koSetupSteps from "./locales/ko/setupSteps.json";
 import koSigning from "./locales/ko/signing.json";
 import koStaging from "./locales/ko/staging.json";
 import koSyncPolicies from "./locales/ko/syncPolicies.json";
@@ -158,6 +160,7 @@ export const en = {
   serviceAccounts: enServiceAccounts,
   settings: enSettings,
   setup: enSetup,
+  setupSteps: enSetupSteps,
   signing: enSigning,
   staging: enStaging,
   syncPolicies: enSyncPolicies,
@@ -214,6 +217,7 @@ const ko = {
   serviceAccounts: koServiceAccounts,
   settings: koSettings,
   setup: koSetup,
+  setupSteps: koSetupSteps,
   signing: koSigning,
   staging: koStaging,
   syncPolicies: koSyncPolicies,

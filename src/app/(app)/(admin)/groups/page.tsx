@@ -459,7 +459,7 @@ export default function GroupsPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Group: {selectedGroup?.name}</DialogTitle>
+            <DialogTitle>{t("editGroup_VIBC")} {selectedGroup?.name}</DialogTitle>
             <DialogDescription>
               {t("updateTheGroupDescription_ZpDv")}
             </DialogDescription>
@@ -526,7 +526,7 @@ export default function GroupsPage() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              Manage Members: {selectedGroup?.name}
+              {t("manageMembers_tizT")} {selectedGroup?.name}
             </DialogTitle>
             <DialogDescription>
               {selectedIsExternal
