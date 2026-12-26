@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -89,6 +91,7 @@ function HeldFooter({ names, ids }: { names: string[]; ids: Map<string, string> 
  * versions omitted), as cards with an Install sheet.
  */
 export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGalleryProps) {
+  const t = useTranslations("repositories");
   const { user } = useAuth();
   const isAdmin = user?.is_admin ?? false;
   // A card without a catalog id links back here with `?server=<name>`.
@@ -156,7 +159,7 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
     body = (
       <EmptyState
         icon={Plug}
-        title="No servers match"
+        title={t("noServersMatch_dBFb")}
         description="Nothing on the loaded pages matches these filters."
         action={
           <Button
@@ -166,7 +169,7 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
             // clearing then means showing every status.
             onClick={() => setFilters(filtered ? DEFAULT_MCP_FILTERS : { ...DEFAULT_MCP_FILTERS, status: "all" })}
           >
-            Clear filters
+            {t("clearFilters_QSIm")}
           </Button>
         }
       />
@@ -226,7 +229,7 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
             onClick={() => servers.fetchNextPage()}
           >
             {servers.isFetchingNextPage && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-            Load more
+            {t("loadMore_3YMq")}
           </Button>
         </div>
       )}

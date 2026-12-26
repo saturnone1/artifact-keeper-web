@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState } from "react";
@@ -54,6 +56,7 @@ const emptyForm: CreateSyncPolicyRequest = {
 };
 
 export default function SyncPoliciesPage() {
+  const tk = useTranslations("syncPolicies");
   useDocumentTitle("Sync Policies");
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -93,14 +96,14 @@ export default function SyncPoliciesPage() {
       setForm(emptyForm);
       toast.success(vars.id ? "Sync policy updated" : "Sync policy created");
     },
-    onError: mutationErrorToast("Failed to save sync policy"),
+    onError: mutationErrorToast(tk("failedToSaveSync_66fK")),
   });
 
   const toggleMutation = useMutation({
     mutationFn: (vars: { id: string; enabled: boolean }) =>
       syncPoliciesApi.toggle(vars.id, vars.enabled),
     onSuccess: () => invalidate(),
-    onError: mutationErrorToast("Failed to toggle sync policy"),
+    onError: mutationErrorToast(tk("failedToToggleSync_1w8g")),
   });
 
   const deleteMutation = useMutation({
@@ -108,16 +111,16 @@ export default function SyncPoliciesPage() {
     onSuccess: () => {
       invalidate();
       setDeleteTarget(null);
-      toast.success("Sync policy deleted");
+      toast.success(tk("syncPolicyDeleted_M2IA"));
     },
-    onError: mutationErrorToast("Failed to delete sync policy"),
+    onError: mutationErrorToast(tk("failedToDeleteSync_qB2x")),
   });
 
   if (!user?.is_admin) {
     return (
       <div className="p-8 text-center text-muted-foreground" role="alert">
         <Workflow className="mx-auto mb-2 size-8 opacity-50" />
-        <p className="text-sm">Sync policy management requires administrator access.</p>
+        <p className="text-sm">{tk("syncPolicyManagementRequires_EohU")}</p>
       </div>
     );
   }
@@ -154,15 +157,15 @@ export default function SyncPoliciesPage() {
         <div className="flex items-center gap-2">
           <Workflow className="size-6" />
           <div>
-            <h1 className="text-xl font-semibold">Sync Policies</h1>
+            <h1 className="text-xl font-semibold">{tk("syncPolicies_r3Pv")}</h1>
             <p className="text-sm text-muted-foreground">
-              Rules deciding which artifacts replicate to which peers, and how.
+              {tk("rulesDecidingWhichArtifacts_8Vip")}
             </p>
           </div>
         </div>
         <Button onClick={openCreate}>
           <Plus className="size-4" />
-          New Policy
+          {tk("newPolicy_1dQ1")}
         </Button>
       </div>
 
@@ -176,11 +179,11 @@ export default function SyncPoliciesPage() {
       {!isLoading && isError && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load sync policies</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, "Unknown error")}</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadSync_BoCe")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
             <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -188,8 +191,8 @@ export default function SyncPoliciesPage() {
       {!isLoading && !isError && rows.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center text-muted-foreground">
           <Workflow className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">No sync policies yet.</p>
-          <p className="text-xs">Create one to control what replicates and where.</p>
+          <p className="text-sm">{tk("noSyncPoliciesYet_DsNz")}</p>
+          <p className="text-xs">{tk("createOneToControl_CeV0")}</p>
         </div>
       )}
 
@@ -201,13 +204,13 @@ export default function SyncPoliciesPage() {
                 <Switch
                   checked={p.enabled}
                   onCheckedChange={(v) => toggleMutation.mutate({ id: p.id, enabled: v })}
-                  aria-label={`Enable ${p.name}`}
+                  aria-label={tk("enable_I73e", { name: p.name })}
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="truncate font-medium">{p.name}</span>
                     <Badge variant="outline" className="capitalize">{p.replication_mode}</Badge>
-                    <span className="text-xs text-muted-foreground">priority {p.priority}</span>
+                    <span className="text-xs text-muted-foreground">{tk("priority_09c4", { priority: p.priority })}</span>
                   </div>
                   <p className="truncate text-xs text-muted-foreground">
                     {p.filter ? `filter: ${p.filter}` : p.description || "all artifacts"}
@@ -215,10 +218,10 @@ export default function SyncPoliciesPage() {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${p.name}`} onClick={() => openEdit(p)}>
+                <Button variant="ghost" size="icon-sm" aria-label={tk("edit_Pfrh", { name: p.name })} onClick={() => openEdit(p)}>
                   <Pencil className="size-4" />
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${p.name}`} onClick={() => setDeleteTarget(p)}>
+                <Button variant="ghost" size="icon-sm" aria-label={tk("delete_EWSm", { name: p.name })} onClick={() => setDeleteTarget(p)}>
                   <Trash2 className="size-4 text-destructive" />
                 </Button>
               </div>
@@ -234,21 +237,21 @@ export default function SyncPoliciesPage() {
             <DialogHeader>
               <DialogTitle>{editing ? "Edit sync policy" : "New sync policy"}</DialogTitle>
               <DialogDescription>
-                A higher priority wins when multiple policies match an artifact.
+                {tk("aHigherPriorityWins_EGGV")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label htmlFor="sp-name">Name</Label>
+                <Label htmlFor="sp-name">{tk("name_cJoj")}</Label>
                 <Input id="sp-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="mirror-releases" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sp-desc">Description</Label>
+                <Label htmlFor="sp-desc">{tk("description_Vfjr")}</Label>
                 <Input id="sp-desc" value={form.description ?? ""} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="sp-mode">Mode</Label>
+                  <Label htmlFor="sp-mode">{tk("mode_p7k9")}</Label>
                   <Select value={form.replication_mode} onValueChange={(v) => setForm((f) => ({ ...f, replication_mode: v }))}>
                     <SelectTrigger id="sp-mode"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -256,13 +259,13 @@ export default function SyncPoliciesPage() {
                         <SelectItem key={mode} value={mode} className="capitalize">{mode}</SelectItem>
                       ))}
                       {form.replication_mode === "pull" && (
-                        <SelectItem value="pull" disabled>pull (not implemented)</SelectItem>
+                        <SelectItem value="pull" disabled>{tk("pullNotImplemented_sYkA")}</SelectItem>
                       )}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="sp-priority">Priority</Label>
+                  <Label htmlFor="sp-priority">{tk("priority_iGyd")}</Label>
                   <Input
                     id="sp-priority"
                     type="number"
@@ -278,12 +281,12 @@ export default function SyncPoliciesPage() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sp-filter">Filter glob (optional)</Label>
+                <Label htmlFor="sp-filter">{tk("filterGlobOptional_EW5G")}</Label>
                 <Input id="sp-filter" value={form.filter ?? ""} onChange={(e) => setForm((f) => ({ ...f, filter: e.target.value }))} placeholder="*.tar.gz" />
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button type="button" variant="ghost" onClick={() => setDialogOpen(false)}>{tk("cancel_d9SE")}</Button>
               <Button type="submit" disabled={!canSave}>
                 {saveMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
                 {editing ? "Save" : "Create"}
@@ -296,9 +299,9 @@ export default function SyncPoliciesPage() {
       <ConfirmDialog
         open={deleteTarget !== null}
         onOpenChange={(o) => !o && setDeleteTarget(null)}
-        title="Delete sync policy?"
+        title={tk("deleteSyncPolicy_bccC")}
         description={`"${deleteTarget?.name ?? ""}" will be permanently deleted. Replication stops following this rule.`}
-        confirmText="Delete"
+        confirmText={tk("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}

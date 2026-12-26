@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, FileUp, Loader2 } from "lucide-react";
@@ -39,6 +41,7 @@ export function EnvironmentLockfileTools({
   repoKey: string;
   canRegister: boolean;
 }) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
@@ -73,7 +76,7 @@ export function EnvironmentLockfileTools({
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-1">
-          <Label htmlFor="env-lockfile">File</Label>
+          <Label htmlFor="env-lockfile">{t("file_LDyv")}</Label>
           <Input
             id="env-lockfile"
             type="file"

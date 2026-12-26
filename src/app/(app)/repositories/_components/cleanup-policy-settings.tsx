@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }) {
+  const t = useTranslations("repositories");
   const { user } = useAuth();
   const isAdmin = !!user?.is_admin;
   const queryClient = useQueryClient();
@@ -93,9 +96,9 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
             <Skeleton className="h-12 w-full" />
           ) : effective.isError ? (
             <Alert variant="destructive">
-              <AlertTitle>Could not load cleanup policies</AlertTitle>
+              <AlertTitle>{t("couldNotLoadCleanup_tZIc")}</AlertTitle>
               <AlertDescription>
-                {toUserMessage(effective.error, "Failed to load cleanup policies")}
+                {toUserMessage(effective.error, t("failedToLoadCleanup_GZFg"))}
                 <Button variant="outline" size="sm" onClick={() => effective.refetch()}>Retry policies</Button>
               </AlertDescription>
             </Alert>

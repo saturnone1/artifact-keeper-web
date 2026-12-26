@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { ChevronRight, Download, FileIcon, Package as PackageIcon } from "lucide-react";
 
@@ -126,6 +128,7 @@ interface MavenComponentRowProps {
 }
 
 function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) {
+  const tk = useTranslations("repositories");
   const [open, setOpen] = useState(false);
   const fileCount = component.artifact_files.length;
 
@@ -183,7 +186,7 @@ function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) 
                 <span className="mx-1.5" aria-hidden="true">·</span>
                 {formatBytes(component.size_bytes)}
                 <span className="mx-1.5" aria-hidden="true">·</span>
-                {component.download_count.toLocaleString()} downloads
+                {component.download_count.toLocaleString()} {tk("downloads_oqVe")}
               </span>
             </div>
             <Badge variant="outline" className="font-normal" aria-hidden="true">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -192,6 +194,7 @@ export function ProxySbomPanel({
    */
   repositoryFormat?: string | null;
 }) {
+  const t = useTranslations("repositories");
   const [format, setFormat] = useState<ProxySbomFormat>("cyclonedx");
   const [page, setPage] = useState(1);
   const [rawExpanded, setRawExpanded] = useState(false);
@@ -260,7 +263,7 @@ export function ProxySbomPanel({
             {inventory.kind === "present" && (
               <Button variant="outline" size="sm" onClick={handleDownload}>
                 <Download className="size-4" />
-                Download
+                {t("download_pHnJ")}
               </Button>
             )}
           </div>

@@ -1,0 +1,11 @@
+{
+  "administrationError_03FY": "Administration Error",
+  "anErrorOccurredIn_05jC": "An error occurred in the administration panel. This may be a temporary issue. Try again, or return to the dashboard.",
+  "errorId_iIpY": "Error ID: {digest}",
+  "tryAgain_BCyG": "Try again",
+  "dashboard_2H9H": "Dashboard",
+  "somethingWentWrong_jYhs": "Something went wrong",
+  "anUnexpectedErrorOccurred_deeg": "An unexpected error occurred while loading this page. You can try again, or go back to the dashboard.",
+  "accessDenied_Fke5": "Access Denied",
+  "refresh_VuO6": "Refresh"
+}

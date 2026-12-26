@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { SafeText } from "@/components/common/safe-text";
 import { NAME_MAX_LENGTH } from "@/lib/untrusted-text";
 import Link from "next/link";
@@ -68,6 +70,7 @@ export function OverviewSection({
   repoKey: string;
   raw: unknown;
 }) {
+  const t = useTranslations("packages");
   const { namespace } = splitServerName(server.name);
   return (
     <div className="space-y-6">
@@ -75,17 +78,17 @@ export function OverviewSection({
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Metadata</CardTitle>
+            <CardTitle className="text-sm">{t("metadata_JR7c")}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl>
-              <Field label="Name">
+              <Field label={t("name_cJoj")}>
                 <SafeText className="font-mono text-xs" max={NAME_MAX_LENGTH} value={server.name} />
               </Field>
-              <Field label="Status">{official?.status ?? "not served"}</Field>
-              <Field label="Published">{official?.publishedAt ? formatDate(official.publishedAt) : "--"}</Field>
-              <Field label="Updated">{official?.updatedAt ? formatDate(official.updatedAt) : "--"}</Field>
-              <Field label="Website">
+              <Field label={t("status_uufV")}>{official?.status ?? "not served"}</Field>
+              <Field label={t("published_SDvy")}>{official?.publishedAt ? formatDate(official.publishedAt) : "--"}</Field>
+              <Field label={t("updated_8vhX")}>{official?.updatedAt ? formatDate(official.updatedAt) : "--"}</Field>
+              <Field label={t("website_LopX")}>
                 <SafeLink url={server.websiteUrl} />
               </Field>
             </dl>
@@ -93,19 +96,19 @@ export function OverviewSection({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Publisher</CardTitle>
+            <CardTitle className="text-sm">{t("publisher_YdcN")}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl>
-              <Field label="Namespace">
+              <Field label={t("namespace_BEnh")}>
                 {namespace ? (
                   <SafeText className="font-mono text-xs" max={NAME_MAX_LENGTH} value={namespace} />
                 ) : (
                   <span className="font-mono text-xs">--</span>
                 )}
               </Field>
-              <Field label="Source">{source ? <McpSourceBadge kind={source} /> : "--"}</Field>
-              <Field label="Repository">
+              <Field label={t("source_baE6")}>{source ? <McpSourceBadge kind={source} /> : "--"}</Field>
+              <Field label={t("repository_MSOG")}>
                 <SafeLink url={server.repository?.url} />
               </Field>
             </dl>
@@ -114,11 +117,11 @@ export function OverviewSection({
       </div>
       <section aria-labelledby="mcp-ways-heading" className="space-y-2">
         <h3 id="mcp-ways-heading" className="text-sm font-medium">
-          Ways to run
+          {t("waysToRun_GYeo")}
         </h3>
         <McpRunnerList server={server} pins={pins} repoKey={repoKey} />
       </section>
-      <McpServerJsonViewer value={raw} label="Raw server.json" />
+      <McpServerJsonViewer value={raw} label={t("rawServerJson_69Ao")} />
     </div>
   );
 }
@@ -146,6 +149,7 @@ export function Argv({ argv, label }: { argv: string[]; label: string }) {
 }
 
 function ServedFrom({ link, open }: { link: McpPackageLink; open: boolean }) {
+  const t = useTranslations("packages");
   if (open || !link.mirrored) {
     return (
       <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
@@ -158,19 +162,19 @@ function ServedFrom({ link, open }: { link: McpPackageLink; open: boolean }) {
   return (
     <div className="space-y-1 text-xs">
       <p>
-        Served from{" "}
+        {t("servedFrom_QRgC")}{" "}
         <Link href={repoHref(repo, "artifacts")} className="text-primary hover:underline">
           {repo}
         </Link>
         {link.drift && (
           <Badge variant="outline" className="ml-2 border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400">
-            tag moved
+            {t("tagMoved_Yqyp")}
           </Badge>
         )}
       </p>
       {link.digest && (
         <p>
-          Digest <code className="font-mono" title={link.digest}>{shortDigest(link.digest)}</code>
+          {t("digest_R3Vi")} <code className="font-mono" title={link.digest}>{shortDigest(link.digest)}</code>
         </p>
       )}
       {link.children.length > 0 && (
@@ -197,18 +201,19 @@ function PackageCard({
   bundle?: McpBundle;
   bundleUrl?: string;
 }) {
+  const t = useTranslations("packages");
   const p = link.pkg;
   const ident = p.registryType === "npm" || p.registryType === "pypi" ? `${p.identifier}${p.version ? `@${p.version}` : ""}` : p.identifier;
   const argv = [p.runtimeHint ?? "", ...argTokens(p.runtimeArguments), ident, ...argTokens(p.packageArguments)].filter(Boolean);
   return (
-    <article className="space-y-3 rounded-lg border p-4" aria-label={`Package ${p.identifier}`}>
+    <article className="space-y-3 rounded-lg border p-4" aria-label={t("package_2OKd", { identifier: p.identifier })}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">{p.registryType}</Badge>
         <code className="font-mono text-sm break-all">{p.identifier}</code>
         {p.version && <span className="text-xs text-muted-foreground">{p.version}</span>}
         <Badge variant="outline">{p.transport?.type ?? "stdio"}</Badge>
       </div>
-      <Argv argv={argv} label={`Command for ${p.identifier}`} />
+      <Argv argv={argv} label={t("commandFor_gHWl", { identifier: p.identifier })} />
       {(p.environmentVariables?.length ?? 0) > 0 && (
         <McpInputsTable inputs={p.environmentVariables ?? []} caption={`Environment of ${p.identifier}`} />
       )}
@@ -219,13 +224,14 @@ function PackageCard({
 }
 
 function RemoteCard({ remote }: { remote: McpTransport }) {
+  const t = useTranslations("packages");
   return (
     <article className="space-y-3 rounded-lg border border-dashed p-4" aria-label={`Remote ${remote.url ?? remote.type}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">remote {remote.type}</Badge>
+        <Badge variant="outline">{t("remote_A9zv", { type: remote.type })}</Badge>
         <code className="font-mono text-sm break-all">{remote.url}</code>
       </div>
-      <p className="text-xs text-muted-foreground">Runs nothing locally. Nothing is stored in Artifact Keeper; this is an external endpoint.</p>
+      <p className="text-xs text-muted-foreground">{t("runsNothingLocallyNothing_gGlT")}</p>
       {(remote.headers?.length ?? 0) > 0 && <McpInputsTable inputs={remote.headers ?? []} caption={`Headers for ${remote.url ?? remote.type}`} />}
     </article>
   );
@@ -249,16 +255,17 @@ export function PackagesSection({
    */
   bundleUrls?: Record<number, string>;
 }) {
+  const t = useTranslations("packages");
   const links = packageLinks(server, pins, policy);
   const remotes = server.remotes ?? [];
   if (links.length === 0 && remotes.length === 0) {
-    return <p className="text-sm text-amber-700 dark:text-amber-400">This entry declares no way to run it.</p>;
+    return <p className="text-sm text-amber-700 dark:text-amber-400">{t("thisEntryDeclaresNo_cJX4")}</p>;
   }
   return (
     <div className={`grid gap-4 ${links.length > 0 && remotes.length > 0 ? "md:grid-cols-2" : ""}`}>
       {links.length > 0 && (
-        <section aria-label="Packages" className="space-y-3">
-          <h3 className="text-sm font-medium">Packages</h3>
+        <section aria-label={t("packages_CpmQ")} className="space-y-3">
+          <h3 className="text-sm font-medium">{t("packages_CpmQ")}</h3>
           {links.map((l) => (
             <PackageCard
               key={l.index}
@@ -271,8 +278,8 @@ export function PackagesSection({
         </section>
       )}
       {remotes.length > 0 && (
-        <section aria-label="Remotes" className="space-y-3">
-          <h3 className="text-sm font-medium">Remotes</h3>
+        <section aria-label={t("remotes_f52V")} className="space-y-3">
+          <h3 className="text-sm font-medium">{t("remotes_f52V")}</h3>
           {remotes.map((r, i) => (
             <RemoteCard key={`${r.url}-${i}`} remote={r} />
           ))}
@@ -283,6 +290,7 @@ export function PackagesSection({
 }
 
 export function ConfigurationSection({ server }: { server: McpServerJson }) {
+  const t = useTranslations("packages");
   const runners = runnersOf(server);
   const blocks = runners
     .map((r) => ({
@@ -295,7 +303,7 @@ export function ConfigurationSection({ server }: { server: McpServerJson }) {
     }))
     .filter((b) => b.inputs.length > 0);
   if (blocks.length === 0) {
-    return <p className="text-sm text-muted-foreground">This server takes no configuration.</p>;
+    return <p className="text-sm text-muted-foreground">{t("thisServerTakesNo_8YUu")}</p>;
   }
   return (
     <div className="space-y-4">
@@ -330,15 +338,16 @@ export function VersionsSection({
   heldSelected: boolean;
   onSelect: (v: string) => void;
 }) {
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">No versions.</p>;
+  const t = useTranslations("packages");
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t("noVersions_Me9q")}</p>;
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Version</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Latest</TableHead>
-          <TableHead>Published</TableHead>
+          <TableHead>{t("version_LaYA")}</TableHead>
+          <TableHead>{t("status_uufV")}</TableHead>
+          <TableHead>{t("latest_3s18")}</TableHead>
+          <TableHead>{t("published_SDvy")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -363,7 +372,7 @@ export function VersionsSection({
                 </Badge>
               )}
             </TableCell>
-            <TableCell>{r.isLatest ? <Badge variant="secondary">latest</Badge> : null}</TableCell>
+            <TableCell>{r.isLatest ? <Badge variant="secondary">{t("latest_FIHQ")}</Badge> : null}</TableCell>
             <TableCell className="text-muted-foreground">{r.published ? formatDate(r.published) : "--"}</TableCell>
           </TableRow>
         ))}

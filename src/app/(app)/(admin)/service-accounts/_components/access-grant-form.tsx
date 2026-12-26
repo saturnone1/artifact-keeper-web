@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDeferredValue, useState } from "react";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 
@@ -58,6 +60,7 @@ export function AccessGrantForm({
   grantedTargetIds,
   idPrefix = "grant",
 }: AccessGrantFormProps) {
+  const t = useTranslations("serviceAccounts");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState("");
   // Searched on the server, so repositories past the first 100 can be found.
@@ -89,7 +92,7 @@ export function AccessGrantForm({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label>Repositories</Label>
+        <Label>{t("repositories_yR5u")}</Label>
         <Popover
           open={pickerOpen}
           onOpenChange={(open) => {
@@ -102,7 +105,7 @@ export function AccessGrantForm({
               type="button"
               variant="outline"
               role="combobox"
-              aria-label="Repositories"
+              aria-label={t("repositories_yR5u")}
               aria-expanded={pickerOpen}
               className="w-full justify-between font-normal"
             >
@@ -117,14 +120,14 @@ export function AccessGrantForm({
           <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
             <Command shouldFilter={false}>
               <CommandInput
-                aria-label="Search repositories"
-                placeholder="Search repositories..."
+                aria-label={t("searchRepositories_IuoT")}
+                placeholder={t("searchRepositories_p9eN")}
                 value={search}
                 onValueChange={setSearch}
               />
               <CommandList>
                 {!reposLoading && offered.length === 0 && (
-                  <CommandEmpty>No repositories match.</CommandEmpty>
+                  <CommandEmpty>{t("noRepositoriesMatch_Kjwx")}</CommandEmpty>
                 )}
                 <ListTruncationNotice
                   shown={reposData?.items?.length ?? 0}
@@ -152,7 +155,7 @@ export function AccessGrantForm({
             {value.repositories.map((r) => (
               <Badge key={r.id} variant="secondary" className="gap-1 text-xs">
                 {r.label}
-                <button type="button" aria-label={`Remove ${r.label}`} onClick={() => toggleRepo(r)}>
+                <button type="button" aria-label={t("remove_yAvW", { label: r.label })} onClick={() => toggleRepo(r)}>
                   <X className="size-3" />
                 </button>
               </Badge>
@@ -163,7 +166,7 @@ export function AccessGrantForm({
 
       {offeredProjects && offeredProjects.length > 0 && (
         <div className="space-y-2">
-          <Label>Project (optional)</Label>
+          <Label>{t("projectOptional_4dG5")}</Label>
           <Select
             value={value.project?.id ?? NO_PROJECT}
             onValueChange={(v) => {
@@ -171,11 +174,11 @@ export function AccessGrantForm({
               onChange({ ...value, project: p ? { id: p.id, label: p.name || p.key } : null });
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Project">
+            <SelectTrigger className="w-full" aria-label={t("project_9vTa")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NO_PROJECT}>No project</SelectItem>
+              <SelectItem value={NO_PROJECT}>{t("noProject_wya3")}</SelectItem>
               {offeredProjects.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
                   {p.name || p.key}
@@ -184,13 +187,13 @@ export function AccessGrantForm({
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            A project grant covers every repository in the project, including ones added later.
+            {t("aProjectGrantCovers_cK6M")}
           </p>
         </div>
       )}
 
       <div className="space-y-2">
-        <Label>Actions</Label>
+        <Label>{t("actions_w81j")}</Label>
         <div className="flex items-center gap-4">
           {GRANT_ACTIONS.map((action) => (
             <div key={action} className="flex items-center gap-2">

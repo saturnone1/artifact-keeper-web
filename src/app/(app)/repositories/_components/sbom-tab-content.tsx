@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -60,6 +62,7 @@ export function SbomTabContent({
   artifact,
   repositoryFormat,
 }: SbomTabContentProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // Proxy-cached remote artifacts have no artifacts row on the backend, so
   // SBOM generation returns 404 (artifact-keeper#2292). Gate the Generate /
@@ -136,7 +139,7 @@ export function SbomTabContent({
   const componentColumns: DataTableColumn<SbomComponent>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (c) => c.name,
       sortable: true,
       cell: (c) => (
@@ -148,7 +151,7 @@ export function SbomTabContent({
     },
     {
       id: "version",
-      header: "Version",
+      header: t("version_LaYA"),
       accessor: (c) => c.version ?? "",
       cell: (c) =>
         c.version ? (
@@ -179,12 +182,12 @@ export function SbomTabContent({
             )}
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">Unknown</span>
+          <span className="text-xs text-muted-foreground">{t("unknown_vHgZ")}</span>
         ),
     },
     {
       id: "purl",
-      header: "Package URL",
+      header: t("packageUrl_pMDw"),
       accessor: (c) => c.purl ?? "",
       cell: (c) =>
         c.purl ? (
@@ -263,7 +266,7 @@ export function SbomTabContent({
           {currentSbom && (
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="size-4" />
-              Download
+              {t("download_pHnJ")}
             </Button>
           )}
         </div>
@@ -275,12 +278,12 @@ export function SbomTabContent({
           {/* Stats grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <StatCard
-              label="Format"
+              label={t("format_BBpd")}
               value={currentSbom.format.toUpperCase()}
               subvalue={`v${currentSbom.format_version}`}
             />
             <StatCard
-              label="Components"
+              label={t("components_kolH")}
               value={currentSbom.component_count.toString()}
             />
             <StatCard

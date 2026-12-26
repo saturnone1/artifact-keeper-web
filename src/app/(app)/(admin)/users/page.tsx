@@ -188,7 +188,7 @@ export default function UsersPage() {
         toast.success(t("created"));
       }
     },
-    onError: mutationErrorToast("Failed to create user"),
+    onError: mutationErrorToast(t("failedToCreateUser_IuF8")),
   });
 
   const updateMutation = useMutation({
@@ -210,7 +210,7 @@ export default function UsersPage() {
       setEditOpen(false);
       setSelectedUser(null);
     },
-    onError: mutationErrorToast("Failed to update user"),
+    onError: mutationErrorToast(t("failedToUpdateUser_h0Pp")),
   });
 
   const toggleStatusMutation = useMutation({
@@ -224,7 +224,7 @@ export default function UsersPage() {
       toast.success(vars.is_active ? t("enabled") : t("disabled"));
       invalidateGroup(queryClient, "users");
     },
-    onError: mutationErrorToast("Failed to update user status"),
+    onError: mutationErrorToast(t("failedToUpdateUser_Ng3b")),
   });
 
   const resetPasswordMutation = useMutation({
@@ -241,7 +241,7 @@ export default function UsersPage() {
       setPasswordOpen(true);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: mutationErrorToast("Failed to reset password"),
+    onError: mutationErrorToast(t("failedToResetPassword_NKea")),
   });
 
   const deleteMutation = useMutation({
@@ -254,7 +254,7 @@ export default function UsersPage() {
       setDeleteOpen(false);
       setSelectedUser(null);
     },
-    onError: mutationErrorToast("Failed to delete user"),
+    onError: mutationErrorToast(t("failedToDeleteUser_EhZW")),
   });
 
   // -- user tokens query (for the selected user) --
@@ -278,7 +278,7 @@ export default function UsersPage() {
       });
       setRevokeTokenId(null);
     },
-    onError: mutationErrorToast("Failed to revoke token"),
+    onError: mutationErrorToast(t("failedToRevokeToken_HfLE")),
   });
 
   // -- handlers --
@@ -898,19 +898,19 @@ export default function UsersPage() {
                       <TokenScopeBadges scopes={token.scopes} />
                       <div className="flex gap-4 text-xs text-muted-foreground">
                         <span>
-                          Created{" "}
+                          {t("created_rM9A")}{" "}
                           {token.created_at
                             ? new Date(token.created_at).toLocaleDateString()
                             : "N/A"}
                         </span>
                         {token.expires_at && (
                           <span>
-                            Expires{" "}
+                            {t("expires_qZvj")}{" "}
                             {new Date(token.expires_at).toLocaleDateString()}
                           </span>
                         )}
                         <span>
-                          Last used{" "}
+                          {t("lastUsed_8RCd")}{" "}
                           {token.last_used_at
                             ? new Date(token.last_used_at).toLocaleDateString()
                             : "Never"}

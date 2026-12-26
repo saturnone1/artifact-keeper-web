@@ -45,5 +45,6 @@
   "clearFilters": "Clear filters",
   "noResults": "No results found. Try adjusting your search criteria.",
   "previous": "Previous",
-  "next": "Next"
+  "next": "Next",
+  "pageOf_GZ97": "Page {page} of {totalPages}"
 }

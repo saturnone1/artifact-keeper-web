@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, AlertTriangle, XCircle, CheckCircle } from "lucide-react";
@@ -61,6 +63,7 @@ export function PromotionDialog({
   selectedArtifacts,
   onSuccess,
 }: PromotionDialogProps) {
+  const t = useTranslations("staging");
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.is_admin ?? false;
@@ -174,7 +177,7 @@ export function PromotionDialog({
           </DialogHeader>
           <PromotionResult result={outcome} />
           <DialogFooter>
-            <Button onClick={() => handleOpenChange(false)}>Close</Button>
+            <Button onClick={() => handleOpenChange(false)}>{t("close_up3P")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -283,7 +286,7 @@ export function PromotionDialog({
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label htmlFor="promo-notes">Notes (optional)</Label>
+            <Label htmlFor="promo-notes">{t("notesOptional_TVbK")}</Label>
             <Textarea
               id="promo-notes"
               placeholder="Add notes about this promotion..."
@@ -318,7 +321,7 @@ export function PromotionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>
-            Cancel
+            {t("cancel_d9SE")}
           </Button>
           <Button
             onClick={handlePromote}

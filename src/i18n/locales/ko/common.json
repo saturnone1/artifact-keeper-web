@@ -30,5 +30,13 @@
   "pageOf": "{page} / {total} 페이지",
   "results": "결과",
   "noData": "데이터가 없습니다.",
-  "loadingData": "데이터를 불러오는 중"
+  "loadingData": "데이터를 불러오는 중",
+  "type_Pet0": "유형",
+  "packageUrl_pMDw": "패키지 URL",
+  "environment_1EOh": "환경",
+  "scope_RlGj": "범위",
+  "package_dDHj": "패키지",
+  "pause_eBlh": "일시 중지",
+  "resume_s70L": "재개",
+  "cancel_d9SE": "취소"
 }

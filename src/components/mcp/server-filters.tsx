@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { ReactNode } from "react";
 import { LayoutGrid, LayoutList, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -131,6 +133,7 @@ export function McpServerFilterBar({
   /** Extra controls (the catalog's repository filter). */
   extra?: ReactNode;
 }) {
+  const t = useTranslations("mcp");
   const trimmed = filters.search.trim();
   const tooShort = trimmed.length > 0 && trimmed.length < MCP_SEARCH_MIN_CHARS;
   return (
@@ -161,7 +164,7 @@ export function McpServerFilterBar({
           onChange={(packageType) => onChange({ ...filters, packageType })}
         />
         <FilterSelect
-          label="Status"
+          label={t("status_uufV")}
           value={filters.status}
           options={STATUSES}
           onChange={(status) => onChange({ ...filters, status })}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,7 @@ export default function AuthError({
   error: Error & { digest?: string };
   reset: () => void;
 }>) {
+  const t = useTranslations("misc");
   useEffect(() => {
     console.error("Auth route error:", error);
   }, [error]);
@@ -35,12 +38,12 @@ export default function AuthError({
         </p>
         {error.digest && (
           <p className="text-xs text-muted-foreground font-mono">
-            Error ID: {error.digest}
+            {t("errorId_iIpY", { digest: error.digest })}
           </p>
         )}
         <Button onClick={reset} variant="default" size="sm" className="w-full">
           <RefreshCw className="mr-2 size-4" />
-          Try again
+          {t("tryAgain_BCyG")}
         </Button>
       </CardContent>
     </Card>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -106,6 +108,7 @@ export function CiTokenDialog({
   repository: Repository;
   onClose: () => void;
 }) {
+  const t = useTranslations("setup");
   const queryClient = useQueryClient();
   const suggested = suggestCiAccountName(repository.key);
 
@@ -219,7 +222,7 @@ export function CiTokenDialog({
             {phase === "form" ? (
               <div className="space-y-5">
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">Service account</legend>
+                  <legend className="text-sm font-medium">{t("serviceAccount_3O0y")}</legend>
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="radio"
@@ -233,7 +236,7 @@ export function CiTokenDialog({
                   {accountMode === "new" && (
                     <div className="ml-6 space-y-1">
                       <Label htmlFor="ci-account-name" className="sr-only">
-                        Name
+                        {t("name_cJoj")}
                       </Label>
                       <Input
                         id="ci-account-name"
@@ -287,7 +290,7 @@ export function CiTokenDialog({
                 </fieldset>
 
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">Access</legend>
+                  <legend className="text-sm font-medium">{t("access_L4Gi")}</legend>
                   {(["push", "pull"] as const).map((value) => (
                     <label key={value} className="flex items-start gap-2 text-sm">
                       <input
@@ -342,7 +345,7 @@ export function CiTokenDialog({
               {phase === "form" ? (
                 <>
                   <Button variant="outline" onClick={onClose}>
-                    Cancel
+                    {t("cancel_d9SE")}
                   </Button>
                   <Button onClick={run} disabled={!canStart}>
                     Create token
@@ -358,7 +361,7 @@ export function CiTokenDialog({
                         setPhase("form");
                       }}
                     >
-                      Back
+                      {t("back_tSs2")}
                     </Button>
                   )}
                   {failedStep === "grant" && (
@@ -367,11 +370,11 @@ export function CiTokenDialog({
                     </Button>
                   )}
                   <Button variant="outline" onClick={onClose} disabled={running}>
-                    Close
+                    {t("close_up3P")}
                   </Button>
                   {failedStep && (
                     <Button onClick={run} disabled={running}>
-                      Retry
+                      {t("retry_n1zY")}
                     </Button>
                   )}
                 </>
@@ -408,8 +411,9 @@ const STATUS_TEXT: Record<CiSteps[CiStepId]["status"], string> = {
 };
 
 function StepProgress({ steps }: { steps: CiSteps }) {
+  const t = useTranslations("setup");
   return (
-    <ol className="space-y-3" aria-label="Progress">
+    <ol className="space-y-3" aria-label={t("progress_G5An")}>
       {CI_STEP_ORDER.map((id, i) => (
         <li key={id} className="flex gap-3" data-testid={`ci-step-${id}`} data-status={steps[id].status}>
           <span className="mt-0.5">
@@ -459,6 +463,7 @@ function ResultView({
   scopeAnalysis: TokenScopeAnalysis | null;
   onDone: () => void;
 }) {
+  const t = useTranslations("setup");
   const snippets = useMemo(
     () => buildCiTokenSnippets(repository, token, username),
     [repository, token, username],
@@ -476,7 +481,7 @@ function ResultView({
       <DialogHeader>
         <DialogTitle>CI token for {repository.key}</DialogTitle>
         <DialogDescription>
-          Copy this token now. You will not be able to see it again.
+          {t("copyThisTokenNow_mRY7")}
         </DialogDescription>
       </DialogHeader>
 
@@ -539,7 +544,7 @@ function ResultView({
       </div>
 
       <DialogFooter>
-        <Button onClick={onDone}>Done</Button>
+        <Button onClick={onDone}>{t("done_6bRQ")}</Button>
       </DialogFooter>
     </>
   );

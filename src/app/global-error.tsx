@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect } from "react";
 
 export default function GlobalError({
@@ -9,6 +11,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }>) {
+  const t = useTranslations("misc");
   useEffect(() => {
     console.error("Global error:", error);
   }, [error]);
@@ -55,7 +58,7 @@ export default function GlobalError({
               margin: 0,
             }}
           >
-            Something went wrong
+            {t("somethingWentWrong_jYhs")}
           </h1>
           <p
             style={{
@@ -77,7 +80,7 @@ export default function GlobalError({
                 fontFamily: "ui-monospace, monospace",
               }}
             >
-              Error ID: {error.digest}
+              {t("errorId_iIpY", { digest: error.digest })}
             </p>
           )}
           <div
@@ -104,7 +107,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Try again
+              {t("tryAgain_BCyG")}
             </button>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useMemo, useState } from "react";
@@ -209,6 +211,7 @@ function digestNote(gate: ExceptionGate | null): string | null {
 
 /** Who can decide here, for admins, absent on a backend without the reviewer API */
 function ReviewersList() {
+  const t = useTranslations("exceptions");
   const { data } = useSecurityReviewers(true);
   if (!data) return null;
   const who = [
@@ -226,17 +229,17 @@ function ReviewersList() {
       className="rounded-md border px-3 py-2 text-sm"
     >
       <h2 id="exc-reviewers" className="font-medium">
-        Reviewers
+        {t("reviewers_lDsP")}
       </h2>
       <p className="text-xs text-muted-foreground">
-        Administrators{who.length ? `, plus ${who.join(", ")}` : " only"}.
+        {t("administrators_DU1B")}{who.length ? `, plus ${who.join(", ")}` : " only"}.
         Change it on the{" "}
         <Link href="/users" className="underline">
-          Users
+          {t("users_VKxg")}
         </Link>{" "}
         and{" "}
         <Link href="/groups" className="underline">
-          Groups
+          {t("groups_rpYp")}
         </Link>{" "}
         pages.
       </p>
@@ -245,6 +248,7 @@ function ReviewersList() {
 }
 
 function ExceptionsQueue() {
+  const tk = useTranslations("exceptions");
   useDocumentTitle("Package Exceptions");
   const queryClient = useQueryClient();
   // Both lookups below are admin-only endpoints. A security reviewer who is
@@ -433,7 +437,7 @@ function ExceptionsQueue() {
           : target === "rejected"
             ? "Refused"
             : "Returned to pending";
-      toast.success(`${verb} ${row.packageName}@${row.packageVersion}`);
+      toast.success(tk("msg_tdxd", { verb, packageName: row.packageName, packageVersion: row.packageVersion }));
     },
     onError: (err: unknown) => {
       toast.error(decisionErrorMessage(err));
@@ -479,10 +483,9 @@ function ExceptionsQueue() {
       <div className="flex items-center gap-2">
         <ShieldCheck className="size-6" />
         <div>
-          <h1 className="text-xl font-semibold">Package Exceptions</h1>
+          <h1 className="text-xl font-semibold">{tk("packageExceptions_bvBF")}</h1>
           <p className="text-sm text-muted-foreground">
-            Packages a gate is withholding. Grant an exception to release one,
-            with an expiry so the risk gets looked at again.
+            {tk("packagesAGateIs_LCok")}
           </p>
         </div>
       </div>
@@ -498,11 +501,11 @@ function ExceptionsQueue() {
             setGates(v === ALL ? [...EXCEPTION_GATES] : [v as ExceptionGate])
           }
         >
-          <SelectTrigger className="w-[190px]" aria-label="Why blocked">
-            <SelectValue placeholder="Why blocked" />
+          <SelectTrigger className="w-[190px]" aria-label={tk("whyBlocked_C95k")}>
+            <SelectValue placeholder={tk("whyBlocked_C95k")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All reasons</SelectItem>
+            <SelectItem value={ALL}>{tk("allReasons_1iWh")}</SelectItem>
             {EXCEPTION_GATES.map((g) => (
               <SelectItem key={g} value={g} title={GATE_HELP[g]}>
                 {GATE_LABEL[g]}
@@ -523,11 +526,11 @@ function ExceptionsQueue() {
             )
           }
         >
-          <SelectTrigger className="w-[160px]" aria-label="Status">
-            <SelectValue placeholder="Status" />
+          <SelectTrigger className="w-[160px]" aria-label={tk("status_uufV")}>
+            <SelectValue placeholder={tk("status_uufV")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>All statuses</SelectItem>
+            <SelectItem value={ALL}>{tk("allStatuses_ZAUX")}</SelectItem>
             {EXCEPTION_STATUSES.map((s) => (
               <SelectItem key={s} value={s}>
                 {STATUS_LABEL[s]}
@@ -540,8 +543,8 @@ function ExceptionsQueue() {
           value={originFilter}
           onValueChange={(v) => setOriginFilter(v as OriginFilter)}
         >
-          <SelectTrigger className="w-[200px]" aria-label="Requested by">
-            <SelectValue placeholder="Requested by" />
+          <SelectTrigger className="w-[200px]" aria-label={tk("requestedBy_UQjC")}>
+            <SelectValue placeholder={tk("requestedBy_UQjC")} />
           </SelectTrigger>
           <SelectContent>
             {ORIGIN_FILTERS.map((o) => (
@@ -560,7 +563,7 @@ function ExceptionsQueue() {
           disabled={isFetching}
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          Refresh
+          {tk("refresh_VuO6")}
         </Button>
       </div>
 
@@ -586,7 +589,7 @@ function ExceptionsQueue() {
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
           <AlertDescription>
-            You cannot open the exception queue with this sign-in.{" "}
+            {tk("youCannotOpenThe_MSYx")}{" "}
             {toUserMessage(error, "")}
           </AlertDescription>
         </Alert>
@@ -598,9 +601,9 @@ function ExceptionsQueue() {
           role="alert"
         >
           <AlertCircle className="mb-2 size-8 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load the queue</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadThe_p3p2")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {toUserMessage(error, "Unknown error")}
+            {toUserMessage(error, tk("unknownError_5f2a"))}
           </p>
           <Button
             variant="outline"
@@ -609,7 +612,7 @@ function ExceptionsQueue() {
             onClick={() => refetch()}
             disabled={isFetching}
           >
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -625,7 +628,7 @@ function ExceptionsQueue() {
           </p>
           <p>
             <Link href="/exceptions/request" className="underline">
-              Ask for a package that is not listed
+              {tk("askForAPackage_Eqgd")}
             </Link>
           </p>
         </div>
@@ -644,17 +647,16 @@ function ExceptionsQueue() {
           <div className="overflow-x-auto rounded-md border">
             <table className="w-full text-sm">
               <caption className="sr-only">
-                Packages a gate is withholding, with the recorded decision for
-                each.
+                {tk("packagesAGateIs_ya5L")}
               </caption>
               <thead className="border-b bg-muted/50 text-left">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Package</th>
-                  <th className="px-3 py-2 font-medium">Repository</th>
-                  <th className="px-3 py-2 font-medium">Why blocked</th>
-                  <th className="px-3 py-2 font-medium">Asked</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Decision</th>
+                  <th className="px-3 py-2 font-medium">{tk("package_dDHj")}</th>
+                  <th className="px-3 py-2 font-medium">{tk("repository_MSOG")}</th>
+                  <th className="px-3 py-2 font-medium">{tk("whyBlocked_C95k")}</th>
+                  <th className="px-3 py-2 font-medium">{tk("asked_G7eY")}</th>
+                  <th className="px-3 py-2 font-medium">{tk("status_uufV")}</th>
+                  <th className="px-3 py-2 font-medium">{tk("decision_f1mh")}</th>
                   <th className="px-3 py-2" />
                 </tr>
               </thead>
@@ -683,7 +685,7 @@ function ExceptionsQueue() {
                       )}
                       {r.justification && (
                         <div className="mt-1 max-w-md text-xs italic text-muted-foreground">
-                          &ldquo;{r.justification}&rdquo;
+                          {tk("msg_wWRj", { justification: r.justification })}
                         </div>
                       )}
                     </td>
@@ -692,7 +694,7 @@ function ExceptionsQueue() {
                           configured, as the Age Gate page did (#701). */}
                       <Link
                         href={`/repositories/${encodeURIComponent(r.repositoryKey)}?tab=settings`}
-                        title={`Settings for ${r.repositoryKey}`}
+                        title={tk("settingsFor_lSrx", { repositoryKey: r.repositoryKey })}
                       >
                         <Badge variant="outline">{r.repositoryKey}</Badge>
                       </Link>
@@ -706,7 +708,7 @@ function ExceptionsQueue() {
                       {r.gate === "scan" ? (
                         <Link
                           href={`/repositories/${encodeURIComponent(r.repositoryKey)}?tab=security`}
-                          title={`${GATE_HELP.scan} Opens the scan findings for ${r.repositoryKey}.`}
+                          title={tk("opensTheScanFindings_scrY", { scan: GATE_HELP.scan, repositoryKey: r.repositoryKey })}
                         >
                           <Badge
                             variant="outline"
@@ -725,7 +727,7 @@ function ExceptionsQueue() {
                       )}
                       {alsoBlocked.length > 0 && (
                         <div className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-500">
-                          Also blocked by{" "}
+                          {tk("alsoBlockedBy_zdDo")}{" "}
                           {alsoBlocked.map((g) => GATE_LABEL[g]).join(", ")}.
                           Each gate is excepted separately, so granting this
                           row does not lift the others.
@@ -792,14 +794,14 @@ function ExceptionsQueue() {
                               {r.reviewedAt && (
                                 <span title={r.reviewedAt}>
                                   {" "}
-                                  on {formatDate(r.reviewedAt)}
+                                  {tk("on_2z1A")} {formatDate(r.reviewedAt)}
                                 </span>
                               )}
                             </div>
                           )}
                           {r.reviewReason && (
                             <div className="italic">
-                              &ldquo;{r.reviewReason}&rdquo;
+                              {tk("msg_dMfb", { reviewReason: r.reviewReason })}
                             </div>
                           )}
                         </div>
@@ -877,7 +879,7 @@ function ExceptionsQueue() {
           <div className="space-y-4 py-2">
             {decision?.target === "approved" && (
               <div className="space-y-2">
-                <Label htmlFor="exc-expiry">Expires after (days)</Label>
+                <Label htmlFor="exc-expiry">{tk("expiresAfterDays_TvTp")}</Label>
                 <Input
                   id="exc-expiry"
                   type="number"
@@ -897,8 +899,7 @@ function ExceptionsQueue() {
                     role="alert"
                     className="text-xs text-destructive"
                   >
-                    Enter a whole number of days from 1 to {MAX_EXPIRY_DAYS},
-                    or grant it permanently with Never expires.
+                    {tk("enterAWholeNumber_N83K", { MAX_EXPIRY_DAYS })}
                   </p>
                 )}
                 <Button
@@ -909,7 +910,7 @@ function ExceptionsQueue() {
                   onClick={() => setNeverExpires((v) => !v)}
                 >
                   <InfinityIcon className="size-4 mr-1.5" />
-                  Never expires
+                  {tk("neverExpires_nSTj")}
                 </Button>
                 {!expiryInvalid && (
                   <p className="text-xs text-muted-foreground">
@@ -925,7 +926,7 @@ function ExceptionsQueue() {
                     the current filter loaded, so silence there must never read
                     as "nothing else is blocking this". */}
                 <p className="text-xs text-muted-foreground">
-                  Scoped to{" "}
+                  {tk("scopedTo_KEKD")}{" "}
                   <span className="font-medium">
                     {decision.row.gate ? GATE_LABEL[decision.row.gate] : "this gate"}
                   </span>{" "}
@@ -946,7 +947,7 @@ function ExceptionsQueue() {
 
             <div className="space-y-2">
               <Label htmlFor="exc-reason">
-                Reason {reasonRequired ? "(required)" : "(optional)"}
+                {tk("reason_8hnM")} {reasonRequired ? "(required)" : "(optional)"}
               </Label>
               <Textarea
                 id="exc-reason"
@@ -954,7 +955,7 @@ function ExceptionsQueue() {
                 onChange={(e) => setReason(e.target.value)}
                 aria-invalid={reasonMissing}
                 aria-describedby={reasonRequired ? "exc-reason-why" : undefined}
-                placeholder="Recorded in the audit log"
+                placeholder={tk("recordedInTheAudit_ezQp")}
               />
               {reasonRequired && (
                 <p id="exc-reason-why" className="text-xs text-muted-foreground">
@@ -968,7 +969,7 @@ function ExceptionsQueue() {
 
           <DialogFooter>
             <Button variant="ghost" onClick={closeDialog}>
-              Cancel
+              {tk("cancel_d9SE")}
             </Button>
             <Button
               variant={decision?.target === "rejected" ? "destructive" : "default"}
@@ -983,7 +984,7 @@ function ExceptionsQueue() {
               }
             >
               {decide.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-              Confirm
+              {tk("confirm_BKIS")}
             </Button>
           </DialogFooter>
         </DialogContent>

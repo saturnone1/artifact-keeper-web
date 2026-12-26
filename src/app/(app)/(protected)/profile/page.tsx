@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
@@ -56,6 +58,7 @@ import { PasswordPolicyHint } from "@/components/common/password-policy-hint";
 // -- Profile Page --
 
 export default function ProfilePage() {
+  const t = useTranslations("profile");
   const { user, refreshUser, changePassword } = useAuth();
 
   // -- General tab state --
@@ -84,9 +87,9 @@ export default function ProfilePage() {
       profileApi.update(data),
     onSuccess: () => {
       refreshUser();
-      toast.success("Profile updated successfully");
+      toast.success(t("profileUpdatedSuccessfully_GDLr"));
     },
-    onError: mutationErrorToast("Failed to update profile"),
+    onError: mutationErrorToast(t("failedToUpdateProfile_vI3J")),
   });
 
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -98,14 +101,14 @@ export default function ProfilePage() {
       setNewPassword("");
       setConfirmPassword("");
       setPasswordError(null);
-      toast.success("Password changed successfully");
+      toast.success(t("passwordChangedSuccessfully_4SCB"));
     },
     onError: (err: unknown) => {
       if (isPasswordReuseError(err)) {
         setPasswordError(PASSWORD_REUSE_MESSAGE);
         toast.error(PASSWORD_REUSE_MESSAGE);
       } else {
-        const msg = toUserMessage(err, "Failed to change password. Check your current password.");
+        const msg = toUserMessage(err, t("failedToChangePassword_LzL7"));
         setPasswordError(null);
         toast.error(msg);
       }
@@ -115,27 +118,27 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="My Profile"
-        description="Manage your account settings, API keys, and security preferences."
+        title={t("myProfile_m6jT")}
+        description={t("manageYourAccountSettings_Oim5")}
       />
 
       <Tabs defaultValue="general">
         <TabsList>
           <TabsTrigger value="general">
             <User className="size-4" />
-            General
+            {t("general_kjnu")}
           </TabsTrigger>
           <TabsTrigger value="api-keys">
             <Key className="size-4" />
-            API Keys
+            {t("apiKeys_4Y8j")}
           </TabsTrigger>
           <TabsTrigger value="access-tokens">
             <Shield className="size-4" />
-            Access Tokens
+            {t("accessTokens_vmx2")}
           </TabsTrigger>
           <TabsTrigger value="security">
             <Lock className="size-4" />
-            Security
+            {t("security_8lzh")}
           </TabsTrigger>
         </TabsList>
 
@@ -143,9 +146,9 @@ export default function ProfilePage() {
         <TabsContent value="general" className="mt-6 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Profile Information</CardTitle>
+              <CardTitle>{t("profileInformation_U5EL")}</CardTitle>
               <CardDescription>
-                Update your display name and email address.
+                {t("updateYourDisplayName_LQat")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -160,7 +163,7 @@ export default function ProfilePage() {
                 }}
               >
                 <div className="space-y-2">
-                  <Label htmlFor="username">Username</Label>
+                  <Label htmlFor="username">{t("username_hMKQ")}</Label>
                   <Input
                     id="username"
                     value={user?.username ?? ""}
@@ -168,20 +171,20 @@ export default function ProfilePage() {
                     className="bg-muted"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Username cannot be changed.
+                    {t("usernameCannotBeChanged_kwK3")}
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="display-name">Display Name</Label>
+                  <Label htmlFor="display-name">{t("displayName_jWs0")}</Label>
                   <Input
                     id="display-name"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="Your display name"
+                    placeholder={t("yourDisplayName_M6YU")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{t("email_hK3V")}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -204,17 +207,17 @@ export default function ProfilePage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Key className="size-5" />
-                API Keys
+                {t("apiKeys_4Y8j")}
               </CardTitle>
               <CardDescription>
-                API keys and access tokens have moved to their own page for easier management.
+                {t("apiKeysAndAccess_hCLE")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild>
                 <Link href="/access-tokens">
                   <ExternalLink className="size-4" />
-                  Manage Access Tokens
+                  {t("manageAccessTokens_TvVq")}
                 </Link>
               </Button>
             </CardContent>
@@ -227,17 +230,17 @@ export default function ProfilePage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="size-5" />
-                Access Tokens
+                {t("accessTokens_vmx2")}
               </CardTitle>
               <CardDescription>
-                Personal access tokens have moved to their own page for easier management.
+                {t("personalAccessTokensHave_w5jW")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild>
                 <Link href="/access-tokens">
                   <ExternalLink className="size-4" />
-                  Manage Access Tokens
+                  {t("manageAccessTokens_TvVq")}
                 </Link>
               </Button>
             </CardContent>
@@ -248,9 +251,9 @@ export default function ProfilePage() {
         <TabsContent value="security" className="mt-6 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Change Password</CardTitle>
+              <CardTitle>{t("changePassword_SSid")}</CardTitle>
               <CardDescription>
-                Update your password. Must be at least 8 characters.
+                {t("updateYourPasswordMust_gJHD")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -259,29 +262,29 @@ export default function ProfilePage() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (newPassword !== confirmPassword) {
-                    toast.error("Passwords do not match");
+                    toast.error(t("passwordsDoNotMatch_1pw7"));
                     return;
                   }
                   if (newPassword.length < 8) {
-                    toast.error("Password must be at least 8 characters");
+                    toast.error(t("passwordMustBeAt_Pn1W"));
                     return;
                   }
                   passwordMutation.mutate();
                 }}
               >
                 <div className="space-y-2">
-                  <Label htmlFor="current-password">Current Password</Label>
+                  <Label htmlFor="current-password">{t("currentPassword_TVln")}</Label>
                   <Input
                     id="current-password"
                     type="password"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Enter current password"
+                    placeholder={t("enterCurrentPassword_FJs5")}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="new-password">New Password</Label>
+                  <Label htmlFor="new-password">{t("newPassword_SJTL")}</Label>
                   <Input
                     id="new-password"
                     type="password"
@@ -290,7 +293,7 @@ export default function ProfilePage() {
                       setNewPassword(e.target.value);
                       setPasswordError(null);
                     }}
-                    placeholder="Enter new password"
+                    placeholder={t("enterNewPassword_qLEI")}
                     required
                     minLength={8}
                     aria-invalid={!!passwordError}
@@ -304,13 +307,13 @@ export default function ProfilePage() {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirm New Password</Label>
+                  <Label htmlFor="confirm-password">{t("confirmNewPassword_aNzX")}</Label>
                   <Input
                     id="confirm-password"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirm new password"
+                    placeholder={t("confirmNewPassword_FA5Y")}
                     required
                   />
                 </div>
@@ -327,24 +330,24 @@ export default function ProfilePage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="size-5" />
-                Two-Factor Authentication
+                {t("twoFactorAuthentication_fmD6")}
               </CardTitle>
               <CardDescription>
-                Add an extra layer of security with a TOTP authenticator app.
+                {t("addAnExtraLayer_7BiD")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {user?.totp_enabled ? (
                 <div className="space-y-4">
                   <div className="flex items-center gap-2">
-                    <Badge variant="default" className="bg-green-600">Enabled</Badge>
+                    <Badge variant="default" className="bg-green-600">{t("enabled_3xdK")}</Badge>
                     <span className="text-sm text-muted-foreground">
-                      Two-factor authentication is active
+                      {t("twoFactorAuthenticationIs_qMqb")}
                     </span>
                   </div>
                   {!showTotpDisable ? (
                     <Button variant="destructive" size="sm" onClick={() => setShowTotpDisable(true)}>
-                      Disable 2FA
+                      {t("disableFa_LjXN")}
                     </Button>
                   ) : (
                     <form
@@ -359,32 +362,32 @@ export default function ProfilePage() {
                           setShowTotpDisable(false);
                           setTotpDisablePassword("");
                           setTotpDisableCode("");
-                          toast.success("Two-factor authentication disabled");
+                          toast.success(t("twoFactorAuthenticationDisable_7f5k"));
                         } catch (err) {
-                          setTotpError(toUserMessage(err, "Failed to disable 2FA"));
+                          setTotpError(toUserMessage(err, t("failedToDisableFa_FynF")));
                         } finally {
                           setTotpIsLoading(false);
                         }
                       }}
                     >
-                      <p className="text-sm font-medium">Confirm disable 2FA</p>
+                      <p className="text-sm font-medium">{t("confirmDisableFa_a7vQ")}</p>
                       {totpError && <p className="text-sm text-destructive">{totpError}</p>}
                       <div className="space-y-2">
-                        <Label>Password</Label>
+                        <Label>{t("password_iPJQ")}</Label>
                         <Input
                           type="password"
                           value={totpDisablePassword}
                           onChange={(e) => setTotpDisablePassword(e.target.value)}
-                          placeholder="Your password"
+                          placeholder={t("yourPassword_JtdF")}
                           required
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>TOTP Code</Label>
+                        <Label>{t("totpCode_FXjf")}</Label>
                         <Input
                           value={totpDisableCode}
                           onChange={(e) => setTotpDisableCode(e.target.value)}
-                          placeholder="6-digit code"
+                          placeholder={t("digitCode_DFLq")}
                           maxLength={6}
                           required
                         />
@@ -397,7 +400,7 @@ export default function ProfilePage() {
                           setShowTotpDisable(false);
                           setTotpError(null);
                         }}>
-                          Cancel
+                          {t("cancel_d9SE")}
                         </Button>
                       </div>
                     </form>
@@ -407,9 +410,9 @@ export default function ProfilePage() {
                 <div className="space-y-4">
                   <Alert>
                     <AlertTriangle className="size-4" />
-                    <AlertTitle>Save your backup codes</AlertTitle>
+                    <AlertTitle>{t("saveYourBackupCodes_1sdC")}</AlertTitle>
                     <AlertDescription>
-                      Store these codes in a safe place. Each can be used once if you lose access to your authenticator app.
+                      {t("storeTheseCodesIn_SYjZ")}
                     </AlertDescription>
                   </Alert>
                   <div className="grid grid-cols-2 gap-2 rounded-lg border bg-muted p-4">
@@ -425,20 +428,20 @@ export default function ProfilePage() {
                       setTotpSetupData(null);
                       setTotpVerifyCode("");
                     }}>
-                      I&apos;ve saved these codes
+                      {t("iVeSavedThese_IdAe")}
                     </Button>
                   </div>
                 </div>
               ) : showTotpSetup && totpSetupData ? (
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
-                    Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
+                    {t("scanThisQrCode_Fcbc")}
                   </p>
                   <div className="flex justify-center rounded-lg border bg-white p-4">
                     <QRCode value={totpSetupData.qr_code_url} size={200} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">Manual entry key</Label>
+                    <Label className="text-xs text-muted-foreground">{t("manualEntryKey_7INd")}</Label>
                     <div className="flex items-center gap-2 rounded border bg-muted px-3 py-2">
                       <code className="flex-1 break-all text-xs">{totpSetupData.secret}</code>
                       <CopyButton value={totpSetupData.secret} />
@@ -454,9 +457,9 @@ export default function ProfilePage() {
                         const result = await totpApi.enable(totpVerifyCode);
                         setTotpBackupCodes(result.backup_codes);
                         await refreshUser();
-                        toast.success("Two-factor authentication enabled");
+                        toast.success(t("twoFactorAuthenticationEnabled_InKY"));
                       } catch (err) {
-                        setTotpError(toUserMessage(err, "Invalid code"));
+                        setTotpError(toUserMessage(err, t("invalidCode_Y7uV")));
                       } finally {
                         setTotpIsLoading(false);
                       }
@@ -464,11 +467,11 @@ export default function ProfilePage() {
                   >
                     {totpError && <p className="text-sm text-destructive">{totpError}</p>}
                     <div className="space-y-2">
-                      <Label>Verification Code</Label>
+                      <Label>{t("verificationCode_UM3B")}</Label>
                       <Input
                         value={totpVerifyCode}
                         onChange={(e) => setTotpVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                        placeholder="Enter 6-digit code"
+                        placeholder={t("enterDigitCode_TJx4")}
                         className="w-48 font-mono text-lg tracking-widest"
                         maxLength={6}
                       />
@@ -483,7 +486,7 @@ export default function ProfilePage() {
                         setTotpVerifyCode("");
                         setTotpError(null);
                       }}>
-                        Cancel
+                        {t("cancel_d9SE")}
                       </Button>
                     </div>
                   </form>
@@ -497,7 +500,7 @@ export default function ProfilePage() {
                       setTotpSetupData(data);
                       setShowTotpSetup(true);
                     } catch (err) {
-                      toast.error(toUserMessage(err, "Failed to start 2FA setup"));
+                      toast.error(toUserMessage(err, t("failedToStartFa_g9Z1")));
                     } finally {
                       setTotpIsLoading(false);
                     }
@@ -512,18 +515,17 @@ export default function ProfilePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Sessions</CardTitle>
+              <CardTitle>{t("sessions_4R43")}</CardTitle>
               <CardDescription>
-                Manage your active sessions across devices.
+                {t("manageYourActiveSessions_IfEx")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Alert>
                 <Info className="size-4" />
-                <AlertTitle>Active sessions</AlertTitle>
+                <AlertTitle>{t("activeSessions_5Y53")}</AlertTitle>
                 <AlertDescription>
-                  You are currently logged in from this device. Session
-                  management will be available in a future update.
+                  {t("youAreCurrentlyLogged_RuEx")}
                 </AlertDescription>
               </Alert>
             </CardContent>

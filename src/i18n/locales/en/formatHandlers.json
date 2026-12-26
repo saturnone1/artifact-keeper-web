@@ -1,0 +1,22 @@
+{
+  "failedToToggleFormat_m1Ps": "Failed to toggle format handler",
+  "formatTestFailed_rZFY": "Format test failed",
+  "formatHandlerManagementRequire_C7Ul": "Format handler management requires administrator access.",
+  "formatHandlers_Cldz": "Format Handlers",
+  "enableDisableAndTest_EuGJ": "Enable, disable, and test the package-format handlers (built-in and WASM plugins).",
+  "filterByFormatName_Xjgv": "Filter by format, name, or extension…",
+  "filterHandlers_aQA0": "Filter handlers",
+  "couldnTLoadFormat_juhu": "Couldn't load format handlers",
+  "unknownError_5f2a": "Unknown error",
+  "retry_n1zY": "Retry",
+  "enable_Wfpp": "Enable {display_name}",
+  "priority_RntM": "· priority {priority}",
+  "test_5PUR": "Test {display_name}",
+  "test_ZAqy": "Test",
+  "dryRunTheHandler_gdCZ": "Dry-run the handler against sample content — checks parsing without storing anything.",
+  "artifactPath_rLCD": "Artifact path",
+  "content_T5vg": "Content",
+  "pasteArtifactContentOr_UGAP": "Paste artifact content or metadata…",
+  "close_up3P": "Close",
+  "runTest_bsrt": "Run test"
+}

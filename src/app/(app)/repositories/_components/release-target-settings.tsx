@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Target, Info } from "lucide-react";
@@ -41,6 +43,7 @@ interface ReleaseTargetSettingsProps {
  * targets are local repositories sharing the staging repo's format.
  */
 export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
 
   // Only staging repositories support release-target linking.
@@ -196,7 +199,7 @@ export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps
           {saveMutation.isPending ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Saving...
+              {t("saving_rn6I")}
             </>
           ) : (
             "Save release target"

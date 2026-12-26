@@ -196,6 +196,7 @@ function NavGroup({
 }
 
 export function AppSidebar() {
+  const tk = useTranslations("layoutMisc");
   const t = useTranslations("nav");
   const pathname = usePathname();
   const { isAuthenticated, user } = useAuth();
@@ -289,8 +290,8 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="pb-4">
-        <NavGroup label="Overview" items={overviewItems} pathname={pathname} />
-        <NavGroup label="Artifacts" items={visibleArtifactItems} pathname={pathname} />
+        <NavGroup label={tk("overview_Dvwu")} items={overviewItems} pathname={pathname} />
+        <NavGroup label={tk("artifacts_pbef")} items={visibleArtifactItems} pathname={pathname} />
         {isAuthenticated && (
           <NavGroup
             label="Integration"
@@ -300,7 +301,7 @@ export function AppSidebar() {
         )}
         {isReviewer && !isAdmin && exceptionsSupported && (
           <NavGroup
-            label="Security"
+            label={tk("security_8lzh")}
             items={reviewerItems}
             pathname={pathname}
           />
@@ -308,7 +309,7 @@ export function AppSidebar() {
         {isAdmin && (
           <>
             <NavGroup
-              label="Security"
+              label={tk("security_8lzh")}
               items={visibleSecurityItems}
               pathname={pathname}
             />

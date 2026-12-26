@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useCallback, useMemo } from "react";
@@ -38,6 +40,7 @@ import { StagingListItem } from "./_components/staging-list-item";
 import { StagingDetailPanel } from "./_components/staging-detail-panel";
 
 export default function StagingPage() {
+  const tk = useTranslations("staging");
   useDocumentTitle("Staging");
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -133,10 +136,10 @@ export default function StagingPage() {
             }}
           >
             <SelectTrigger className="h-7 text-xs flex-1">
-              <SelectValue placeholder="Format" />
+              <SelectValue placeholder={tk("format_BBpd")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__all__">All formats</SelectItem>
+              <SelectItem value="__all__">{tk("allFormats_Y5RL")}</SelectItem>
               {FORMAT_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
                   {o.label}
@@ -184,7 +187,7 @@ export default function StagingPage() {
       {totalPages > 1 && (
         <div className="border-t px-3 py-2 flex items-center justify-between text-xs text-muted-foreground">
           <span>
-            Page {page} of {totalPages}
+            {tk("pageOf_GZ97", { page, totalPages })}
           </span>
           <div className="flex gap-1">
             <Button
@@ -236,7 +239,7 @@ export default function StagingPage() {
                 />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Refresh</TooltipContent>
+            <TooltipContent>{tk("refresh_VuO6")}</TooltipContent>
           </Tooltip>
         </div>
       </div>

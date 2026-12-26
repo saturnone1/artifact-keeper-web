@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   AlertTriangle,
@@ -97,6 +99,7 @@ export function VendoredComponentsPanel({
    */
   advisoryScan?: AdvisoryScan | null;
 }) {
+  const t = useTranslations("repositories");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [expandedAdvisories, setExpandedAdvisories] = useState<Set<string>>(
     () => new Set()
@@ -132,7 +135,7 @@ export function VendoredComponentsPanel({
   const columns: DataTableColumn<VendoredComponent>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (c) => c.name,
       sortable: true,
       cell: (c) => (
@@ -154,7 +157,7 @@ export function VendoredComponentsPanel({
     },
     {
       id: "version",
-      header: "Version",
+      header: t("version_LaYA"),
       accessor: (c) => c.version ?? "",
       cell: (c) =>
         c.version ? (
@@ -188,7 +191,7 @@ export function VendoredComponentsPanel({
     },
     {
       id: "advisories",
-      header: "Advisories",
+      header: t("advisories_Mtpi"),
       // `null` (not queried) sorts apart from `0` (queried, clean) rather
       // than collapsing into it.
       accessor: (c) => (c.advisories == null ? -1 : c.advisories.length),
@@ -257,7 +260,7 @@ export function VendoredComponentsPanel({
     },
     {
       id: "source",
-      header: "Source",
+      header: t("source_baE6"),
       accessor: (c) => c.source_url ?? "",
       cell: (c) => <SourceCell url={c.source_url} />,
     },

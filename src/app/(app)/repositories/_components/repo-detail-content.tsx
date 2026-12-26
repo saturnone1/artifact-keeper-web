@@ -229,6 +229,7 @@ interface RepoDetailContentProps {
 type QuarantineAction = "release" | "reject";
 
 export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailContentProps) {
+  const tk = useTranslations("repositories");
   const t = useTranslations("repoDetail");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -621,9 +622,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     mutationFn: (artifactId: string) =>
       securityApi.triggerScan({ artifact_id: artifactId }),
     onSuccess: (res) => {
-      toast.success(`Scan queued for ${res.artifacts_queued} artifact(s).`);
+      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
     },
-    onError: mutationErrorToast("Failed to trigger scan"),
+    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
 
   // Invalidate a single cached entry on a Remote (proxy) repository
@@ -726,9 +727,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     mutationFn: () =>
       securityApi.triggerScan({ repository_id: repository?.id }),
     onSuccess: (res) => {
-      toast.success(`Scan queued for ${res.artifacts_queued} artifact(s).`);
+      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
     },
-    onError: mutationErrorToast("Failed to trigger scan"),
+    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
 
   const updateSecurityMutation = useMutation({

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -107,6 +109,7 @@ function formatDuration(start: string | null, end: string | null): string {
 }
 
 export default function SecurityScansPage() {
+  const tk = useTranslations("security");
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -193,16 +196,16 @@ export default function SecurityScansPage() {
       setSelectedRepoId(undefined);
       setSelectedArtifactId(undefined);
       setScanMode("repo");
-      toast.success(`Scan queued for ${res.artifacts_queued} artifact(s).`);
+      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
     },
-    onError: mutationErrorToast("Failed to trigger scan"),
+    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
 
   // -- table columns --
   const columns: DataTableColumn<ScanResult>[] = [
     {
       id: "status",
-      header: "Status",
+      header: tk("status_uufV"),
       accessor: (r) => r.status,
       cell: (r) => (
         <Badge
@@ -215,7 +218,7 @@ export default function SecurityScansPage() {
     },
     {
       id: "scan_type",
-      header: "Scanner",
+      header: tk("scanner_x5IO"),
       accessor: (r) => scanTypeLabel(r.scan_type),
       cell: (r) => (
         <ScanTypeBadge
@@ -226,7 +229,7 @@ export default function SecurityScansPage() {
     },
     {
       id: "artifact",
-      header: "Artifact",
+      header: tk("artifact_qneL"),
       cell: (r) =>
         r.artifact_name ? (
           <span className="text-sm">
@@ -243,7 +246,7 @@ export default function SecurityScansPage() {
     },
     {
       id: "findings",
-      header: "Findings",
+      header: tk("findings_yptf"),
       accessor: (r) => r.findings_count,
       sortable: true,
       cell: (r) => {
@@ -253,7 +256,7 @@ export default function SecurityScansPage() {
               variant="outline"
               className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800 text-xs font-medium"
             >
-              Scan Failed
+              {tk("scanFailed_0gyr")}
             </Badge>
           );
         }
@@ -269,7 +272,7 @@ export default function SecurityScansPage() {
               className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-xs font-medium"
               title={r.scan_completeness_reason ?? NOT_CATALOGED_EXPLANATION}
             >
-              Not cataloged
+              {tk("notCataloged_9bk3")}
             </Badge>
           );
         }
@@ -279,7 +282,7 @@ export default function SecurityScansPage() {
               variant="outline"
               className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 text-xs font-medium"
             >
-              Clean
+              {tk("clean_ok9h")}
             </Badge>
           );
         }
@@ -299,7 +302,7 @@ export default function SecurityScansPage() {
     },
     {
       id: "started_at",
-      header: "Started",
+      header: tk("started_qnn5"),
       accessor: (r) => r.started_at ?? "",
       sortable: true,
       cell: (r) => (
@@ -310,7 +313,7 @@ export default function SecurityScansPage() {
     },
     {
       id: "duration",
-      header: "Duration",
+      header: tk("duration_E3AA"),
       cell: (r) => (
         <span className="text-sm text-muted-foreground">
           {formatDuration(r.started_at, r.completed_at)}
@@ -329,7 +332,7 @@ export default function SecurityScansPage() {
             router.push(scanDetailHref(r));
           }}
         >
-          View
+          {tk("view_ab1O")}
         </Button>
       ),
     },
@@ -338,8 +341,8 @@ export default function SecurityScansPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Scan Results"
-        description="View and manage security scan results across all repositories."
+        title={tk("scanResults_tNIu")}
+        description={tk("viewAndManageSecurity_cSlC")}
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -357,7 +360,7 @@ export default function SecurityScansPage() {
             </Button>
             <Button onClick={() => setTriggerOpen(true)}>
               <Zap className="size-4" />
-              Trigger Scan
+              {tk("triggerScan_www2")}
             </Button>
           </div>
         }
@@ -372,16 +375,16 @@ export default function SecurityScansPage() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[160px]" aria-label="Status">
-            <SelectValue placeholder="Status" />
+          <SelectTrigger className="w-[160px]" aria-label={tk("status_uufV")}>
+            <SelectValue placeholder={tk("status_uufV")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All statuses</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="running">Running</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-            <SelectItem value="not_applicable">Not applicable</SelectItem>
+            <SelectItem value="__all__">{tk("allStatuses_ZAUX")}</SelectItem>
+            <SelectItem value="completed">{tk("completed_F5iz")}</SelectItem>
+            <SelectItem value="running">{tk("running_c5id")}</SelectItem>
+            <SelectItem value="pending">{tk("pending_lvYI")}</SelectItem>
+            <SelectItem value="failed">{tk("failed_Cf71")}</SelectItem>
+            <SelectItem value="not_applicable">{tk("notApplicable_Z8TQ")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -392,11 +395,11 @@ export default function SecurityScansPage() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[190px]" aria-label="Scan type">
-            <SelectValue placeholder="Scan type" />
+          <SelectTrigger className="w-[190px]" aria-label={tk("scanType_vgkz")}>
+            <SelectValue placeholder={tk("scanType_vgkz")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All scan types</SelectItem>
+            <SelectItem value="__all__">{tk("allScanTypes_cge9")}</SelectItem>
             {SCAN_TYPES.map((t) => (
               <SelectItem key={t} value={t}>
                 {scanTypeLabel(t)}
@@ -415,7 +418,7 @@ export default function SecurityScansPage() {
               setPage(1);
             }}
           >
-            Clear filters
+            {tk("clearFilters_QSIm")}
           </Button>
         )}
       </div>
@@ -425,9 +428,9 @@ export default function SecurityScansPage() {
       {isError && (
         <Alert variant="destructive" data-testid="scans-error">
           <AlertTriangle className="size-4" />
-          <AlertTitle>Could not load scans</AlertTitle>
+          <AlertTitle>{tk("couldNotLoadScans_alm2")}</AlertTitle>
           <AlertDescription>
-            {toUserMessage(error, "The scan list could not be loaded.")}
+            {toUserMessage(error, tk("theScanListCould_NW4D"))}
           </AlertDescription>
         </Alert>
       )}
@@ -456,7 +459,7 @@ export default function SecurityScansPage() {
 
       {hiddenCount > 0 && (
         <p role="status" className="text-sm text-muted-foreground">
-          {hiddenCount} not-applicable{" "}
+          {tk("notApplicable_U3ho", { hiddenCount })}{" "}
           {hiddenCount === 1 ? "scan is" : "scans are"} hidden on this page, so
           the count above includes rows that are not listed. Pick the &quot;Not
           applicable&quot; status to see them.
@@ -477,7 +480,7 @@ export default function SecurityScansPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Trigger Security Scan</DialogTitle>
+            <DialogTitle>{tk("triggerSecurityScan_eWVn")}</DialogTitle>
             <DialogDescription>
               {scanMode === "repo"
                 ? "Select a repository to scan all its artifacts for vulnerabilities."
@@ -487,7 +490,7 @@ export default function SecurityScansPage() {
           <div className="space-y-4">
             {/* Scan Mode Toggle */}
             <div className="space-y-2">
-              <Label>Scan Mode</Label>
+              <Label>{tk("scanMode_Zfcf")}</Label>
               <div className="flex rounded-lg border p-1 gap-1">
                 <button
                   type="button"
@@ -501,7 +504,7 @@ export default function SecurityScansPage() {
                     setSelectedArtifactId(undefined);
                   }}
                 >
-                  Entire Repository
+                  {tk("entireRepository_A7DJ")}
                 </button>
                 <button
                   type="button"
@@ -514,13 +517,13 @@ export default function SecurityScansPage() {
                     setScanMode("artifact");
                   }}
                 >
-                  Specific Artifact
+                  {tk("specificArtifact_5xjB")}
                 </button>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Repository</Label>
+              <Label>{tk("repository_MSOG")}</Label>
               <Select
                 value={selectedRepoId ?? ""}
                 onValueChange={(v) => {
@@ -529,7 +532,7 @@ export default function SecurityScansPage() {
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a repository..." />
+                  <SelectValue placeholder={tk("selectARepository_kdiE")} />
                 </SelectTrigger>
                 <SelectContent>
                   {(repos ?? []).map((r) => {
@@ -552,7 +555,7 @@ export default function SecurityScansPage() {
             {/* Artifact selector (only in artifact mode) */}
             {scanMode === "artifact" && selectedRepoId && (
               <div className="space-y-2">
-                <Label>Artifact</Label>
+                <Label>{tk("artifact_qneL")}</Label>
                 <Select
                   value={selectedArtifactId ?? ""}
                   onValueChange={(v) => setSelectedArtifactId(v || undefined)}
@@ -575,7 +578,7 @@ export default function SecurityScansPage() {
                     {!artifactsLoading &&
                       (artifactsList?.items ?? []).length === 0 && (
                         <SelectItem value="__none__" disabled>
-                          No artifacts found
+                          {tk("noArtifactsFound_Dr4R")}
                         </SelectItem>
                       )}
                   </SelectContent>
@@ -597,7 +600,7 @@ export default function SecurityScansPage() {
                 setScanMode("repo");
               }}
             >
-              Cancel
+              {tk("cancel_d9SE")}
             </Button>
             <Button
               disabled={

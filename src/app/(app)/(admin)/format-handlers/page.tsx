@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useMemo } from "react";
@@ -35,6 +37,7 @@ import {
 const QUERY_KEY = FORMAT_HANDLERS_QUERY_KEY;
 
 export default function FormatHandlersPage() {
+  const tk = useTranslations("formatHandlers");
   useDocumentTitle("Format Handlers");
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -58,14 +61,14 @@ export default function FormatHandlersPage() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       toast.success(`${h.display_name} ${h.is_enabled ? "enabled" : "disabled"}`);
     },
-    onError: mutationErrorToast("Failed to toggle format handler"),
+    onError: mutationErrorToast(tk("failedToToggleFormat_m1Ps")),
   });
 
   const testMutation = useMutation({
     mutationFn: (vars: { key: string; path: string; content: string }) =>
       formatHandlersApi.test(vars.key, { path: vars.path, content: vars.content }),
     onSuccess: (res) => setTestResult(res),
-    onError: mutationErrorToast("Format test failed"),
+    onError: mutationErrorToast(tk("formatTestFailed_rZFY")),
   });
 
   const filtered = useMemo(() => {
@@ -84,7 +87,7 @@ export default function FormatHandlersPage() {
     return (
       <div className="p-8 text-center text-muted-foreground" role="alert">
         <Blocks className="mx-auto mb-2 size-8 opacity-50" />
-        <p className="text-sm">Format handler management requires administrator access.</p>
+        <p className="text-sm">{tk("formatHandlerManagementRequire_C7Ul")}</p>
       </div>
     );
   }
@@ -102,16 +105,16 @@ export default function FormatHandlersPage() {
       <div className="flex items-center gap-2">
         <Blocks className="size-6" />
         <div>
-          <h1 className="text-xl font-semibold">Format Handlers</h1>
+          <h1 className="text-xl font-semibold">{tk("formatHandlers_Cldz")}</h1>
           <p className="text-sm text-muted-foreground">
-            Enable, disable, and test the package-format handlers (built-in and WASM plugins).
+            {tk("enableDisableAndTest_EuGJ")}
           </p>
         </div>
       </div>
 
       <div className="relative max-w-sm">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-        <Input className="pl-8" placeholder="Filter by format, name, or extension…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Filter handlers" />
+        <Input className="pl-8" placeholder={tk("filterByFormatName_Xjgv")} value={search} onChange={(e) => setSearch(e.target.value)} aria-label={tk("filterHandlers_aQA0")} />
       </div>
 
       {isLoading && (
@@ -124,11 +127,11 @@ export default function FormatHandlersPage() {
       {!isLoading && isError && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load format handlers</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, "Unknown error")}</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadFormat_juhu")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
             <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -147,7 +150,7 @@ export default function FormatHandlersPage() {
                 <Switch
                   checked={h.is_enabled}
                   onCheckedChange={(v) => toggleMutation.mutate({ key: h.format_key, enabled: v })}
-                  aria-label={`Enable ${h.display_name}`}
+                  aria-label={tk("enable_Wfpp", { display_name: h.display_name })}
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -156,12 +159,12 @@ export default function FormatHandlersPage() {
                     <Badge variant={h.handler_type === "Wasm" ? "secondary" : "outline"}>{h.handler_type}</Badge>
                   </div>
                   <p className="truncate text-xs text-muted-foreground">
-                    {h.extensions.length > 0 ? h.extensions.join(", ") : "no extensions"} · priority {h.priority}
+                    {h.extensions.length > 0 ? h.extensions.join(", ") : "no extensions"} {tk("priority_RntM", { priority: h.priority })}
                   </p>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" aria-label={`Test ${h.display_name}`} onClick={() => openTest(h)}>
-                <FlaskConical className="size-4" /> Test
+              <Button variant="ghost" size="sm" aria-label={tk("test_5PUR", { display_name: h.display_name })} onClick={() => openTest(h)}>
+                <FlaskConical className="size-4" /> {tk("test_ZAqy")}
               </Button>
             </li>
           ))}
@@ -172,19 +175,19 @@ export default function FormatHandlersPage() {
       <Dialog open={testTarget !== null} onOpenChange={(o) => !o && setTestTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Test {testTarget?.display_name}</DialogTitle>
+            <DialogTitle>{tk("test_ZAqy")} {testTarget?.display_name}</DialogTitle>
             <DialogDescription>
-              Dry-run the handler against sample content — checks parsing without storing anything.
+              {tk("dryRunTheHandler_gdCZ")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="fh-path">Artifact path</Label>
+              <Label htmlFor="fh-path">{tk("artifactPath_rLCD")}</Label>
               <Input id="fh-path" value={testPath} onChange={(e) => setTestPath(e.target.value)} placeholder="acme/acme-1.0.0.whl" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="fh-content">Content</Label>
-              <Textarea id="fh-content" rows={6} value={testContent} onChange={(e) => setTestContent(e.target.value)} placeholder="Paste artifact content or metadata…" />
+              <Label htmlFor="fh-content">{tk("content_T5vg")}</Label>
+              <Textarea id="fh-content" rows={6} value={testContent} onChange={(e) => setTestContent(e.target.value)} placeholder={tk("pasteArtifactContentOr_UGAP")} />
             </div>
             {testResult && (
               <div
@@ -197,13 +200,13 @@ export default function FormatHandlersPage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setTestTarget(null)}>Close</Button>
+            <Button variant="ghost" onClick={() => setTestTarget(null)}>{tk("close_up3P")}</Button>
             <Button
               disabled={!canRunTest}
               onClick={() => testTarget && testMutation.mutate({ key: testTarget.format_key, path: testPath.trim(), content: testContent })}
             >
               {testMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <FlaskConical className="size-4" />}
-              Run test
+              {tk("runTest_bsrt")}
             </Button>
           </DialogFooter>
         </DialogContent>

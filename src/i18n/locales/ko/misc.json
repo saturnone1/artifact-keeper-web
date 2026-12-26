@@ -1,0 +1,11 @@
+{
+  "administrationError_03FY": "관리 오류",
+  "anErrorOccurredIn_05jC": "관리 패널에서 오류가 발생했습니다. 일시적인 문제일 수 있습니다. 다시 시도하거나 대시보드로 돌아가세요.",
+  "errorId_iIpY": "오류 ID: {digest}",
+  "tryAgain_BCyG": "다시 시도",
+  "dashboard_2H9H": "대시보드",
+  "somethingWentWrong_jYhs": "문제가 발생했습니다",
+  "anUnexpectedErrorOccurred_deeg": "이 페이지를 불러오는 중 예기치 않은 오류가 발생했습니다. 다시 시도하거나 대시보드로 돌아가세요.",
+  "accessDenied_Fke5": "접근 거부",
+  "refresh_VuO6": "새로고침"
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo, useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, AlertTriangle } from "lucide-react";
@@ -214,6 +216,7 @@ interface RepoSettingsTabProps {
 }
 
 export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
+  const tk = useTranslations("repositories");
   const { guestAccessEnabled } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -912,11 +915,11 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       {/* -- General Settings Section -- */}
       <section aria-labelledby="settings-general-heading">
         <h3 id="settings-general-heading" className="text-base font-semibold mb-4">
-          General
+          {tk("general_kjnu")}
         </h3>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="settings-key">Repository Key</Label>
+            <Label htmlFor="settings-key">{tk("repositoryKey_zi0Z")}</Label>
             <Input
               id="settings-key"
               value={form.key}
@@ -937,7 +940,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-name">Name</Label>
+            <Label htmlFor="settings-name">{tk("name_cJoj")}</Label>
             <Input
               id="settings-name"
               value={form.name}
@@ -949,7 +952,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-description">Description</Label>
+            <Label htmlFor="settings-description">{tk("description_Vfjr")}</Label>
             <Textarea
               id="settings-description"
               value={form.description}
@@ -1004,7 +1007,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       {/* -- Storage Section -- */}
       <section aria-labelledby="settings-storage-heading">
         <h3 id="settings-storage-heading" className="text-base font-semibold mb-4">
-          Storage
+          {tk("storage_ngkt")}
         </h3>
         <div className="space-y-4">
           <div className="text-sm text-muted-foreground">
@@ -1311,7 +1314,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               <>
                 <dl className="grid grid-cols-2 gap-y-2 text-sm">
                   <dt className="text-muted-foreground">Current state</dt>
-                  <dd>Enabled</dd>
+                  <dd>{tk("enabled_3xdK")}</dd>
                   <dt className="text-muted-foreground">Cooldown period</dt>
                   <dd>
                     {ageValue} {ageUnit}
@@ -1418,7 +1421,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 {ageMutation.isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Saving...
+                    {tk("saving_rn6I")}
                   </>
                 ) : (
                   "Save Age Policy"
@@ -1548,7 +1551,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     {ageGateMutation.isPending ? (
                       <>
                         <Loader2 className="size-4 animate-spin" />
-                        Saving...
+                        {tk("saving_rn6I")}
                       </>
                     ) : (
                       "Save Age Gate Settings"
@@ -1936,7 +1939,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     {scanConfigMutation.isPending ? (
                       <>
                         <Loader2 className="size-4 animate-spin" />
-                        Saving...
+                        {tk("saving_rn6I")}
                       </>
                     ) : (
                       "Save Scanning Settings"
@@ -1962,7 +1965,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           Repository Info
         </h3>
         <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Format</dt>
+          <dt className="text-muted-foreground">{tk("format_BBpd")}</dt>
           <dd className="flex items-center gap-2">
             <Badge variant="secondary" className="text-xs">
               {repoFormatLabel(repository, formatHandlers).toUpperCase()}
@@ -1973,7 +1976,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               </span>
             )}
           </dd>
-          <dt className="text-muted-foreground">Type</dt>
+          <dt className="text-muted-foreground">{tk("type_Pet0")}</dt>
           <dd className="capitalize">{repository.repo_type}</dd>
           {repository.storage_backend && (
             <>
@@ -1983,7 +1986,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               </dd>
             </>
           )}
-          <dt className="text-muted-foreground">Created</dt>
+          <dt className="text-muted-foreground">{tk("created_rM9A")}</dt>
           <dd>{new Date(repository.created_at).toLocaleDateString()}</dd>
           <dt className="text-muted-foreground">Last Updated</dt>
           <dd>{new Date(repository.updated_at).toLocaleDateString()}</dd>
@@ -2021,7 +2024,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               {saveMutation.isPending || setCacheTtlMutation.isPending ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Saving...
+                  {tk("saving_rn6I")}
                 </>
               ) : (
                 "Save Changes"

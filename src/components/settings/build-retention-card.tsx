@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -53,6 +55,7 @@ function BuildRetentionForm({
   stored: BuildRetention;
   className?: string;
 }) {
+  const t = useTranslations("settings");
   const queryClient = useQueryClient();
   const [days, setDays] = useState(String(stored.days));
   const [keepLast, setKeepLast] = useState(String(stored.keep_last));
@@ -116,7 +119,7 @@ function BuildRetentionForm({
           }
         >
           {save.isPending && <Loader2 className="size-4 animate-spin" />}
-          Save
+          {t("save_78AH")}
         </Button>
       </CardContent>
     </Card>

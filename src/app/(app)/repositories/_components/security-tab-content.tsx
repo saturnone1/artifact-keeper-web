@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -144,6 +146,7 @@ export function SecurityTabContent({
   packageAnalysisSupported = false,
   onOpenAnalysis,
 }: SecurityTabContentProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // Proxy-cached remote artifacts can't be scanned (artifact-keeper#2292);
   // used below to give honest guidance instead of "run a scan".
@@ -327,14 +330,14 @@ export function SecurityTabContent({
   const columns: DataTableColumn<CveHistoryEntry>[] = [
     {
       id: "cve_id",
-      header: "Advisory",
+      header: t("advisory_dR3V"),
       accessor: (c) => c.cve_id,
       sortable: true,
       cell: (c) => <VulnIdLink id={c.cve_id} />,
     },
     {
       id: "severity",
-      header: "Severity",
+      header: t("severity_3jFP"),
       accessor: (c) => SEVERITY_ORDER[c.severity?.toLowerCase() ?? "low"] ?? 3,
       sortable: true,
       cell: (c) => (
@@ -345,7 +348,7 @@ export function SecurityTabContent({
     },
     {
       id: "component",
-      header: "Component",
+      header: t("component_ySxS"),
       accessor: (c) => c.affected_component ?? "",
       cell: (c) => (
         <div className="max-w-[180px]">
@@ -358,7 +361,7 @@ export function SecurityTabContent({
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       accessor: (c) => c.status,
       cell: (c) => {
         const config = STATUS_CONFIG[c.status] ?? STATUS_CONFIG.open;
@@ -385,7 +388,7 @@ export function SecurityTabContent({
     },
     {
       id: "detected",
-      header: "Detected",
+      header: t("detected_dPss"),
       accessor: (c) => c.first_detected_at,
       sortable: true,
       cell: (c) => (
@@ -411,7 +414,7 @@ export function SecurityTabContent({
               disabled={c.status === "acknowledged"}
             >
               <Eye className="size-4 mr-2 text-yellow-500" />
-              Acknowledge
+              {t("acknowledge_muW2")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "false_positive", reason: "Marked as false positive" })}
@@ -448,7 +451,7 @@ export function SecurityTabContent({
   const dtFindingsColumns: DataTableColumn<DtFinding>[] = [
     {
       id: "vulnId",
-      header: "Advisory",
+      header: t("advisory_dR3V"),
       accessor: (f) => f.vulnerability.vulnId,
       sortable: true,
       cell: (f) => (
@@ -460,7 +463,7 @@ export function SecurityTabContent({
     },
     {
       id: "severity",
-      header: "Severity",
+      header: t("severity_3jFP"),
       accessor: (f) => SEVERITY_ORDER[f.vulnerability.severity?.toLowerCase() ?? "low"] ?? 3,
       sortable: true,
       cell: (f) => {
@@ -474,7 +477,7 @@ export function SecurityTabContent({
     },
     {
       id: "component",
-      header: "Component",
+      header: t("component_ySxS"),
       accessor: (f) => f.component.name,
       cell: (f) => (
         <div className="max-w-[180px]">
@@ -499,7 +502,7 @@ export function SecurityTabContent({
     },
     {
       id: "analysisState",
-      header: "Analysis",
+      header: t("analysis_Ysf8"),
       accessor: (f) => f.analysis?.state ?? "NOT_SET",
       cell: (f) => {
         const state = f.analysis?.state ?? "NOT_SET";
@@ -780,7 +783,7 @@ export function SecurityTabContent({
                 <AlertTriangle className="size-5 text-yellow-600 dark:text-yellow-500 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400">
-                    Dependency-Track is unavailable
+                    {t("dependencyTrackIsUnavailable_nUGH")}
                   </p>
                   <p className="text-xs text-yellow-700 dark:text-yellow-500 mt-1">
                     Real-time vulnerability scanning, findings, and triage are temporarily offline.
@@ -907,6 +910,7 @@ function DtIntegrationStatusBar({
  * Metrics summary cards for a Dependency-Track project.
  */
 function DtMetricsSummary({ metrics }: { metrics: DtProjectMetrics }) {
+  const t = useTranslations("repositories");
   const severityCounts = [
     { label: "Critical", count: metrics.critical, color: SEVERITY_COLORS.critical, badgeColor: SEVERITY_BADGE.critical },
     { label: "High", count: metrics.high, color: SEVERITY_COLORS.high, badgeColor: SEVERITY_BADGE.high },
@@ -952,7 +956,7 @@ function DtMetricsSummary({ metrics }: { metrics: DtProjectMetrics }) {
         <div className="flex items-center gap-2 rounded-lg border bg-card p-3">
           <AlertTriangle className="size-4 text-yellow-500" />
           <div>
-            <p className="text-xs text-muted-foreground">Policy Violations</p>
+            <p className="text-xs text-muted-foreground">{t("policyViolations_EEQ1")}</p>
             <p className="text-lg font-semibold">{totalViolations}</p>
           </div>
         </div>

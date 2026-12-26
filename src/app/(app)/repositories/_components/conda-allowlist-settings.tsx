@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, FileUp, ListChecks, Loader2, Plus, Trash2 } from "lucide-react";
@@ -139,6 +141,7 @@ interface CondaAllowlistSettingsProps {
  * until "Save allowlist".
  */
 export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAllowlistSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const queryKey = allowlistQueryKey(repository.key);
   const { data, isLoading, error: loadError } = useQuery({
@@ -362,7 +365,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
           <AlertTriangle />
           <AlertTitle>The allowlist could not be loaded</AlertTitle>
           <AlertDescription>
-            {apiErrorMessage(loadError) ?? toUserMessage(loadError, "Unknown error")}
+            {apiErrorMessage(loadError) ?? toUserMessage(loadError, t("unknownError_5f2a"))}
           </AlertDescription>
         </Alert>
       </section>
@@ -411,8 +414,8 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">#</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Version</TableHead>
+              <TableHead>{t("name_cJoj")}</TableHead>
+              <TableHead>{t("version_LaYA")}</TableHead>
               <TableHead>Subdirs</TableHead>
               {!readOnly && <TableHead className="w-12" />}
             </TableRow>
@@ -683,7 +686,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
                   Replace list
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setPendingImport(null)}>
-                  Cancel
+                  {t("cancel_d9SE")}
                 </Button>
               </div>
             </div>
@@ -724,7 +727,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         <div className="rounded-md border p-4 space-y-3">
           <p className="text-sm font-medium">Add an entry</p>
           <div className="space-y-1.5">
-            <Label htmlFor="allowlist-new-name" className="text-xs">Name</Label>
+            <Label htmlFor="allowlist-new-name" className="text-xs">{t("name_cJoj")}</Label>
             <Input
               id="allowlist-new-name"
               value={draft.name}
@@ -740,7 +743,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
-              <Label htmlFor="allowlist-new-version" className="text-xs">Version</Label>
+              <Label htmlFor="allowlist-new-version" className="text-xs">{t("version_LaYA")}</Label>
               <Input
                 id="allowlist-new-version"
                 value={draft.version}
@@ -776,7 +779,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         onOpenChange={setConfirmRemove}
         title="Remove the allowlist?"
         description={`${repository.key} will serve every package its members offer again. The ${data.entry_count} entries are deleted.`}
-        confirmText="Remove"
+        confirmText={t("remove_6WOQ")}
         danger
         loading={remove.isPending}
         onConfirm={() => remove.mutate()}

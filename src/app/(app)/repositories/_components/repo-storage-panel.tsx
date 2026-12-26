@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Database, HardDrive, Layers, RefreshCcw, Info } from "lucide-react";
@@ -171,6 +173,7 @@ function AdminStorageExtras({
  * panel falls back to the repository's coarse `storage_used_bytes`.
  */
 export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps) {
+  const t = useTranslations("repositories");
   const repoKey = repository.key;
 
   const {
@@ -187,7 +190,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
     return (
       <Card data-testid="storage-panel-loading">
         <CardHeader>
-          <CardTitle className="text-base">Storage</CardTitle>
+          <CardTitle className="text-base">{t("storage_ngkt")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -224,7 +227,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
     return (
       <Card data-testid="storage-panel-fallback">
         <CardHeader>
-          <CardTitle className="text-base">Storage</CardTitle>
+          <CardTitle className="text-base">{t("storage_ngkt")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Metric
@@ -287,7 +290,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
   return (
     <Card data-testid="storage-panel">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="text-base">Storage</CardTitle>
+        <CardTitle className="text-base">{t("storage_ngkt")}</CardTitle>
         <Badge
           variant="outline"
           className="text-xs font-normal"

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { XCircle } from "lucide-react";
@@ -38,6 +40,7 @@ export function RejectionDialog({
   selectedArtifacts,
   onSuccess,
 }: RejectionDialogProps) {
+  const t = useTranslations("staging");
   const queryClient = useQueryClient();
 
   const [reason, setReason] = useState("");
@@ -105,7 +108,7 @@ export function RejectionDialog({
           {/* Reason (required) */}
           <div className="space-y-2">
             <Label htmlFor="reject-reason">
-              Reason <span className="text-red-500">*</span>
+              {t("reason_8hnM")} <span className="text-red-500">*</span>
             </Label>
             <Textarea
               id="reject-reason"
@@ -118,7 +121,7 @@ export function RejectionDialog({
 
           {/* Notes (optional) */}
           <div className="space-y-2">
-            <Label htmlFor="reject-notes">Notes (optional)</Label>
+            <Label htmlFor="reject-notes">{t("notesOptional_TVbK")}</Label>
             <Textarea
               id="reject-notes"
               placeholder="Add any additional notes..."
@@ -131,7 +134,7 @@ export function RejectionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("cancel_d9SE")}
           </Button>
           <Button
             variant="destructive"

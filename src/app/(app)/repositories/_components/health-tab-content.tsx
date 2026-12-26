@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { HeartPulse, ShieldCheck, Scale, Sparkles, FileText } from "lucide-react";
 import { qualityGatesApi } from "@/lib/api/quality-gates";
@@ -53,6 +55,7 @@ const SCORE_COMPONENTS = [
 ];
 
 export function HealthTabContent({ artifact }: HealthTabContentProps) {
+  const t = useTranslations("repositories");
   const { data: health, isLoading, error } = useQuery({
     queryKey: ["artifact-health", artifact.id],
     queryFn: () => qualityGatesApi.getArtifactHealth(artifact.id),
@@ -100,7 +103,7 @@ export function HealthTabContent({ artifact }: HealthTabContentProps) {
             score={score}
             size="lg"
           />
-          <span className="text-xs text-muted-foreground">Grade</span>
+          <span className="text-xs text-muted-foreground">{t("grade_rsxJ")}</span>
         </div>
         <div className="flex-1 space-y-1">
           <div className="flex items-baseline justify-between">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, Search } from "lucide-react";
@@ -80,6 +82,7 @@ export function McpNamespaceApproveDialog({ repoKey, action = "approve", open, o
 }
 
 function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Action; onDone: () => void }) {
+  const t = useTranslations("curation");
   const queryClient = useQueryClient();
   const [glob, setGlob] = useState("");
   const [reason, setReason] = useState("");
@@ -101,7 +104,7 @@ function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Act
   const dryRun = useMutation({
     mutationFn: () => call(true),
     onSuccess: (result) => setPreview({ key: previewKey, result }),
-    onError: mutationErrorToast("Preview failed"),
+    onError: mutationErrorToast(t("previewFailed_1J2j")),
   });
   const mutation = useMutation({
     mutationFn: () => call(false),
@@ -126,7 +129,7 @@ function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Act
       </DialogHeader>
       <div className="space-y-3 py-2">
         <div className="space-y-1.5">
-          <Label htmlFor="mcp-ns-glob">Namespace glob</Label>
+          <Label htmlFor="mcp-ns-glob">{t("namespaceGlob_mOHd")}</Label>
           <div className="flex gap-2">
             <Input
               id="mcp-ns-glob"
@@ -144,7 +147,7 @@ function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Act
               onClick={() => dryRun.mutate()}
             >
               {dryRun.isPending ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-              Preview
+              {t("preview_8fuy")}
             </Button>
           </div>
           <p id="mcp-ns-glob-help" className={`text-xs ${error ? "text-destructive" : "text-muted-foreground"}`}>
@@ -158,8 +161,7 @@ function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Act
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              This glob is broad: a wildcard in the namespace admits publishers
-              you have not reviewed (anyone can claim an io.github.* namespace).
+              {t("thisGlobIsBroad_dmEu")}
             </span>
           </div>
         )}
@@ -171,7 +173,7 @@ function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Act
               onCheckedChange={(v) => setIncludeReview(v === true)}
             />
             <Label htmlFor="mcp-ns-include-review" className="text-sm font-normal">
-              Also approve flagged names (lookalikes awaiting review)
+              {t("alsoApproveFlaggedNames_S2KQ")}
             </Label>
           </div>
         )}
@@ -193,14 +195,14 @@ function PatternBody({ repoKey, action, onDone }: { repoKey: string; action: Act
           </div>
         )}
         <Input
-          placeholder="Reason (recorded in the audit log)"
+          placeholder={t("reasonRecordedInThe_4V45")}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          aria-label="Reason"
+          aria-label={t("reason_8hnM")}
         />
       </div>
       <DialogFooter>
-        <Button variant="ghost" onClick={onDone}>Cancel</Button>
+        <Button variant="ghost" onClick={onDone}>{t("cancel_d9SE")}</Button>
         <Button
           variant={approve ? "default" : "destructive"}
           disabled={!current || matched === 0 || reason.trim() === "" || mutation.isPending}

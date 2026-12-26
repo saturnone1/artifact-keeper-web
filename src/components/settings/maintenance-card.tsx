@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -81,6 +83,7 @@ function ResultStat({ label, value }: { label: string; value: string }) {
 
 /** Ledger totals plus the per-repository rows the backfill actually changed. */
 function LedgerResultPanel({ result }: { result: LedgerBackfillResult }) {
+  const t = useTranslations("settings");
   const drifted = result.repositories.filter((r) => r.drift_bytes !== 0);
 
   return (
@@ -122,7 +125,7 @@ function LedgerResultPanel({ result }: { result: LedgerBackfillResult }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Repository</TableHead>
+                <TableHead>{t("repository_MSOG")}</TableHead>
                 <TableHead className="text-right">Before</TableHead>
                 <TableHead className="text-right">After</TableHead>
                 <TableHead className="text-right">Hosted</TableHead>
@@ -195,6 +198,7 @@ function PackagesResultPanel({ result }: { result: PackagesBackfillResult }) {
 }
 
 export function MaintenanceCard() {
+  const t = useTranslations("settings");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [ledgerConfirmOpen, setLedgerConfirmOpen] = useState(false);
@@ -304,7 +308,7 @@ export function MaintenanceCard() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="packages-backfill-repository" className="text-sm">
-              Repository
+              {t("repository_MSOG")}
             </Label>
             <Select value={repositoryKey} onValueChange={setRepositoryKey}>
               <SelectTrigger
@@ -315,7 +319,7 @@ export function MaintenanceCard() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_REPOSITORIES}>
-                  All repositories
+                  {t("allRepositories_xx04")}
                 </SelectItem>
                 {(repositories?.items ?? []).map((repo) => (
                   <SelectItem key={repo.id} value={repo.key}>

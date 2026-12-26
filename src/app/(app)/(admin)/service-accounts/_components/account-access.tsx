@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -53,9 +55,10 @@ export function summarizeGrants(grants: readonly Permission[]): string {
 }
 
 export function NoAccessBadge() {
+  const t = useTranslations("serviceAccounts");
   return (
     <Badge variant="destructive" className="text-xs">
-      No access
+      {t("noAccess_Y73l")}
     </Badge>
   );
 }
@@ -109,6 +112,7 @@ export function AccountAccess({
   projects,
   initialAdding = false,
 }: AccountAccessProps) {
+  const tk = useTranslations("serviceAccounts");
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(initialAdding);
   const [value, setValue] = useState<AccessGrantValue>(DEFAULT_ACCESS_GRANT);
@@ -124,7 +128,7 @@ export function AccountAccess({
         queryClient.invalidateQueries({ queryKey: SERVICE_ACCOUNT_GRANTS_KEY });
       }
       if (stillFailed.length === 0) {
-        toast.success("Access granted");
+        toast.success(tk("accessGranted_LF6c"));
         setAdding(false);
         setValue(DEFAULT_ACCESS_GRANT);
       } else {
@@ -145,20 +149,20 @@ export function AccountAccess({
   const granted = new Set(grants.map((g) => g.target_id));
 
   return (
-    <section className="space-y-3 rounded-md border p-4" aria-label="Access">
+    <section className="space-y-3 rounded-md border p-4" aria-label={tk("access_L4Gi")}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-medium">Access</h3>
+          <h3 className="text-sm font-medium">{tk("access_L4Gi")}</h3>
           {!loading && !error && grants.length === 0 && <NoAccessBadge />}
         </div>
         <div className="flex items-center gap-2">
           <Button asChild size="sm" variant="ghost">
-            <Link href={manageAccessHref(account)}>Manage access</Link>
+            <Link href={manageAccessHref(account)}>{tk("manageAccess_qG3V")}</Link>
           </Button>
           {!adding && (
             <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
               <Plus className="size-4" />
-              Add access
+              {tk("addAccess_FYwA")}
             </Button>
           )}
         </div>
@@ -166,12 +170,12 @@ export function AccountAccess({
       <p className="text-xs text-muted-foreground">{ACCESS_MODEL_COPY}</p>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading access...</p>
+        <p className="text-sm text-muted-foreground">{tk("loadingAccess_6DYk")}</p>
       ) : error ? (
-        <p className="text-sm text-muted-foreground">Could not load this account&apos;s access.</p>
+        <p className="text-sm text-muted-foreground">{tk("couldNotLoadThis_W3Nb")}</p>
       ) : grants.length === 0 ? (
         <p className="text-sm">
-          This account has no grants, so its tokens are refused everywhere until it is granted access.
+          {tk("thisAccountHasNo_PmuY")}
         </p>
       ) : (
         <ul className="space-y-1">
@@ -217,7 +221,7 @@ export function AccountAccess({
                 setFailed([]);
               }}
             >
-              Cancel
+              {tk("cancel_d9SE")}
             </Button>
             <Button type="submit" size="sm" disabled={pending || !isAccessGrantComplete(value)}>
               {pending ? "Granting..." : "Grant access"}

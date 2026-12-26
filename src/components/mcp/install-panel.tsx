@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { SafeText } from "@/components/common/safe-text";
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -135,6 +137,7 @@ function SecretOrPlainInput({
 }
 
 function SnippetBlock({ snippet, clientLabel, multiple }: { snippet: McpSnippet; clientLabel: string; multiple: boolean }) {
+  const t = useTranslations("mcp");
   const label = `${clientLabel} configuration${multiple ? ` (${snippet.label})` : ""}`;
   return (
     <figure className="space-y-1">
@@ -148,7 +151,7 @@ function SnippetBlock({ snippet, clientLabel, multiple }: { snippet: McpSnippet;
             </>
           )}
         </span>
-        <CopyButton value={snippet.code} label={`Copy ${label}`} onCopied={() => toast.success("Copied")} />
+        <CopyButton value={snippet.code} label={t("copy_NxYl", { label })} onCopied={() => toast.success("Copied")} />
       </figcaption>
       <pre aria-label={label} className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
         {snippet.code}
@@ -175,6 +178,7 @@ function ClientSnippets({
   pinVersion: boolean;
   repoKey: string;
 }) {
+  const t = useTranslations("mcp");
   const result = buildClientSnippets(client, { server: entry.server, runner, values, pinVersion });
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   return (
@@ -195,7 +199,7 @@ function ClientSnippets({
         </div>
       )}
       {result.notes.length > 0 && (
-        <ul className="space-y-1 text-xs" aria-label="Notes">
+        <ul className="space-y-1 text-xs" aria-label={t("notes_cEQA")}>
           {result.notes.map((n) => {
             const secretNote = result.secrets.length > 0 && n === result.notes[0];
             return (
@@ -231,6 +235,7 @@ function ClientSnippets({
  * the snippet generators run (they would emit a placeholder anyway).
  */
 export function McpInstallPanel({ repoKey, entry, versions, onVersionChange }: McpInstallPanelProps) {
+  const t = useTranslations("mcp");
   const runners = useMemo(() => runnersOf(entry.server), [entry.server]);
   const [runnerId, setRunnerId] = useState<string | undefined>(undefined);
   const [pinVersion, setPinVersion] = useState(true);
@@ -272,9 +277,9 @@ export function McpInstallPanel({ repoKey, entry, versions, onVersionChange }: M
       <div className="flex flex-wrap items-center gap-4">
         {versions && versions.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">Version</span>
+            <span className="text-sm font-medium">{t("version_LaYA")}</span>
             <Select value={entry.server.version} onValueChange={(v) => onVersionChange?.(v)}>
-              <SelectTrigger aria-label="Version" size="sm">
+              <SelectTrigger aria-label={t("version_LaYA")} size="sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -297,9 +302,9 @@ export function McpInstallPanel({ repoKey, entry, versions, onVersionChange }: M
       </div>
 
       {fields.length > 0 && (
-        <section aria-label="Configuration" className="space-y-3">
+        <section aria-label={t("configuration_dUFk")} className="space-y-3">
           <div>
-            <h3 className="text-sm font-medium">Configuration</h3>
+            <h3 className="text-sm font-medium">{t("configuration_dUFk")}</h3>
             <p className="text-xs text-muted-foreground">
               Never stored. Values are substituted into the snippets below; secrets stay placeholders.
             </p>

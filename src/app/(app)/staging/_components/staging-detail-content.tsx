@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -85,6 +87,7 @@ export function StagingDetailContent({
   repoKey,
   standalone = false,
 }: StagingDetailContentProps) {
+  const t = useTranslations("staging");
   const router = useRouter();
   const { isAuthenticated } = useAuth();
 
@@ -283,7 +286,7 @@ export function StagingDetailContent({
       {/* Tabs */}
       <Tabs defaultValue="artifacts">
         <TabsList variant="line">
-          <TabsTrigger value="artifacts">Artifacts</TabsTrigger>
+          <TabsTrigger value="artifacts">{t("artifacts_pbef")}</TabsTrigger>
           <TabsTrigger value="history">Promotion History</TabsTrigger>
         </TabsList>
 
@@ -351,15 +354,15 @@ export function StagingDetailContent({
                           }
                         }}
                         onCheckedChange={handleSelectAll}
-                        aria-label="Select all"
+                        aria-label={t("selectAll_kTr8")}
                       />
                     </TableHead>
                     <TableHead className="w-[30px]" />
-                    <TableHead>Name</TableHead>
-                    <TableHead>Version</TableHead>
-                    <TableHead>Size</TableHead>
+                    <TableHead>{t("name_cJoj")}</TableHead>
+                    <TableHead>{t("version_LaYA")}</TableHead>
+                    <TableHead>{t("size_txUj")}</TableHead>
                     <TableHead>Policy Status</TableHead>
-                    <TableHead>Created</TableHead>
+                    <TableHead>{t("created_rM9A")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -392,7 +395,7 @@ export function StagingDetailContent({
                   disabled={page <= 1}
                   onClick={() => setPage(page - 1)}
                 >
-                  Previous
+                  {t("previous_UPlC")}
                 </Button>
                 <Button
                   variant="outline"
@@ -400,7 +403,7 @@ export function StagingDetailContent({
                   disabled={page >= totalPages}
                   onClick={() => setPage(page + 1)}
                 >
-                  Next
+                  {t("next_vJgZ")}
                 </Button>
               </div>
             </div>
@@ -450,6 +453,7 @@ function ArtifactRow({
   onSelect: () => void;
   onToggleExpand: () => void;
 }) {
+  const t = useTranslations("staging");
   const hasViolations = (artifact.policy_result?.violations?.length ?? 0) > 0;
 
   const statusIcon = {
@@ -467,7 +471,7 @@ function ArtifactRow({
             <Checkbox
               checked={selected}
               onCheckedChange={onSelect}
-              aria-label={`Select ${artifact.name}`}
+              aria-label={t("select_kyCv", { name: artifact.name })}
               onClick={(e) => e.stopPropagation()}
             />
           </TableCell>

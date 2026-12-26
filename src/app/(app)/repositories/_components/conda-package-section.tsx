@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { condaPackageFields } from "@/lib/conda";
 import { readPublisher } from "@/lib/attestation";
 import { PublisherBadge } from "@/components/package/publisher-badge";
@@ -27,6 +29,7 @@ export function CondaPackageSection({
   metadata: Record<string, unknown> | null | undefined;
   uploadedBy?: string | null;
 }) {
+  const t = useTranslations("repositories");
   const f = condaPackageFields(path, metadata);
   const publisher = readPublisher(metadata);
   return (
@@ -38,7 +41,7 @@ export function CondaPackageSection({
         </Row>
       )}
       {f.build && (
-        <Row label="Build">
+        <Row label={t("build_u9gM")}>
           <span className="font-mono text-xs">
             {f.build}
             {f.buildNumber !== undefined && (
@@ -47,14 +50,14 @@ export function CondaPackageSection({
           </span>
         </Row>
       )}
-      <Row label="Publisher">
+      <Row label={t("publisher_YdcN")}>
         {publisher ? (
           <PublisherBadge publisher={publisher} />
         ) : (
           <span className="text-muted-foreground">not declared</span>
         )}
       </Row>
-      <Row label="License">
+      <Row label={t("license_Milg")}>
         {f.license ?? <span className="text-muted-foreground">not declared</span>}
       </Row>
       <Row label="Depends">

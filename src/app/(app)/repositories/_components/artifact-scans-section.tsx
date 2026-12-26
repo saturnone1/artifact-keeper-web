@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldAlert, AlertTriangle, Clock } from "lucide-react";
@@ -53,6 +55,7 @@ export function ArtifactScansSection({
    */
   analyzable?: boolean;
 }) {
+  const t = useTranslations("repositories");
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["security", "artifact-scans", artifactId],
     queryFn: () => securityApi.listArtifactScans(artifactId),
@@ -64,7 +67,7 @@ export function ArtifactScansSection({
   const columns: DataTableColumn<ScanResult>[] = [
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       accessor: (s) => s.status,
       cell: (s) =>
         isScanNotCataloged(s.status, s.scan_completeness) ? (
@@ -86,7 +89,7 @@ export function ArtifactScansSection({
     },
     {
       id: "scan_type",
-      header: "Type",
+      header: t("type_Pet0"),
       accessor: (s) => scanTypeLabel(s.scan_type),
       cell: (s) => (
         <ScanTypeBadge
@@ -97,7 +100,7 @@ export function ArtifactScansSection({
     },
     {
       id: "findings",
-      header: "Findings",
+      header: t("findings_yptf"),
       accessor: (s) => s.findings_count,
       sortable: true,
       cell: (s) =>
@@ -115,7 +118,7 @@ export function ArtifactScansSection({
           )}
           {s.high_count > 0 && (
             <Badge className={`${SEVERITY_BADGE.high} border text-xs`}>
-              {s.high_count} high
+              {t("high_Y0xo", { high_count: s.high_count })}
             </Badge>
           )}
         </div>
@@ -123,7 +126,7 @@ export function ArtifactScansSection({
     },
     {
       id: "completed_at",
-      header: "Completed",
+      header: t("completed_F5iz"),
       accessor: (s) => s.completed_at ?? s.created_at,
       sortable: true,
       cell: (s) => (
@@ -150,7 +153,7 @@ export function ArtifactScansSection({
     <div className="space-y-4" data-testid="artifact-scans-section">
       <div className="flex items-center gap-3">
         <ShieldAlert className="size-5 text-muted-foreground" />
-        <h3 className="text-sm font-medium">Scan Results</h3>
+        <h3 className="text-sm font-medium">{t("scanResults_tNIu")}</h3>
         {scans.length > 0 && (
           <Badge variant="secondary" className="text-xs">
             {scans.length} scan{scans.length === 1 ? "" : "s"}

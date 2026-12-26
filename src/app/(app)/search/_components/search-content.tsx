@@ -1115,7 +1115,7 @@ export function SearchContent() {
             {!loading && totalPages > 1 && (
               <div className="flex items-center justify-between mt-6 pt-4 border-t">
                 <span className="text-sm text-muted-foreground">
-                  Page {page} of {totalPages}
+                  {t("pageOf_GZ97", { page, totalPages })}
                 </span>
                 <div className="flex items-center gap-2">
                   <Button

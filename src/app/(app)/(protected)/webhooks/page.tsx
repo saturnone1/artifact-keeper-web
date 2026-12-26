@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -109,6 +111,7 @@ const EVENT_BADGE_CLASSES: Record<string, string> = {
 // -- page --
 
 export default function WebhooksPage() {
+  const t = useTranslations("webhooks");
   const queryClient = useQueryClient();
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -226,7 +229,7 @@ export default function WebhooksPage() {
   const columns: DataTableColumn<WebhookType>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (w) => w.name,
       sortable: true,
       cell: (w) => (
@@ -235,7 +238,7 @@ export default function WebhooksPage() {
           <span className="font-medium text-sm">{w.name}</span>
           {!w.is_enabled && (
             <Badge variant="secondary" className="text-xs">
-              Disabled
+              {t("disabled_9PRH")}
             </Badge>
           )}
         </div>
@@ -253,7 +256,7 @@ export default function WebhooksPage() {
     },
     {
       id: "events",
-      header: "Events",
+      header: t("events_xUl7"),
       cell: (w) => (
         <div className="flex flex-wrap gap-1">
           {w.events.map((e) => (
@@ -269,7 +272,7 @@ export default function WebhooksPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       cell: (w) => (
         <StatusBadge
           status={w.is_enabled ? "Active" : "Disabled"}
@@ -279,7 +282,7 @@ export default function WebhooksPage() {
     },
     {
       id: "last_triggered",
-      header: "Last Triggered",
+      header: t("lastTriggered_vUuS"),
       accessor: (w) => w.last_triggered_at ?? "",
       cell: (w) => (
         <span className="text-sm text-muted-foreground">
@@ -307,7 +310,7 @@ export default function WebhooksPage() {
                 <History className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>View deliveries</TooltipContent>
+            <TooltipContent>{t("viewDeliveries_EBFy")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -319,7 +322,7 @@ export default function WebhooksPage() {
                 <Zap className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Send test</TooltipContent>
+            <TooltipContent>{t("sendTest_Groz")}</TooltipContent>
           </Tooltip>
           {w.is_enabled ? (
             <Tooltip>
@@ -332,7 +335,7 @@ export default function WebhooksPage() {
                   <Pause className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Disable</TooltipContent>
+              <TooltipContent>{t("disable_mn1O")}</TooltipContent>
             </Tooltip>
           ) : (
             <Tooltip>
@@ -345,7 +348,7 @@ export default function WebhooksPage() {
                   <Play className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Enable</TooltipContent>
+              <TooltipContent>{t("enable_IAY6")}</TooltipContent>
             </Tooltip>
           )}
           <Tooltip>
@@ -359,7 +362,7 @@ export default function WebhooksPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -369,8 +372,8 @@ export default function WebhooksPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Webhooks"
-        description="Manage webhooks for event-driven integrations."
+        title={t("webhooks_f4tp")}
+        description={t("manageWebhooksForEvent_7p3Q")}
         actions={
           <div className="flex items-center gap-2">
             <Tooltip>
@@ -387,11 +390,11 @@ export default function WebhooksPage() {
                   />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Refresh</TooltipContent>
+              <TooltipContent>{t("refresh_VuO6")}</TooltipContent>
             </Tooltip>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create Webhook
+              {t("createWebhook_DnOO")}
             </Button>
           </div>
         }
@@ -402,7 +405,7 @@ export default function WebhooksPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total</p>
+              <p className="text-sm text-muted-foreground">{t("total_slko")}</p>
               <p className="text-2xl font-semibold">{webhooks.length}</p>
             </div>
             <Send className="size-8 text-muted-foreground/30" />
@@ -411,7 +414,7 @@ export default function WebhooksPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Active</p>
+              <p className="text-sm text-muted-foreground">{t("active_pzO4")}</p>
               <p className="text-2xl font-semibold text-emerald-600">
                 {enabledCount}
               </p>
@@ -422,7 +425,7 @@ export default function WebhooksPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Disabled</p>
+              <p className="text-sm text-muted-foreground">{t("disabled_9PRH")}</p>
               <p className="text-2xl font-semibold">
                 {webhooks.length - enabledCount}
               </p>
@@ -436,12 +439,12 @@ export default function WebhooksPage() {
       {webhooks.length === 0 && !isLoading ? (
         <EmptyState
           icon={Webhook}
-          title="No webhooks configured"
-          description="Create a webhook to receive event notifications via HTTP callbacks."
+          title={t("noWebhooksConfigured_jLHd")}
+          description={t("createAWebhookTo_kgR7")}
           action={
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create Webhook
+              {t("createWebhook_DnOO")}
             </Button>
           }
         />
@@ -451,7 +454,7 @@ export default function WebhooksPage() {
           data={webhooks}
           loading={isLoading}
           rowKey={(w) => w.id}
-          emptyMessage="No webhooks found."
+          emptyMessage={t("noWebhooksFound_9AJq")}
         />
       )}
       <ListTruncationNotice
@@ -469,9 +472,9 @@ export default function WebhooksPage() {
       >
         <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Create Webhook</DialogTitle>
+            <DialogTitle>{t("createWebhook_DnOO")}</DialogTitle>
             <DialogDescription>
-              Configure a new webhook to receive event notifications.
+              {t("configureANewWebhook_f6wp")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -491,17 +494,17 @@ export default function WebhooksPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="wh-name">Name</Label>
+              <Label htmlFor="wh-name">{t("name_cJoj")}</Label>
               <Input
                 id="wh-name"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
-                placeholder="e.g., Slack Notifications"
+                placeholder={t("eGSlackNotifications_jgt1")}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="wh-url">Payload URL</Label>
+              <Label htmlFor="wh-url">{t("payloadUrl_oJf6")}</Label>
               <Input
                 id="wh-url"
                 type="url"
@@ -512,7 +515,7 @@ export default function WebhooksPage() {
               />
             </div>
             <div className="space-y-3">
-              <Label>Events</Label>
+              <Label>{t("events_xUl7")}</Label>
               <div className="grid grid-cols-2 gap-2">
                 {WEBHOOK_EVENTS.map((ev) => (
                   <label
@@ -530,9 +533,9 @@ export default function WebhooksPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="wh-secret">
-                Secret{" "}
+                {t("secret_9Oeo")}{" "}
                 <span className="text-muted-foreground font-normal">
-                  (optional)
+                  {t("optional_sWx6")}
                 </span>
               </Label>
               <Input
@@ -540,7 +543,7 @@ export default function WebhooksPage() {
                 type="password"
                 value={formSecret}
                 onChange={(e) => setFormSecret(e.target.value)}
-                placeholder="Shared secret for payload signing"
+                placeholder={t("sharedSecretForPayload_276h")}
               />
             </div>
             <DialogFooter>
@@ -552,7 +555,7 @@ export default function WebhooksPage() {
                   resetForm();
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? "Creating..." : "Create Webhook"}
@@ -572,10 +575,10 @@ export default function WebhooksPage() {
         <SheetContent className="sm:max-w-lg overflow-y-auto">
           <SheetHeader>
             <SheetTitle>
-              Deliveries: {deliveryWebhook?.name ?? ""}
+              {t("deliveries_Hlk6")} {deliveryWebhook?.name ?? ""}
             </SheetTitle>
             <SheetDescription>
-              Recent webhook delivery attempts and their results.
+              {t("recentWebhookDeliveryAttempts_QV1w")}
             </SheetDescription>
           </SheetHeader>
           <div className="p-4 space-y-3">
@@ -587,7 +590,7 @@ export default function WebhooksPage() {
               </div>
             ) : (deliveries?.items ?? []).length === 0 ? (
               <p className="text-center text-sm text-muted-foreground py-12">
-                No deliveries yet
+                {t("noDeliveriesYet_Hzcu")}
               </p>
             ) : (
               (deliveries?.items ?? []).map((d: WebhookDelivery) => (
@@ -617,7 +620,7 @@ export default function WebhooksPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">
-                      Attempts: {d.attempts}
+                      {t("attempts_Lv06", { attempts: d.attempts })}
                     </span>
                     {!d.success && deliveryWebhook && (
                       <Button
@@ -633,7 +636,7 @@ export default function WebhooksPage() {
                         disabled={redeliverMutation.isPending}
                       >
                         <RotateCcw className="size-3 mr-1" />
-                        Redeliver
+                        {t("redeliver_Hej1")}
                       </Button>
                     )}
                   </div>
@@ -655,9 +658,9 @@ export default function WebhooksPage() {
         onOpenChange={(o) => {
           if (!o) setDeleteId(null);
         }}
-        title="Delete Webhook"
-        description="This will permanently remove the webhook and its delivery history. This action cannot be undone."
-        confirmText="Delete"
+        title={t("deleteWebhook_ALYV")}
+        description={t("thisWillPermanentlyRemove_4Iwv")}
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {

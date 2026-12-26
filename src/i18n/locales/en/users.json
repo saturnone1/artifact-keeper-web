@@ -60,5 +60,14 @@
   "deleteUserNamed": "Delete user {name}",
   "deleteConfirm": "Deleting \"{name}\" will permanently remove their account and revoke all access. This cannot be undone.",
   "disabled": "User disabled successfully",
-  "enableUser": "Enable user {name}"
+  "enableUser": "Enable user {name}",
+  "failedToCreateUser_IuF8": "Failed to create user",
+  "failedToUpdateUser_h0Pp": "Failed to update user",
+  "failedToUpdateUser_Ng3b": "Failed to update user status",
+  "failedToResetPassword_NKea": "Failed to reset password",
+  "failedToDeleteUser_EhZW": "Failed to delete user",
+  "failedToRevokeToken_HfLE": "Failed to revoke token",
+  "created_rM9A": "Created",
+  "expires_qZvj": "Expires",
+  "lastUsed_8RCd": "Last used"
 }

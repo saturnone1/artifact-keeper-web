@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { Suspense, useState, useCallback } from "react";
@@ -129,6 +131,7 @@ function MetadataItem({ label, value }: { label: string; value: string }) {
 // ---- Main Page ----
 
 function PackageDetailContent() {
+  const t = useTranslations("packages");
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -193,12 +196,12 @@ function PackageDetailContent() {
           className="gap-1.5 mb-6"
         >
           <ArrowLeft className="size-4" />
-          Back
+          {t("back_tSs2")}
         </Button>
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Package className="size-12 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-muted-foreground">
-            Package not found
+            {t("packageNotFound_m2Z2")}
           </p>
         </div>
       </div>
@@ -237,13 +240,13 @@ function PackageDetailContent() {
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/">Home</Link>
+              <Link href="/">{t("home_cPi7")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/packages">Packages</Link>
+              <Link href="/packages">{t("packages_CpmQ")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -263,7 +266,7 @@ function PackageDetailContent() {
         className="gap-1.5"
       >
         <ArrowLeft className="size-4" />
-        Back
+        {t("back_tSs2")}
       </Button>
 
       {/* Header */}
@@ -275,7 +278,7 @@ function PackageDetailContent() {
           </div>
           {pkg.version && (
             <p className="text-sm text-muted-foreground mt-1">
-              Latest: {formatVersionLabel(pkg.version, pkg.format)}
+              {t("latest_Z0HV")} {formatVersionLabel(pkg.version, pkg.format)}
             </p>
           )}
           {pkg.description && (
@@ -291,7 +294,7 @@ function PackageDetailContent() {
               className="gap-1.5"
             >
               <ExternalLink className="size-3.5" />
-              Homepage
+              {t("homepage_rAZl")}
             </a>
           </Button>
         ) : homepageUrl ? (
@@ -302,46 +305,46 @@ function PackageDetailContent() {
       {/* Tabs */}
       <Tabs defaultValue="overview">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
           <TabsTrigger value="versions">
-            Versions
+            {t("versions_ojkQ")}
             {sortedVersions.length > 0 ? ` (${sortedVersions.length})` : ""}
           </TabsTrigger>
-          <TabsTrigger value="files">Files</TabsTrigger>
+          <TabsTrigger value="files">{t("files_bObF")}</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-6 pt-4">
           {/* Install command */}
           <div>
-            <h3 className="text-sm font-medium mb-2">Install</h3>
+            <h3 className="text-sm font-medium mb-2">{t("install_Wwv3")}</h3>
             <InstallCommandBlock command={installCmd} />
           </div>
 
           {/* Metadata grid */}
           <div>
-            <h3 className="text-sm font-medium mb-2">Details</h3>
+            <h3 className="text-sm font-medium mb-2">{t("details_3D3s")}</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <MetadataItem label="Format" value={pkg.format} />
-              <MetadataItem label="Repository" value={pkg.repository_key} />
-              {license && <MetadataItem label="License" value={license} />}
-              {author && <MetadataItem label="Author" value={author} />}
+              <MetadataItem label={t("format_BBpd")} value={pkg.format} />
+              <MetadataItem label={t("repository_MSOG")} value={pkg.repository_key} />
+              {license && <MetadataItem label={t("license_Milg")} value={license} />}
+              {author && <MetadataItem label={t("author_X9oj")} value={author} />}
               <MetadataItem
-                label="Size"
+                label={t("size_txUj")}
                 value={formatBytes(pkg.size_bytes)}
               />
               {downloads && (
                 <MetadataItem
-                  label="Downloads"
+                  label={t("downloads_qGLC")}
                   value={downloads}
                 />
               )}
               <MetadataItem
-                label="Created"
+                label={t("created_rM9A")}
                 value={formatDate(pkg.created_at)}
               />
               <MetadataItem
-                label="Updated"
+                label={t("updated_8vhX")}
                 value={formatDate(pkg.updated_at)}
               />
             </div>
@@ -349,7 +352,7 @@ function PackageDetailContent() {
 
           {homepageUrl && (
             <div>
-              <h3 className="text-sm font-medium mb-2">Links</h3>
+              <h3 className="text-sm font-medium mb-2">{t("links_AUvN")}</h3>
               {isSafeUrl(homepageUrl) ? (
                 <a
                   href={homepageUrl}
@@ -380,18 +383,18 @@ function PackageDetailContent() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Tag className="size-8 text-muted-foreground/40 mb-2" />
               <p className="text-sm text-muted-foreground">
-                No version information available
+                {t("noVersionInformationAvailable_DHeU")}
               </p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Version</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead className="text-right">Downloads</TableHead>
-                  <TableHead>Published</TableHead>
-                  <TableHead>Install Command</TableHead>
+                  <TableHead>{t("version_LaYA")}</TableHead>
+                  <TableHead className="text-right">{t("size_txUj")}</TableHead>
+                  <TableHead className="text-right">{t("downloads_qGLC")}</TableHead>
+                  <TableHead>{t("published_SDvy")}</TableHead>
+                  <TableHead>{t("installCommand_kVKA")}</TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
               </TableHeader>

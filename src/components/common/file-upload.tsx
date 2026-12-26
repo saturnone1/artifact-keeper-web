@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload,
@@ -120,6 +122,7 @@ export function FileUpload({
   onChunkedComplete,
   maxUploadSizeBytes = 0,
 }: FileUploadProps) {
+  const t = useTranslations("common");
   const [file, setFile] = useState<File | null>(null);
   const [customPath, setCustomPath] = useState("");
   const [simpleProgress, setSimpleProgress] = useState(0);
@@ -449,18 +452,18 @@ export function FileUpload({
           {isChunkedMode && chunked.status === "uploading" && (
             <Button variant="outline" size="sm" onClick={chunked.pause}>
               <Pause className="size-3.5 mr-1.5" />
-              Pause
+              {t("pause_eBlh")}
             </Button>
           )}
           {isChunkedMode && chunked.status === "paused" && (
             <Button variant="outline" size="sm" onClick={chunked.resume}>
               <Play className="size-3.5 mr-1.5" />
-              Resume
+              {t("resume_s70L")}
             </Button>
           )}
 
           <Button variant="outline" onClick={handleCancel} disabled={chunked.status === "finalizing"}>
-            Cancel
+            {t("cancel_d9SE")}
           </Button>
           {!isActive && (
             <Button onClick={handleUpload} disabled={!!pathError}>

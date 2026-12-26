@@ -45,5 +45,6 @@
   "clearFilters": "필터 지우기",
   "noResults": "검색 결과가 없습니다. 검색 조건을 조정해 보세요.",
   "previous": "이전",
-  "next": "다음"
+  "next": "다음",
+  "pageOf_GZ97": "{page} / {totalPages} 페이지"
 }

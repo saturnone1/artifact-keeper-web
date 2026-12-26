@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -197,6 +199,7 @@ function FolderRow({
   onFileSelect,
   selectedPath,
 }: FolderRowProps) {
+  const t = useTranslations("repositories");
   // Closed by default. This is the lazy-loading boundary: children are not
   // requested until the operator expands this specific folder.
   const [isOpen, setIsOpen] = useState(false);
@@ -299,7 +302,7 @@ function FolderRow({
                 onClick={() => void refetch()}
               >
                 <RotateCcw className="size-3" aria-hidden="true" />
-                Retry
+                {t("retry_n1zY")}
               </button>
             </div>
           )}
@@ -356,6 +359,7 @@ export function ArtifactFolderTree({
   selectedPath,
   emptyMessage = "No artifacts in this repository.",
 }: ArtifactFolderTreeProps) {
+  const t = useTranslations("repositories");
   const {
     data: rootNodes = [],
     isLoading,
@@ -402,7 +406,7 @@ export function ArtifactFolderTree({
           onClick={() => void refetch()}
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
-          Retry
+          {t("retry_n1zY")}
         </button>
       </div>
     );

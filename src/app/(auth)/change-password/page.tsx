@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState } from "react";
@@ -48,6 +50,7 @@ const changePasswordSchema = z
 type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
 export default function ChangePasswordPage() {
+  const t = useTranslations("changePassword");
   useDocumentTitle("Change Password");
   const router = useRouter();
   const { changePassword, logout, setupRequired } = useAuth();
@@ -117,11 +120,11 @@ export default function ChangePasswordPage() {
               name="currentPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Current Password</FormLabel>
+                  <FormLabel>{t("currentPassword_TVln")}</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder="Enter current password"
+                      placeholder={t("enterCurrentPassword_FJs5")}
                       autoComplete="current-password"
                       disabled={isLoading}
                       {...field}
@@ -136,11 +139,11 @@ export default function ChangePasswordPage() {
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Password</FormLabel>
+                  <FormLabel>{t("newPassword_SJTL")}</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder="Enter new password"
+                      placeholder={t("enterNewPassword_qLEI")}
                       autoComplete="new-password"
                       disabled={isLoading}
                       {...field}
@@ -156,11 +159,11 @@ export default function ChangePasswordPage() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm New Password</FormLabel>
+                  <FormLabel>{t("confirmNewPassword_aNzX")}</FormLabel>
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder="Confirm new password"
+                      placeholder={t("confirmNewPassword_FA5Y")}
                       autoComplete="new-password"
                       disabled={isLoading}
                       {...field}

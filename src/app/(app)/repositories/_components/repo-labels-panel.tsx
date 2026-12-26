@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, Loader2, Tag } from "lucide-react";
@@ -21,6 +23,7 @@ const LABELS_KEY = (key: string) => ["repo-labels", key];
 
 /** Manage a repository's key/value labels (artifact-keeper#... labels API). */
 export function RepoLabelsPanel({ repository }: RepoLabelsPanelProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const [labelKey, setLabelKey] = useState("");
   const [labelValue, setLabelValue] = useState("");
@@ -74,7 +77,7 @@ export function RepoLabelsPanel({ repository }: RepoLabelsPanelProps) {
         <Input placeholder="value (e.g. platform)" value={labelValue} onChange={(e) => setLabelValue(e.target.value)} aria-label="Label value" />
         <Button type="submit" disabled={!canAdd}>
           {addMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-          Add
+          {t("add_YcxV")}
         </Button>
       </form>
 

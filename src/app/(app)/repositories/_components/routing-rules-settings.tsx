@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2, Route, ArrowRight } from "lucide-react";
@@ -38,6 +40,7 @@ interface RoutingRulesSettingsProps {
  * complete set via a single POST. Deleting the last rule clears all rules.
  */
 export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const queryKey = useMemo(
     () => ["repository", repository.key, "routing-rules"],
@@ -265,7 +268,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
                 {saveMutation.isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Saving...
+                    {t("saving_rn6I")}
                   </>
                 ) : (
                   "Save changes"

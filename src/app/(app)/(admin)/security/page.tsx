@@ -247,7 +247,7 @@ export default function SecurityDashboardPage() {
       setSelectedArtifactId(undefined);
       setScanMode("repo");
     },
-    onError: mutationErrorToast("Failed to trigger scan"),
+    onError: mutationErrorToast(t("failedToTriggerScan_bqmf")),
   });
 
   // -- table columns --
@@ -277,7 +277,7 @@ export default function SecurityDashboardPage() {
             <Badge
               variant="outline"
               className="text-[11px] font-normal text-amber-700 border-amber-300 dark:text-amber-400"
-              title="An artifact's latest scan cataloged nothing; its zero findings are not a clean result."
+              title={t("anArtifactSLatest_EHGh")}
             >
               {t("notCataloged")}
             </Badge>
@@ -501,7 +501,7 @@ export default function SecurityDashboardPage() {
               icon={ShieldBan}
               label={t("proxyBlocked")}
               value={dashboard.proxy_blocked}
-              tooltip="Distinct proxied files a repository's scan gate refuses now, from their stored verdicts. These are part of Policy Blocks."
+              tooltip={t("distinctProxiedFilesA_SzK6")}
               href="/security/proxy-blocked"
               color={dashboard.proxy_blocked > 0 ? "red" : "green"}
             />
@@ -511,7 +511,7 @@ export default function SecurityDashboardPage() {
               icon={ShieldQuestion}
               label={t("proxyWouldBlock")}
               value={dashboard.proxy_would_block}
-              tooltip="Distinct proxied files with a stored verdict the gate would refuse if their repository enforced, including those refused now. Not part of Policy Blocks. Files with no usable verdict are not counted: open the preview for those."
+              tooltip={t("distinctProxiedFilesWith_HehY")}
               href="/security/proxy-blocked?would_block=true"
               color={dashboard.proxy_would_block > 0 ? "yellow" : "default"}
             />
@@ -699,7 +699,7 @@ export default function SecurityDashboardPage() {
             <div className="flex items-center gap-2">
               <Scale className="size-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                {dtPortfolio.policyViolationsTotal} total
+                {t("total_J0v8", { policyViolationsTotal: dtPortfolio.policyViolationsTotal })}
               </span>
             </div>
           </CardHeader>
@@ -790,7 +790,7 @@ export default function SecurityDashboardPage() {
                 </table>
                 {dtViolations.length > 20 && (
                   <div className="px-4 py-2 text-xs text-muted-foreground border-t bg-muted/30">
-                    Showing 20 of {dtViolations.length} violations.
+                    {t("showingOfViolations_Tlzn", { length: dtViolations.length })}
                     {t("viewProjects")}
                   </div>
                 )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, X } from "lucide-react";
@@ -109,6 +111,7 @@ export function McpNamespaceGrantDialog({ repoKey, repositoryId, open, onOpenCha
 }
 
 function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; repositoryId: string; onDone: () => void }) {
+  const tk = useTranslations("permissions");
   const queryClient = useQueryClient();
   const [principalType, setPrincipalType] = useState<PrincipalType>("user");
   const [principalId, setPrincipalId] = useState("");
@@ -134,10 +137,10 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: mcpKeys.all });
-      toast.success("Namespace grant created");
+      toast.success(tk("namespaceGrantCreated_iJho"));
       onDone();
     },
-    onError: mutationErrorToast("Failed to create namespace grant"),
+    onError: mutationErrorToast(tk("failedToCreateNamespace_oXV6")),
   });
 
   function addNamespace() {
@@ -164,15 +167,15 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
       }}
     >
       <DialogHeader>
-        <DialogTitle>Create namespace grant</DialogTitle>
+        <DialogTitle>{tk("createNamespaceGrant_TLSW")}</DialogTitle>
         <DialogDescription>
-          Lets a principal publish or change servers under these namespaces in {repoKey}.
+          {tk("letsAPrincipalPublish_qZVy", { repoKey })}
         </DialogDescription>
       </DialogHeader>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Principal type</Label>
+          <Label>{tk("principalType_NZzw")}</Label>
           <Select
             value={principalType}
             onValueChange={(v) => {
@@ -180,7 +183,7 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
               setPrincipalId("");
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Principal type">
+            <SelectTrigger className="w-full" aria-label={tk("principalType_NZzw")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -191,10 +194,10 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Principal</Label>
+          <Label>{tk("principal_87hr")}</Label>
           <Select value={principalId} onValueChange={setPrincipalId}>
-            <SelectTrigger className="w-full" aria-label="Principal">
-              <SelectValue placeholder="Select..." />
+            <SelectTrigger className="w-full" aria-label={tk("principal_87hr")}>
+              <SelectValue placeholder={tk("select_uS5k")} />
             </SelectTrigger>
             <SelectContent className="max-w-[min(90vw,32rem)]">
               {options.map((o) => (
@@ -206,7 +209,7 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Actions</legend>
+        <legend className="text-sm font-medium">{tk("actions_w81j")}</legend>
         <div className="flex flex-wrap gap-4">
           {MCP_GRANT_ACTIONS.map((a) => (
             <div key={a.value} className="flex items-center gap-2">
@@ -224,7 +227,7 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
       </fieldset>
 
       <div className="space-y-2">
-        <Label htmlFor="mcp-grant-ns">Namespaces</Label>
+        <Label htmlFor="mcp-grant-ns">{tk("namespaces_vgmm")}</Label>
         <div className="flex gap-2">
           <Input
             id="mcp-grant-ns"
@@ -244,21 +247,21 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
             aria-invalid={!!draftError}
             aria-describedby="mcp-grant-ns-help"
           />
-          <Button type="button" variant="outline" onClick={addNamespace}>Add</Button>
+          <Button type="button" variant="outline" onClick={addNamespace}>{tk("add_YcxV")}</Button>
         </div>
         <p id="mcp-grant-ns-help" className={`text-xs ${draftError ? "text-destructive" : "text-muted-foreground"}`}>
           {draftError ??
             "com.acme means com.acme/* (not com.acme.team or com.acmecorp). * matches anything, / included; {repository_owner} and other CI OIDC claims are filled in from the publishing token."}
         </p>
         {namespaces.length > 0 && (
-          <ul className="flex flex-wrap gap-1" aria-label="Namespaces to grant">
+          <ul className="flex flex-wrap gap-1" aria-label={tk("namespacesToGrant_FkNJ")}>
             {namespaces.map((ns) => (
               <li key={ns}>
                 <Badge variant="secondary" className="gap-1 font-mono">
                   {ns}
                   <button
                     type="button"
-                    aria-label={`Remove ${ns}`}
+                    aria-label={tk("remove_Chiq", { ns })}
                     onClick={() => setNamespaces(namespaces.filter((x) => x !== ns))}
                     className="rounded-sm hover:text-destructive"
                   >
@@ -273,7 +276,7 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
 
       {usesClaims && (
         <div className="space-y-2">
-          <Label htmlFor="mcp-grant-issuer">Claim issuer</Label>
+          <Label htmlFor="mcp-grant-issuer">{tk("claimIssuer_JyUO")}</Label>
           <Input
             id="mcp-grant-issuer"
             value={issuer}
@@ -290,10 +293,10 @@ function GrantForm({ repoKey, repositoryId, onDone }: { repoKey: string; reposit
       )}
 
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onDone}>Cancel</Button>
+        <Button type="button" variant="outline" onClick={onDone}>{tk("cancel_d9SE")}</Button>
         <Button type="submit" disabled={!canSubmit}>
           {create.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-          Create grant
+          {tk("createGrant_7oNI")}
         </Button>
       </DialogFooter>
     </form>

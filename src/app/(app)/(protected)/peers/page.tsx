@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -86,6 +88,7 @@ const STATUS_COLORS: Record<string, "green" | "red" | "blue" | "yellow" | "defau
 // -- page --
 
 export default function PeersPage() {
+  const t = useTranslations("peers");
   const queryClient = useQueryClient();
 
   const [statusFilter, setStatusFilter] = useState<string>("__all__");
@@ -122,9 +125,9 @@ export default function PeersPage() {
       queryClient.invalidateQueries({ queryKey: ["peers"] });
       setCreateOpen(false);
       setForm({ name: "", endpoint_url: "", region: "", api_key: "" });
-      toast.success("Peer registered successfully");
+      toast.success(t("peerRegisteredSuccessfully_VYvS"));
     },
-    onError: mutationErrorToast("Failed to register peer"),
+    onError: mutationErrorToast(t("failedToRegisterPeer_GxaQ")),
   });
 
   const unregisterMutation = useMutation({
@@ -132,25 +135,25 @@ export default function PeersPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["peers"] });
       setDeleteId(null);
-      toast.success("Peer unregistered");
+      toast.success(t("peerUnregistered_l0B7"));
     },
-    onError: mutationErrorToast("Failed to unregister peer"),
+    onError: mutationErrorToast(t("failedToUnregisterPeer_4wLI")),
   });
 
   const syncMutation = useMutation({
     mutationFn: (id: string) => peersApi.triggerSync(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["peers"] });
-      toast.success("Sync triggered");
+      toast.success(t("syncTriggered_3Ptk"));
     },
-    onError: mutationErrorToast("Failed to trigger sync"),
+    onError: mutationErrorToast(t("failedToTriggerSync_KevA")),
   });
 
   // -- columns --
   const columns: DataTableColumn<PeerInstance>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (p) => p.name,
       sortable: true,
       cell: (p) => (
@@ -167,7 +170,7 @@ export default function PeersPage() {
     },
     {
       id: "endpoint",
-      header: "Endpoint",
+      header: t("endpoint_kuxj"),
       accessor: (p) => p.endpoint_url,
       cell: (p) =>
         isSafeUrl(p.endpoint_url) ? (
@@ -187,7 +190,7 @@ export default function PeersPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       cell: (p) => (
         <StatusBadge
           status={p.status}
@@ -197,7 +200,7 @@ export default function PeersPage() {
     },
     {
       id: "region",
-      header: "Region",
+      header: t("region_DyFx"),
       accessor: (p) => p.region ?? "",
       cell: (p) => (
         <span className="text-sm text-muted-foreground">
@@ -207,7 +210,7 @@ export default function PeersPage() {
     },
     {
       id: "cache",
-      header: "Cache Usage",
+      header: t("cacheUsage_MxGK"),
       cell: (p) => {
         const pct = cachePercent(p);
         return (
@@ -225,7 +228,7 @@ export default function PeersPage() {
     },
     {
       id: "heartbeat",
-      header: "Last Heartbeat",
+      header: t("lastHeartbeat_G15R"),
       accessor: (p) => p.last_heartbeat_at ?? "",
       cell: (p) => (
         <span className="text-sm text-muted-foreground">
@@ -254,7 +257,7 @@ export default function PeersPage() {
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={`Sync ${p.name}`}
+                    aria-label={t("sync_2xPA", { name: p.name })}
                     onClick={() => syncMutation.mutate(p.id)}
                     disabled={syncDisabled}
                   >
@@ -280,7 +283,7 @@ export default function PeersPage() {
                     variant="ghost"
                     size="icon-xs"
                     className="text-destructive hover:text-destructive"
-                    aria-label={`Unregister ${p.name}`}
+                    aria-label={t("unregister_1sXE", { name: p.name })}
                     onClick={() => setDeleteId(p.id)}
                     disabled={p.is_local}
                   >
@@ -303,8 +306,8 @@ export default function PeersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Peers"
-        description="Manage peer instances in the mesh network"
+        title={t("peers_SpRX")}
+        description={t("managePeerInstancesIn_Iu2o")}
         actions={
           <div className="flex items-center gap-2">
             <Tooltip>
@@ -321,11 +324,11 @@ export default function PeersPage() {
                   />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Refresh</TooltipContent>
+              <TooltipContent>{t("refresh_VuO6")}</TooltipContent>
             </Tooltip>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Register Peer
+              {t("registerPeer_NrrE")}
             </Button>
           </div>
         }
@@ -336,7 +339,7 @@ export default function PeersPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Peers</p>
+              <p className="text-sm text-muted-foreground">{t("totalPeers_O4Wx")}</p>
               <p className="text-2xl font-semibold">{peers.length}</p>
             </div>
             <Server className="size-8 text-muted-foreground/30" />
@@ -345,7 +348,7 @@ export default function PeersPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Online</p>
+              <p className="text-sm text-muted-foreground">{t("online_wg53")}</p>
               <p className="text-2xl font-semibold text-emerald-600">
                 {onlineCount}
               </p>
@@ -356,7 +359,7 @@ export default function PeersPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Syncing</p>
+              <p className="text-sm text-muted-foreground">{t("syncing_Sub6")}</p>
               <p className="text-2xl font-semibold text-blue-600">
                 {syncingCount}
               </p>
@@ -370,14 +373,14 @@ export default function PeersPage() {
       <div className="flex items-center gap-3">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Filter by status" />
+            <SelectValue placeholder={t("filterByStatus_9DZT")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All statuses</SelectItem>
-            <SelectItem value="online">Online</SelectItem>
-            <SelectItem value="offline">Offline</SelectItem>
-            <SelectItem value="syncing">Syncing</SelectItem>
-            <SelectItem value="degraded">Degraded</SelectItem>
+            <SelectItem value="__all__">{t("allStatuses_ZAUX")}</SelectItem>
+            <SelectItem value="online">{t("online_wg53")}</SelectItem>
+            <SelectItem value="offline">{t("offline_4BnF")}</SelectItem>
+            <SelectItem value="syncing">{t("syncing_Sub6")}</SelectItem>
+            <SelectItem value="degraded">{t("degraded_E8JA")}</SelectItem>
           </SelectContent>
         </Select>
         {statusFilter !== "__all__" && (
@@ -386,7 +389,7 @@ export default function PeersPage() {
             size="sm"
             onClick={() => setStatusFilter("__all__")}
           >
-            Clear filter
+            {t("clearFilter_tmfW")}
           </Button>
         )}
       </div>
@@ -395,12 +398,12 @@ export default function PeersPage() {
       {peers.length === 0 && !isLoading ? (
         <EmptyState
           icon={Server}
-          title="No peers"
-          description="Register a peer instance to enable mesh replication."
+          title={t("noPeers_EiKE")}
+          description={t("registerAPeerInstance_Ckme")}
           action={
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Register Peer
+              {t("registerPeer_NrrE")}
             </Button>
           }
         />
@@ -410,7 +413,7 @@ export default function PeersPage() {
           data={peers}
           loading={isLoading}
           rowKey={(p) => p.id}
-          emptyMessage="No peers found."
+          emptyMessage={t("noPeersFound_NFJo")}
         />
       )}
       <ListTruncationNotice shown={peers.length} total={data?.total ?? 0} />
@@ -426,9 +429,9 @@ export default function PeersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Register Peer</DialogTitle>
+            <DialogTitle>{t("registerPeer_NrrE")}</DialogTitle>
             <DialogDescription>
-              Add a new peer instance to the mesh network.
+              {t("addANewPeer_a14O")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -444,7 +447,7 @@ export default function PeersPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="peer-name">Name</Label>
+              <Label htmlFor="peer-name">{t("name_cJoj")}</Label>
               <Input
                 id="peer-name"
                 value={form.name}
@@ -456,7 +459,7 @@ export default function PeersPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="peer-url">Endpoint URL</Label>
+              <Label htmlFor="peer-url">{t("endpointUrl_Zaqq")}</Label>
               <Input
                 id="peer-url"
                 type="url"
@@ -470,9 +473,9 @@ export default function PeersPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="peer-region">
-                Region{" "}
+                {t("region_DyFx")}{" "}
                 <span className="text-muted-foreground font-normal">
-                  (optional)
+                  {t("optional_sWx6")}
                 </span>
               </Label>
               <Input
@@ -485,7 +488,7 @@ export default function PeersPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="peer-api-key">API Key</Label>
+              <Label htmlFor="peer-api-key">{t("apiKey_R6zS")}</Label>
               <Input
                 id="peer-api-key"
                 type="password"
@@ -493,7 +496,7 @@ export default function PeersPage() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, api_key: e.target.value }))
                 }
-                placeholder="Enter API key for authentication"
+                placeholder={t("enterApiKeyFor_Ky7X")}
                 required
               />
             </div>
@@ -503,7 +506,7 @@ export default function PeersPage() {
                 type="button"
                 onClick={() => setCreateOpen(false)}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={registerMutation.isPending}>
                 {registerMutation.isPending ? "Registering..." : "Register"}
@@ -519,9 +522,9 @@ export default function PeersPage() {
         onOpenChange={(o) => {
           if (!o) setDeleteId(null);
         }}
-        title="Unregister Peer"
-        description="This will permanently remove this peer from the mesh network. Cached artifacts will no longer be served from this peer."
-        confirmText="Unregister"
+        title={t("unregisterPeer_J6MZ")}
+        description={t("thisWillPermanentlyRemove_yztI")}
+        confirmText={t("unregister_EbfI")}
         danger
         loading={unregisterMutation.isPending}
         onConfirm={() => {

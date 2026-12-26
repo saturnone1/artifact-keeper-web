@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useMemo, useCallback } from "react";
@@ -115,6 +117,7 @@ function FindingTriageRow({
   isExpanded: boolean;
   onToggleExpand: () => void;
 }) {
+  const t = useTranslations("security");
   const queryClient = useQueryClient();
   const currentState = finding.analysis?.state ?? "NOT_SET";
 
@@ -126,11 +129,11 @@ function FindingTriageRow({
   const updateMutation = useMutation({
     mutationFn: (req: UpdateAnalysisRequest) => dtApi.updateAnalysis(req),
     onSuccess: () => {
-      toast.success("Analysis state updated");
+      toast.success(t("analysisStateUpdated_ouRo"));
       queryClient.invalidateQueries({ queryKey: ["dt", "project-findings", projectUuid] });
       queryClient.invalidateQueries({ queryKey: ["dt", "project-metrics", projectUuid] });
     },
-    onError: mutationErrorToast("Failed to update analysis state"),
+    onError: mutationErrorToast(t("failedToUpdateAnalysis_D6pR")),
   });
 
   const handleSave = () => {
@@ -263,29 +266,29 @@ function FindingTriageRow({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 max-w-4xl">
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium text-muted-foreground">
-                  Justification
+                  {t("justification_fSp7")}
                 </Label>
                 <Input
                   value={justification}
                   onChange={(e) => setJustification(e.target.value)}
-                  placeholder="e.g., code not reachable"
+                  placeholder={t("eGCodeNot_gXHR")}
                   className="h-8 text-xs"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium text-muted-foreground">
-                  Details
+                  {t("details_3D3s")}
                 </Label>
                 <Input
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
-                  placeholder="Additional context..."
+                  placeholder={t("additionalContext_asLb")}
                   className="h-8 text-xs"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium text-muted-foreground">
-                  Suppress
+                  {t("suppress_2BhV")}
                 </Label>
                 <div className="flex items-center gap-2 h-8">
                   <Checkbox
@@ -295,7 +298,7 @@ function FindingTriageRow({
                     }
                   />
                   <span className="text-xs text-muted-foreground">
-                    Suppress finding
+                    {t("suppressFinding_6N5k")}
                   </span>
                 </div>
               </div>
@@ -309,7 +312,7 @@ function FindingTriageRow({
                   {updateMutation.isPending ? (
                     <>
                       <Loader2 className="size-3 animate-spin mr-1" />
-                      Saving...
+                      {t("saving_rn6I")}
                     </>
                   ) : (
                     "Save Triage"
@@ -330,6 +333,7 @@ function FindingTriageRow({
 }
 
 export default function DtProjectDetailPage() {
+  const t = useTranslations("security");
   useDocumentTitle("Project Details");
   const { uuid } = useParams<{ uuid: string }>();
   const router = useRouter();
@@ -459,12 +463,12 @@ export default function DtProjectDetailPage() {
       );
     },
     onSuccess: () => {
-      toast.success(`Updated ${selectedFindings.size} finding(s)`);
+      toast.success(t("updatedFindingS_KUsj", { size: selectedFindings.size }));
       setSelectedFindings(new Set());
       queryClient.invalidateQueries({ queryKey: ["dt", "project-findings", uuid] });
       queryClient.invalidateQueries({ queryKey: ["dt", "project-metrics", uuid] });
     },
-    onError: mutationErrorToast("Failed to update some findings"),
+    onError: mutationErrorToast(t("failedToUpdateSome_nDzk")),
   });
 
   // -- loading state --
@@ -482,7 +486,7 @@ export default function DtProjectDetailPage() {
   const componentsColumns: DataTableColumn<DtComponentFull>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (r) => (r.group ? `${r.group}/${r.name}` : r.name),
       sortable: true,
       cell: (r) => (
@@ -492,7 +496,7 @@ export default function DtProjectDetailPage() {
           </p>
           {r.isInternal && (
             <Badge variant="secondary" className="text-xs font-normal mt-0.5">
-              Internal
+              {t("internal_JIlo")}
             </Badge>
           )}
         </div>
@@ -500,7 +504,7 @@ export default function DtProjectDetailPage() {
     },
     {
       id: "version",
-      header: "Version",
+      header: t("version_LaYA"),
       accessor: (r) => r.version ?? "",
       sortable: true,
       cell: (r) =>
@@ -512,7 +516,7 @@ export default function DtProjectDetailPage() {
     },
     {
       id: "license",
-      header: "License",
+      header: t("license_Milg"),
       accessor: (r) =>
         r.resolvedLicense?.licenseId ?? r.resolvedLicense?.name ?? "",
       sortable: true,
@@ -522,12 +526,12 @@ export default function DtProjectDetailPage() {
             {r.resolvedLicense.licenseId ?? r.resolvedLicense.name}
           </Badge>
         ) : (
-          <span className="text-xs text-muted-foreground">Unknown</span>
+          <span className="text-xs text-muted-foreground">{t("unknown_vHgZ")}</span>
         ),
     },
     {
       id: "purl",
-      header: "Package URL",
+      header: t("packageUrl_pMDw"),
       accessor: (r) => r.purl ?? "",
       cell: (r) =>
         r.purl ? (
@@ -544,7 +548,7 @@ export default function DtProjectDetailPage() {
   const violationsColumns: DataTableColumn<DtPolicyViolation>[] = [
     {
       id: "state",
-      header: "State",
+      header: t("state_pyUC"),
       accessor: (r) => r.policyCondition.policy.violationState,
       sortable: true,
       cell: (r) => {
@@ -561,7 +565,7 @@ export default function DtProjectDetailPage() {
     },
     {
       id: "policy",
-      header: "Policy",
+      header: t("policy_u5zx"),
       accessor: (r) => r.policyCondition.policy.name,
       sortable: true,
       cell: (r) => (
@@ -572,7 +576,7 @@ export default function DtProjectDetailPage() {
     },
     {
       id: "type",
-      header: "Type",
+      header: t("type_Pet0"),
       accessor: (r) => r.type,
       sortable: true,
       cell: (r) => (
@@ -583,7 +587,7 @@ export default function DtProjectDetailPage() {
     },
     {
       id: "condition",
-      header: "Condition",
+      header: t("condition_L0l5"),
       accessor: (r) => `${r.policyCondition.subject} ${r.policyCondition.operator}`,
       cell: (r) => (
         <div className="text-xs">
@@ -599,7 +603,7 @@ export default function DtProjectDetailPage() {
     },
     {
       id: "component",
-      header: "Component",
+      header: t("component_ySxS"),
       accessor: (r) =>
         r.component.group
           ? `${r.component.group}/${r.component.name}`
@@ -635,7 +639,7 @@ export default function DtProjectDetailPage() {
           onClick={() => router.push("/security/dt-projects")}
         >
           <ArrowLeft className="size-4 mr-1" />
-          DT Projects
+          {t("dtProjects_k0kP")}
         </Button>
         <span>/</span>
         <span className="font-medium text-foreground">
@@ -660,7 +664,7 @@ export default function DtProjectDetailPage() {
         )}
         {project?.lastBomImport && (
           <p className="text-xs text-muted-foreground mt-1">
-            Last BOM import:{" "}
+            {t("lastBomImport_tffH")}{" "}
             {new Date(project.lastBomImport).toLocaleString()}
             {project.lastBomImportFormat && (
               <span className="ml-1">({project.lastBomImportFormat})</span>
@@ -684,37 +688,37 @@ export default function DtProjectDetailPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <StatCard
               icon={AlertCircle}
-              label="Critical"
+              label={t("critical_BLey")}
               value={metrics.critical}
               color={metrics.critical > 0 ? "red" : "green"}
             />
             <StatCard
               icon={AlertTriangle}
-              label="High"
+              label={t("high_saWV")}
               value={metrics.high}
               color={metrics.high > 0 ? "red" : "green"}
             />
             <StatCard
               icon={ShieldAlert}
-              label="Medium"
+              label={t("medium_1ASW")}
               value={metrics.medium}
               color={metrics.medium > 0 ? "yellow" : "green"}
             />
             <StatCard
               icon={Info}
-              label="Low"
+              label={t("low_oSSU")}
               value={metrics.low}
               color="blue"
             />
             <StatCard
               icon={CheckCircle2}
-              label="Audited"
+              label={t("audited_nTIB")}
               value={`${metrics.findingsAudited}/${metrics.findingsTotal}`}
               color="green"
             />
             <StatCard
               icon={Bug}
-              label="Risk Score"
+              label={t("riskScore_YrX5")}
               value={metrics.inheritedRiskScore}
               color={metrics.inheritedRiskScore >= 70 ? "red" : metrics.inheritedRiskScore >= 40 ? "yellow" : "green"}
             />
@@ -727,7 +731,7 @@ export default function DtProjectDetailPage() {
         <TabsList>
           <TabsTrigger value="findings">
             <Bug className="size-4 mr-1.5" />
-            Findings
+            {t("findings_yptf")}
             {findings && (
               <Badge variant="secondary" className="ml-1.5 text-xs">
                 {findings.length}
@@ -736,7 +740,7 @@ export default function DtProjectDetailPage() {
           </TabsTrigger>
           <TabsTrigger value="components">
             <Package className="size-4 mr-1.5" />
-            Components
+            {t("components_kolH")}
             {components && (
               <Badge variant="secondary" className="ml-1.5 text-xs">
                 {components.length}
@@ -745,7 +749,7 @@ export default function DtProjectDetailPage() {
           </TabsTrigger>
           <TabsTrigger value="violations">
             <Scale className="size-4 mr-1.5" />
-            Violations
+            {t("violations_GYJ0")}
             {violations && (
               <Badge variant="secondary" className="ml-1.5 text-xs">
                 {violations.length}
@@ -754,7 +758,7 @@ export default function DtProjectDetailPage() {
           </TabsTrigger>
           <TabsTrigger value="metrics">
             <BarChart3 className="size-4 mr-1.5" />
-            Metrics
+            {t("metrics_3fah")}
           </TabsTrigger>
         </TabsList>
 
@@ -767,10 +771,10 @@ export default function DtProjectDetailPage() {
               <Filter className="size-4 text-muted-foreground" />
               <Select value={filterState} onValueChange={setFilterState}>
                 <SelectTrigger size="sm" className="w-[180px] h-8 text-xs">
-                  <SelectValue placeholder="Filter by state..." />
+                  <SelectValue placeholder={t("filterByState_PZJK")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ALL">All States</SelectItem>
+                  <SelectItem value="ALL">{t("allStates_aY7n")}</SelectItem>
                   {ANALYSIS_STATES.map((s) => (
                     <SelectItem key={s} value={s}>
                       <span className={`inline-block size-2 rounded-full mr-1.5 ${
@@ -792,11 +796,11 @@ export default function DtProjectDetailPage() {
                   onClick={() => setFilterState("ALL")}
                 >
                   <X className="size-3 mr-1" />
-                  Clear
+                  {t("clear_cZ6j")}
                 </Button>
               )}
               <span className="text-xs text-muted-foreground ml-1">
-                {filteredFindings.length} finding(s)
+                {t("findingS_luEx", { length: filteredFindings.length })}
               </span>
             </div>
 
@@ -805,7 +809,7 @@ export default function DtProjectDetailPage() {
               <div className="flex items-center gap-2">
                 <CheckSquare className="size-4 text-muted-foreground" />
                 <span className="text-xs text-muted-foreground">
-                  {selectedFindings.size} selected
+                  {t("selected_WFu1", { size: selectedFindings.size })}
                 </span>
                 <Button
                   variant="ghost"
@@ -813,7 +817,7 @@ export default function DtProjectDetailPage() {
                   className="h-7 px-2 text-xs"
                   onClick={() => setSelectedFindings(new Set())}
                 >
-                  Deselect all
+                  {t("deselectAll_hczh")}
                 </Button>
               </div>
             )}
@@ -825,7 +829,7 @@ export default function DtProjectDetailPage() {
               <CardContent className="py-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-medium">Set State</Label>
+                    <Label className="text-xs font-medium">{t("setState_opdA")}</Label>
                     <Select value={bulkState} onValueChange={setBulkState}>
                       <SelectTrigger size="sm" className="w-[160px] h-8 text-xs">
                         <SelectValue />
@@ -840,20 +844,20 @@ export default function DtProjectDetailPage() {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-medium">Justification</Label>
+                    <Label className="text-xs font-medium">{t("justification_fSp7")}</Label>
                     <Input
                       value={bulkJustification}
                       onChange={(e) => setBulkJustification(e.target.value)}
-                      placeholder="Optional..."
+                      placeholder={t("optional_wmrM")}
                       className="h-8 text-xs w-[180px]"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-medium">Details</Label>
+                    <Label className="text-xs font-medium">{t("details_3D3s")}</Label>
                     <Input
                       value={bulkDetails}
                       onChange={(e) => setBulkDetails(e.target.value)}
-                      placeholder="Optional..."
+                      placeholder={t("optional_wmrM")}
                       className="h-8 text-xs w-[180px]"
                     />
                   </div>
@@ -862,7 +866,7 @@ export default function DtProjectDetailPage() {
                       checked={bulkSuppressed}
                       onCheckedChange={(c) => setBulkSuppressed(c === true)}
                     />
-                    <span className="text-xs">Suppress</span>
+                    <span className="text-xs">{t("suppress_2BhV")}</span>
                   </div>
                   <Button
                     size="sm"
@@ -873,12 +877,12 @@ export default function DtProjectDetailPage() {
                     {bulkUpdateMutation.isPending ? (
                       <>
                         <Loader2 className="size-3 animate-spin mr-1" />
-                        Updating...
+                        {t("updating_40nl")}
                       </>
                     ) : (
                       <>
                         <CheckSquare className="size-3 mr-1" />
-                        Update {selectedFindings.size} Finding(s)
+                        {t("updateFindingS_2EkN", { size: selectedFindings.size })}
                       </>
                     )}
                   </Button>
@@ -896,11 +900,11 @@ export default function DtProjectDetailPage() {
                     <tr className="border-b bg-muted/50">
                       <th className="px-3 py-2.5 w-10" />
                       <th className="px-2 py-2.5 w-8" />
-                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Severity</th>
-                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Vulnerability</th>
+                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("severity_3jFP")}</th>
+                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("vulnerability_vZfJ")}</th>
                       <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">CVSS</th>
-                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Component</th>
-                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Analysis</th>
+                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("component_ySxS")}</th>
+                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("analysis_Ysf8")}</th>
                       <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">CWE</th>
                     </tr>
                   </thead>
@@ -925,11 +929,11 @@ export default function DtProjectDetailPage() {
                   <tr className="border-b bg-muted/50">
                     <th className="px-3 py-2.5 w-10" />
                     <th className="px-2 py-2.5 w-8" />
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Severity</th>
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Vulnerability</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("severity_3jFP")}</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("vulnerability_vZfJ")}</th>
                     <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">CVSS</th>
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Component</th>
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Analysis</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("component_ySxS")}</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("analysis_Ysf8")}</th>
                     <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">CWE</th>
                   </tr>
                 </thead>
@@ -952,11 +956,11 @@ export default function DtProjectDetailPage() {
                       />
                     </th>
                     <th className="px-2 py-2.5 w-8" />
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Severity</th>
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Vulnerability</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("severity_3jFP")}</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("vulnerability_vZfJ")}</th>
                     <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">CVSS</th>
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Component</th>
-                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">Analysis</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("component_ySxS")}</th>
+                    <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">{t("analysis_Ysf8")}</th>
                     <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">CWE</th>
                   </tr>
                 </thead>
@@ -987,7 +991,7 @@ export default function DtProjectDetailPage() {
             columns={componentsColumns}
             data={components ?? []}
             loading={componentsLoading}
-            emptyMessage="No components found in this project."
+            emptyMessage={t("noComponentsFoundIn_t5Fp")}
             rowKey={(r) => r.uuid}
           />
         </TabsContent>
@@ -998,7 +1002,7 @@ export default function DtProjectDetailPage() {
             columns={violationsColumns}
             data={violations ?? []}
             loading={violationsLoading}
-            emptyMessage="No policy violations for this project."
+            emptyMessage={t("noPolicyViolationsFor_jvId")}
             rowKey={(r) => r.uuid}
           />
         </TabsContent>
@@ -1018,7 +1022,7 @@ export default function DtProjectDetailPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-base">
-                        Vulnerability Distribution
+                        {t("vulnerabilityDistribution_1DRV")}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -1036,18 +1040,18 @@ export default function DtProjectDetailPage() {
                     <Card>
                       <CardHeader>
                         <CardTitle className="text-base">
-                          Audit Progress
+                          {t("auditProgress_sYsw")}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4">
                         <ProgressRow
-                          label="Findings Audited"
+                          label={t("findingsAudited_QJlR")}
                           current={metrics.findingsAudited}
                           total={metrics.findingsTotal}
                           color="bg-green-500"
                         />
                         <ProgressRow
-                          label="Policy Violations"
+                          label={t("policyViolations_EEQ1")}
                           current={
                             metrics.policyViolationsFail +
                             metrics.policyViolationsWarn
@@ -1056,7 +1060,7 @@ export default function DtProjectDetailPage() {
                           color="bg-orange-500"
                         />
                         <ProgressRow
-                          label="Suppressions"
+                          label={t("suppressions_PFEo")}
                           current={metrics.suppressions}
                           total={metrics.findingsTotal}
                           color="bg-slate-500"
@@ -1066,7 +1070,7 @@ export default function DtProjectDetailPage() {
                     <Card>
                       <CardHeader>
                         <CardTitle className="text-base">
-                          Inherited Risk Score
+                          {t("inheritedRiskScore_b6GJ")}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="flex items-center justify-center">
@@ -1080,7 +1084,7 @@ export default function DtProjectDetailPage() {
                     <Card>
                       <CardHeader>
                         <CardTitle className="text-base">
-                          Vulnerability Trend (30 days)
+                          {t("vulnerabilityTrendDays_56Bn")}
                         </CardTitle>
                       </CardHeader>
                       <CardContent>
@@ -1093,14 +1097,14 @@ export default function DtProjectDetailPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-base">
-                        Detailed Metrics
+                        {t("detailedMetrics_SmvO")}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Total Vulnerabilities
+                            {t("totalVulnerabilities_joDv")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums">
                             {metrics.vulnerabilities ?? (metrics.critical + metrics.high + metrics.medium + metrics.low + metrics.unassigned)}
@@ -1108,7 +1112,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Findings Total
+                            {t("findingsTotal_w3ak")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums">
                             {metrics.findingsTotal}
@@ -1116,7 +1120,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Findings Audited
+                            {t("findingsAudited_QJlR")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums">
                             {metrics.findingsAudited}
@@ -1124,7 +1128,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Findings Unaudited
+                            {t("findingsUnaudited_mJro")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums">
                             {metrics.findingsUnaudited}
@@ -1132,7 +1136,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Suppressions
+                            {t("suppressions_PFEo")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums">
                             {metrics.suppressions}
@@ -1140,7 +1144,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Policy Violations (Fail)
+                            {t("policyViolationsFail_gNPT")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums text-red-600 dark:text-red-400">
                             {metrics.policyViolationsFail}
@@ -1148,7 +1152,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Policy Violations (Warn)
+                            {t("policyViolationsWarn_9nNz")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums text-amber-600 dark:text-amber-400">
                             {metrics.policyViolationsWarn}
@@ -1156,7 +1160,7 @@ export default function DtProjectDetailPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground mb-1">
-                            Policy Violations (Info)
+                            {t("policyViolationsInfo_B0WX")}
                           </p>
                           <p className="text-lg font-semibold tabular-nums text-blue-600 dark:text-blue-400">
                             {metrics.policyViolationsInfo}
@@ -1165,7 +1169,7 @@ export default function DtProjectDetailPage() {
                         {metrics.firstOccurrence && (
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">
-                              First Occurrence
+                              {t("firstOccurrence_RZRi")}
                             </p>
                             <p className="text-sm">
                               {new Date(metrics.firstOccurrence).toLocaleDateString()}
@@ -1175,7 +1179,7 @@ export default function DtProjectDetailPage() {
                         {metrics.lastOccurrence && (
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">
-                              Last Occurrence
+                              {t("lastOccurrence_Azy7")}
                             </p>
                             <p className="text-sm">
                               {new Date(metrics.lastOccurrence).toLocaleDateString()}

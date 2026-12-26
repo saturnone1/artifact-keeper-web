@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -85,13 +87,13 @@ function ConfigCard({
   isLoading: boolean;
   isError: boolean;
 }) {
+  const t = useTranslations("rateLimits");
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Current Rate Limits</CardTitle>
+        <CardTitle className="text-base">{t("currentRateLimits_e5dT")}</CardTitle>
         <CardDescription>
-          Effective per-window request limits. Configured via environment
-          variables and shown read-only.
+          {t("effectivePerWindowRequest_Gb1b")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -102,13 +104,13 @@ function ConfigCard({
         )}
         {!isLoading && (isError || !config) && (
           <p className="text-sm text-muted-foreground">
-            Rate-limit configuration is not available from this server.
+            {t("rateLimitConfigurationIs_uYZE")}
           </p>
         )}
         {!isLoading && config && (
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <dt className="text-xs text-muted-foreground">Authentication</dt>
+              <dt className="text-xs text-muted-foreground">{t("authentication_7hrP")}</dt>
               <dd className="text-sm font-medium">{rate(config.auth)}</dd>
             </div>
             <div>
@@ -116,12 +118,12 @@ function ConfigCard({
               <dd className="text-sm font-medium">{rate(config.api)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Search</dt>
+              <dt className="text-xs text-muted-foreground">{t("search_vOBk")}</dt>
               <dd className="text-sm font-medium">{rate(config.search)}</dd>
             </div>
             <div className="sm:col-span-3">
               <dt className="text-xs text-muted-foreground">
-                Service accounts globally exempt
+                {t("serviceAccountsGloballyExempt_ZWvc")}
               </dt>
               <dd className="text-sm font-medium">
                 {config.exempt_service_accounts ? "Yes" : "No"}
@@ -137,6 +139,7 @@ function ConfigCard({
 // -- Add exemption dialog --
 
 function AddExemptionDialog() {
+  const t = useTranslations("rateLimits");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<ExemptionType>("username");
@@ -149,7 +152,7 @@ function AddExemptionDialog() {
   const addMutation = useMutation({
     mutationFn: () => rateLimitsApi.addExemption({ type, value, note }),
     onSuccess: () => {
-      toast.success("Exemption added");
+      toast.success(t("exemptionAdded_7ocE"));
       queryClient.invalidateQueries({ queryKey: RATE_LIMIT_EXEMPTIONS_QUERY_KEY });
       setOpen(false);
       setValue("");
@@ -157,7 +160,7 @@ function AddExemptionDialog() {
       setType("username");
       setValueError(null);
     },
-    onError: mutationErrorToast("Failed to add exemption"),
+    onError: mutationErrorToast(t("failedToAddExemption_Q14o")),
   });
 
   function handleSubmit() {
@@ -177,28 +180,27 @@ function AddExemptionDialog() {
       <DialogTrigger asChild>
         <Button>
           <Plus className="size-4 mr-1.5" />
-          Add Exemption
+          {t("addExemption_pBSw")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Rate-Limit Exemption</DialogTitle>
+          <DialogTitle>{t("addRateLimitExemption_UruG")}</DialogTitle>
           <DialogDescription>
-            Exempt a user, service account, or network range from rate limiting.
-            Use sparingly, exemptions weaken abuse protection.
+            {t("exemptAUserService_omIR")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <Label htmlFor="exemption-type">Type</Label>
+            <Label htmlFor="exemption-type">{t("type_Pet0")}</Label>
             <Select value={type} onValueChange={(v) => setType(v as ExemptionType)}>
               <SelectTrigger id="exemption-type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="username">Username</SelectItem>
-                <SelectItem value="service_account">Service account</SelectItem>
-                <SelectItem value="cidr">CIDR range</SelectItem>
+                <SelectItem value="username">{t("username_hMKQ")}</SelectItem>
+                <SelectItem value="service_account">{t("serviceAccount_3O0y")}</SelectItem>
+                <SelectItem value="cidr">{t("cidrRange_qllu")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -226,10 +228,10 @@ function AddExemptionDialog() {
             </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="exemption-note">Note (optional)</Label>
+            <Label htmlFor="exemption-note">{t("noteOptional_TjlW")}</Label>
             <Input
               id="exemption-note"
-              placeholder="Why is this exempt?"
+              placeholder={t("whyIsThisExempt_bVq0")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
@@ -241,13 +243,13 @@ function AddExemptionDialog() {
             onClick={() => setOpen(false)}
             disabled={addMutation.isPending}
           >
-            Cancel
+            {t("cancel_d9SE")}
           </Button>
           <Button onClick={handleSubmit} disabled={addMutation.isPending}>
             {addMutation.isPending && (
               <Loader2 className="size-4 mr-2 animate-spin" />
             )}
-            Add Exemption
+            {t("addExemption_pBSw")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -266,17 +268,18 @@ function ExemptionsTable({
   isLoading: boolean;
   isError: boolean;
 }) {
+  const t = useTranslations("rateLimits");
   const queryClient = useQueryClient();
   const [pendingDelete, setPendingDelete] = useState<RateLimitExemption | null>(null);
 
   const removeMutation = useMutation({
     mutationFn: (id: string) => rateLimitsApi.removeExemption(id),
     onSuccess: () => {
-      toast.success("Exemption removed");
+      toast.success(t("exemptionRemoved_AYZk"));
       queryClient.invalidateQueries({ queryKey: RATE_LIMIT_EXEMPTIONS_QUERY_KEY });
       setPendingDelete(null);
     },
-    onError: mutationErrorToast("Failed to remove exemption"),
+    onError: mutationErrorToast(t("failedToRemoveExemption_ASvv")),
   });
 
   if (isLoading) {
@@ -290,10 +293,9 @@ function ExemptionsTable({
   if (isError) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Exemptions unavailable</AlertTitle>
+        <AlertTitle>{t("exemptionsUnavailable_QA2i")}</AlertTitle>
         <AlertDescription>
-          Unable to load rate-limit exemptions. This server may not support
-          managing exemptions through the UI yet.
+          {t("unableToLoadRate_ebJM")}
         </AlertDescription>
       </Alert>
     );
@@ -302,7 +304,7 @@ function ExemptionsTable({
   if (!exemptions || exemptions.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-muted-foreground">
-        No rate-limit exemptions configured.
+        {t("noRateLimitExemptions_fX1T")}
       </p>
     );
   }
@@ -312,10 +314,10 @@ function ExemptionsTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Type</TableHead>
-            <TableHead>Value</TableHead>
-            <TableHead>Note</TableHead>
-            <TableHead>Source</TableHead>
+            <TableHead>{t("type_Pet0")}</TableHead>
+            <TableHead>{t("value_jc4X")}</TableHead>
+            <TableHead>{t("note_LJJO")}</TableHead>
+            <TableHead>{t("source_baE6")}</TableHead>
             <TableHead className="w-[1%]" />
           </TableRow>
         </TableHeader>
@@ -337,16 +339,16 @@ function ExemptionsTable({
                 </TableCell>
                 <TableCell>
                   {ex.source_env ? (
-                    <Badge variant="secondary">Environment</Badge>
+                    <Badge variant="secondary">{t("environment_1EOh")}</Badge>
                   ) : (
-                    <Badge variant="outline">Manual</Badge>
+                    <Badge variant="outline">{t("manual_ToNv")}</Badge>
                   )}
                 </TableCell>
                 <TableCell>
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={`Remove exemption ${ex.value}`}
+                    aria-label={t("removeExemption_TCBa", { value: ex.value })}
                     disabled={ex.source_env}
                     title={
                       ex.source_env
@@ -370,7 +372,7 @@ function ExemptionsTable({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove exemption?</AlertDialogTitle>
+            <AlertDialogTitle>{t("removeExemption_6seM")}</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete &&
                 `${TYPE_META[pendingDelete.type].label} "${pendingDelete.value}" will be subject to rate limits again.`}
@@ -378,7 +380,7 @@ function ExemptionsTable({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={removeMutation.isPending}>
-              Cancel
+              {t("cancel_d9SE")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
@@ -390,7 +392,7 @@ function ExemptionsTable({
               {removeMutation.isPending && (
                 <Loader2 className="size-4 mr-2 animate-spin" />
               )}
-              Remove
+              {t("remove_6WOQ")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -402,6 +404,7 @@ function ExemptionsTable({
 // -- Page --
 
 export default function RateLimitsPage() {
+  const t = useTranslations("rateLimits");
   const { user } = useAuth();
 
   const configQuery = useQuery({
@@ -421,11 +424,11 @@ export default function RateLimitsPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Rate Limits" />
+        <PageHeader title={t("rateLimits_9Rg2")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to manage rate-limit exemptions.
+            {t("youMustBeAn_q6kO")}
           </AlertDescription>
         </Alert>
       </div>
@@ -435,8 +438,8 @@ export default function RateLimitsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Rate Limits"
-        description="View request rate limits and manage exemptions for trusted users, service accounts, and networks."
+        title={t("rateLimits_9Rg2")}
+        description={t("viewRequestRateLimits_Hhyn")}
         actions={
           <span className="flex items-center gap-2 text-muted-foreground">
             <Gauge className="size-5" />
@@ -446,11 +449,9 @@ export default function RateLimitsPage() {
 
       <Alert>
         <Info className="size-4" />
-        <AlertTitle>About exemptions</AlertTitle>
+        <AlertTitle>{t("aboutExemptions_V9f6")}</AlertTitle>
         <AlertDescription>
-          Exempt principals bypass rate limiting entirely. Entries marked
-          Environment come from server configuration and are read-only here.
-          Manual entries can be added and removed below.
+          {t("exemptPrincipalsBypassRate_TWWX")}
         </AlertDescription>
       </Alert>
 
@@ -463,9 +464,9 @@ export default function RateLimitsPage() {
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <div className="space-y-1.5">
-            <CardTitle className="text-base">Exemptions</CardTitle>
+            <CardTitle className="text-base">{t("exemptions_b5me")}</CardTitle>
             <CardDescription>
-              Users, service accounts, and CIDR ranges that bypass rate limiting.
+              {t("usersServiceAccountsAnd_0BTz")}
             </CardDescription>
           </div>
           <AddExemptionDialog />

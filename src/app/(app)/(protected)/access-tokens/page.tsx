@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -55,7 +57,8 @@ function mintErrorMessage(error: unknown, fallback: string): string {
 }
 
 function DateCell({ value }: { value?: string | null }) {
-  if (!value) return <span className="text-sm text-muted-foreground">Never</span>;
+  const t = useTranslations("accessTokens");
+  if (!value) return <span className="text-sm text-muted-foreground">{t("never_gMMF")}</span>;
   return (
     <span className="text-sm text-muted-foreground">
       {new Date(value).toLocaleDateString()}
@@ -154,6 +157,7 @@ const DEFAULT_SCOPES = ["read:artifacts"];
  * showed on both (web #1278). One list, one create flow.
  */
 export default function AccessTokensPage() {
+  const tk = useTranslations("accessTokens");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const availableScopes = SCOPES.filter(
@@ -206,7 +210,7 @@ export default function AccessTokensPage() {
       });
       setNewlyCreatedToken(result);
       resetForm();
-      toast.success("Access token created");
+      toast.success(tk("accessTokenCreated_x2bO"));
     },
     // Backend 1.13.0 refuses an empty scope list with 400 "A token needs at
     // least one scope"; the form blocks that, and this shows the words if a
@@ -222,15 +226,15 @@ export default function AccessTokensPage() {
         queryKey: ["profile", "access-tokens"],
       });
       setRevokeTokenId(null);
-      toast.success("Access token revoked");
+      toast.success(tk("accessTokenRevoked_5aX6"));
     },
-    onError: mutationErrorToast("Failed to revoke access token"),
+    onError: mutationErrorToast(tk("failedToRevokeAccess_oFep")),
   });
 
   const tokenColumns: DataTableColumn<AccessToken>[] = [
     {
       id: "name",
-      header: "Name",
+      header: tk("name_cJoj"),
       accessor: (t) => t.name,
       sortable: true,
       cell: (t) => (
@@ -240,12 +244,12 @@ export default function AccessTokensPage() {
         </div>
       ),
     },
-    { id: "prefix", header: "Token Prefix", cell: (t) => <TokenPrefix prefix={t.token_prefix} /> },
-    { id: "scopes", header: "Scopes", cell: (t) => <TokenScopeBadges scopes={t.scopes} /> },
-    { id: "repo_access", header: "Repo Access", cell: renderRepoAccess },
-    { id: "expires", header: "Expires", accessor: (t) => t.expires_at ?? "", cell: (t) => <DateCell value={t.expires_at} /> },
-    { id: "last_used", header: "Last Used", accessor: (t) => t.last_used_at ?? "", cell: (t) => <DateCell value={t.last_used_at} /> },
-    { id: "created", header: "Created", accessor: (t) => t.created_at, sortable: true, cell: (t) => <DateCell value={t.created_at} /> },
+    { id: "prefix", header: tk("tokenPrefix_0pud"), cell: (t) => <TokenPrefix prefix={t.token_prefix} /> },
+    { id: "scopes", header: tk("scopes_wjVA"), cell: (t) => <TokenScopeBadges scopes={t.scopes} /> },
+    { id: "repo_access", header: tk("repoAccess_cZk7"), cell: renderRepoAccess },
+    { id: "expires", header: tk("expires_qZvj"), accessor: (t) => t.expires_at ?? "", cell: (t) => <DateCell value={t.expires_at} /> },
+    { id: "last_used", header: tk("lastUsed_7A0b"), accessor: (t) => t.last_used_at ?? "", cell: (t) => <DateCell value={t.last_used_at} /> },
+    { id: "created", header: tk("created_rM9A"), accessor: (t) => t.created_at, sortable: true, cell: (t) => <DateCell value={t.created_at} /> },
     {
       id: "actions",
       header: "",
@@ -262,7 +266,7 @@ export default function AccessTokensPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Revoke</TooltipContent>
+            <TooltipContent>{tk("revoke_Ccgd")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -272,12 +276,12 @@ export default function AccessTokensPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Access Tokens"
-        description="Personal tokens for the API, CLI and CI/CD. API keys and access tokens are the same kind of token."
+        title={tk("accessTokens_vmx2")}
+        description={tk("personalTokensForThe_q8Wk")}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
-            Create Token
+            {tk("createToken_LS9F")}
           </Button>
         }
       />
@@ -291,8 +295,8 @@ export default function AccessTokensPage() {
       {accessTokens.length === 0 && !tokensLoading ? (
         <EmptyState
           icon={Key}
-          title="No access tokens"
-          description="Create a personal token for API, CLI or CI/CD access."
+          title={tk("noAccessTokens_59SZ")}
+          description={tk("createAPersonalToken_koDj")}
         />
       ) : (
         <DataTable
@@ -300,7 +304,7 @@ export default function AccessTokensPage() {
           data={accessTokens}
           loading={tokensLoading}
           rowKey={(t) => t.id}
-          emptyMessage="No access tokens found."
+          emptyMessage={tk("noAccessTokensFound_wNgB")}
         />
       )}
 
@@ -317,8 +321,8 @@ export default function AccessTokensPage() {
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           {newlyCreatedToken ? (
             <TokenCreatedAlert
-              title="Access Token Created"
-              description="Copy your access token now. You will not be able to see it again."
+              title={tk("accessTokenCreated_7DXA")}
+              description={tk("copyYourAccessToken_fQyB")}
               token={newlyCreatedToken.token}
               expiresAt={newlyCreatedToken.expires_at}
               policyApplied={newlyCreatedToken.policy_applied}
@@ -329,8 +333,8 @@ export default function AccessTokensPage() {
             />
           ) : (
             <TokenCreateForm
-              title="Create Access Token"
-              description="Generate a personal token for API, CLI or CI/CD access."
+              title={tk("createAccessToken_lJEg")}
+              description={tk("generateAPersonalToken_27vI")}
               name={tokenName}
               onNameChange={setTokenName}
               namePlaceholder="e.g., CI/CD Pipeline"
@@ -355,7 +359,7 @@ export default function AccessTokensPage() {
                 })
               }
               onCancel={() => setCreateOpen(false)}
-              submitLabel="Create Token"
+              submitLabel={tk("createToken_LS9F")}
               showRepoSelector={personalRepoSelector}
               repoSelector={tokenRepoSelector}
               onRepoSelectorChange={setTokenRepoSelector}
@@ -374,9 +378,9 @@ export default function AccessTokensPage() {
         onOpenChange={(o) => {
           if (!o) setRevokeTokenId(null);
         }}
-        title="Revoke Access Token"
-        description="This will permanently invalidate this token. Anything using it will lose access immediately."
-        confirmText="Revoke Token"
+        title={tk("revokeAccessToken_lUi4")}
+        description={tk("thisWillPermanentlyInvalidate_vjz5")}
+        confirmText={tk("revokeToken_sJMk")}
         danger
         loading={revokeTokenMutation.isPending}
         onConfirm={() => {

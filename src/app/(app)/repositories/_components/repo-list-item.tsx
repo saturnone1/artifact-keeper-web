@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Lock, Users, Settings, Pencil, Trash2, Package, Search } from "lucide-react";
 import type { Repository, RepositoryVisibility } from "@/types";
 import { resolveVisibility } from "./visibility-select";
@@ -66,6 +68,7 @@ interface RepoListItemProps {
 }
 
 export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, artifactMatchCount, formatLabel, upstreamMode }: RepoListItemProps) {
+  const t = useTranslations("repositories");
   // #672: the row's primary action is a real <button> that is a SIBLING of the
   // actions dropdown trigger — never an ancestor — so no interactive element
   // nests inside another and the row's accessible name stays clean (it no
@@ -144,13 +147,13 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
             {onEdit && (
               <DropdownMenuItem onClick={() => onEdit(repo)}>
                 <Pencil className="size-3.5 mr-2" />
-                Edit
+                {t("edit_UwFk")}
               </DropdownMenuItem>
             )}
             {onDelete && (
               <DropdownMenuItem className="text-destructive" onClick={() => onDelete(repo)}>
                 <Trash2 className="size-3.5 mr-2" />
-                Delete
+                {t("delete_9v2S")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

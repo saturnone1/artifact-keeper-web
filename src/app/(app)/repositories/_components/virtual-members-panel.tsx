@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, ChevronUp, ChevronDown, Loader2, ShieldCheck } from "lucide-react";
@@ -43,6 +45,7 @@ export function memberTypeLabel(repoType: string): string {
 }
 
 export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // Conda virtual channels exclude remote versions of a name any hosted member
   // publishes (backend 1.11.0, dependency-confusion guard); say so where the
@@ -93,9 +96,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["virtual-members", repository.key] });
       queryClient.invalidateQueries({ queryKey: ["repository", repository.key] });
-      toast.success("Member added");
+      toast.success(t("memberAdded_7YYS"));
     },
-    onError: mutationErrorToast("Failed to add member"),
+    onError: mutationErrorToast(t("failedToAddMember_cWiZ")),
   });
 
   const removeMemberMutation = useMutation({
@@ -106,9 +109,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
       queryClient.invalidateQueries({ queryKey: ["repository", repository.key] });
       setRemoveDialogOpen(false);
       setMemberToRemove(null);
-      toast.success("Member removed");
+      toast.success(t("memberRemoved_FmaX"));
     },
-    onError: mutationErrorToast("Failed to remove member"),
+    onError: mutationErrorToast(t("failedToRemoveMember_0C33")),
   });
 
   const reorderMutation = useMutation({
@@ -170,7 +173,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
         </div>
         <Button size="sm" onClick={() => setAddDialogOpen(true)}>
           <Plus className="size-4" />
-          Add Member
+          {t("addMember_T5Ac")}
         </Button>
       </div>
 
@@ -339,7 +342,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAddDialogOpen(false)}>
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -351,7 +354,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
         onOpenChange={setRemoveDialogOpen}
         title="Remove Member"
         description={`Are you sure you want to remove "${memberToRemove?.member_repo_key}" from this virtual repository? Artifacts from this repository will no longer be resolved through the virtual repository.`}
-        confirmText="Remove"
+        confirmText={t("remove_6WOQ")}
         danger
         loading={removeMemberMutation.isPending}
         onConfirm={() => {

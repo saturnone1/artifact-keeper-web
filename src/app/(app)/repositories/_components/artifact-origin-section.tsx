@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { repositoriesApi } from "@/lib/api/repositories";
@@ -47,6 +49,7 @@ export function ArtifactOriginSection({
   origin: ArtifactOrigin | null | undefined;
   currentRepositoryKey: string;
 }) {
+  const t = useTranslations("repositories");
   const originKey = origin?.repository_key;
   const fromElsewhere = !!originKey && originKey !== currentRepositoryKey;
   // Same key and fetcher as the repository page, so a visit there is cached.
@@ -65,7 +68,7 @@ export function ArtifactOriginSection({
       <OriginRow label="Entered as">
         <span title={origin.raw_kind}>{originKindLabel(origin)}</span>
       </OriginRow>
-      <OriginRow label="Repository">
+      <OriginRow label={t("repository_MSOG")}>
         {fromElsewhere ? (
           <span>
             Originally from{" "}

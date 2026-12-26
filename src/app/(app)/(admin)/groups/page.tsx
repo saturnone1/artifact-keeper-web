@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback, useDeferredValue } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -72,6 +74,7 @@ const SSO_READONLY_LABEL = "Read-only, editing not permitted (synced via SSO)";
 // -- page --
 
 export default function GroupsPage() {
+  const t = useTranslations("groups");
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
 
@@ -131,12 +134,12 @@ export default function GroupsPage() {
     mutationFn: (data: GroupForm) =>
       groupsApi.create({ name: data.name, description: data.description }),
     onSuccess: () => {
-      toast.success("Group created successfully");
+      toast.success(t("groupCreatedSuccessfully_msQf"));
       invalidateGroup(queryClient, "groups");
       setCreateOpen(false);
       setForm(EMPTY_FORM);
     },
-    onError: mutationErrorToast("Failed to create group"),
+    onError: mutationErrorToast(t("failedToCreateGroup_KnGq")),
   });
 
   const updateMutation = useMutation({
@@ -145,50 +148,50 @@ export default function GroupsPage() {
       // (unchanged, non-editable) name alongside the new description.
       groupsApi.update(id, { name: data.name, description: data.description }),
     onSuccess: () => {
-      toast.success("Group updated successfully");
+      toast.success(t("groupUpdatedSuccessfully_ExV5"));
       invalidateGroup(queryClient, "groups");
       setEditOpen(false);
       setSelectedGroup(null);
     },
-    onError: mutationErrorToast("Failed to update group"),
+    onError: mutationErrorToast(t("failedToUpdateGroup_GFyB")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => groupsApi.delete(id),
     onSuccess: () => {
-      toast.success("Group deleted successfully");
+      toast.success(t("groupDeletedSuccessfully_rATM"));
       invalidateGroup(queryClient, "groups");
       setDeleteOpen(false);
       setSelectedGroup(null);
     },
-    onError: mutationErrorToast("Failed to delete group"),
+    onError: mutationErrorToast(t("failedToDeleteGroup_uHte")),
   });
 
   const addMemberMutation = useMutation({
     mutationFn: ({ groupId, userId }: { groupId: string; userId: string }) =>
       groupsApi.addMembers(groupId, [userId]),
     onSuccess: () => {
-      toast.success("Member added");
+      toast.success(t("memberAdded_7YYS"));
       queryClient.invalidateQueries({
         queryKey: ["admin-group-detail", selectedGroup?.id],
       });
       invalidateGroup(queryClient, "groups");
       setAddUserId("");
     },
-    onError: mutationErrorToast("Failed to add member"),
+    onError: mutationErrorToast(t("failedToAddMember_cWiZ")),
   });
 
   const removeMemberMutation = useMutation({
     mutationFn: ({ groupId, userId }: { groupId: string; userId: string }) =>
       groupsApi.removeMembers(groupId, [userId]),
     onSuccess: () => {
-      toast.success("Member removed");
+      toast.success(t("memberRemoved_FmaX"));
       queryClient.invalidateQueries({
         queryKey: ["admin-group-detail", selectedGroup?.id],
       });
       invalidateGroup(queryClient, "groups");
     },
-    onError: mutationErrorToast("Failed to remove member"),
+    onError: mutationErrorToast(t("failedToRemoveMember_0C33")),
   });
 
   // -- handlers --
@@ -234,14 +237,14 @@ export default function GroupsPage() {
   const columns: DataTableColumn<Group>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (g) => g.name,
       sortable: true,
       cell: (g) => <span className="text-sm font-medium">{g.name}</span>,
     },
     {
       id: "description",
-      header: "Description",
+      header: t("description_Vfjr"),
       accessor: (g) => g.description ?? "",
       cell: (g) => (
         <span className="text-sm text-muted-foreground line-clamp-1">
@@ -251,7 +254,7 @@ export default function GroupsPage() {
     },
     {
       id: "member_count",
-      header: "Members",
+      header: t("members_HLRJ"),
       accessor: (g) => g.member_count,
       sortable: true,
       cell: (g) => (
@@ -262,7 +265,7 @@ export default function GroupsPage() {
     },
     {
       id: "created_at",
-      header: "Created",
+      header: t("created_rM9A"),
       accessor: (g) => g.created_at,
       sortable: true,
       cell: (g) => (
@@ -323,7 +326,7 @@ export default function GroupsPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -334,9 +337,9 @@ export default function GroupsPage() {
   if (!currentUser?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Groups" />
+        <PageHeader title={t("groups_rpYp")} />
         <p className="text-sm text-muted-foreground">
-          You must be an administrator to view this page.
+          {t("youMustBeAn_OkPx")}
         </p>
       </div>
     );
@@ -345,12 +348,12 @@ export default function GroupsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Groups"
-        description="Organize users into groups for easier permission management."
+        title={t("groups_rpYp")}
+        description={t("organizeUsersIntoGroups_CzwV")}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
-            Create Group
+            {t("createGroup_T805")}
           </Button>
         }
       />
@@ -358,12 +361,12 @@ export default function GroupsPage() {
       {!isLoading && groups.length === 0 ? (
         <EmptyState
           icon={Users2}
-          title="No groups yet"
-          description="Create a group to organize users and manage permissions collectively."
+          title={t("noGroupsYet_OmON")}
+          description={t("createAGroupTo_buqP")}
           action={
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create Group
+              {t("createGroup_T805")}
             </Button>
           }
         />
@@ -372,7 +375,7 @@ export default function GroupsPage() {
           columns={columns}
           data={groups}
           loading={isLoading}
-          emptyMessage="No groups found."
+          emptyMessage={t("noGroupsFound_Ynyp")}
           rowKey={(g) => g.id}
         />
       )}
@@ -391,9 +394,9 @@ export default function GroupsPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Create Group</DialogTitle>
+            <DialogTitle>{t("createGroup_T805")}</DialogTitle>
             <DialogDescription>
-              Add a new group to organize users.
+              {t("addANewGroup_zLkx")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -404,7 +407,7 @@ export default function GroupsPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="group-name">Name</Label>
+              <Label htmlFor="group-name">{t("name_cJoj")}</Label>
               <Input
                 id="group-name"
                 placeholder="engineering"
@@ -416,10 +419,10 @@ export default function GroupsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="group-desc">Description</Label>
+              <Label htmlFor="group-desc">{t("description_Vfjr")}</Label>
               <Textarea
                 id="group-desc"
-                placeholder="Optional description..."
+                placeholder={t("optionalDescription_yLTr")}
                 value={form.description}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, description: e.target.value }))
@@ -436,7 +439,7 @@ export default function GroupsPage() {
                   setForm(EMPTY_FORM);
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? "Creating..." : "Create Group"}
@@ -458,7 +461,7 @@ export default function GroupsPage() {
           <DialogHeader>
             <DialogTitle>Edit Group: {selectedGroup?.name}</DialogTitle>
             <DialogDescription>
-              Update the group description.
+              {t("updateTheGroupDescription_ZpDv")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -474,11 +477,11 @@ export default function GroupsPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="edit-group-name">Name</Label>
+              <Label htmlFor="edit-group-name">{t("name_cJoj")}</Label>
               <Input id="edit-group-name" value={form.name} disabled />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-group-desc">Description</Label>
+              <Label htmlFor="edit-group-desc">{t("description_Vfjr")}</Label>
               <Textarea
                 id="edit-group-desc"
                 value={form.description}
@@ -497,7 +500,7 @@ export default function GroupsPage() {
                   setSelectedGroup(null);
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={updateMutation.isPending}>
                 {updateMutation.isPending ? "Saving..." : "Save Changes"}
@@ -535,12 +538,12 @@ export default function GroupsPage() {
           {/* Add member */}
           <div className="flex items-end gap-2">
             <div className="flex-1 space-y-2">
-              <Label>Add Member</Label>
+              <Label>{t("addMember_T5Ac")}</Label>
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
                 <Input
-                  aria-label="Search users to add"
-                  placeholder="Search users..."
+                  aria-label={t("searchUsersToAdd_HD4d")}
+                  placeholder={t("searchUsers_jNxM")}
                   className="pl-8"
                   value={addUserSearch}
                   disabled={selectedIsExternal}
@@ -556,7 +559,7 @@ export default function GroupsPage() {
                 disabled={selectedIsExternal}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a user..." />
+                  <SelectValue placeholder={t("selectAUser_2T9i")} />
                 </SelectTrigger>
                 <SelectContent>
                   {availableUsers.map((u: User) => (
@@ -599,7 +602,7 @@ export default function GroupsPage() {
                     }}
                   >
                     <UserPlus className="size-3.5 mr-1" />
-                    Add
+                    {t("add_YcxV")}
                   </Button>
                 </span>
               </TooltipTrigger>
@@ -615,14 +618,14 @@ export default function GroupsPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>
-                Members ({members.length})
+                {t("members_d7Tw", { length: members.length })}
               </Label>
               {members.length > 5 && (
                 <div className="relative w-48">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
                   <Input
-                    aria-label="Filter members"
-                    placeholder="Filter members..."
+                    aria-label={t("filterMembers_uRAI")}
+                    placeholder={t("filterMembers_pkiy")}
                     className="pl-8 h-8 text-xs"
                     value={memberSearch}
                     onChange={(e) => setMemberSearch(e.target.value)}
@@ -633,7 +636,7 @@ export default function GroupsPage() {
             <ScrollArea className="h-[240px] rounded-md border">
               {membersLoading ? (
                 <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-                  Loading members...
+                  {t("loadingMembers_N6oP")}
                 </div>
               ) : filteredMembers.length === 0 ? (
                 <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
@@ -699,7 +702,7 @@ export default function GroupsPage() {
                 setSelectedGroup(null);
               }}
             >
-              Done
+              {t("done_6bRQ")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -712,10 +715,10 @@ export default function GroupsPage() {
           setDeleteOpen(o);
           if (!o) setSelectedGroup(null);
         }}
-        title="Delete Group"
+        title={t("deleteGroup_4dg7")}
         description={`Deleting "${selectedGroup?.name}" will remove all member associations. Members will lose any permissions granted through this group. This action cannot be undone.`}
         typeToConfirm={selectedGroup?.name}
-        confirmText="Delete Group"
+        confirmText={t("deleteGroup_4dg7")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {

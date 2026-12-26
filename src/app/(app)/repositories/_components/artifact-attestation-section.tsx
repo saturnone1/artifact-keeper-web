@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ShieldCheck, ShieldAlert, ShieldQuestion, Download, FileSignature } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -65,6 +67,7 @@ export function ArtifactAttestationSection({
   /** Conda channel coordinates; omit for formats without sidecars. */
   channel?: { repoKey: string; path: string };
 }) {
+  const t = useTranslations("repositories");
   const att = readAttestation(metadata);
   const badge = STATE_BADGE[att.state];
   const keyBased = att.method === "sigstore-key";
@@ -77,8 +80,8 @@ export function ArtifactAttestationSection({
 
   return (
     <div className="space-y-3" data-testid="artifact-attestation">
-      <p className="text-xs font-medium text-muted-foreground">Attestation</p>
-      <Row label="Status">
+      <p className="text-xs font-medium text-muted-foreground">{t("attestation_BP17")}</p>
+      <Row label={t("status_uufV")}>
         <Badge variant="outline" className={`gap-1 ${badge.className}`}>
           <badge.Icon className="size-3.5" />
           {badge.label}
@@ -86,12 +89,10 @@ export function ArtifactAttestationSection({
       </Row>
       {att.state === "none" && (
         <p className="text-xs text-muted-foreground">
-          No publish attestation is stored for this package. Consumers that
-          require one will refuse it, and promotion rules that require a
-          verified attestation will not pass it.
+          {t("noPublishAttestationIs_kHcc")}
         </p>
       )}
-      {att.method && <Row label="Method">{attestationMethodLabel(att.method)}</Row>}
+      {att.method && <Row label={t("method_iDBp")}>{attestationMethodLabel(att.method)}</Row>}
       {/* A key-signed bundle has no certificate: the backend records the
           trusted key's configured name as `identity` and `key:<id>` as
           `issuer`, so show them as the key rather than as an OIDC identity. */}
@@ -101,27 +102,27 @@ export function ArtifactAttestationSection({
         </Row>
       )}
       {att.keyFingerprint && (
-        <Row label="Key fingerprint">
+        <Row label={t("keyFingerprint_qvGp")}>
           <span className="font-mono text-xs">{att.keyFingerprint}</span>
         </Row>
       )}
       {att.issuer && !(keyBased && att.issuer.startsWith("key:")) && (
-        <Row label="Issuer">
+        <Row label={t("issuer_JYfk")}>
           <span className="font-mono text-xs">{att.issuer}</span>
         </Row>
       )}
       {att.verifiedAt && (
-        <Row label="Verified at">
+        <Row label={t("verifiedAt_r6QT")}>
           <span title={att.verifiedAt}>{new Date(att.verifiedAt).toLocaleString()}</span>
         </Row>
       )}
       {att.error && att.state !== "verified" && (
-        <Row label="Reason">
+        <Row label={t("reason_8hnM")}>
           <span className="text-xs text-destructive">{att.error}</span>
         </Row>
       )}
       {base && att.hasBundle && (
-        <Row label="Files">
+        <Row label={t("files_bObF")}>
           <div className="flex flex-wrap gap-3 text-xs">
             <a
               href={`${base}.sigs`}
@@ -130,7 +131,7 @@ export function ArtifactAttestationSection({
               rel="noreferrer"
             >
               <FileSignature className="size-3.5" />
-              .sigs sidecar (CEP-50)
+              {t("sigsSidecarCep_5sDO")}
             </a>
             <a
               href={`${base}/attestation`}
@@ -138,7 +139,7 @@ export function ArtifactAttestationSection({
               download
             >
               <Download className="size-3.5" />
-              Sigstore bundle
+              {t("sigstoreBundle_6t3T")}
             </a>
           </div>
         </Row>

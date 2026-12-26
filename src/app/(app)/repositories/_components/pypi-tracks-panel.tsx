@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, Loader2, Link2, ShieldCheck } from "lucide-react";
@@ -29,6 +31,7 @@ const TRACKS_QUERY_KEY = (key: string) => ["pypi-tracks", key];
  * repositories (#1066).
  */
 export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
+  const tk = useTranslations("repositories");
   const queryClient = useQueryClient();
   const [project, setProject] = useState("");
   const [tracksUrl, setTracksUrl] = useState("");
@@ -113,7 +116,7 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
           ) : (
             <Plus className="size-4" />
           )}
-          Add
+          {tk("add_YcxV")}
         </Button>
       </form>
 
@@ -166,7 +169,7 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
             ? `"${trackToRemove.normalized_name}" will be isolated from upstream again. Unpinned installs will resolve only the local project's versions.`
             : ""
         }
-        confirmText="Remove"
+        confirmText={tk("remove_6WOQ")}
         danger
         loading={removeMutation.isPending}
         onConfirm={() => {

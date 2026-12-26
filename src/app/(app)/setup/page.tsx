@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo } from "react";
 import {
   Code,
@@ -205,6 +207,7 @@ const FORMAT_CATEGORIES: { key: string; label: string; formats: string[] }[] = [
 // -- page --
 
 export default function SetupPage() {
+  const t = useTranslations("setup");
   const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<CICDPlatform | null>(null);
   const [search, setSearch] = useState("");
@@ -261,7 +264,7 @@ export default function SetupPage() {
         <TabsList>
           <TabsTrigger value="repositories">
             <Package className="size-4" />
-            Repositories
+            {t("repositories_yR5u")}
           </TabsTrigger>
           <TabsTrigger value="cicd">
             <Rocket className="size-4" />
@@ -276,7 +279,7 @@ export default function SetupPage() {
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search repositories..."
+                placeholder={t("searchRepositories_p9eN")}
                 className="pl-8"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -291,7 +294,7 @@ export default function SetupPage() {
               size="sm"
               onClick={() => setCategoryFilter("all")}
             >
-              All
+              {t("all_anII")}
             </Button>
             {FORMAT_CATEGORIES.map((cat) => (
               <Button
@@ -431,7 +434,7 @@ export default function SetupPage() {
           <DialogHeader>
             <DialogTitle>{selectedPlatform?.name} Integration</DialogTitle>
             <DialogDescription>
-              Configure {selectedPlatform?.name} to publish and consume
+              {t("configure_eSyB")} {selectedPlatform?.name} to publish and consume
               artifacts from Artifact Keeper.
             </DialogDescription>
           </DialogHeader>

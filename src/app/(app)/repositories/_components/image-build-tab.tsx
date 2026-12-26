@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Hammer, RefreshCw, ScrollText } from "lucide-react";
@@ -119,6 +121,7 @@ function BuildDetail({
  * seconds while any is queued or running.
  */
 export function ImageBuildTab({ repoKey, canBuild }: { repoKey: string; canBuild: boolean }) {
+  const t = useTranslations("repositories");
   const [wizardOpen, setWizardOpen] = useState(false);
   // Bumped on every open so the wizard mounts fresh with its initial form.
   const [wizardKey, setWizardKey] = useState(0);
@@ -199,12 +202,12 @@ export function ImageBuildTab({ repoKey, canBuild }: { repoKey: string; canBuild
           <TableHeader>
             <TableRow>
               <TableHead>Image</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("status_uufV")}</TableHead>
               <TableHead>Base</TableHead>
-              <TableHead>Digest</TableHead>
+              <TableHead>{t("digest_R3Vi")}</TableHead>
               <TableHead>By</TableHead>
-              <TableHead>Started</TableHead>
-              <TableHead>Duration</TableHead>
+              <TableHead>{t("started_qnn5")}</TableHead>
+              <TableHead>{t("duration_E3AA")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -246,7 +249,7 @@ export function ImageBuildTab({ repoKey, canBuild }: { repoKey: string; canBuild
         <DialogContent className="max-h-[90vh] w-[min(64rem,calc(100vw-2rem))] max-w-[calc(100%-2rem)] sm:max-w-none overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-mono text-base">{selected?.reference}</DialogTitle>
-            <DialogDescription>Build {selected?.id}</DialogDescription>
+            <DialogDescription>{t("build_u9gM")} {selected?.id}</DialogDescription>
           </DialogHeader>
           {selected ? (
             <BuildDetail

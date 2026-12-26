@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { CheckCircle, XCircle } from "lucide-react";
 
 import type {
@@ -89,6 +91,7 @@ export function worstSeverity(
 }
 
 function ArtifactOutcome({ result }: { result: PromotionResponse }) {
+  const t = useTranslations("staging");
   const gates = result.gate_results;
   // A failed gate already carries its violations' messages as its reason
   // (backend build_gate_results), so list separately only the violations no
@@ -116,12 +119,12 @@ function ArtifactOutcome({ result }: { result: PromotionResponse }) {
               {g.passed ? (
                 <CheckCircle
                   className="size-3.5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                  aria-label="passed"
+                  aria-label={t("passed_ap9s")}
                 />
               ) : (
                 <XCircle
                   className="size-3.5 mt-0.5 shrink-0 text-red-600 dark:text-red-400"
-                  aria-label="failed"
+                  aria-label={t("failed_X1HW")}
                 />
               )}
               {!g.passed && worstSeverity(result, g.rule) && (

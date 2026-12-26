@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { Boxes } from "lucide-react";
 
@@ -41,6 +43,7 @@ export function EnvironmentsTabContent({
   /** Whether to offer registering a lockfile (repository write). */
   canRegister?: boolean;
 }) {
+  const t = useTranslations("repositories");
 
   const {
     data: environments,
@@ -92,11 +95,11 @@ export function EnvironmentsTabContent({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>{t("name_cJoj")}</TableHead>
                 <TableHead>Lockfile</TableHead>
-                <TableHead className="text-right">Packages</TableHead>
-                <TableHead className="text-right">Scopes</TableHead>
-                <TableHead>Updated</TableHead>
+                <TableHead className="text-right">{t("packages_CpmQ")}</TableHead>
+                <TableHead className="text-right">{t("scopes_wjVA")}</TableHead>
+                <TableHead>{t("updated_8vhX")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

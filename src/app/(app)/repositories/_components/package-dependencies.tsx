@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Package as PackageIcon,
   AlertCircle,
@@ -177,6 +179,7 @@ interface PackageDependenciesProps {
 }
 
 export function PackageDependencies({ format, metadata }: PackageDependenciesProps) {
+  const t = useTranslations("repositories");
   const deps = extractDependencies(format, metadata);
 
   if (deps.length === 0) {
@@ -209,9 +212,9 @@ export function PackageDependencies({ format, metadata }: PackageDependenciesPro
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Package</TableHead>
-            <TableHead>Version</TableHead>
-            <TableHead>Scope</TableHead>
+            <TableHead>{t("package_dDHj")}</TableHead>
+            <TableHead>{t("version_LaYA")}</TableHead>
+            <TableHead>{t("scope_RlGj")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileCode2, Layers3, ShieldCheck } from "lucide-react";
@@ -72,6 +74,7 @@ function PairTable({
   keyHeader: string;
   empty: string;
 }) {
+  const t = useTranslations("repositories");
   const entries = Object.entries(pairs).sort(([a], [b]) => a.localeCompare(b));
   if (entries.length === 0) {
     return <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>;
@@ -82,7 +85,7 @@ function PairTable({
         <TableHeader>
           <TableRow>
             <TableHead>{keyHeader}</TableHead>
-            <TableHead>Value</TableHead>
+            <TableHead>{t("value_jc4X")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -165,12 +168,13 @@ export function DockerfileView({ doc }: { doc: ImageInspect }) {
 }
 
 export function ImageInspectView({ doc }: { doc: ImageInspect }) {
+  const t = useTranslations("repositories");
   const [tab, setTab] = useState("overview");
   const total = doc.size_bytes || 1;
   return (
     <Tabs value={tab} onValueChange={setTab} className="space-y-3">
       <TabsList variant="line">
-        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
         <TabsTrigger value="dockerfile">
           <FileCode2 className="size-3.5 mr-1" />
           Dockerfile
@@ -185,14 +189,14 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
       <TabsContent value="overview">
         <dl>
           <Row label="Reference"><code className="font-mono text-xs">{doc.reference}</code></Row>
-          <Row label="Digest"><code className="font-mono text-xs">{doc.digest}</code></Row>
+          <Row label={t("digest_R3Vi")}><code className="font-mono text-xs">{doc.digest}</code></Row>
           {doc.index_digest ? (
             <Row label="Index"><code className="font-mono text-xs">{doc.index_digest}</code></Row>
           ) : null}
           <Row label="Platforms">
             <span className="flex flex-wrap gap-1">
               {doc.platforms.length === 0 ? (
-                <span className="text-muted-foreground">unknown</span>
+                <span className="text-muted-foreground">{t("unknown_UNi0")}</span>
               ) : (
                 doc.platforms.map((p) => (
                   <Badge key={`${p.os}/${p.architecture}/${p.variant ?? ""}`} variant="outline">
@@ -206,7 +210,7 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
             {formatBytes(doc.size_bytes)}{" "}
             <span className="text-muted-foreground">across {doc.layers.length} layer{doc.layers.length === 1 ? "" : "s"}</span>
           </Row>
-          <Row label="User">{doc.config.user || <span className="text-muted-foreground">root (unset)</span>}</Row>
+          <Row label={t("user_n4oj")}>{doc.config.user || <span className="text-muted-foreground">root (unset)</span>}</Row>
           <Row label="Working dir">{doc.config.working_dir || <span className="text-muted-foreground">/ (unset)</span>}</Row>
           <Row label="Entrypoint"><Argv argv={doc.config.entrypoint} /></Row>
           <Row label="Command"><Argv argv={doc.config.cmd} /></Row>
@@ -242,9 +246,9 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-8">#</TableHead>
-                <TableHead>Digest</TableHead>
+                <TableHead>{t("digest_R3Vi")}</TableHead>
                 <TableHead>Media type</TableHead>
-                <TableHead className="text-right">Size</TableHead>
+                <TableHead className="text-right">{t("size_txUj")}</TableHead>
                 <TableHead className="w-32">Share</TableHead>
               </TableRow>
             </TableHeader>

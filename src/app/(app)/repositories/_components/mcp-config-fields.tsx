@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 /**
  * MCP registry repository options (artifact-keeper#5253, issue section 3.3),
  * shared by the create dialog and the Settings tab like the other groups in
@@ -355,6 +357,7 @@ function ChipListEditor({
   warnFor,
   serverError,
 }: ChipListEditorProps) {
+  const t = useTranslations("repositories");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -412,7 +415,7 @@ function ChipListEditor({
           })}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">None</p>
+        <p className="text-xs text-muted-foreground">{t("none_bu9m")}</p>
       )}
       {!readOnly && (
         <div className="flex gap-2">
@@ -432,7 +435,7 @@ function ChipListEditor({
           />
           <Button type="button" variant="outline" size="sm" onClick={add} aria-label={`Add to ${label}`}>
             <Plus className="size-3.5" aria-hidden="true" />
-            Add
+            {t("add_YcxV")}
           </Button>
         </div>
       )}
@@ -627,6 +630,7 @@ interface BackingPickerProps {
 }
 
 function BackingPicker({ idPrefix, type, selected, repositories, onChange, readOnly }: BackingPickerProps) {
+  const t = useTranslations("repositories");
   const id = `${idPrefix}-mcp-backing-${type}`;
   const formats = MCP_BACKING_FORMATS[type];
   const options = repositories.filter((r) => formats.includes(r.format));
@@ -645,7 +649,7 @@ function BackingPicker({ idPrefix, type, selected, repositories, onChange, readO
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={NONE}>None</SelectItem>
+          <SelectItem value={NONE}>{t("none_bu9m")}</SelectItem>
           {missing && <SelectItem value={selected}>{selected}</SelectItem>}
           {options.map((r) => (
             <SelectItem key={r.key} value={r.key}>

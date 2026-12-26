@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Container, Shield } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -84,6 +86,7 @@ export function DockerTagList({
   // M7: actionable default — tells users how to add a tag, not just that there isn't one.
   emptyMessage = "No image tags found. Push an image (`docker push <registry>/<image>:<tag>`) to see it here, or switch to Flat view to inspect raw blobs.",
 }: DockerTagListProps) {
+  const tk = useTranslations("repositories");
   if (loading) {
     return (
       // M3: announce loading to AT so SR users hear "Loading image tags" instead
@@ -137,10 +140,10 @@ export function DockerTagList({
                 Tag
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Digest
+                {tk("digest_R3Vi")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium text-right whitespace-nowrap">
-                Size
+                {tk("size_txUj")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium whitespace-nowrap">
                 Last pushed
@@ -149,7 +152,7 @@ export function DockerTagList({
                 Scan
               </th>
               <th scope="col" className="px-3 py-2">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{tk("actions_w81j")}</span>
               </th>
             </tr>
           </thead>

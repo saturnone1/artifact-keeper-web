@@ -60,5 +60,14 @@
   "deleteUserNamed": "사용자 {name} 삭제",
   "deleteConfirm": "\"{name}\" 사용자를 삭제하면 계정이 영구적으로 제거되고 모든 접근 권한이 취소됩니다. 이 작업은 되돌릴 수 없습니다.",
   "disabled": "사용자를 비활성화했습니다",
-  "enableUser": "사용자 {name} 활성화"
+  "enableUser": "사용자 {name} 활성화",
+  "failedToCreateUser_IuF8": "사용자를 만들지 못했습니다",
+  "failedToUpdateUser_h0Pp": "사용자를 수정하지 못했습니다",
+  "failedToUpdateUser_Ng3b": "사용자 상태를 수정하지 못했습니다",
+  "failedToResetPassword_NKea": "비밀번호를 초기화하지 못했습니다",
+  "failedToDeleteUser_EhZW": "사용자를 삭제하지 못했습니다",
+  "failedToRevokeToken_HfLE": "토큰을 폐기하지 못했습니다",
+  "created_rM9A": "생성일",
+  "expires_qZvj": "만료",
+  "lastUsed_8RCd": "마지막 사용"
 }

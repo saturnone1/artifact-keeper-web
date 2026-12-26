@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -54,6 +56,7 @@ function SplitToggle({
   split,
   onToggle,
 }: Readonly<{ split: boolean; onToggle: () => void }>) {
+  const t = useTranslations("analytics");
   return (
     <Button
       variant={split ? "default" : "outline"}
@@ -62,7 +65,7 @@ function SplitToggle({
       onClick={onToggle}
     >
       <Columns3 className="size-4 mr-1.5" />
-      Split local/remote
+      {t("splitLocalRemote_eGXL")}
     </Button>
   );
 }
@@ -72,11 +75,12 @@ function SplitHeads({
   label,
   split,
 }: Readonly<{ label: string; split: boolean }>) {
+  const t = useTranslations("analytics");
   if (!split) return <TableHead className="text-right">{label}</TableHead>;
   return (
     <>
-      <TableHead className="text-right">{label} (Local)</TableHead>
-      <TableHead className="text-right">{label} (Remote)</TableHead>
+      <TableHead className="text-right">{t("local_X08i", { label })}</TableHead>
+      <TableHead className="text-right">{t("remote_sdVi", { label })}</TableHead>
     </>
   );
 }
@@ -126,6 +130,7 @@ function SplitCells({
 }
 
 export default function AnalyticsPage() {
+  const t = useTranslations("analytics");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [staleDays, setStaleDays] = useState(90);
@@ -172,19 +177,19 @@ export default function AnalyticsPage() {
   const snapshotMutation = useMutation({
     mutationFn: () => analyticsApi.captureSnapshot(),
     onSuccess: () => {
-      toast.success("Snapshot captured successfully");
+      toast.success(t("snapshotCapturedSuccessfully_KQus"));
       queryClient.invalidateQueries({ queryKey: ["analytics-growth"] });
       queryClient.invalidateQueries({ queryKey: ["analytics-trend"] });
     },
-    onError: mutationErrorToast("Failed to capture snapshot"),
+    onError: mutationErrorToast(t("failedToCaptureSnapshot_lVxD")),
   });
 
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Analytics" />
+        <PageHeader title={t("analytics_JbyW")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
         </Alert>
       </div>
     );
@@ -193,8 +198,8 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Storage Analytics"
-        description="Storage growth, repository breakdown, and artifact usage insights."
+        title={t("storageAnalytics_oGQs")}
+        description={t("storageGrowthRepositoryBreakdo_GJxF")}
         actions={
           <div className="flex gap-2">
             <Button
@@ -205,7 +210,7 @@ export default function AnalyticsPage() {
               }
             >
               <RefreshCw className="size-4 mr-1.5" />
-              Refresh
+              {t("refresh_VuO6")}
             </Button>
             <Button
               size="sm"
@@ -213,7 +218,7 @@ export default function AnalyticsPage() {
               disabled={snapshotMutation.isPending}
             >
               <Camera className="size-4 mr-1.5" />
-              Capture Snapshot
+              {t("captureSnapshot_xmvf")}
             </Button>
           </div>
         }
@@ -230,7 +235,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatCard
             icon={HardDrive}
-            label="Total Storage"
+            label={t("totalStorage_GRYS")}
             value={formatBytes(
               stats?.total_storage_bytes ?? growth.storage_bytes_end,
             )}
@@ -248,7 +253,7 @@ export default function AnalyticsPage() {
           />
           <StatCard
             icon={TrendingUp}
-            label="Growth"
+            label={t("growth_87Ie")}
             value={
               growth.storage_growth_percent >= 0
                 ? `+${growth.storage_growth_percent.toFixed(1)}%`
@@ -258,7 +263,7 @@ export default function AnalyticsPage() {
           />
           <StatCard
             icon={Package}
-            label="Artifacts"
+            label={t("artifacts_pbef")}
             value={(
               (stats?.total_artifacts ?? growth.artifacts_end) +
               (stats?.proxy_artifact_count ?? 0)
@@ -275,7 +280,7 @@ export default function AnalyticsPage() {
           />
           <StatCard
             icon={Clock}
-            label="Stale Artifacts"
+            label={t("staleArtifacts_uKFJ")}
             value={staleArtifacts?.length ?? "..."}
             color={
               (staleArtifacts?.length ?? 0) > 10 ? "yellow" : "green"
@@ -288,19 +293,19 @@ export default function AnalyticsPage() {
         <TabsList>
           <TabsTrigger value="breakdown">
             <BarChart3 className="size-4 mr-1.5" />
-            Breakdown
+            {t("breakdown_ZGzz")}
           </TabsTrigger>
           <TabsTrigger value="trend">
             <TrendingUp className="size-4 mr-1.5" />
-            Storage Trend
+            {t("storageTrend_d8Lc")}
           </TabsTrigger>
           <TabsTrigger value="downloads">
             <Download className="size-4 mr-1.5" />
-            Downloads
+            {t("downloads_qGLC")}
           </TabsTrigger>
           <TabsTrigger value="stale">
             <Clock className="size-4 mr-1.5" />
-            Stale Artifacts
+            {t("staleArtifacts_uKFJ")}
           </TabsTrigger>
         </TabsList>
 
@@ -311,10 +316,10 @@ export default function AnalyticsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base">
-                    Storage by Repository
+                    {t("storageByRepository_8tQO")}
                   </CardTitle>
                   <CardDescription>
-                    Storage usage breakdown across all repositories.
+                    {t("storageUsageBreakdownAcross_uGbm")}
                   </CardDescription>
                 </div>
                 <SplitToggle split={split} onToggle={() => setSplit(!split)} />
@@ -331,20 +336,20 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={BarChart3}
-                    title="No data yet"
-                    description="Storage breakdown will appear after artifacts are uploaded."
+                    title={t("noDataYet_jEj4")}
+                    description={t("storageBreakdownWillAppear_v69S")}
                   />
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Repository</TableHead>
-                      <TableHead>Format</TableHead>
-                      <SplitHeads label="Artifacts" split={split} />
-                      <SplitHeads label="Storage" split={split} />
-                      <SplitHeads label="Downloads" split={split} />
-                      <TableHead>Last Upload</TableHead>
+                      <TableHead>{t("repository_MSOG")}</TableHead>
+                      <TableHead>{t("format_BBpd")}</TableHead>
+                      <SplitHeads label={t("artifacts_pbef")} split={split} />
+                      <SplitHeads label={t("storage_ngkt")} split={split} />
+                      <SplitHeads label={t("downloads_qGLC")} split={split} />
+                      <TableHead>{t("lastUpload_4nET")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -393,12 +398,10 @@ export default function AnalyticsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base">
-                    Storage Over Time
+                    {t("storageOverTime_UnkY")}
                   </CardTitle>
                   <CardDescription>
-                    Daily snapshots of total storage usage. Remote figures for
-                    snapshots predating proxy accounting are reconstructed from
-                    cache timestamps, so they read as lower bounds.
+                    {t("dailySnapshotsOfTotal_1wxL")}
                   </CardDescription>
                 </div>
                 <SplitToggle split={split} onToggle={() => setSplit(!split)} />
@@ -415,19 +418,19 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={TrendingUp}
-                    title="No trend data yet"
-                    description="Snapshots are captured daily. Data will appear within 24 hours."
+                    title={t("noTrendDataYet_Toaz")}
+                    description={t("snapshotsAreCapturedDaily_Wca1")}
                   />
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead className="text-right">Repos</TableHead>
-                      <SplitHeads label="Artifacts" split={split} />
-                      <SplitHeads label="Storage" split={split} />
-                      <SplitHeads label="Downloads" split={split} />
+                      <TableHead>{t("date_65pL")}</TableHead>
+                      <TableHead className="text-right">{t("repos_2Ewe")}</TableHead>
+                      <SplitHeads label={t("artifacts_pbef")} split={split} />
+                      <SplitHeads label={t("storage_ngkt")} split={split} />
+                      <SplitHeads label={t("downloads_qGLC")} split={split} />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -470,9 +473,9 @@ export default function AnalyticsPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base">Download Trends</CardTitle>
+                  <CardTitle className="text-base">{t("downloadTrends_6GI5")}</CardTitle>
                   <CardDescription>
-                    Daily download counts over the selected period.
+                    {t("dailyDownloadCountsOver_Pha8")}
                   </CardDescription>
                 </div>
                 <SplitToggle split={split} onToggle={() => setSplit(!split)} />
@@ -489,16 +492,16 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={Download}
-                    title="No download data yet"
-                    description="Download trends will appear as artifacts are downloaded."
+                    title={t("noDownloadDataYet_2D9M")}
+                    description={t("downloadTrendsWillAppear_qgcM")}
                   />
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date</TableHead>
-                      <SplitHeads label="Downloads" split={split} />
+                      <TableHead>{t("date_65pL")}</TableHead>
+                      <SplitHeads label={t("downloads_qGLC")} split={split} />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -527,9 +530,9 @@ export default function AnalyticsPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-base">Stale Artifacts</CardTitle>
+                  <CardTitle className="text-base">{t("staleArtifacts_uKFJ")}</CardTitle>
                   <CardDescription>
-                    Artifacts not downloaded in {staleDays}+ days.
+                    {t("artifactsNotDownloadedIn_OqFc", { staleDays })}
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
@@ -557,19 +560,19 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={Clock}
-                    title="No stale artifacts"
-                    description={`All artifacts have been downloaded within the last ${staleDays} days.`}
+                    title={t("noStaleArtifacts_cZat")}
+                    description={t("allArtifactsHaveBeen_VeaP", { staleDays })}
                   />
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Repository</TableHead>
-                      <TableHead className="text-right">Size</TableHead>
-                      <TableHead className="text-right">Days Stale</TableHead>
-                      <TableHead className="text-right">Downloads</TableHead>
+                      <TableHead>{t("name_cJoj")}</TableHead>
+                      <TableHead>{t("repository_MSOG")}</TableHead>
+                      <TableHead className="text-right">{t("size_txUj")}</TableHead>
+                      <TableHead className="text-right">{t("daysStale_DIAI")}</TableHead>
+                      <TableHead className="text-right">{t("downloads_qGLC")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

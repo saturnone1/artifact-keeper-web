@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -124,6 +126,7 @@ interface NotificationsTabContentProps {
 // ---------------------------------------------------------------------------
 
 export function NotificationsTabContent({ repositoryId }: NotificationsTabContentProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [webhookToDelete, setWebhookToDelete] = useState<string | null>(null);
@@ -166,9 +169,9 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setCreateOpen(false);
       resetForm();
-      toast.success("Webhook created");
+      toast.success(t("webhookCreated_TxB5"));
     },
-    onError: mutationErrorToast("Failed to create webhook"),
+    onError: mutationErrorToast(t("failedToCreateWebhook_I8E5")),
   });
 
   const deleteMutation = useMutation({
@@ -177,11 +180,11 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setWebhookToDelete(null);
       setActingWebhookId(null);
-      toast.success("Webhook deleted");
+      toast.success(t("webhookDeleted_V58I"));
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to delete webhook"));
+      toast.error(toUserMessage(err, t("failedToDeleteWebhook_S4TE")));
     },
   });
 
@@ -190,11 +193,11 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setActingWebhookId(null);
-      toast.success("Webhook enabled");
+      toast.success(t("webhookEnabled_jHm4"));
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to enable webhook"));
+      toast.error(toUserMessage(err, t("failedToEnableWebhook_g3pR")));
     },
   });
 
@@ -203,11 +206,11 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setActingWebhookId(null);
-      toast.success("Webhook disabled");
+      toast.success(t("webhookDisabled_ogfh"));
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to disable webhook"));
+      toast.error(toUserMessage(err, t("failedToDisableWebhook_coMP")));
     },
   });
 
@@ -223,7 +226,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to send test"));
+      toast.error(toUserMessage(err, t("failedToSendTest_FcS1")));
     },
   });
 
@@ -350,7 +353,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="webhook-name">Name</Label>
+              <Label htmlFor="webhook-name">{t("name_cJoj")}</Label>
               <Input
                 id="webhook-name"
                 placeholder="e.g. CI/CD Pipeline"
@@ -360,7 +363,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="webhook-url">Payload URL</Label>
+              <Label htmlFor="webhook-url">{t("payloadUrl_oJf6")}</Label>
               <Input
                 id="webhook-url"
                 type="url"
@@ -380,8 +383,8 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
 
             <div className="space-y-2">
               <Label htmlFor="webhook-secret">
-                Secret{" "}
-                <span className="text-muted-foreground font-normal">(optional)</span>
+                {t("secret_9Oeo")}{" "}
+                <span className="text-muted-foreground font-normal">{t("optional_sWx6")}</span>
               </Label>
               <Input
                 id="webhook-secret"
@@ -393,7 +396,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
             </div>
 
             <div className="space-y-3">
-              <Label>Events</Label>
+              <Label>{t("events_xUl7")}</Label>
               <div className="grid gap-2">
                 {WEBHOOK_EVENTS.map((event) => (
                   <label
@@ -427,7 +430,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
                 resetForm();
               }}
             >
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleCreate}
@@ -453,9 +456,9 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
         onOpenChange={(open) => {
           if (!open) setWebhookToDelete(null);
         }}
-        title="Delete Webhook"
+        title={t("deleteWebhook_ALYV")}
         description="This will permanently remove this webhook. It will no longer receive event notifications."
-        confirmText="Delete Webhook"
+        confirmText={t("deleteWebhook_ALYV")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {
@@ -492,6 +495,7 @@ function WebhookCard({
   isDeleting,
   isTesting,
 }: WebhookCardProps) {
+  const t = useTranslations("repositories");
   return (
     <div
       className="rounded-lg border bg-card p-4 space-y-3"
@@ -570,7 +574,7 @@ function WebhookCard({
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { Download, History } from "lucide-react";
 import { toast } from "sonner";
@@ -54,6 +56,7 @@ export function ArtifactVersionsSection({
   repoKey,
   artifact,
 }: ArtifactVersionsSectionProps) {
+  const t = useTranslations("repositories");
   const {
     data,
     isLoading,
@@ -149,12 +152,12 @@ export function ArtifactVersionsSection({
           <TableRow>
             <TableHead>Revision</TableHead>
             <TableHead>Label</TableHead>
-            <TableHead>Size</TableHead>
+            <TableHead>{t("size_txUj")}</TableHead>
             <TableHead>SHA-256</TableHead>
             {showUploader && <TableHead>Uploaded by</TableHead>}
             <TableHead>Stored</TableHead>
             <TableHead className="text-right">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("actions_w81j")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -166,7 +169,7 @@ export function ArtifactVersionsSection({
                   <span className="text-sm font-medium">{v.revision}</span>
                   {v.revision === latestRevision && (
                     <Badge variant="outline" className="text-xs font-normal">
-                      latest
+                      {t("latest_FIHQ")}
                     </Badge>
                   )}
                 </div>

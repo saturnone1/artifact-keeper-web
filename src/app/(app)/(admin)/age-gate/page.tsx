@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useMemo, useSyncExternalStore } from "react";
@@ -99,6 +101,7 @@ function describeTransition(from: string, to: AgeGateStatus): string {
 }
 
 export default function AgeGatePage() {
+  const tk = useTranslations("ageGate");
   useDocumentTitle("Age Gate Review Queue");
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -197,14 +200,14 @@ export default function AgeGatePage() {
         `${transitionVerb(target)} ${review.packageName}@${review.packageVersion}`,
       );
     },
-    onError: mutationErrorToast("Age gate review failed"),
+    onError: mutationErrorToast(tk("ageGateReviewFailed_kfnJ")),
   });
 
   if (!user?.is_admin) {
     return (
       <div className="p-8 text-center text-muted-foreground" role="alert">
         <Hourglass className="mx-auto mb-2 size-8 opacity-50" />
-        <p className="text-sm">The age gate review queue requires administrator access.</p>
+        <p className="text-sm">{tk("theAgeGateReview_XAio")}</p>
       </div>
     );
   }
@@ -214,22 +217,22 @@ export default function AgeGatePage() {
       <div className="flex items-center gap-2">
         <Hourglass className="size-6" />
         <div>
-          <h1 className="text-xl font-semibold">Age Gate Review Queue</h1>
+          <h1 className="text-xl font-semibold">{tk("ageGateReviewQueue_CSWc")}</h1>
           <p className="text-sm text-muted-foreground">
-            Review upstream releases held back for being younger than a repository&apos;s minimum age.
+            {tk("reviewUpstreamReleasesHeld_dor3")}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
         <fieldset className="flex flex-wrap items-center gap-4">
-          <legend className="sr-only">Filter by status</legend>
+          <legend className="sr-only">{tk("filterByStatus_9DZT")}</legend>
           {AGE_GATE_STATUSES.map((s) => (
             <label key={s} className="flex items-center gap-2 text-sm capitalize">
               <Checkbox
                 checked={statuses.includes(s)}
                 onCheckedChange={(checked) => toggleStatus(s, checked === true)}
-                aria-label={`Show ${s}`}
+                aria-label={tk("show_q3uy", { s })}
               />
               {s}
             </label>
@@ -244,7 +247,7 @@ export default function AgeGatePage() {
           onClick={() => refetch()}
         >
           <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-          Refresh
+          {tk("refresh_VuO6")}
         </Button>
       </div>
 
@@ -252,16 +255,14 @@ export default function AgeGatePage() {
         <Alert>
           <AlertTriangle className="size-4" />
           <AlertDescription>
-            This server does not support reopening a decided review, so approved and rejected
-            reviews cannot be changed here. Reviews that are still pending can be approved or
-            rejected as usual.
+            {tk("thisServerDoesNot_DrAg")}
           </AlertDescription>
         </Alert>
       )}
 
       {statuses.length === 0 && (
         <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
-          Select at least one status to list reviews.
+          {tk("selectAtLeastOne_0sWp")}
         </div>
       )}
 
@@ -275,11 +276,11 @@ export default function AgeGatePage() {
       {statuses.length > 0 && !isLoading && isError && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load the age gate queue</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, "Unknown error")}</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadThe_OeUt")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -297,13 +298,13 @@ export default function AgeGatePage() {
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/50 text-left">
               <tr>
-                <th className="px-3 py-2 font-medium">Package</th>
-                <th className="px-3 py-2 font-medium">Version</th>
-                <th className="px-3 py-2 font-medium">Repository</th>
-                <th className="px-3 py-2 font-medium">Age at request</th>
-                <th className="px-3 py-2 font-medium">Requested</th>
-                <th className="px-3 py-2 font-medium">Decision</th>
-                <th className="px-3 py-2 font-medium">Status</th>
+                <th className="px-3 py-2 font-medium">{tk("package_dDHj")}</th>
+                <th className="px-3 py-2 font-medium">{tk("version_LaYA")}</th>
+                <th className="px-3 py-2 font-medium">{tk("repository_MSOG")}</th>
+                <th className="px-3 py-2 font-medium">{tk("ageAtRequest_JCsO")}</th>
+                <th className="px-3 py-2 font-medium">{tk("requested_wmv2")}</th>
+                <th className="px-3 py-2 font-medium">{tk("decision_f1mh")}</th>
+                <th className="px-3 py-2 font-medium">{tk("status_uufV")}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -316,7 +317,7 @@ export default function AgeGatePage() {
                         repository's age gate policy is configured (#701). */}
                     <Link
                       href={`/repositories/${encodeURIComponent(r.repositoryKey)}?tab=settings`}
-                      title={`Age gate settings for ${r.repositoryKey}`}
+                      title={tk("ageGateSettingsFor_Znft", { repositoryKey: r.repositoryKey })}
                     >
                       <Badge variant="outline">{r.repositoryKey}</Badge>
                     </Link>
@@ -335,14 +336,14 @@ export default function AgeGatePage() {
                           <div>
                             {r.reviewedBy ? reviewerName(r.reviewedBy) : "Unknown reviewer"}
                             {r.reviewedAt && (
-                              <span title={r.reviewedAt}> on {formatDate(r.reviewedAt)}</span>
+                              <span title={r.reviewedAt}> {tk("on_2z1A")} {formatDate(r.reviewedAt)}</span>
                             )}
                           </div>
                         )}
-                        {r.reviewReason && <div className="italic">&ldquo;{r.reviewReason}&rdquo;</div>}
+                        {r.reviewReason && <div className="italic">{tk("msg_dMfb", { reviewReason: r.reviewReason })}</div>}
                       </div>
                     ) : (
-                      <span className="text-muted-foreground/60">Not yet decided</span>
+                      <span className="text-muted-foreground/60">{tk("notYetDecided_oNt7")}</span>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -356,7 +357,7 @@ export default function AgeGatePage() {
                     >
                       <SelectTrigger
                         className={`w-36 capitalize ${STATUS_TRIGGER_CLASS[r.status] ?? ""}`}
-                        aria-label={`Status for ${r.packageName}`}
+                        aria-label={tk("statusFor_41Z3", { packageName: r.packageName })}
                       >
                         <SelectValue />
                       </SelectTrigger>
@@ -405,8 +406,7 @@ export default function AgeGatePage() {
             <Alert variant="destructive">
               <AlertTriangle className="size-4" />
               <AlertDescription>
-                Confirm you mean to release {transition.review.packageName}@
-                {transition.review.packageVersion} into the estate.
+                {tk("confirmYouMeanTo_IqLl", { packageName: transition.review.packageName, packageVersion: transition.review.packageVersion })}
               </AlertDescription>
             </Alert>
           )}
@@ -416,7 +416,7 @@ export default function AgeGatePage() {
               placeholder={reasonRequired ? "Reason (required)" : "Reason (optional)"}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              aria-label="Reason"
+              aria-label={tk("reason_8hnM")}
               aria-describedby="age-gate-reason-help"
               aria-invalid={reasonMissing}
             />
@@ -428,7 +428,7 @@ export default function AgeGatePage() {
           </div>
 
           <DialogFooter>
-            <Button variant="ghost" onClick={closeDialog}>Cancel</Button>
+            <Button variant="ghost" onClick={closeDialog}>{tk("cancel_d9SE")}</Button>
             <Button
               variant={transition?.target === "rejected" ? "destructive" : "default"}
               disabled={changeStatusMutation.isPending || reasonMissing}
@@ -442,7 +442,7 @@ export default function AgeGatePage() {
               }
             >
               {changeStatusMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-              Confirm
+              {tk("confirm_BKIS")}
             </Button>
           </DialogFooter>
         </DialogContent>

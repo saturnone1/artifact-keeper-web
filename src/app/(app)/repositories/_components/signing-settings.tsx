@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,6 +49,7 @@ interface SigningSettingsProps {
 }
 
 export function SigningSettings({ repository }: SigningSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const signable = supportsRepositorySigning(repository.format, repository.repo_type);
   const requiredType = requiredKeyType(repository.format);
@@ -234,7 +237,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
               ) : (
                 <FileSignature className="size-4" />
               )}
-              Create {requiredType.toUpperCase()} key for this repository
+              {t("create_bhV8")} {requiredType.toUpperCase()} key for this repository
             </Button>
             <Button type="button" variant="ghost" size="sm" asChild>
               <Link href="/signing">
@@ -360,7 +363,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
               {saveMutation.isPending ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Saving...
+                  {t("saving_rn6I")}
                 </>
               ) : (
                 "Save Signing Configuration"

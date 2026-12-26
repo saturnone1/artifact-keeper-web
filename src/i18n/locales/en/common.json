@@ -30,5 +30,13 @@
   "pageOf": "Page {page} of {total}",
   "results": "results",
   "noData": "No data found.",
-  "loadingData": "Loading data"
+  "loadingData": "Loading data",
+  "type_Pet0": "Type",
+  "packageUrl_pMDw": "Package URL",
+  "environment_1EOh": "Environment",
+  "scope_RlGj": "Scope",
+  "package_dDHj": "Package",
+  "pause_eBlh": "Pause",
+  "resume_s70L": "Resume",
+  "cancel_d9SE": "Cancel"
 }

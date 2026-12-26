@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Eye } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -20,12 +22,13 @@ export interface PreviewResultAlertProps {
  * without the field reports the artifact count alone rather than a made-up 0.
  */
 export function PreviewResultAlert({ result }: PreviewResultAlertProps) {
+  const t = useTranslations("lifecycle");
   const { artifacts_matched: matched, bytes_matched: bytes } = result;
 
   return (
     <Alert>
       <Eye className="size-4" />
-      <AlertTitle>Preview: {result.policy_name}</AlertTitle>
+      <AlertTitle>{t("preview_feVa", { policy_name: result.policy_name })}</AlertTitle>
       <AlertDescription>
         Would delete {matched} {matched === 1 ? "artifact" : "artifacts"}
         {bytes !== null && <> and reclaim {formatBytes(bytes)}</>}. Nothing has
@@ -33,7 +36,7 @@ export function PreviewResultAlert({ result }: PreviewResultAlertProps) {
         {result.errors.length > 0 && (
           <span className="text-destructive">
             {" "}
-            {result.errors.length} error(s).
+            {t("errorS_nfPf", { length: result.errors.length })}
           </span>
         )}
       </AlertDescription>

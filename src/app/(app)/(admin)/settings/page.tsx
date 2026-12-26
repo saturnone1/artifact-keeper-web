@@ -111,7 +111,7 @@ function SmtpSettingsTab() {
         toast.error(result.message || "Test email failed");
       }
     },
-    onError: mutationErrorToast("Failed to send test email"),
+    onError: mutationErrorToast(t("failedToSendTest_Ymb9")),
   });
 
   function handleSendTest() {

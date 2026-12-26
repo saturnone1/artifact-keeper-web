@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, AlertCircle, Loader2 } from "lucide-react";
@@ -27,6 +29,7 @@ import {
  * Environments tab and on Security > Blast radius.
  */
 export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }) {
+  const t = useTranslations("common");
   const [purlInput, setPurlInput] = useState(initialPurl);
   const [purl, setPurl] = useState(initialPurl);
 
@@ -59,7 +62,7 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
         }}
       >
         <Input
-          aria-label="Package URL"
+          aria-label={t("packageUrl_pMDw")}
           placeholder="pkg:conda/acme-core@0.1.0"
           value={purlInput}
           onChange={(e) => setPurlInput(e.target.value)}
@@ -88,9 +91,9 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Environment</TableHead>
-                  <TableHead>Scope</TableHead>
-                  <TableHead>Package</TableHead>
+                  <TableHead>{t("environment_1EOh")}</TableHead>
+                  <TableHead>{t("scope_RlGj")}</TableHead>
+                  <TableHead>{t("package_dDHj")}</TableHead>
                   <TableHead>Pulled in by</TableHead>
                 </TableRow>
               </TableHeader>

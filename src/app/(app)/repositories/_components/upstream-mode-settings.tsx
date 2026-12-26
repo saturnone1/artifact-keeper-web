@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CloudOff, Info, Loader2 } from "lucide-react";
@@ -51,6 +53,7 @@ interface UpstreamModeSettingsProps {
  * show the wrong state.
  */
 export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useUpstreamMode(repository);
   // The mode the confirmation dialog would switch to; `null` while closed.
@@ -162,7 +165,7 @@ export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettin
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={mutation.isPending}>{t("cancel_d9SE")}</AlertDialogCancel>
               <AlertDialogAction
                 disabled={mutation.isPending}
                 onClick={(e) => {

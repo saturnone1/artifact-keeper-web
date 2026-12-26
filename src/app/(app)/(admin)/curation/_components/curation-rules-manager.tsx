@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -180,10 +182,11 @@ export function condaVersionHelp(
  * no build string, and a bare or `=` version is exact, not a prefix.
  */
 function CondaVersionHelp({ global }: { global: boolean }) {
+  const t = useTranslations("curation");
   return (
     <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1" data-testid="conda-version-help">
       <p className="font-medium text-foreground">
-        {global ? "For conda repositories, the" : "The"} version is a conda version spec
+        {global ? "For conda repositories, the" : "The"} {t("versionIsAConda_vIt5")}
       </p>
       <ul className="list-disc pl-4 space-y-0.5">
         <li>
@@ -380,6 +383,7 @@ function numField(v: string): number | undefined {
 }
 
 export function CurationRulesManager() {
+  const tk = useTranslations("curation");
   const queryClient = useQueryClient();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -421,7 +425,7 @@ export function CurationRulesManager() {
       setForm(emptyForm);
       toast.success(vars.id ? "Rule updated" : "Rule created");
     },
-    onError: mutationErrorToast("Failed to save rule"),
+    onError: mutationErrorToast(tk("failedToSaveRule_dJDL")),
   });
 
   const deleteMutation = useMutation({
@@ -429,9 +433,9 @@ export function CurationRulesManager() {
     onSuccess: () => {
       invalidate();
       setDeleteTarget(null);
-      toast.success("Rule deleted");
+      toast.success(tk("ruleDeleted_SLEy"));
     },
-    onError: mutationErrorToast("Failed to delete rule"),
+    onError: mutationErrorToast(tk("failedToDeleteRule_C4ei")),
   });
 
   function openCreate() {
@@ -493,7 +497,7 @@ export function CurationRulesManager() {
         </p>
         <Button onClick={openCreate}>
           <Plus className="size-4" />
-          New Rule
+          {tk("newRule_DVzZ")}
         </Button>
       </div>
 
@@ -510,9 +514,9 @@ export function CurationRulesManager() {
           role="alert"
         >
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load curation rules</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadCuration_BDxj")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {toUserMessage(error, "Unknown error")}
+            {toUserMessage(error, tk("unknownError_5f2a"))}
           </p>
           <Button
             variant="outline"
@@ -522,7 +526,7 @@ export function CurationRulesManager() {
             disabled={isFetching}
           >
             <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -530,10 +534,9 @@ export function CurationRulesManager() {
       {!isLoading && !isError && rows.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center text-muted-foreground">
           <ShieldCheck className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">No curation rules yet.</p>
+          <p className="text-sm">{tk("noCurationRulesYet_Lb3B")}</p>
           <p className="text-xs">
-            Create one to gate proxied packages by pattern, publisher trust, or
-            popularity.
+            {tk("createOneToGate_zwF3")}
           </p>
         </div>
       )}
@@ -543,12 +546,12 @@ export function CurationRulesManager() {
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/50 text-left">
               <tr>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">Pattern</th>
-                <th className="px-3 py-2 font-medium">Scope</th>
-                <th className="px-3 py-2 font-medium">Action</th>
-                <th className="px-3 py-2 font-medium">Priority</th>
-                <th className="px-3 py-2 font-medium">Enabled</th>
+                <th className="px-3 py-2 font-medium">{tk("type_Pet0")}</th>
+                <th className="px-3 py-2 font-medium">{tk("pattern_H9qM")}</th>
+                <th className="px-3 py-2 font-medium">{tk("scope_RlGj")}</th>
+                <th className="px-3 py-2 font-medium">{tk("action_l8ia")}</th>
+                <th className="px-3 py-2 font-medium">{tk("priority_iGyd")}</th>
+                <th className="px-3 py-2 font-medium">{tk("enabled_3xdK")}</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
@@ -571,7 +574,7 @@ export function CurationRulesManager() {
                             title={[...pt.problems, INVALID_RULE_NOTE].join("; ")}
                           >
                             <AlertCircle className="size-3" />
-                            Invalid
+                            {tk("invalid_VOB6")}
                             <span className="sr-only">
                               : {[...pt.problems, INVALID_RULE_NOTE].join("; ")}
                             </span>
@@ -600,7 +603,7 @@ export function CurationRulesManager() {
                       </Badge>
                       {pt && (
                         <span className="mt-1 block text-xs text-muted-foreground">
-                          match:{" "}
+                          {tk("match_MmnX")}{" "}
                           {pt.match === "unknown"
                             ? unknownLabel(pt.match, pt.raw_match)
                             : PUBLISHER_MATCH_LABELS[pt.match]}
@@ -610,9 +613,9 @@ export function CurationRulesManager() {
                     <td className="px-3 py-2 tabular-nums">{r.priority}</td>
                     <td className="px-3 py-2">
                       {r.enabled ? (
-                        <Badge variant="secondary">enabled</Badge>
+                        <Badge variant="secondary">{tk("enabled_PqP5")}</Badge>
                       ) : (
-                        <Badge variant="outline">disabled</Badge>
+                        <Badge variant="outline">{tk("disabled_B1lv")}</Badge>
                       )}
                     </td>
                     <td className="px-3 py-2">
@@ -620,7 +623,7 @@ export function CurationRulesManager() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Edit ${r.rule_type} rule ${r.package_pattern}`}
+                          aria-label={tk("editRule_q7Nx", { rule_type: r.rule_type, package_pattern: r.package_pattern })}
                           onClick={() => openEdit(r)}
                         >
                           <Pencil className="size-4" />
@@ -628,7 +631,7 @@ export function CurationRulesManager() {
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Delete ${r.rule_type} rule ${r.package_pattern}`}
+                          aria-label={tk("deleteRule_9hQa", { rule_type: r.rule_type, package_pattern: r.package_pattern })}
                           onClick={() => setDeleteTarget(r)}
                         >
                           <Trash2 className="size-4 text-destructive" />
@@ -652,22 +655,21 @@ export function CurationRulesManager() {
                 {editing ? "Edit curation rule" : "New curation rule"}
               </DialogTitle>
               <DialogDescription>
-                Rules are evaluated in priority order over packages entering the
-                curation queue.
+                {tk("rulesAreEvaluatedIn_Y91Y")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               {/* Rule type */}
               <div className="space-y-1.5">
-                <Label htmlFor="cr-type">Rule type</Label>
+                <Label htmlFor="cr-type">{tk("ruleType_sxm4")}</Label>
                 <Select
                   value={form.rule_type}
                   onValueChange={(v) =>
                     setForm((f) => ({ ...f, rule_type: v as RuleType }))
                   }
                 >
-                  <SelectTrigger id="cr-type" aria-label="Rule type">
+                  <SelectTrigger id="cr-type" aria-label={tk("ruleType_sxm4")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -683,7 +685,7 @@ export function CurationRulesManager() {
               {/* Common: scope + repo */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="cr-scope">Scope</Label>
+                  <Label htmlFor="cr-scope">{tk("scope_RlGj")}</Label>
                   <Select
                     value={form.scope}
                     onValueChange={(v) =>
@@ -693,17 +695,17 @@ export function CurationRulesManager() {
                       }))
                     }
                   >
-                    <SelectTrigger id="cr-scope" aria-label="Scope">
+                    <SelectTrigger id="cr-scope" aria-label={tk("scope_RlGj")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="repository">Repository</SelectItem>
-                      <SelectItem value="global">Global</SelectItem>
+                      <SelectItem value="repository">{tk("repository_MSOG")}</SelectItem>
+                      <SelectItem value="global">{tk("global_XxGE")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="cr-repo">Staging repository</Label>
+                  <Label htmlFor="cr-repo">{tk("stagingRepository_mqxK")}</Label>
                   <Select
                     value={form.staging_repo_id}
                     onValueChange={(v) =>
@@ -712,10 +714,10 @@ export function CurationRulesManager() {
                   >
                     <SelectTrigger
                       id="cr-repo"
-                      aria-label="Staging repository"
+                      aria-label={tk("stagingRepository_mqxK")}
                       disabled={form.scope === "global"}
                     >
-                      <SelectValue placeholder="Select a repository" />
+                      <SelectValue placeholder={tk("selectARepository_Oke7")} />
                     </SelectTrigger>
                     <SelectContent>
                       {stagingRepos.map((r) => (
@@ -731,7 +733,7 @@ export function CurationRulesManager() {
               {/* Common: pattern / version / arch */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="cr-pattern">Package pattern</Label>
+                  <Label htmlFor="cr-pattern">{tk("packagePattern_dwbm")}</Label>
                   <Input
                     id="cr-pattern"
                     value={form.package_pattern}
@@ -742,7 +744,7 @@ export function CurationRulesManager() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="cr-version">Version</Label>
+                  <Label htmlFor="cr-version">{tk("version_LaYA")}</Label>
                   <Input
                     id="cr-version"
                     value={form.version_constraint}
@@ -756,7 +758,7 @@ export function CurationRulesManager() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="cr-arch">Architecture</Label>
+                  <Label htmlFor="cr-arch">{tk("architecture_sEC0")}</Label>
                   <Input
                     id="cr-arch"
                     value={form.architecture}
@@ -776,14 +778,14 @@ export function CurationRulesManager() {
               <div className="grid grid-cols-2 gap-3">
                 {form.rule_type === "pattern" && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="cr-action">Action</Label>
+                    <Label htmlFor="cr-action">{tk("action_l8ia")}</Label>
                     <Select
                       value={form.action}
                       onValueChange={(v) =>
                         setForm((f) => ({ ...f, action: v }))
                       }
                     >
-                      <SelectTrigger id="cr-action" aria-label="Action">
+                      <SelectTrigger id="cr-action" aria-label={tk("action_l8ia")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -797,7 +799,7 @@ export function CurationRulesManager() {
                   </div>
                 )}
                 <div className="space-y-1.5">
-                  <Label htmlFor="cr-priority">Priority</Label>
+                  <Label htmlFor="cr-priority">{tk("priority_iGyd")}</Label>
                   <Input
                     id="cr-priority"
                     type="number"
@@ -817,11 +819,11 @@ export function CurationRulesManager() {
               {form.rule_type === "publisher_trust" && (
                 <div className="space-y-4 rounded-md border p-3">
                   <p className="text-xs font-medium text-muted-foreground">
-                    Publisher-trust configuration
+                    {tk("publisherTrustConfiguration_c4l6")}
                   </p>
                   <div className="space-y-1.5">
                     <Label htmlFor="cr-pt-publishers">
-                      Trusted publishers (one per line or comma-separated)
+                      {tk("trustedPublishersOnePer_ROdu")}
                     </Label>
                     <Textarea
                       id="cr-pt-publishers"
@@ -836,21 +838,19 @@ export function CurationRulesManager() {
                       rows={3}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Compared exactly (ignoring case) with the publisher name:
-                      the repository owner from a PyPI attestation, otherwise
-                      the declared author or maintainer.
+                      {tk("comparedExactlyIgnoringCase_c8vR")}
                     </p>
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="cr-pt-match">Match</Label>
+                    <Label htmlFor="cr-pt-match">{tk("match_AzUg")}</Label>
                     <Select
                       value={form.pt_match}
                       onValueChange={(v) =>
                         setForm((f) => ({ ...f, pt_match: v }))
                       }
                     >
-                      <SelectTrigger id="cr-pt-match" aria-label="Match">
-                        <SelectValue placeholder="Choose a match mode" />
+                      <SelectTrigger id="cr-pt-match" aria-label={tk("match_AzUg")}>
+                        <SelectValue placeholder={tk("chooseAMatchMode_pwDu")} />
                       </SelectTrigger>
                       <SelectContent>
                         {PUBLISHER_MATCHES.map((m) => (
@@ -862,9 +862,7 @@ export function CurationRulesManager() {
                     </Select>
                     {editingPt?.match === "unknown" && form.pt_match === "" && (
                       <p role="alert" className="text-xs text-destructive">
-                        Stored value &quot;{editingPt.raw_match}&quot; is not a
-                        match mode the server knows, so this rule flags every
-                        package for review. Choose one to fix it.
+                        {tk("storedValueIsNot_fCb7", { raw_match: editingPt.raw_match })}
                       </p>
                     )}
                     {(PUBLISHER_MATCHES as readonly string[]).includes(
@@ -876,7 +874,7 @@ export function CurationRulesManager() {
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="cr-pt-action">Publisher action</Label>
+                    <Label htmlFor="cr-pt-action">{tk("publisherAction_cYH6")}</Label>
                     <Select
                       value={form.pt_action}
                       onValueChange={(v) =>
@@ -885,9 +883,9 @@ export function CurationRulesManager() {
                     >
                       <SelectTrigger
                         id="cr-pt-action"
-                        aria-label="Publisher action"
+                        aria-label={tk("publisherAction_cYH6")}
                       >
-                        <SelectValue placeholder="Choose an action" />
+                        <SelectValue placeholder={tk("chooseAnAction_6CMj")} />
                       </SelectTrigger>
                       <SelectContent>
                         {PUBLISHER_TRUST_ACTIONS.map((a) => (
@@ -899,9 +897,7 @@ export function CurationRulesManager() {
                     </Select>
                     {editingPt?.action === "unknown" && form.pt_action === "" && (
                       <p role="alert" className="text-xs text-destructive">
-                        Stored value &quot;{editingPt.raw_action}&quot; is not
-                        an action the server knows, so this rule flags every
-                        package for review. Choose one to fix it.
+                        {tk("storedValueIsNot_nde3", { raw_action: editingPt.raw_action })}
                       </p>
                     )}
                     {(PUBLISHER_TRUST_ACTIONS as readonly string[]).includes(
@@ -917,8 +913,7 @@ export function CurationRulesManager() {
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Applies to PyPI, npm and conda packages; other formats pass
-                    through this rule unaffected.
+                    {tk("appliesToPypiNpm_ENfd")}
                   </p>
                 </div>
               )}
@@ -926,11 +921,11 @@ export function CurationRulesManager() {
               {form.rule_type === "popularity" && (
                 <div className="space-y-4 rounded-md border p-3">
                   <p className="text-xs font-medium text-muted-foreground">
-                    Popularity configuration
+                    {tk("popularityConfiguration_UnGc")}
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="cr-pop-min">Min downloads</Label>
+                      <Label htmlFor="cr-pop-min">{tk("minDownloads_3sUv")}</Label>
                       <Input
                         id="cr-pop-min"
                         type="number"
@@ -946,7 +941,7 @@ export function CurationRulesManager() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="cr-pop-action">Flagged action</Label>
+                      <Label htmlFor="cr-pop-action">{tk("flaggedAction_XKEb")}</Label>
                       <Select
                         value={form.pop_action}
                         onValueChange={(v) =>
@@ -955,7 +950,7 @@ export function CurationRulesManager() {
                       >
                         <SelectTrigger
                           id="cr-pop-action"
-                          aria-label="Flagged action"
+                          aria-label={tk("flaggedAction_XKEb")}
                         >
                           <SelectValue />
                         </SelectTrigger>
@@ -978,12 +973,10 @@ export function CurationRulesManager() {
                     <div className="flex items-center justify-between gap-3 rounded-md border p-3">
                       <div className="space-y-0.5">
                         <Label htmlFor="cr-pop-block-unknown">
-                          Block when the download count is unknown
+                          {tk("blockWhenTheDownload_PtGr")}
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                          A new or unlisted package, or one checked while the
-                          download source is down, is blocked instead of
-                          flagged.
+                          {tk("aNewOrUnlisted_iiVB")}
                         </p>
                       </div>
                       <Switch
@@ -997,7 +990,7 @@ export function CurationRulesManager() {
                   )}
 
                   <div className="flex items-center justify-between rounded-md border p-3">
-                    <Label htmlFor="cr-pop-typo">Typo-squat check</Label>
+                    <Label htmlFor="cr-pop-typo">{tk("typoSquatCheck_KIsE")}</Label>
                     <Switch
                       id="cr-pop-typo"
                       checked={form.typosquat_check}
@@ -1011,7 +1004,7 @@ export function CurationRulesManager() {
                     <div className="space-y-4 border-l-2 pl-3">
                       <div className="space-y-1.5">
                         <Label htmlFor="cr-pop-distance">
-                          Max edit distance (1–2)
+                          {tk("maxEditDistance_n2Jk")}
                         </Label>
                         <Input
                           id="cr-pop-distance"
@@ -1031,7 +1024,7 @@ export function CurationRulesManager() {
                       </div>
                       <div className="flex items-center justify-between rounded-md border p-3">
                         <Label htmlFor="cr-pop-homoglyph">
-                          Homoglyph check
+                          {tk("homoglyphCheck_O7VM")}
                         </Label>
                         <Switch
                           id="cr-pop-homoglyph"
@@ -1042,7 +1035,7 @@ export function CurationRulesManager() {
                         />
                       </div>
                       <div className="flex items-center justify-between rounded-md border p-3">
-                        <Label htmlFor="cr-pop-affix">Affix check</Label>
+                        <Label htmlFor="cr-pop-affix">{tk("affixCheck_21Ob")}</Label>
                         <Switch
                           id="cr-pop-affix"
                           checked={form.affix_check}
@@ -1054,7 +1047,7 @@ export function CurationRulesManager() {
                       {form.affix_check && (
                         <div className="space-y-1.5">
                           <Label htmlFor="cr-pop-affix-max">
-                            Affix max downloads
+                            {tk("affixMaxDownloads_OqmE")}
                           </Label>
                           <Input
                             id="cr-pop-affix-max"
@@ -1073,12 +1066,10 @@ export function CurationRulesManager() {
                       <div className="flex items-center justify-between gap-3 rounded-md border p-3">
                         <div className="space-y-0.5">
                           <Label htmlFor="cr-pop-block-typo">
-                            Block typosquat matches instead of flagging
+                            {tk("blockTyposquatMatchesInstead_5mYq")}
                           </Label>
                           <p className="text-xs text-muted-foreground">
-                            Blocks whatever the flagged action is. On
-                            downloads only a lookalike-character match is
-                            blocked; the other matches are flagged.
+                            {tk("blocksWhateverTheFlagged_3M2g")}
                           </p>
                         </div>
                         <Switch
@@ -1092,12 +1083,10 @@ export function CurationRulesManager() {
                       <div className="flex items-center justify-between gap-3 rounded-md border p-3">
                         <div className="space-y-0.5">
                           <Label htmlFor="cr-pop-downloads">
-                            Also check Remote and Virtual downloads
+                            {tk("alsoCheckRemoteAnd_WHoi")}
                           </Label>
                           <p className="text-xs text-muted-foreground">
-                            Runs the name checks when a package is downloaded
-                            through a Remote or Virtual repository. Download
-                            counts are not checked there.
+                            {tk("runsTheNameChecks_25tJ")}
                           </p>
                         </div>
                         <Switch
@@ -1111,7 +1100,7 @@ export function CurationRulesManager() {
                       {showsAsciiLookalikes(form) && (
                         <div className="space-y-1.5">
                           <Label htmlFor="cr-pop-ascii">
-                            All-ASCII lookalikes on downloads
+                            {tk("allAsciiLookalikesOn_VPS4")}
                           </Label>
                           <Select
                             value={form.ascii_lookalikes}
@@ -1124,13 +1113,13 @@ export function CurationRulesManager() {
                           >
                             <SelectTrigger
                               id="cr-pop-ascii"
-                              aria-label="All-ASCII lookalikes on downloads"
+                              aria-label={tk("allAsciiLookalikesOn_VPS4")}
                             >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="block">Block</SelectItem>
-                              <SelectItem value="flag">Flag</SelectItem>
+                              <SelectItem value="block">{tk("block_gt0s")}</SelectItem>
+                              <SelectItem value="flag">{tk("flag_p3RA")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <p className="text-xs text-muted-foreground">
@@ -1166,18 +1155,18 @@ export function CurationRulesManager() {
 
               {/* Common: reason + enabled */}
               <div className="space-y-1.5">
-                <Label htmlFor="cr-reason">Reason</Label>
+                <Label htmlFor="cr-reason">{tk("reason_8hnM")}</Label>
                 <Input
                   id="cr-reason"
                   value={form.reason}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, reason: e.target.value }))
                   }
-                  placeholder="Why this rule exists (recorded on matches)"
+                  placeholder={tk("whyThisRuleExists_zLrm")}
                 />
               </div>
               <div className="flex items-center justify-between rounded-md border p-3">
-                <Label htmlFor="cr-enabled">Enabled</Label>
+                <Label htmlFor="cr-enabled">{tk("enabled_3xdK")}</Label>
                 <Switch
                   id="cr-enabled"
                   checked={form.enabled}
@@ -1194,7 +1183,7 @@ export function CurationRulesManager() {
                 variant="ghost"
                 onClick={() => setDialogOpen(false)}
               >
-                Cancel
+                {tk("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={!canSave}>
                 {saveMutation.isPending ? (
@@ -1210,11 +1199,11 @@ export function CurationRulesManager() {
       <ConfirmDialog
         open={deleteTarget !== null}
         onOpenChange={(o) => !o && setDeleteTarget(null)}
-        title="Delete curation rule?"
+        title={tk("deleteCurationRule_mCNl")}
         description={`This ${
           deleteTarget?.rule_type ?? ""
         } rule will be permanently deleted. The curation queue stops applying it.`}
-        confirmText="Delete"
+        confirmText={tk("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}

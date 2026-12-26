@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Plus, ShieldCheck, Trash2 } from "lucide-react";
 
@@ -39,6 +41,7 @@ function StringListField({
   validate,
   error,
 }: StringListFieldProps) {
+  const t = useTranslations("lifecycle");
   const [draft, setDraft] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
 
@@ -99,13 +102,13 @@ function StringListField({
           size="sm"
           onClick={handleAdd}
           disabled={!draft.trim()}
-          aria-label={`Add ${noun}`}
+          aria-label={t("add_Wcnc", { noun })}
         >
           <Plus className="size-4" />
         </Button>
       </div>
       {items.length > 0 && (
-        <ul className="space-y-1" aria-label={`${label} list`}>
+        <ul className="space-y-1" aria-label={t("list_R8IC", { label })}>
           {items.map((item) => (
             <li
               key={item}
@@ -120,7 +123,7 @@ function StringListField({
                 size="icon-xs"
                 className="text-destructive hover:text-destructive"
                 onClick={() => onChange(items.filter((entry) => entry !== item))}
-                aria-label={`Remove ${noun} ${item}`}
+                aria-label={t("remove_YfOa", { noun, item })}
               >
                 <Trash2 className="size-3.5" />
               </Button>
@@ -160,21 +163,21 @@ export function ExclusionsEditor({
   versionsError,
   patternsError,
 }: ExclusionsEditorProps) {
+  const t = useTranslations("lifecycle");
   return (
     <div className="space-y-4 rounded-md border p-3">
       <div className="flex items-center gap-2">
         <ShieldCheck className="size-4 text-muted-foreground" />
-        <span className="text-sm font-medium">Exclusions</span>
+        <span className="text-sm font-medium">{t("exclusions_VKjV")}</span>
       </div>
       <p className="text-xs text-muted-foreground">
-        Versions kept no matter what this policy matches. For Docker and OCI
-        repositories the version is the tag.
+        {t("versionsKeptNoMatter_bNZj")}
       </p>
       <StringListField
         id="lifecycle-exclude-versions"
-        label="Keep these versions"
-        placeholder="e.g. latest"
-        description="Matched exactly."
+        label={t("keepTheseVersions_2DYu")}
+        placeholder={t("eGLatest_tKCD")}
+        description={t("matchedExactly_NPDs")}
         noun="version"
         items={value.versions}
         onChange={(versions) => onChange({ ...value, versions })}
@@ -182,9 +185,9 @@ export function ExclusionsEditor({
       />
       <StringListField
         id="lifecycle-exclude-version-patterns"
-        label="Keep versions matching"
+        label={t("keepVersionsMatching_bDHm")}
         placeholder="e.g. ^v[0-9]+\.[0-9]+\.[0-9]+$"
-        description="Regular expressions, matched against the whole version."
+        description={t("regularExpressionsMatchedAgain_qZRC")}
         noun="pattern"
         items={value.version_patterns}
         onChange={(version_patterns) => onChange({ ...value, version_patterns })}

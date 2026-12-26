@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
@@ -184,6 +186,7 @@ export default function DownloadsPage() {
 }
 
 function DownloadsContent() {
+  const t = useTranslations("downloads");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
@@ -305,7 +308,7 @@ function DownloadsContent() {
   const eventColumns: DataTableColumn<DownloadRecord>[] = [
     {
       id: "downloaded_at",
-      header: "Time",
+      header: t("time_bILm"),
       accessor: (r) => r.downloaded_at,
       cell: (r) => (
         <span className="whitespace-nowrap text-sm" title={r.downloaded_at}>
@@ -316,11 +319,11 @@ function DownloadsContent() {
     },
     {
       id: "user",
-      header: "User",
+      header: t("user_n4oj"),
       accessor: (r) => r.username ?? "",
       cell: (r) => {
         if (!r.user_id) {
-          return <span className="text-muted-foreground">anonymous</span>;
+          return <span className="text-muted-foreground">{t("anonymous_CpL6")}</span>;
         }
         return r.username ? (
           <span title={r.user_id}>{r.username}</span>
@@ -343,7 +346,7 @@ function DownloadsContent() {
     },
     {
       id: "source",
-      header: "Source",
+      header: t("source_baE6"),
       accessor: (r) => r.source,
       cell: (r) => (
         <Badge variant={r.source === "proxy" ? "outline" : "secondary"}>
@@ -354,7 +357,7 @@ function DownloadsContent() {
     },
     {
       id: "artifact",
-      header: "Artifact",
+      header: t("artifact_qneL"),
       cell: (r) => (
         <DownloadItemCell
           record={r}
@@ -366,7 +369,7 @@ function DownloadsContent() {
     },
     {
       id: "user_agent",
-      header: "User agent",
+      header: t("userAgent_282A"),
       className: "max-w-[260px]",
       cell: (r) => (
         <span
@@ -386,7 +389,7 @@ function DownloadsContent() {
       accessor: (g) => g.ip,
       cell: (g) =>
         g.ip === UNKNOWN_NETWORK ? (
-          <span className="text-muted-foreground">unknown</span>
+          <span className="text-muted-foreground">{t("unknown_UNi0")}</span>
         ) : (
           <span className="font-mono text-xs">{g.ip}</span>
         ),
@@ -394,27 +397,27 @@ function DownloadsContent() {
     },
     {
       id: "subnet",
-      header: "Subnet",
+      header: t("subnet_Nnjx"),
       accessor: (g) => g.subnet,
       cell: (g) => <Badge variant="secondary">{g.subnet}</Badge>,
       sortable: true,
     },
     {
       id: "downloads",
-      header: "Downloads",
+      header: t("downloads_qGLC"),
       accessor: (g) => g.downloads,
       cell: (g) => <span className="tabular-nums">{g.downloads}</span>,
       sortable: true,
     },
     {
       id: "users",
-      header: "Users",
+      header: t("users_VKxg"),
       accessor: (g) => g.unique_users,
       cell: (g) => (
         <span className="tabular-nums">
           {g.unique_users}
           {g.has_anonymous && (
-            <span className="ml-1 text-xs text-muted-foreground">+anon</span>
+            <span className="ml-1 text-xs text-muted-foreground">{t("anon_KVlf")}</span>
           )}
         </span>
       ),
@@ -422,14 +425,14 @@ function DownloadsContent() {
     },
     {
       id: "artifacts",
-      header: "Artifacts",
+      header: t("artifacts_pbef"),
       accessor: (g) => g.unique_artifacts,
       cell: (g) => <span className="tabular-nums">{g.unique_artifacts}</span>,
       sortable: true,
     },
     {
       id: "last",
-      header: "Last download",
+      header: t("lastDownload_507F"),
       accessor: (g) => g.last_downloaded_at,
       cell: (g) => (
         <span className="whitespace-nowrap text-sm" title={g.last_downloaded_at}>
@@ -446,10 +449,10 @@ function DownloadsContent() {
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`View downloads from ${g.ip}`}
+            aria-label={t("viewDownloadsFrom_KYJf", { ip: g.ip })}
             onClick={() => drillIntoIp(g.ip)}
           >
-            View events
+            {t("viewEvents_Volg")}
           </Button>
         ) : null,
     },
@@ -458,11 +461,11 @@ function DownloadsContent() {
   const userColumns: DataTableColumn<UserGroup>[] = [
     {
       id: "user",
-      header: "User",
+      header: t("user_n4oj"),
       accessor: (g) => g.username ?? "",
       cell: (g) => {
         if (!g.user_id) {
-          return <span className="text-muted-foreground">anonymous</span>;
+          return <span className="text-muted-foreground">{t("anonymous_CpL6")}</span>;
         }
         return g.username ? (
           <span title={g.user_id}>{g.username}</span>
@@ -476,28 +479,28 @@ function DownloadsContent() {
     },
     {
       id: "downloads",
-      header: "Downloads",
+      header: t("downloads_qGLC"),
       accessor: (g) => g.downloads,
       cell: (g) => <span className="tabular-nums">{g.downloads}</span>,
       sortable: true,
     },
     {
       id: "ips",
-      header: "IPs",
+      header: t("ips_NRY4"),
       accessor: (g) => g.unique_ips,
       cell: (g) => <span className="tabular-nums">{g.unique_ips}</span>,
       sortable: true,
     },
     {
       id: "artifacts",
-      header: "Artifacts",
+      header: t("artifacts_pbef"),
       accessor: (g) => g.unique_artifacts,
       cell: (g) => <span className="tabular-nums">{g.unique_artifacts}</span>,
       sortable: true,
     },
     {
       id: "last",
-      header: "Last download",
+      header: t("lastDownload_507F"),
       accessor: (g) => g.last_downloaded_at,
       cell: (g) => (
         <span className="whitespace-nowrap text-sm" title={g.last_downloaded_at}>
@@ -518,7 +521,7 @@ function DownloadsContent() {
             aria-label={`View downloads by ${g.username ?? uid}`}
             onClick={() => drillIntoUser(uid)}
           >
-            View events
+            {t("viewEvents_Volg")}
           </Button>
         ) : null;
       },
@@ -528,11 +531,11 @@ function DownloadsContent() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Downloads" />
+        <PageHeader title={t("downloads_qGLC")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view download attribution.
+            {t("youMustBeAn_OCfz")}
           </AlertDescription>
         </Alert>
       </div>
@@ -544,15 +547,15 @@ function DownloadsContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Downloads"
-        description="Attributed download events — who pulled what, from which network location, from hosted repositories and through proxy (Remote) repositories. Group by IP/subnet for a network-topology view or by user for per-user activity."
+        title={t("downloads_qGLC")}
+        description={t("attributedDownloadEventsWho_wnOU")}
         actions={
           <div className="flex items-center gap-2">
             <Network className="size-5 text-muted-foreground" />
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Refresh downloads"
+              aria-label={t("refreshDownloads_ukes")}
               onClick={() =>
                 queryClient.invalidateQueries({ queryKey: DOWNLOADS_QUERY_KEY })
               }
@@ -569,11 +572,11 @@ function DownloadsContent() {
       <div className="space-y-2">
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
-            <Label htmlFor="downloads-filter-artifact-id">Artifact ID</Label>
+            <Label htmlFor="downloads-filter-artifact-id">{t("artifactId_ym6S")}</Label>
             <Input
               id="downloads-filter-artifact-id"
               className="w-[280px] font-mono"
-              placeholder="UUID of the artifact"
+              placeholder={t("uuidOfTheArtifact_FaNW")}
               value={draft.artifact_id}
               onChange={(e) => {
                 setDraft({ ...draft, artifact_id: e.target.value });
@@ -585,11 +588,11 @@ function DownloadsContent() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="downloads-filter-user-id">User ID</Label>
+            <Label htmlFor="downloads-filter-user-id">{t("userId_I79J")}</Label>
             <Input
               id="downloads-filter-user-id"
               className="w-[280px] font-mono"
-              placeholder="UUID of the downloader"
+              placeholder={t("uuidOfTheDownloader_RbtZ")}
               value={draft.user_id}
               onChange={(e) => {
                 setDraft({ ...draft, user_id: e.target.value });
@@ -601,7 +604,7 @@ function DownloadsContent() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="downloads-filter-ip">Client IP</Label>
+            <Label htmlFor="downloads-filter-ip">{t("clientIp_ZTY9")}</Label>
             <Input
               id="downloads-filter-ip"
               className="w-[180px] font-mono"
@@ -612,7 +615,7 @@ function DownloadsContent() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="downloads-filter-from">From</Label>
+            <Label htmlFor="downloads-filter-from">{t("from_P2YF")}</Label>
             <Input
               id="downloads-filter-from"
               type="date"
@@ -622,7 +625,7 @@ function DownloadsContent() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="downloads-filter-to">To</Label>
+            <Label htmlFor="downloads-filter-to">{t("to_rnnq")}</Label>
             <Input
               id="downloads-filter-to"
               type="date"
@@ -632,7 +635,7 @@ function DownloadsContent() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="downloads-filter-source">Source</Label>
+            <Label htmlFor="downloads-filter-source">{t("source_baE6")}</Label>
             <Select
               value={applied.source || ALL_SOURCES}
               onValueChange={changeSource}
@@ -640,21 +643,21 @@ function DownloadsContent() {
               <SelectTrigger
                 id="downloads-filter-source"
                 className="w-[150px]"
-                aria-label="Source"
+                aria-label={t("source_baE6")}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL_SOURCES}>Hosted and proxy</SelectItem>
-                <SelectItem value="hosted">Hosted only</SelectItem>
-                <SelectItem value="proxy">Proxy only</SelectItem>
+                <SelectItem value={ALL_SOURCES}>{t("hostedAndProxy_eImU")}</SelectItem>
+                <SelectItem value="hosted">{t("hostedOnly_pYUW")}</SelectItem>
+                <SelectItem value="proxy">{t("proxyOnly_Vyvz")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={applyFilters}>Apply Filters</Button>
+          <Button onClick={applyFilters}>{t("applyFilters_ayp4")}</Button>
           {hasAppliedFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Clear filters
+              {t("clearFilters_QSIm")}
             </Button>
           )}
         </div>
@@ -672,18 +675,17 @@ function DownloadsContent() {
       {/* View switch */}
       <Tabs value={view} onValueChange={(v) => setView(v as ViewMode)}>
         <TabsList>
-          <TabsTrigger value="events">Events</TabsTrigger>
-          <TabsTrigger value="by-ip">By IP / Subnet</TabsTrigger>
-          <TabsTrigger value="by-user">By User</TabsTrigger>
+          <TabsTrigger value="events">{t("events_xUl7")}</TabsTrigger>
+          <TabsTrigger value="by-ip">{t("byIpSubnet_JaLg")}</TabsTrigger>
+          <TabsTrigger value="by-user">{t("byUser_xzAs")}</TabsTrigger>
         </TabsList>
       </Tabs>
 
       {viewError ? (
         <Alert variant="destructive">
-          <AlertTitle>Download attribution unavailable</AlertTitle>
+          <AlertTitle>{t("downloadAttributionUnavailable_svqJ")}</AlertTitle>
           <AlertDescription>
-            Unable to load download events. This server may not support the
-            download-attribution endpoints yet, or the request failed.
+            {t("unableToLoadDownload_NjcN")}
           </AlertDescription>
         </Alert>
       ) : view === "events" ? (
@@ -700,7 +702,7 @@ function DownloadsContent() {
           }}
           pageSizeOptions={[20, 50, 100]}
           loading={isLoading}
-          emptyMessage="No downloads recorded."
+          emptyMessage={t("noDownloadsRecorded_dTXA")}
           rowKey={(r) =>
             `${r.source}:${r.artifact_id ?? `${r.repository_id}:${r.path}`}:${r.downloaded_at}:${r.ip_address}`
           }
@@ -709,9 +711,7 @@ function DownloadsContent() {
         <div className="space-y-2">
           {sampleTruncated && sample && (
             <p className="text-sm text-muted-foreground">
-              Grouped over the {sample.downloads.length} most recent of{" "}
-              {sample.total} matching events. Narrow the filters for a complete
-              picture.
+              {t("groupedOverTheMost_xq5q", { length: sample.downloads.length, total: sample.total })}
             </p>
           )}
           {view === "by-ip" ? (
@@ -719,7 +719,7 @@ function DownloadsContent() {
               columns={ipColumns}
               data={ipGroups}
               loading={sampleLoading}
-              emptyMessage="No downloads recorded."
+              emptyMessage={t("noDownloadsRecorded_dTXA")}
               rowKey={(g) => g.ip}
             />
           ) : (
@@ -727,7 +727,7 @@ function DownloadsContent() {
               columns={userColumns}
               data={userGroups}
               loading={sampleLoading}
-              emptyMessage="No downloads recorded."
+              emptyMessage={t("noDownloadsRecorded_dTXA")}
               rowKey={(g) => g.user_id ?? "anonymous"}
             />
           )}

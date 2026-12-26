@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 
@@ -36,6 +38,7 @@ function List({ items, empty }: { items: string[]; empty: string }) {
  * the registry accepts as verified on upload (backend 1.11.0).
  */
 export function AttestationPolicyCard() {
+  const t = useTranslations("signing");
   const { data, isLoading, error } = useQuery({
     queryKey: ["attestation-policy"],
     queryFn: () => attestationPolicyApi.get(),
@@ -47,12 +50,10 @@ export function AttestationPolicyCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <ShieldCheck className="size-4" />
-          Attestation trust policy
+          {t("attestationTrustPolicy_sImQ")}
         </CardTitle>
         <CardDescription>
-          Which publish attestations (Sigstore bundles, e.g. conda CEP-27) the
-          registry verifies on upload. Set in server configuration; shown
-          read-only.
+          {t("whichPublishAttestationsSigsto_ByuH")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -62,22 +63,22 @@ export function AttestationPolicyCard() {
           <p className="text-sm text-muted-foreground" role="status">
             {error instanceof ApiError && (error.status === 404 || error.status === 405)
               ? "This backend does not report an attestation trust policy (backend 1.11.0 and later)."
-              : toUserMessage(error, "Could not load the attestation trust policy")}
+              : toUserMessage(error, t("couldNotLoadThe_cbX8"))}
           </p>
         ) : data ? (
           <>
-            <Row label="Uploads">
+            <Row label={t("uploads_InzG")}>
               {data.require_verified ? (
                 <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-                  Verified attestation required
+                  {t("verifiedAttestationRequired_Bgnv")}
                 </Badge>
               ) : (
-                <Badge variant="outline">Unverified attestations accepted</Badge>
+                <Badge variant="outline">{t("unverifiedAttestationsAccepted_JzGM")}</Badge>
               )}
             </Row>
-            <Row label="Trusted keys">
+            <Row label={t("trustedKeys_vqIg")}>
               {data.keys.length === 0 ? (
-                <span className="text-muted-foreground">No keys: key-signed bundles are refused</span>
+                <span className="text-muted-foreground">{t("noKeysKeySigned_tU94")}</span>
               ) : (
                 <ul className="space-y-1.5">
                   {data.keys.map((k) => (
@@ -94,10 +95,10 @@ export function AttestationPolicyCard() {
                 </ul>
               )}
             </Row>
-            <Row label="OIDC issuers">
+            <Row label={t("oidcIssuers_NQcp")}>
               <List items={data.issuers} empty="None: keyless bundles are refused" />
             </Row>
-            <Row label="Identities">
+            <Row label={t("identities_QsJI")}>
               <List items={data.identities} empty="Any identity from a trusted issuer" />
             </Row>
           </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hammer, Plus, Trash2, TriangleAlert } from "lucide-react";
@@ -183,6 +185,7 @@ export function ImageBuildWizard({
   /** Pre-fill from an existing build's spec ("rebuild with changes"). */
   initialSpec?: ImageBuildSpec | null;
 }) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // The initial form is derived once per mount; the parent remounts the
   // wizard (a fresh `key`) each time it opens, so no effect is needed.
@@ -343,7 +346,7 @@ export function ImageBuildWizard({
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label>Packages</Label>
+                    <Label>{t("packages_CpmQ")}</Label>
                     <Button type="button" size="sm" variant="outline" onClick={addGroup}>
                       <Plus className="size-3.5 mr-1" aria-hidden />
                       Add package group
@@ -417,7 +420,7 @@ export function ImageBuildWizard({
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label htmlFor="ib-user">User</Label>
+                    <Label htmlFor="ib-user">{t("user_n4oj")}</Label>
                     <Input id="ib-user" value={form.user} onChange={(e) => patch({ user: e.target.value })} placeholder={probe?.user ?? "app"} />
                     {systemNeedsUser ? (
                       <p className="text-xs text-amber-700 dark:text-amber-400">System packages need the user the image runs as afterwards.</p>
@@ -483,7 +486,7 @@ export function ImageBuildWizard({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel_d9SE")}</Button>
           <Button onClick={() => create.mutate()} disabled={!canSubmit}>
             <Hammer className="size-4 mr-1" aria-hidden />
             {create.isPending ? "Queuing…" : "Build image"}

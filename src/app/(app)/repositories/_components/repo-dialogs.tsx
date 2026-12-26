@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import type { Repository, CreateRepositoryRequest, RepositoryFormat, RepositoryType, RepositoryVisibility, VirtualRepoMemberInput } from "@/types";
 import { VisibilitySelect, resolveVisibility } from "./visibility-select";
@@ -175,6 +177,7 @@ export function RepoDialogs({
   availableRepos = [],
   pluginFormats = [],
 }: RepoDialogsProps) {
+  const tk = useTranslations("repositories");
   // Create form state
   // Private by default: matches the backend default and keeps new
   // repositories from being exposed unintentionally.
@@ -524,7 +527,7 @@ export function RepoDialogs({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="create-name">Name</Label>
+              <Label htmlFor="create-name">{tk("name_cJoj")}</Label>
               <Input
                 id="create-name"
                 placeholder="My Repository"
@@ -537,10 +540,10 @@ export function RepoDialogs({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="create-desc">Description</Label>
+              <Label htmlFor="create-desc">{tk("description_Vfjr")}</Label>
               <Textarea
                 id="create-desc"
-                placeholder="Optional description..."
+                placeholder={tk("optionalDescription_yLTr")}
                 value={createForm.description}
                 onChange={(e) =>
                   setCreateForm((f) => ({ ...f, description: e.target.value }))
@@ -550,7 +553,7 @@ export function RepoDialogs({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Format</Label>
+                <Label>{tk("format_BBpd")}</Label>
                 <Select
                   value={createForm.format}
                   onValueChange={(v) => {
@@ -590,7 +593,7 @@ export function RepoDialogs({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Type</Label>
+                <Label>{tk("type_Pet0")}</Label>
                 <Select
                   value={createForm.repo_type}
                   onValueChange={(v) => {
@@ -661,7 +664,7 @@ export function RepoDialogs({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
+                    <SelectItem value="none">{tk("none_bu9m")}</SelectItem>
                     <SelectItem value="basic">Basic (username + password)</SelectItem>
                     <SelectItem value="bearer">Bearer token</SelectItem>
                   </SelectContent>
@@ -672,16 +675,16 @@ export function RepoDialogs({
 
                 {upstreamAuthType === "basic" && (
                   <>
-                    <Label htmlFor="create-upstream-username">Username</Label>
+                    <Label htmlFor="create-upstream-username">{tk("username_hMKQ")}</Label>
                     <Input
                       id="create-upstream-username"
-                      placeholder="Username"
+                      placeholder={tk("username_hMKQ")}
                       required
                       value={upstreamUsername}
                       onChange={(e) => setUpstreamUsername(e.target.value)}
                       autoComplete="off"
                     />
-                    <Label htmlFor="create-upstream-password">Password</Label>
+                    <Label htmlFor="create-upstream-password">{tk("password_iPJQ")}</Label>
                     <Input
                       id="create-upstream-password"
                       type="password"
@@ -891,7 +894,7 @@ export function RepoDialogs({
                 type="button"
                 onClick={() => handleCreateClose(false)}
               >
-                Cancel
+                {tk("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={createPending || keyTaken || !!depthError}>
                 {createPending ? "Creating..." : "Create"}
@@ -962,7 +965,7 @@ export function RepoDialogs({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-name">Name</Label>
+              <Label htmlFor="edit-name">{tk("name_cJoj")}</Label>
               <Input
                 id="edit-name"
                 value={editForm.name}
@@ -974,7 +977,7 @@ export function RepoDialogs({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-desc">Description</Label>
+              <Label htmlFor="edit-desc">{tk("description_Vfjr")}</Label>
               <Textarea
                 id="edit-desc"
                 value={editForm.description}
@@ -1073,7 +1076,7 @@ export function RepoDialogs({
                               setEditAuthAws(EMPTY_AWS_UPSTREAM_AUTH);
                             }}
                           >
-                            Change
+                            {tk("change_ZPvZ")}
                           </Button>
                           <Button
                             type="button"
@@ -1082,7 +1085,7 @@ export function RepoDialogs({
                             disabled={upstreamAuthPending || removeAuthConfirm}
                             onClick={() => setRemoveAuthConfirm(true)}
                           >
-                            Remove
+                            {tk("remove_6WOQ")}
                           </Button>
                         </div>
                       </div>
@@ -1098,7 +1101,7 @@ export function RepoDialogs({
                           size="sm"
                           onClick={() => setEditAuthMode("edit")}
                         >
-                          Configure
+                          {tk("configure_eSyB")}
                         </Button>
                       </div>
                     )}
@@ -1153,16 +1156,16 @@ export function RepoDialogs({
 
                     {editAuthType === "basic" && (
                       <>
-                        <Label htmlFor="edit-upstream-username">Username</Label>
+                        <Label htmlFor="edit-upstream-username">{tk("username_hMKQ")}</Label>
                         <Input
                           id="edit-upstream-username"
-                          placeholder="Username"
+                          placeholder={tk("username_hMKQ")}
                           required
                           value={editAuthUsername}
                           onChange={(e) => setEditAuthUsername(e.target.value)}
                           autoComplete="off"
                         />
-                        <Label htmlFor="edit-upstream-password">Password</Label>
+                        <Label htmlFor="edit-upstream-password">{tk("password_iPJQ")}</Label>
                         <Input
                           id="edit-upstream-password"
                           type="password"
@@ -1210,7 +1213,7 @@ export function RepoDialogs({
                           setEditAuthAws(EMPTY_AWS_UPSTREAM_AUTH);
                         }}
                       >
-                        Cancel
+                        {tk("cancel_d9SE")}
                       </Button>
                       <Button
                         type="button"
@@ -1242,7 +1245,7 @@ export function RepoDialogs({
                 type="button"
                 onClick={() => onEditOpenChange(false)}
               >
-                Cancel
+                {tk("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={editPending}>
                 {editPending ? "Saving..." : "Save Changes"}

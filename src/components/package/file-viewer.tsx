@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, X, FileWarning, Loader2 } from "lucide-react";
@@ -343,6 +345,7 @@ function BinaryRenderer({
   data: ArrayBuffer;
   downloadUrl: string;
 }) {
+  const t = useTranslations("package");
   const hex = useMemo(() => hexDump(data, 256), [data]);
 
   return (
@@ -360,7 +363,7 @@ function BinaryRenderer({
         <Button variant="outline" size="sm" asChild>
           <a href={downloadUrl}>
             <Download />
-            Download
+            {t("download_pHnJ")}
           </a>
         </Button>
       </div>

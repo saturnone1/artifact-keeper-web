@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -44,6 +46,7 @@ function isState(v: string | null): v is FindingState {
 }
 
 export default function FindingsPage() {
+  const t = useTranslations("security");
   // useSearchParams requires a Suspense boundary during prerendering.
   return (
     <Suspense
@@ -53,7 +56,7 @@ export default function FindingsPage() {
           className="flex h-[50vh] items-center justify-center"
         >
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
-          <span className="sr-only">Loading vulnerabilities</span>
+          <span className="sr-only">{t("loadingVulnerabilities_YmcW")}</span>
         </div>
       }
     >
@@ -63,6 +66,7 @@ export default function FindingsPage() {
 }
 
 function FindingsPageContent() {
+  const t = useTranslations("security");
   const params = useSearchParams();
   const router = useRouter();
 
@@ -144,7 +148,7 @@ function FindingsPageContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Vulnerabilities"
+        title={t("vulnerabilities_wYZo")}
         description={`${scope}. One row per affected ${byArtifact ? "artifact" : "CVE"}, matching the dashboard counts.`}
         actions={
           <Button
@@ -156,14 +160,14 @@ function FindingsPageContent() {
             <RefreshCw
               className={`size-4 ${isFetching ? "animate-spin" : ""}`}
             />
-            Refresh
+            {t("refresh_VuO6")}
           </Button>
         }
       />
 
       <div className="flex flex-wrap items-center gap-2">
         <FilterSelect
-          label="State"
+          label={t("state_pyUC")}
           allLabel="All states"
           options={FINDING_STATES.filter((s) => s !== "all")}
           active={state}
@@ -175,9 +179,9 @@ function FindingsPageContent() {
             size="sm"
             onClick={() => setParam("repository_id", undefined)}
           >
-            Repository {repositoryId.slice(0, 8)}
+            {t("repository_MSOG")} {repositoryId.slice(0, 8)}
             <X className="size-3" />
-            <span className="sr-only">Clear the repository filter</span>
+            <span className="sr-only">{t("clearTheRepositoryFilter_ckbU")}</span>
           </Button>
         )}
         <Button
@@ -191,12 +195,12 @@ function FindingsPageContent() {
           }
         >
           <Package className="size-4" />
-          Group by artifact
+          {t("groupByArtifact_jHr6")}
         </Button>
         {/* ml-auto keeps severity on the right edge; it wraps below on narrow viewports. */}
         <div className="ml-auto">
           <FilterSelect
-            label="Severity"
+            label={t("severity_3jFP")}
             allLabel="All severities"
             options={SEVERITIES}
             active={byArtifact ? undefined : severity}

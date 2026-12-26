@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 /**
  * Format-specific repository configuration fields (issue #602, 1.6.0).
  *
@@ -330,6 +332,7 @@ export function DebianConfigFields({
   onChange,
   idPrefix,
 }: DebianConfigFieldsProps) {
+  const t = useTranslations("repositories");
   const set = (patch: Partial<DebianConfigValue>) =>
     onChange({ ...value, ...patch });
   const fid = (name: string) => `${idPrefix}-debian-${name}`;
@@ -357,7 +360,7 @@ export function DebianConfigFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={fid("components")}>Components</Label>
+          <Label htmlFor={fid("components")}>{t("components_kolH")}</Label>
           <Input
             id={fid("components")}
             placeholder="main, contrib, non-free"
@@ -402,7 +405,7 @@ export function DebianConfigFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={fid("version")}>Version</Label>
+          <Label htmlFor={fid("version")}>{t("version_LaYA")}</Label>
           <Input
             id={fid("version")}
             placeholder="1.0"
@@ -411,7 +414,7 @@ export function DebianConfigFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={fid("description")}>Description</Label>
+          <Label htmlFor={fid("description")}>{t("description_Vfjr")}</Label>
           <Input
             id={fid("description")}
             placeholder="Internal Debian mirror"

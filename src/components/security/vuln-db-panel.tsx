@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Database } from "lucide-react";
 
@@ -136,6 +138,7 @@ export function VulnDbStaleNotice() {
  * for this user (older backend, or not an admin).
  */
 export function VulnDbPanel() {
+  const tk = useTranslations("security");
   const { data, isLoading, isError } = useVulnDbStatus();
 
   // Same footprint as the loaded card (one row), so the page does not jump.
@@ -216,8 +219,8 @@ export function VulnDbPanel() {
                   <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Database</th>
                   <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Built</th>
                   <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Age</th>
-                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Source</th>
-                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">State</th>
+                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("source_baE6")}</th>
+                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("state_pyUC")}</th>
                 </tr>
               </thead>
               <tbody>

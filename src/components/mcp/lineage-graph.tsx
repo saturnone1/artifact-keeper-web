@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -269,12 +271,13 @@ export function McpLineageGraph({
   /** Package policy of the version; `open` marks every package as not gated. */
   policy?: McpPackagePolicy;
 }) {
+  const t = useTranslations("mcp");
   const rows = useMemo(() => buildRows(server, pins, health, policy), [server, pins, health, policy]);
   const edges = useMemo(() => edgesOf(rows), [rows]);
   const { containerRef, register, paths } = useConnectors(edges);
 
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">This entry declares no way to run it.</p>;
+    return <p className="text-sm text-muted-foreground">{t("thisEntryDeclaresNo_cJX4")}</p>;
   }
 
   return (
@@ -314,6 +317,7 @@ export function McpLineageGraph({
 }
 
 function RowNodes({ row, i, register }: { row: Row; i: number; register: (k: string) => (el: HTMLElement | null) => void }) {
+  const t = useTranslations("mcp");
   const gridRow = i + 2;
   const r = row.runner;
   return (
@@ -329,7 +333,7 @@ function RowNodes({ row, i, register }: { row: Row; i: number; register: (k: str
           </>
         ) : (
           <>
-            <span className="font-medium">remote {r.remote.type}</span>
+            <span className="font-medium">{t("remote_A9zv", { type: r.remote.type })}</span>
             <span className="block font-mono">{r.remote.url}</span>
           </>
         )}
@@ -343,7 +347,7 @@ function RowNodes({ row, i, register }: { row: Row; i: number; register: (k: str
       >
         <span className="font-medium">{row.artifact.text}</span>
         {row.artifact.sub && <span className="block font-mono text-muted-foreground">{row.artifact.sub}</span>}
-        {row.link?.drift && <span className="block text-amber-600 dark:text-amber-400">tag moved</span>}
+        {row.link?.drift && <span className="block text-amber-600 dark:text-amber-400">{t("tagMoved_Yqyp")}</span>}
       </Node>
       {row.verdict && (
         <Node nodeRef={register(`verdict-${i}`)} href={row.verdict.href} tone={row.verdict.tone} style={{ gridColumn: 4, gridRow }}>
