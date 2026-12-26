@@ -531,9 +531,9 @@ export default function MigrationPage() {
       });
       setCreateConnOpen(false);
       setConnForm(INITIAL_CONN_FORM);
-      toast.success("Connection created");
+      toast.success(t("Connection created"));
     },
-    onError: mutationErrorToast("Failed to create connection"),
+    onError: mutationErrorToast(t("Failed to create connection")),
   });
 
   const deleteConnMutation = useMutation({
@@ -543,9 +543,9 @@ export default function MigrationPage() {
         queryKey: ["migration", "connections"],
       });
       setDeleteConnId(null);
-      toast.success("Connection deleted");
+      toast.success(t("Connection deleted"));
     },
-    onError: mutationErrorToast("Failed to delete connection"),
+    onError: mutationErrorToast(t("Failed to delete connection")),
   });
 
   const testConnMutation = useMutation({
@@ -555,13 +555,16 @@ export default function MigrationPage() {
         const label =
           c.source_type.charAt(0).toUpperCase() + c.source_type.slice(1);
         toast.success(
-          `Connection verified. ${label} version ${result.artifactory_version || "unknown"}`
+          t("Connection verified {label} version {version}", {
+            label,
+            version: result.artifactory_version || "unknown",
+          })
         );
       } else {
-        toast.error(`Connection failed: ${result.message}`);
+        toast.error(t("Connection failed: {message}", { message: result.message }));
       }
     },
-    onError: mutationErrorToast("Failed to test connection"),
+    onError: mutationErrorToast(t("Failed to test connection")),
   });
 
   // -- Migration mutations --
@@ -572,9 +575,9 @@ export default function MigrationPage() {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       setCreateMigOpen(false);
       resetMigForm();
-      toast.success("Migration job created");
+      toast.success(t("Migration job created"));
     },
-    onError: mutationErrorToast("Failed to create migration"),
+    onError: mutationErrorToast(t("Failed to create migration")),
   });
 
   const runAssessmentMutation = useMutation({
@@ -584,9 +587,9 @@ export default function MigrationPage() {
       queryClient.invalidateQueries({
         queryKey: ["migration", "assessment", job.id],
       });
-      toast.success("Assessment started");
+      toast.success(t("Assessment started"));
     },
-    onError: mutationErrorToast("Failed to run assessment"),
+    onError: mutationErrorToast(t("Failed to run assessment")),
   });
 
   const startMigMutation = useMutation({
@@ -595,9 +598,9 @@ export default function MigrationPage() {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       watchedRef.current.push([job.id]);
       startStream(job.id);
-      toast.success("Migration started");
+      toast.success(t("Migration started"));
     },
-    onError: mutationErrorToast("Failed to start migration"),
+    onError: mutationErrorToast(t("Failed to start migration")),
   });
 
   const startableJobs = migrations.filter(isStartable);
@@ -614,8 +617,8 @@ export default function MigrationPage() {
       const started = startedIds.length;
       const failed = ids.length - started;
       const noun = started === 1 ? "migration" : "migrations";
-      if (failed === 0) toast.success(`Started ${started} ${noun}`);
-      else toast.error(`Started ${started} ${noun}, ${failed} failed`);
+      if (failed === 0) toast.success(t("Started {started} {noun}", { started, noun }));
+      else toast.error(t("Started {started} {noun}, {failed} failed", { started, noun, failed }));
     },
   });
 
@@ -623,9 +626,9 @@ export default function MigrationPage() {
     mutationFn: (id: string) => migrationApi.pauseMigration(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
-      toast.success("Migration paused");
+      toast.success(t("Migration paused"));
     },
-    onError: mutationErrorToast("Failed to pause migration"),
+    onError: mutationErrorToast(t("Failed to pause migration")),
   });
 
   const resumeMigMutation = useMutation({
@@ -633,18 +636,18 @@ export default function MigrationPage() {
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       startStream(job.id);
-      toast.success("Migration resumed");
+      toast.success(t("Migration resumed"));
     },
-    onError: mutationErrorToast("Failed to resume migration"),
+    onError: mutationErrorToast(t("Failed to resume migration")),
   });
 
   const cancelMigMutation = useMutation({
     mutationFn: (id: string) => migrationApi.cancelMigration(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
-      toast.success("Migration cancelled");
+      toast.success(t("Migration cancelled"));
     },
-    onError: mutationErrorToast("Failed to cancel migration"),
+    onError: mutationErrorToast(t("Failed to cancel migration")),
   });
 
   const deleteMigMutation = useMutation({
@@ -652,9 +655,9 @@ export default function MigrationPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       setDeleteMigId(null);
-      toast.success("Migration deleted");
+      toast.success(t("Migration deleted"));
     },
-    onError: mutationErrorToast("Failed to delete migration"),
+    onError: mutationErrorToast(t("Failed to delete migration")),
   });
 
   // Copy a connection's UUID to the clipboard. Previously the only way to get
@@ -662,12 +665,12 @@ export default function MigrationPage() {
   // surfacing it here lets operators grab it for API / SDK use.
   const copyConnectionId = (id: string) => {
     void navigator.clipboard?.writeText(id);
-    toast.success("Connection ID copied");
+    toast.success(t("Connection ID copied"));
   };
 
   const copyPath = (label: string, path: string) => {
     void navigator.clipboard?.writeText(path);
-    toast.success(`${label} path copied`);
+    toast.success(t("{label} path copied", { label }));
   };
 
   // Fetch the reconciliation report as HTML and trigger a file download so
@@ -684,7 +687,7 @@ export default function MigrationPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("Failed to download report");
+      toast.error(t("Failed to download report"));
     }
   };
 

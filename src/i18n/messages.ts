@@ -14,6 +14,7 @@ import enCuration from "./locales/en/curation.json";
 import enDashboard from "./locales/en/dashboard.json";
 import enDownloads from "./locales/en/downloads.json";
 import enDt from "./locales/en/dt.json";
+import enDynamic from "./locales/en/dynamic.json";
 import enExceptions from "./locales/en/exceptions.json";
 import enFormatHandlers from "./locales/en/formatHandlers.json";
 import enGroups from "./locales/en/groups.json";
@@ -53,6 +54,7 @@ import enSyncPolicies from "./locales/en/syncPolicies.json";
 import enSystemHealth from "./locales/en/systemHealth.json";
 import enTelemetry from "./locales/en/telemetry.json";
 import enUsers from "./locales/en/users.json";
+import enValidation from "./locales/en/validation.json";
 import enWebhooks from "./locales/en/webhooks.json";
 import koAccessTokens from "./locales/ko/accessTokens.json";
 import koAgeGate from "./locales/ko/ageGate.json";
@@ -69,6 +71,7 @@ import koCuration from "./locales/ko/curation.json";
 import koDashboard from "./locales/ko/dashboard.json";
 import koDownloads from "./locales/ko/downloads.json";
 import koDt from "./locales/ko/dt.json";
+import koDynamic from "./locales/ko/dynamic.json";
 import koExceptions from "./locales/ko/exceptions.json";
 import koFormatHandlers from "./locales/ko/formatHandlers.json";
 import koGroups from "./locales/ko/groups.json";
@@ -108,6 +111,7 @@ import koSyncPolicies from "./locales/ko/syncPolicies.json";
 import koSystemHealth from "./locales/ko/systemHealth.json";
 import koTelemetry from "./locales/ko/telemetry.json";
 import koUsers from "./locales/ko/users.json";
+import koValidation from "./locales/ko/validation.json";
 import koWebhooks from "./locales/ko/webhooks.json";
 
 // One JSON file per screen/area (this list is generated from the files in
@@ -128,6 +132,7 @@ export const en = {
   dashboard: enDashboard,
   downloads: enDownloads,
   dt: enDt,
+  dynamic: enDynamic,
   exceptions: enExceptions,
   formatHandlers: enFormatHandlers,
   groups: enGroups,
@@ -167,6 +172,7 @@ export const en = {
   systemHealth: enSystemHealth,
   telemetry: enTelemetry,
   users: enUsers,
+  validation: enValidation,
   webhooks: enWebhooks,
 };
 const ko = {
@@ -185,6 +191,7 @@ const ko = {
   dashboard: koDashboard,
   downloads: koDownloads,
   dt: koDt,
+  dynamic: koDynamic,
   exceptions: koExceptions,
   formatHandlers: koFormatHandlers,
   groups: koGroups,
@@ -224,6 +231,7 @@ const ko = {
   systemHealth: koSystemHealth,
   telemetry: koTelemetry,
   users: koUsers,
+  validation: koValidation,
   webhooks: koWebhooks,
 };
 

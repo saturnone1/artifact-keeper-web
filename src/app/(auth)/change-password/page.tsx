@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { tDyn } from "@/i18n/dynamic";
 
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
@@ -51,6 +52,7 @@ type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
 export default function ChangePasswordPage() {
   const t = useTranslations("changePassword");
+  const tv = useTranslations("validation");
   useDocumentTitle("Change Password");
   const router = useRouter();
   const { changePassword, logout, setupRequired } = useAuth();
@@ -74,7 +76,7 @@ export default function ChangePasswordPage() {
     } catch (err) {
       if (isPasswordReuseError(err)) {
         form.setError("newPassword", { message: PASSWORD_REUSE_MESSAGE });
-        toast.error(PASSWORD_REUSE_MESSAGE);
+        toast.error(tDyn(tv, PASSWORD_REUSE_MESSAGE));
       } else {
         toast.error(toUserMessage(err, t("failedToChangePassword_6LGH")));
       }

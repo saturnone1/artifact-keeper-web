@@ -741,5 +741,7 @@
   "removeMember_9pY8": "Remove Member",
   "selectVisibility_VgqZ": "Select visibility",
   "publicRepositoriesAreDisabled_KoQg": "Public repositories are disabled by the operator. Internal repositories are still readable by every signed-in user.",
-  "editRepository_T8Yj": "Edit Repository:"
+  "editRepository_T8Yj": "Edit Repository:",
+  "storageBackendSetAt_KDhI": "Storage backend (set at creation, cannot be changed)",
+  "storage_fpUp": "Storage:"
 }

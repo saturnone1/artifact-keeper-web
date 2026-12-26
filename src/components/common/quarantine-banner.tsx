@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { ShieldAlert } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { formatQuarantineExpiry } from "@/lib/quarantine";
@@ -38,6 +42,7 @@ export function QuarantineBanner({
   withdrawn,
   notice,
 }: QuarantineBannerProps) {
+  const t = useTranslations("common");
   const expiry = formatQuarantineExpiry(quarantineUntil);
   const rejected = status === "rejected";
 
@@ -49,18 +54,17 @@ export function QuarantineBanner({
       >
         <ShieldAlert className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <AlertTitle className="font-semibold">
-          This package was withdrawn from the channel
+          {t("thisPackageWasWithdrawn_M5Ir")}
         </AlertTitle>
         <AlertDescription>
           <div className="space-y-1">
             <p>
-              It is no longer in the channel&apos;s repodata and is listed in its{" "}
-              <code>removed</code> array; downloads are refused. The record is
-              kept for audit and can be released by an administrator.
+              {t("itIsNoLonger_3NiY")}{" "}
+              <code>removed</code> {t("arrayDownloadsAreRefused_NpbT")}
             </p>
             {notice ? (
               <p>
-                <span className="font-medium">Channel notice (CEP-6):</span> {notice}
+                <span className="font-medium">{t("channelNoticeCep_UOtc")}</span> {notice}
               </p>
             ) : (
               reason && <p>{reason}</p>

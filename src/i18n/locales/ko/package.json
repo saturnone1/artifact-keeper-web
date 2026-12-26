@@ -10,5 +10,9 @@
   "download_LzXz": "{fileName} 다운로드",
   "closeFileViewer_y2x7": "파일 뷰어 닫기",
   "loadingFile_4qYm": "파일을 불러오는 중...",
-  "failedToLoadFile_1DUs": "파일 내용을 불러오지 못했습니다"
+  "failedToLoadFile_1DUs": "파일 내용을 불러오지 못했습니다",
+  "boundToAPublish_vf77": "레지스트리가 검증한 게시 증명에 연결됨",
+  "verifiedPublisher_6trr": "검증된 게시자: {name}",
+  "declaredInThePackage_56GV": "패키지 자체 메타데이터(about.json)에 선언됨, 검증되지 않음",
+  "declaredMaintainerNotVerified_XHJn": "선언된 관리자: {name} (검증되지 않음)"
 }

@@ -741,5 +741,7 @@
   "removeMember_9pY8": "멤버 제거",
   "selectVisibility_VgqZ": "공개 범위 선택",
   "publicRepositoriesAreDisabled_KoQg": "공개 저장소는 운영자가 사용 중지했습니다. 내부 저장소는 로그인한 모든 사용자가 계속 읽을 수 있습니다.",
-  "editRepository_T8Yj": "저장소 수정:"
+  "editRepository_T8Yj": "저장소 수정:",
+  "storageBackendSetAt_KDhI": "스토리지 백엔드(생성 시 설정되며 변경할 수 없음)",
+  "storage_fpUp": "스토리지:"
 }

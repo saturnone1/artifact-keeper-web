@@ -10,5 +10,9 @@
   "download_LzXz": "Download {fileName}",
   "closeFileViewer_y2x7": "Close file viewer",
   "loadingFile_4qYm": "Loading file...",
-  "failedToLoadFile_1DUs": "Failed to load file content"
+  "failedToLoadFile_1DUs": "Failed to load file content",
+  "boundToAPublish_vf77": "Bound to a publish attestation the registry verified",
+  "verifiedPublisher_6trr": "Verified publisher: {name}",
+  "declaredInThePackage_56GV": "Declared in the package's own metadata (about.json); not verified",
+  "declaredMaintainerNotVerified_XHJn": "Declared maintainer: {name} (not verified)"
 }

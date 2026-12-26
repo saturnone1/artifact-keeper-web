@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 
 /**
@@ -490,6 +491,7 @@ function RadioField<T extends string>({
   locked = false,
   children,
 }: RadioFieldProps<T>) {
+  const td = useDyn();
   return (
     <fieldset className="space-y-2" disabled={disabled || locked}>
       <legend className="mb-1 flex items-center gap-2 text-sm font-medium">
@@ -508,10 +510,10 @@ function RadioField<T extends string>({
             className="mt-1 accent-primary"
           />
           <span>
-            {o.label}
+            {td(o.label)}
             {o.hint && (
               <span id={`${name}-${o.value}-hint`} className="block text-xs text-muted-foreground">
-                {o.hint}
+                {td(o.hint)}
               </span>
             )}
           </span>
@@ -711,6 +713,7 @@ export function McpConfigFields({
   saveError = null,
 }: McpConfigFieldsProps) {
   const t = useTranslations("repositories");
+  const td = useDyn();
   const keys = visibleKeys ?? new Set(mcpKeysForRepoType(repoType));
   const shows = (k: McpConfigKey) => keys.has(k);
   const set = (patch: Partial<McpConfigValue>) => onChange({ ...value, ...patch });
@@ -934,7 +937,7 @@ export function McpConfigFields({
             <SelectContent>
               {PROBE_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
-                  {o.label}
+                  {td(o.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -960,7 +963,7 @@ export function McpConfigFields({
             <SelectContent>
               {SANDBOX_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
-                  {o.label}
+                  {td(o.label)}
                 </SelectItem>
               ))}
             </SelectContent>

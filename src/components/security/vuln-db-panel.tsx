@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 
 import { useQuery } from "@tanstack/react-query";
@@ -68,9 +69,10 @@ const STATE_BADGE: Record<string, { label: string; className: string }> = {
 function StateBadge({ state, limitSet }: { state: string; limitSet: boolean }) {
   const key = state === "ok" && !limitSet ? "no_limit" : state;
   const s = STATE_BADGE[key] ?? STATE_BADGE.unknown;
+  const td = useDyn();
   return (
     <Badge variant="outline" className={s.className}>
-      {s.label}
+      {td(s.label)}
     </Badge>
   );
 }

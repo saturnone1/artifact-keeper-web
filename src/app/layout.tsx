@@ -19,11 +19,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Artifact Keeper",
-  description:
-    "Enterprise artifact registry for managing software packages across multiple formats.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = localeFromCookieHeader((await headers()).get("cookie"));
+  const m = getMessages(locale) as { layoutMisc?: Record<string, string> };
+  return {
+    title: "Artifact Keeper",
+    description:
+      m.layoutMisc?.metaDescription ??
+      "Enterprise artifact registry for managing software packages across multiple formats.",
+  };
+}
 
 export default async function RootLayout({
   children,

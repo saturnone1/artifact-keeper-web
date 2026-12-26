@@ -146,9 +146,9 @@ export default function WebhooksPage() {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] });
       setCreateOpen(false);
       resetForm();
-      toast.success("Webhook created");
+      toast.success(t("Webhook created"));
     },
-    onError: mutationErrorToast("Failed to create webhook"),
+    onError: mutationErrorToast(t("Failed to create webhook")),
   });
 
   const deleteMutation = useMutation({
@@ -156,42 +156,44 @@ export default function WebhooksPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] });
       setDeleteId(null);
-      toast.success("Webhook deleted");
+      toast.success(t("Webhook deleted"));
     },
-    onError: mutationErrorToast("Failed to delete webhook"),
+    onError: mutationErrorToast(t("Failed to delete webhook")),
   });
 
   const enableMutation = useMutation({
     mutationFn: (id: string) => webhooksApi.enable(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] });
-      toast.success("Webhook enabled");
+      toast.success(t("Webhook enabled"));
     },
-    onError: mutationErrorToast("Failed to enable webhook"),
+    onError: mutationErrorToast(t("Failed to enable webhook")),
   });
 
   const disableMutation = useMutation({
     mutationFn: (id: string) => webhooksApi.disable(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] });
-      toast.success("Webhook disabled");
+      toast.success(t("Webhook disabled"));
     },
-    onError: mutationErrorToast("Failed to disable webhook"),
+    onError: mutationErrorToast(t("Failed to disable webhook")),
   });
 
   const testMutation = useMutation({
     mutationFn: (id: string) => webhooksApi.test(id),
     onSuccess: (result) => {
       if (result.success) {
-        toast.success(`Test succeeded (HTTP ${result.status_code})`);
+        toast.success(t("Test succeeded (HTTP {status})", { status: result.status_code ?? "" }));
       } else {
         toast.warning(
-          `Test failed: ${result.error || `HTTP ${result.status_code}`}`
+          t("Test failed: {error}", {
+            error: result.error || `HTTP ${result.status_code}`,
+          })
         );
       }
       queryClient.invalidateQueries({ queryKey: ["webhook-deliveries"] });
     },
-    onError: mutationErrorToast("Failed to send test"),
+    onError: mutationErrorToast(t("Failed to send test")),
   });
 
   const redeliverMutation = useMutation({
@@ -203,10 +205,10 @@ export default function WebhooksPage() {
       deliveryId: string;
     }) => webhooksApi.redeliver(webhookId, deliveryId),
     onSuccess: () => {
-      toast.success("Redelivery sent");
+      toast.success(t("Redelivery sent"));
       queryClient.invalidateQueries({ queryKey: ["webhook-deliveries"] });
     },
-    onError: mutationErrorToast("Failed to redeliver"),
+    onError: mutationErrorToast(t("Failed to redeliver")),
   });
 
   const resetForm = () => {
@@ -482,7 +484,7 @@ export default function WebhooksPage() {
             onSubmit={(e) => {
               e.preventDefault();
               if (formEvents.length === 0) {
-                toast.error("Select at least one event");
+                toast.error(t("Select at least one event"));
                 return;
               }
               createMutation.mutate({

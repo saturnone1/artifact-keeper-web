@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 
 import { useQuery } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ const SCORE_COMPONENTS = [
 
 export function HealthTabContent({ artifact }: HealthTabContentProps) {
   const t = useTranslations("repositories");
+  const td = useDyn();
   const { data: health, isLoading, error } = useQuery({
     queryKey: ["artifact-health", artifact.id],
     queryFn: () => qualityGatesApi.getArtifactHealth(artifact.id),
@@ -157,7 +159,7 @@ export function HealthTabContent({ artifact }: HealthTabContentProps) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Icon className={`size-4 ${comp.color}`} />
-                  <span className="text-sm font-medium">{comp.label}</span>
+                  <span className="text-sm font-medium">{td(comp.label)}</span>
                   <span className="text-xs text-muted-foreground">
                     {t("weight_9EMH", { weight: comp.weight })}
                   </span>

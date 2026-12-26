@@ -1,3 +1,6 @@
+"use client";
+
+import { useDyn } from "@/i18n/dynamic";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CircleHelp } from "lucide-react";
@@ -191,6 +194,7 @@ export function McpHeldVersionPanel({
   version: string;
   read: McpVersionRead;
 }) {
+  const td = useDyn();
   if (read.kind === "served") return null;
   const label = (
     <span className="font-mono text-xs">
@@ -224,7 +228,7 @@ export function McpHeldVersionPanel({
   return (
     <Panel tone="amber">
       <p className="font-medium" data-testid="mcp-held-reason">
-        {reason.title}
+        {td(reason.title)}
       </p>
       <p>{reason.body}</p>
       {read.problem.detail && <p className="text-muted-foreground">{read.problem.detail}</p>}

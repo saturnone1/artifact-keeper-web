@@ -31,5 +31,19 @@
   "attempts_Lv06": "Attempts: {attempts}",
   "redeliver_Hej1": "Redeliver",
   "deleteWebhook_ALYV": "Delete Webhook",
-  "thisWillPermanentlyRemove_4Iwv": "This will permanently remove the webhook and its delivery history. This action cannot be undone."
+  "thisWillPermanentlyRemove_4Iwv": "This will permanently remove the webhook and its delivery history. This action cannot be undone.",
+  "Webhook created": "Webhook created",
+  "Webhook deleted": "Webhook deleted",
+  "Webhook enabled": "Webhook enabled",
+  "Webhook disabled": "Webhook disabled",
+  "Redelivery sent": "Redelivery sent",
+  "Select at least one event": "Select at least one event",
+  "Failed to create webhook": "Failed to create webhook",
+  "Failed to delete webhook": "Failed to delete webhook",
+  "Failed to enable webhook": "Failed to enable webhook",
+  "Failed to disable webhook": "Failed to disable webhook",
+  "Failed to send test": "Failed to send test",
+  "Failed to redeliver": "Failed to redeliver",
+  "Test succeeded (HTTP {status})": "Test succeeded (HTTP {status})",
+  "Test failed: {error}": "Test failed: {error}"
 }

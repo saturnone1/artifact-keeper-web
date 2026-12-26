@@ -79,5 +79,6 @@
   "policyStatus_EinV": "정책 상태",
   "showing_Fj2B": "표시:",
   "of_Vstp": "/ {total}",
-  "targetRepository_Ayks": "대상 저장소"
+  "targetRepository_Ayks": "대상 저장소",
+  "selectedArtifacts_ekeG": "선택한 아티팩트"
 }

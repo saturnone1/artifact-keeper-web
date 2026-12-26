@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,18 +21,20 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 /** The "declares no way to run it" warning, shared with the install panel. */
 export function McpNoRunnerAlert() {
+  const t = useTranslations("mcp");
   return (
     <Alert className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
       <AlertTriangle aria-hidden="true" />
-      <AlertTitle>This entry declares no way to run it</AlertTitle>
+      <AlertTitle>{t("thisEntryDeclaresNo_FBHC")}</AlertTitle>
       <AlertDescription>
-        The server.json has neither packages nor remotes, so no client can start or reach it.
+        {t("theServerJsonHas_Ytis")}
       </AlertDescription>
     </Alert>
   );
 }
 
 function PackageRunner({ pkg, pin, index }: { pkg: McpPackage; pin?: McpPackagePin; index: number }) {
+  const t = useTranslations("mcp");
   const resolved = resolvedMeta(pkg);
   const digest = resolved?.digest ?? pin?.resolved.digest;
   const submitted =
@@ -45,32 +51,32 @@ function PackageRunner({ pkg, pin, index }: { pkg: McpPackage; pin?: McpPackageP
         </Badge>
         {pkg.version && (
           <Badge variant="outline" className="font-mono font-normal">
-            v{pkg.version}
+            {t("v_kCQn", { version: pkg.version })}
           </Badge>
         )}
         {pin?.drift && (
           <Badge
             variant="outline"
             className="border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400"
-            title="The pinned tag now points elsewhere; this version still serves the pinned digest."
+            title={t("thePinnedTagNow_MQsX")}
           >
-            tag moved
+            {t("tagMoved_Yqyp")}
           </Badge>
         )}
       </div>
       <dl className="space-y-1">
-        <Field label="Served identifier">{pkg.identifier}</Field>
-        {digest && !pkg.identifier.includes(digest) && <Field label="Pinned digest">{digest}</Field>}
-        {submitted && submitted !== pkg.identifier && <Field label="Submitted as">{submitted}</Field>}
+        <Field label={t("servedIdentifier_bMBI")}>{pkg.identifier}</Field>
+        {digest && !pkg.identifier.includes(digest) && <Field label={t("pinnedDigest_Pwvt")}>{digest}</Field>}
+        {submitted && submitted !== pkg.identifier && <Field label={t("submittedAs_q7vY")}>{submitted}</Field>}
         {backing && (
-          <Field label="Backing repository">
+          <Field label={t("backingRepository_nnzJ")}>
             <Link href={`/repositories/${encodeURIComponent(backing)}`} className="text-primary hover:underline">
               {backing}
             </Link>
           </Field>
         )}
-        {pkg.registryBaseUrl && <Field label="Registry">{pkg.registryBaseUrl}</Field>}
-        {pkg.runtimeHint && <Field label="Runtime">{pkg.runtimeHint}</Field>}
+        {pkg.registryBaseUrl && <Field label={t("registry_H9ao")}>{pkg.registryBaseUrl}</Field>}
+        {pkg.runtimeHint && <Field label={t("runtime_xHQO")}>{pkg.runtimeHint}</Field>}
       </dl>
       <McpInputsTable inputs={pkg.environmentVariables ?? []} caption="Environment variables" />
       <McpInputsTable inputs={args} caption="Arguments" />
@@ -79,10 +85,11 @@ function PackageRunner({ pkg, pin, index }: { pkg: McpPackage; pin?: McpPackageP
 }
 
 function RemoteRunner({ remote, index }: { remote: McpTransport; index: number }) {
+  const t = useTranslations("mcp");
   return (
     <section aria-label={`Remote ${index + 1}: ${remote.type}`} className="space-y-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">remote</Badge>
+        <Badge variant="secondary">{t("remote_QflR")}</Badge>
         <Badge variant="outline" className="font-mono font-normal">
           {remote.type}
         </Badge>

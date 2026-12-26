@@ -22,5 +22,6 @@
   "opensInANew_v1uZ": "(opens in a new tab)",
   "rejectedItsApiKey_b23D": "rejected its API key. Remove it and add it again with a valid key, or",
   "switchBackToLocal_dB2O": "switch back to Local",
-  "retryNow_hM6G": "Retry now"
+  "retryNow_hM6G": "Retry now",
+  "metaDescription": "Enterprise artifact registry for managing software packages across multiple formats."
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { tDyn } from "@/i18n/dynamic";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -105,6 +106,7 @@ export function ssoButtonLabel(provider: SsoProvider): string {
 
 function LoginContent() {
   const tk = useTranslations("login");
+  const tv = useTranslations("validation");
   const t = useTranslations("auth");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -305,7 +307,7 @@ function LoginContent() {
           <CardContent>
             {error && (
               <div className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                {error}
+                {tDyn(tv, error)}
               </div>
             )}
             <form onSubmit={onTotpSubmit} className="space-y-4">
@@ -365,12 +367,12 @@ function LoginContent() {
         <CardContent>
           {error && (
             <div className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
-              {error}
+              {tDyn(tv, error)}
             </div>
           )}
           {failedAttempts >= REPEATED_FAILURE_THRESHOLD && (
             <p className="mb-4 text-sm text-muted-foreground">
-              {REPEATED_FAILURE_HINT}
+              {tDyn(tv, REPEATED_FAILURE_HINT)}
             </p>
           )}
 

@@ -1,3 +1,6 @@
+"use client";
+
+import { useDyn } from "@/i18n/dynamic";
 import { StatusBadge } from "@/components/common/status-badge";
 import type { McpSourceKind } from "@/lib/mcp/server-json";
 
@@ -46,8 +49,9 @@ export function McpSourceBadge({
   memberRepository?: string;
 }) {
   const s = SOURCE[kind] ?? SOURCE.unknown;
+  const td = useDyn();
   const title = [
-    s.title,
+    td(s.title),
     upstreamUrl && kind !== "hosted" ? `Upstream: ${upstreamUrl}` : null,
     virtualRepository && memberRepository ? `Served by ${virtualRepository} from member ${memberRepository}` : null,
   ]
@@ -55,7 +59,7 @@ export function McpSourceBadge({
     .join(". ");
   return (
     <span title={title}>
-      <StatusBadge status={s.label} color={s.color} className="normal-case" />
+      <StatusBadge status={td(s.label)} color={s.color} className="normal-case" />
     </span>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { tDyn } from "@/i18n/dynamic";
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -59,6 +60,7 @@ function scrubCodeFromLocation(): void {
 
 function CallbackHandler() {
   const t = useTranslations("callback");
+  const tv = useTranslations("validation");
   useDocumentTitle("Signing In");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -190,7 +192,7 @@ function CallbackHandler() {
         <CardContent className="pt-6">
           <Alert variant="destructive">
             <AlertTitle>{t("ssoLoginFailed_CqpM")}</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>{tDyn(tv, error)}</AlertDescription>
           </Alert>
           <div className="mt-4 flex justify-center">
             <Button variant="outline" onClick={() => router.push("/login")}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 
 import { useState, useCallback } from "react";
@@ -127,6 +128,7 @@ interface NotificationsTabContentProps {
 
 export function NotificationsTabContent({ repositoryId }: NotificationsTabContentProps) {
   const t = useTranslations("repositories");
+  const td = useDyn();
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [webhookToDelete, setWebhookToDelete] = useState<string | null>(null);
@@ -408,12 +410,12 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
                       onCheckedChange={(checked) =>
                         handleToggleEvent(event.value, checked === true)
                       }
-                      aria-label={event.label}
+                      aria-label={td(event.label)}
                     />
                     <div className="space-y-0.5">
-                      <span className="text-sm font-medium">{event.label}</span>
+                      <span className="text-sm font-medium">{td(event.label)}</span>
                       <p className="text-xs text-muted-foreground">
-                        {event.description}
+                        {td(event.description)}
                       </p>
                     </div>
                   </label>

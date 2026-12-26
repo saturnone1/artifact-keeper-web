@@ -1,5 +1,6 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
 import { useTranslations } from "next-intl";
 
 import { useQuery } from "@tanstack/react-query";
@@ -76,6 +77,7 @@ export function PasswordPolicyHint({
   className,
 }: PasswordPolicyHintProps) {
   const t = useTranslations("common");
+  const td = useDyn();
   const { data: policy } = useQuery({
     queryKey: ["password-policy"],
     queryFn: () => settingsApi.getPasswordPolicy(),
@@ -134,7 +136,7 @@ export function PasswordPolicyHint({
                     : "text-muted-foreground"
               )}
             >
-              {rule.label}
+              {td(rule.label)}
             </span>
           </div>
         );
