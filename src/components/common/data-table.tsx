@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useMemo, useCallback } from "react";
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import {
@@ -55,10 +56,11 @@ export function DataTable<T>({
   pageSizeOptions = [10, 20, 50, 100],
   loading = false,
   fetching = false,
-  emptyMessage = "No data found.",
+  emptyMessage,
   onRowClick,
   rowKey,
 }: DataTableProps<T>) {
+  const t = useTranslations("common");
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("asc");
 
@@ -102,7 +104,7 @@ export function DataTable<T>({
   if (loading) {
     return (
       <div className="space-y-3" role="status" aria-busy="true" aria-live="polite">
-        <span className="sr-only">Loading data</span>
+        <span className="sr-only">{t("loadingData")}</span>
         <div className="rounded-md border">
           <Table>
             <TableHeader>
@@ -146,7 +148,7 @@ export function DataTable<T>({
           </TableHeader>
         </Table>
         <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
-          {emptyMessage}
+          {emptyMessage ?? t("noData")}
         </div>
       </div>
     );

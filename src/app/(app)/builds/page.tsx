@@ -88,7 +88,7 @@ function formatDuration(ms: number | undefined): string {
 
 function formatDateTime(dateStr: string | undefined): string {
   if (!dateStr) return "--";
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",

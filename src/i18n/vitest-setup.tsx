@@ -1,6 +1,11 @@
 import { vi } from "vitest";
 import { createElement, type ReactNode } from "react";
 import { en } from "./messages";
+import { setActiveLocale } from "./locale-shim";
+
+// Pin date/number formatting to English so assertions do not depend on the
+// machine locale.
+setActiveLocale("en");
 
 // Tests render components without a NextIntlClientProvider. Resolve
 // useTranslations against the English catalog so assertions on the original

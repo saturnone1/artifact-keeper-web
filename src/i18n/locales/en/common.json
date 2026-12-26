@@ -17,5 +17,18 @@
     "lightNeutral": "Light (neutral)",
     "dark": "Dark",
     "system": "System"
-  }
+  },
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "processing": "Processing...",
+  "typeToConfirm": "Type <code>{value}</code> to confirm",
+  "rowsPerPage": "Rows per page",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "rangeOf": "{start}-{end} of {total}",
+  "zeroItems": "0 {label}",
+  "pageOf": "Page {page} of {total}",
+  "results": "results",
+  "noData": "No data found.",
+  "loadingData": "Loading data"
 }

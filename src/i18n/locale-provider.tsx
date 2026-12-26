@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import type { Locale } from "./config";
+import { setActiveLocale } from "./locale-shim";
 
 export function LocaleProvider({
   locale,
@@ -13,6 +14,7 @@ export function LocaleProvider({
   messages: Record<string, unknown>;
   children: ReactNode;
 }) {
+  setActiveLocale(locale);
   return (
     <NextIntlClientProvider
       locale={locale}

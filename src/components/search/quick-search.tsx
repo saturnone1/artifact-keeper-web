@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -27,6 +28,7 @@ interface QuickSearchProps {
 }
 
 export function QuickSearch({ open, onOpenChange }: QuickSearchProps) {
+  const t = useTranslations("quickSearch");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -119,11 +121,11 @@ export function QuickSearch({ open, onOpenChange }: QuickSearchProps) {
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Quick Search"
-      description="Search for repositories, packages, and artifacts"
+      title={t("title")}
+      description={t("desc")}
     >
       <CommandInput
-        placeholder="Search repositories, packages, artifacts..."
+        placeholder={t("placeholder")}
         value={query}
         onValueChange={setQuery}
       />
@@ -139,7 +141,7 @@ export function QuickSearch({ open, onOpenChange }: QuickSearchProps) {
         )}
 
         {!isLoading && query.length < 2 && (
-          <CommandEmpty>Type at least 2 characters to search...</CommandEmpty>
+          <CommandEmpty>{t("minChars")}</CommandEmpty>
         )}
 
         {repositories.length > 0 && (
@@ -225,7 +227,7 @@ export function QuickSearch({ open, onOpenChange }: QuickSearchProps) {
             <CommandGroup>
               <CommandItem onSelect={handleSearchMore}>
                 <ArrowRight className="size-4 text-muted-foreground" />
-                <span>Search for more results...</span>
+                <span>{t("more")}</span>
               </CommandItem>
             </CommandGroup>
           </>

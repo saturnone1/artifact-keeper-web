@@ -17,5 +17,18 @@
     "lightNeutral": "라이트 (뉴트럴)",
     "dark": "다크",
     "system": "시스템"
-  }
+  },
+  "confirm": "확인",
+  "cancel": "취소",
+  "processing": "처리 중...",
+  "typeToConfirm": "확인하려면 <code>{value}</code>을(를) 입력하세요",
+  "rowsPerPage": "페이지당 행 수",
+  "previousPage": "이전 페이지",
+  "nextPage": "다음 페이지",
+  "rangeOf": "{total}개 중 {start}-{end}",
+  "zeroItems": "0 {label}",
+  "pageOf": "{page} / {total} 페이지",
+  "results": "결과",
+  "noData": "데이터가 없습니다.",
+  "loadingData": "데이터를 불러오는 중"
 }

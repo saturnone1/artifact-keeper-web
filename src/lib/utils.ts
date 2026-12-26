@@ -48,7 +48,7 @@ export function localStorageBytes(totalBytes: number, proxyBytes: number): numbe
  * Format an ISO date string into a short locale-friendly display string.
  */
 export function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",
