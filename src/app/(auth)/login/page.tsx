@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -103,6 +104,7 @@ export function ssoButtonLabel(provider: SsoProvider): string {
 }
 
 function LoginContent() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, refreshUser, setupRequired, setupPasswordHint, totpRequired, verifyTotp, beginTotpChallenge, clearTotpRequired } = useAuth();
@@ -270,9 +272,9 @@ function LoginContent() {
       {setupRequired && (
         <Alert className="mb-4 border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30">
           <Terminal className="size-4 text-amber-600 dark:text-amber-400" />
-          <AlertTitle className="text-amber-800 dark:text-amber-200">First-Time Setup</AlertTitle>
+          <AlertTitle className="text-amber-800 dark:text-amber-200">{t("firstTimeSetup")}</AlertTitle>
           <AlertDescription>
-            <p>A random admin password was generated. Retrieve it from the server:</p>
+            <p>{t("adminPasswordGenerated")}</p>
             {/*
               The deployment default (Docker Compose) is baked in here, but an
               operator can override the retrieval instruction via the backend's
@@ -285,7 +287,7 @@ function LoginContent() {
               {setupPasswordHint ?? "docker exec artifact-keeper-backend cat /data/storage/admin.password"}
             </code>
             <p className="mt-1.5">
-              Log in with username <strong>admin</strong> and the password from the file.
+              {t.rich("loginAsAdmin", { b: (chunks) => <strong>{chunks}</strong> })}
             </p>
           </AlertDescription>
         </Alert>
@@ -296,8 +298,8 @@ function LoginContent() {
             <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10">
               <Shield className="size-7 text-primary" />
             </div>
-            <CardTitle className="text-xl">Two-Factor Authentication</CardTitle>
-            <CardDescription>Enter the 6-digit code from your authenticator app</CardDescription>
+            <CardTitle className="text-xl">{t("twoFactorTitle")}</CardTitle>
+            <CardDescription>{t("twoFactorPrompt")}</CardDescription>
           </CardHeader>
           <CardContent>
             {error && (
@@ -318,16 +320,16 @@ function LoginContent() {
                 />
               </div>
               <p className="text-center text-xs text-muted-foreground">
-                You can also use a backup code
+                {t("backupCodeHint")}
               </p>
               <Button type="submit" className="w-full" size="lg" disabled={isLoading || totpCode.length < 6}>
                 {isLoading ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Verifying...
+                    {t("verifying")}
                   </>
                 ) : (
-                  "Verify"
+                  t("verify")
                 )}
               </Button>
               <Button
@@ -340,7 +342,7 @@ function LoginContent() {
                   setError(null);
                 }}
               >
-                Back to login
+                {t("backToLogin")}
               </Button>
             </form>
           </CardContent>
@@ -357,7 +359,7 @@ function LoginContent() {
             />
           </div>
           <CardTitle className="text-xl">Artifact Keeper</CardTitle>
-          <CardDescription>{setupRequired ? "Complete first-time setup" : "Sign in to your account"}</CardDescription>
+          <CardDescription>{setupRequired ? t("completeSetup") : t("signInToAccount")}</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -374,7 +376,7 @@ function LoginContent() {
           {optionsLoaded && showProviderTabs && (
             <div
               role="tablist"
-              aria-label="Sign-in method"
+              aria-label={t("signInMethod")}
               className="mb-4 flex gap-1 rounded-lg bg-muted p-1"
             >
               {localLoginOffered && (
@@ -389,7 +391,7 @@ function LoginContent() {
                   }`}
                   onClick={() => setSelectedProvider({ type: "local" })}
                 >
-                  Local
+                  {t("local")}
                 </button>
               )}
               {ldapProviders.map((provider) => (
@@ -428,7 +430,7 @@ function LoginContent() {
             // once the real sign-in options resolve.
             <div className="flex items-center justify-center py-8" aria-busy="true">
               <Loader2 className="size-5 animate-spin text-muted-foreground" />
-              <span className="sr-only">Loading sign-in options</span>
+              <span className="sr-only">{t("loadingOptions")}</span>
             </div>
           )}
 
@@ -436,7 +438,7 @@ function LoginContent() {
             !showProviderTabs &&
             selectedProvider.type === "ldap" && (
               <p className="mb-4 text-center text-sm text-muted-foreground">
-                Sign in with your {selectedProvider.name} account
+                {t("signInWithYourAccount", { name: selectedProvider.name })}
               </p>
             )}
 
@@ -448,10 +450,10 @@ function LoginContent() {
                   name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Username</FormLabel>
+                      <FormLabel>{t("username")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Enter your username"
+                          placeholder={t("usernamePlaceholder")}
                           autoComplete="username"
                           disabled={isLoading}
                           {...field}
@@ -466,11 +468,11 @@ function LoginContent() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>{t("password")}</FormLabel>
                       <FormControl>
                         <Input
                           type="password"
-                          placeholder="Enter your password"
+                          placeholder={t("passwordPlaceholder")}
                           autoComplete="current-password"
                           disabled={isLoading}
                           {...field}
@@ -489,10 +491,10 @@ function LoginContent() {
                   {isLoading ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      Signing in...
+                      {t("signingIn")}
                     </>
                   ) : (
-                    "Sign In"
+                    t("signIn")
                   )}
                 </Button>
               </form>
@@ -514,7 +516,7 @@ function LoginContent() {
                 className="h-auto p-0 text-xs text-muted-foreground"
                 onClick={() => router.push("/login?fallback=local")}
               >
-                Sign in with a local account
+                {t("signInLocal")}
               </Button>
             </div>
           )}
@@ -525,7 +527,7 @@ function LoginContent() {
                 <div className="relative my-4">
                   <Separator />
                   <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
-                    or continue with
+                    {t("orContinueWith")}
                   </span>
                 </div>
               )}
@@ -571,7 +573,8 @@ function LoginContent() {
 // wrap the inner content so /login can be statically generated. The fallback
 // is a brief skeleton matching the eventual loading spinner inside the form.
 export default function LoginPage() {
-  useDocumentTitle("Sign In");
+  const t = useTranslations("auth");
+  useDocumentTitle(t("signIn"));
   return (
     <Suspense
       fallback={

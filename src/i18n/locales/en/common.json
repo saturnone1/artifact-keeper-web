@@ -1,0 +1,21 @@
+{
+  "refresh": "Refresh",
+  "viewAll": "View all",
+  "name": "Name",
+  "type": "Type",
+  "language": "Language",
+  "changeLanguage": "Change language",
+  "search": "Search...",
+  "searchLabel": "Search",
+  "userMenu": "User menu",
+  "profile": "Profile",
+  "logout": "Logout",
+  "signIn": "Sign In",
+  "changeTheme": "Change theme",
+  "theme": {
+    "light": "Light",
+    "lightNeutral": "Light (neutral)",
+    "dark": "Dark",
+    "system": "System"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "refresh": "새로고침",
+  "viewAll": "모두 보기",
+  "name": "이름",
+  "type": "유형",
+  "language": "언어",
+  "changeLanguage": "언어 변경",
+  "search": "검색...",
+  "searchLabel": "검색",
+  "userMenu": "사용자 메뉴",
+  "profile": "프로필",
+  "logout": "로그아웃",
+  "signIn": "로그인",
+  "changeTheme": "테마 변경",
+  "theme": {
+    "light": "라이트",
+    "lightNeutral": "라이트 (뉴트럴)",
+    "dark": "다크",
+    "system": "시스템"
+  }
+}
