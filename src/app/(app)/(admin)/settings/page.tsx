@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -98,6 +99,7 @@ function formatUploadLimit(bytes: number): string {
 // -- SMTP settings tab --
 
 function SmtpSettingsTab() {
+  const t = useTranslations("settings");
   const [testRecipient, setTestRecipient] = useState("");
 
   const testMutation = useMutation({
@@ -109,12 +111,12 @@ function SmtpSettingsTab() {
         toast.error(result.message || "Test email failed");
       }
     },
-    onError: mutationErrorToast("Failed to send test email"),
+    onError: mutationErrorToast(t("failedToSendTest_Ymb9")),
   });
 
   function handleSendTest() {
     if (!testRecipient.trim()) {
-      toast.error("Please enter a recipient email address");
+      toast.error(t("needRecipient"));
       return;
     }
     testMutation.mutate(testRecipient.trim());
@@ -124,10 +126,9 @@ function SmtpSettingsTab() {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">SMTP Configuration</CardTitle>
+          <CardTitle className="text-base">{t("smtpTitle")}</CardTitle>
           <CardDescription>
-            Outbound email server used for notifications, password resets, and
-            other system emails.
+            {t("smtpDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -137,13 +138,9 @@ function SmtpSettingsTab() {
               configuration only, so this tab is informational. */}
           <Alert>
             <Info className="size-4" />
-            <AlertTitle>Configured via environment variables</AlertTitle>
+            <AlertTitle>{t("viaEnv")}</AlertTitle>
             <AlertDescription>
-              SMTP is configured on the server with the SMTP_HOST, SMTP_PORT,
-              SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM_ADDRESS, and
-              SMTP_TLS_MODE environment variables; changes take effect on
-              server restart. When SMTP_HOST is not set, email delivery is
-              disabled.
+              {t("smtpEnvNote")}
             </AlertDescription>
           </Alert>
         </CardContent>
@@ -151,16 +148,15 @@ function SmtpSettingsTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Send Test Email</CardTitle>
+          <CardTitle className="text-base">{t("sendTest")}</CardTitle>
           <CardDescription>
-            Verify the server-side SMTP configuration by sending a test
-            message.
+            {t("testDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="flex-1 space-y-2">
-              <Label htmlFor="test-recipient">Recipient</Label>
+              <Label htmlFor="test-recipient">{t("recipient")}</Label>
               <Input
                 id="test-recipient"
                 type="email"
@@ -177,7 +173,7 @@ function SmtpSettingsTab() {
               {testMutation.isPending && (
                 <Loader2 className="size-4 mr-2 animate-spin" />
               )}
-              Send Test Email
+              {t("sendTest")}
             </Button>
           </div>
         </CardContent>
@@ -189,6 +185,7 @@ function SmtpSettingsTab() {
 // -- page --
 
 export default function SettingsPage() {
+  const t = useTranslations("settings");
   const { supported: exceptionsSupported } = useExceptionsSupported();
   const { user } = useAuth();
   const { data: health } = useQuery({
@@ -239,11 +236,11 @@ export default function SettingsPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Settings" />
+        <PageHeader title={t("title")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view settings.
+            {t("adminOnly")}
           </AlertDescription>
         </Alert>
       </div>
@@ -253,16 +250,15 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings"
-        description="System configuration overview. Settings are configured via environment variables and shown read-only."
+        title={t("title")}
+        description={t("subtitle")}
       />
 
       <Alert>
         <Info className="size-4" />
-        <AlertTitle>Read-only Configuration</AlertTitle>
+        <AlertTitle>{t("readOnly")}</AlertTitle>
         <AlertDescription>
-          Server settings are configured via environment variables. The values
-          shown below reflect the current runtime configuration.
+          {t("readOnlyDesc")}
         </AlertDescription>
       </Alert>
 
@@ -270,51 +266,51 @@ export default function SettingsPage() {
         <TabsList>
           <TabsTrigger value="general">
             <Server className="size-4 mr-1.5" />
-            General
+            {t("tabGeneral")}
           </TabsTrigger>
           <TabsTrigger value="storage">
             <HardDrive className="size-4 mr-1.5" />
-            Storage
+            {t("tabStorage")}
           </TabsTrigger>
           <TabsTrigger value="auth">
             <Lock className="size-4 mr-1.5" />
-            Authentication
+            {t("tabAuth")}
           </TabsTrigger>
           <TabsTrigger value="security">
             <Shield className="size-4 mr-1.5" />
-            Security
+            {t("tabSecurity")}
           </TabsTrigger>
           <TabsTrigger value="email">
             <Mail className="size-4 mr-1.5" />
-            Email
+            {t("tabEmail")}
           </TabsTrigger>
           <TabsTrigger value="npm-upstream">
             <Rss className="size-4 mr-1.5" />
-            npm Upstream
+            {t("tabNpm")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="general" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">General Settings</CardTitle>
+              <CardTitle className="text-base">{t("generalTitle")}</CardTitle>
               <CardDescription>
-                Core server configuration and version information.
+                {t("generalDesc")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <SettingRow
-                label="API URL"
+                label={t("apiUrl")}
                 value={
                   typeof window !== "undefined"
                     ? process.env.NEXT_PUBLIC_API_URL || window.location.origin
                     : "Loading..."
                 }
-                description="The base URL used by the frontend to reach the API server."
+                description={t("apiUrlDesc")}
               />
               <Separator />
               <SettingRow
-                label="Server Version"
+                label={t("serverVersion")}
                 value={
                   health?.version
                     ? health.dirty && health.commit
@@ -322,19 +318,19 @@ export default function SettingsPage() {
                       : health.version
                     : "..."
                 }
-                description="Current Artifact Keeper server version."
+                description={t("serverVersionDesc")}
                 testId="app-version"
               />
               <Separator />
               <SettingRow
-                label="Web Version"
+                label={t("webVersion")}
                 value={currentWebBuildLabel().label}
-                description={`Current web frontend build: ${currentWebBuildLabel().title}.`}
+                description={t("webBuildDesc", { title: currentWebBuildLabel().title })}
                 testId="app-version"
               />
               <Separator />
               <div className="space-y-2">
-                <Label className="text-sm">Environment</Label>
+                <Label className="text-sm">{t("environment")}</Label>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary">{environmentLabel}</Badge>
                 </div>
@@ -347,28 +343,28 @@ export default function SettingsPage() {
         <TabsContent value="storage" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Storage Settings</CardTitle>
+              <CardTitle className="text-base">{t("storageTitle")}</CardTitle>
               <CardDescription>
-                Artifact storage backend and path configuration.
+                {t("storageDesc")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <SettingRow
-                label="Storage Backend"
+                label={t("storageBackend")}
                 value={storageValue((s) => formatStorageBackend(s.storage_backend))}
-                description="The type of storage backend used for artifact data."
+                description={t("storageBackendDesc")}
               />
               <Separator />
               <SettingRow
-                label="Storage Path"
+                label={t("storagePath")}
                 value={storageValue((s) => s.storage_path)}
-                description="The filesystem path where artifact files are stored (when storage backend is local)."
+                description={t("storagePathDesc")}
               />
               <Separator />
               <SettingRow
-                label="Max Upload Size"
+                label={t("maxUpload")}
                 value={storageValue((s) => formatUploadLimit(s.max_upload_size_bytes))}
-                description="Maximum allowed size for a single artifact upload, for every repository. Set on the backend with the MAX_UPLOAD_SIZE environment variable (bytes, 0 for no limit); a restart applies it."
+                description={t("maxUploadDesc")}
                 testId="max-upload-size"
               />
               <Separator />
@@ -376,9 +372,9 @@ export default function SettingsPage() {
                   exposes it on /api/v1/admin/settings. Until then this row is a
                   build-time invariant (always SHA-256 content addressing). */}
               <SettingRow
-                label="Deduplication"
+                label={t("dedup")}
                 value="Enabled (SHA-256)"
-                description="Content-addressable storage to avoid storing duplicate artifacts."
+                description={t("dedupDesc")}
               />
             </CardContent>
           </Card>
@@ -387,34 +383,34 @@ export default function SettingsPage() {
         <TabsContent value="auth" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Authentication Settings</CardTitle>
+              <CardTitle className="text-base">{t("authTitle")}</CardTitle>
               <CardDescription>
-                Token and session configuration for user authentication.
+                {t("authDesc")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <SettingRow
-                label="Authentication Method"
+                label={t("authMethod")}
                 value="JWT (JSON Web Token)"
-                description="The method used to authenticate API requests."
+                description={t("authMethodDesc")}
               />
               <Separator />
               <SettingRow
-                label="Access Token Expiry"
+                label={t("accessExpiry")}
                 value="1 hour"
-                description="How long an access token remains valid before requiring refresh."
+                description={t("accessExpiryDesc")}
               />
               <Separator />
               <SettingRow
-                label="Refresh Token Expiry"
+                label={t("refreshExpiry")}
                 value="7 days"
-                description="How long a refresh token remains valid."
+                description={t("refreshExpiryDesc")}
               />
               <Separator />
               <SettingRow
-                label="Password Policy"
+                label={t("pwPolicy")}
                 value={passwordPolicyValue()}
-                description="Minimum password requirements for user accounts."
+                description={t("pwPolicyDesc")}
               />
             </CardContent>
           </Card>

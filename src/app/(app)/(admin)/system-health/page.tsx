@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   HeartPulse,
@@ -46,13 +48,14 @@ function GradeDistributionBar({
 }: {
   distribution: Record<string, number>;
 }) {
+  const t = useTranslations("systemHealth");
   const grades = ["A", "B", "C", "D", "F"];
   const total = grades.reduce((sum, g) => sum + (distribution[g] ?? 0), 0);
 
   if (total === 0) {
     return (
       <div className="text-sm text-muted-foreground text-center py-4">
-        No artifacts evaluated yet.
+        {t("noArtifactsEvaluatedYet_eCBd")}
       </div>
     );
   }
@@ -88,7 +91,7 @@ function GradeDistributionBar({
                 className={`size-3 rounded-sm ${GRADE_BAR_COLORS[grade]}`}
               />
               <span className="text-sm text-muted-foreground">
-                Grade{" "}
+                {t("grade_rsxJ")}{" "}
                 <span className={`font-semibold ${GRADE_TEXT_COLORS[grade]}`}>
                   {grade}
                 </span>
@@ -111,6 +114,7 @@ function OverallHealthScore({
   score: number;
   grade: string;
 }) {
+  const t = useTranslations("systemHealth");
   return (
     <div className="flex items-center gap-5">
       <div className="relative flex size-28 items-center justify-center">
@@ -144,7 +148,7 @@ function OverallHealthScore({
       <div className="space-y-1">
         <HealthBadge grade={grade} score={score} size="lg" />
         <p className="text-sm text-muted-foreground mt-1">
-          Average health score across all repositories
+          {t("averageHealthScoreAcross_JiLL")}
         </p>
       </div>
     </div>
@@ -172,6 +176,7 @@ function scoreToStrokeClass(score: number): string {
 // -- Main page --
 
 export default function HealthDashboardPage() {
+  const t = useTranslations("systemHealth");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -184,9 +189,9 @@ export default function HealthDashboardPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Health Dashboard" />
+        <PageHeader title={t("healthDashboard_IC6B")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
         </Alert>
       </div>
     );
@@ -224,7 +229,7 @@ export default function HealthDashboardPage() {
   const columns: DataTableColumn<RepoHealth>[] = [
     {
       id: "repository_key",
-      header: "Repository",
+      header: t("repository_MSOG"),
       accessor: (r) => r.repository_key,
       sortable: true,
       cell: (r) => (
@@ -233,7 +238,7 @@ export default function HealthDashboardPage() {
     },
     {
       id: "grade",
-      header: "Grade",
+      header: t("grade_rsxJ"),
       accessor: (r) => r.health_score,
       sortable: true,
       cell: (r) => (
@@ -242,7 +247,7 @@ export default function HealthDashboardPage() {
     },
     {
       id: "health_score",
-      header: "Score",
+      header: t("score_SJ9I"),
       accessor: (r) => r.health_score,
       sortable: true,
       cell: (r) => (
@@ -253,35 +258,35 @@ export default function HealthDashboardPage() {
     },
     {
       id: "security",
-      header: "Security",
+      header: t("security_8lzh"),
       accessor: (r) => r.avg_security_score ?? 0,
       sortable: true,
       cell: (r) => <OptionalScore value={r.avg_security_score} />,
     },
     {
       id: "quality",
-      header: "Quality",
+      header: t("quality_pg8s"),
       accessor: (r) => r.avg_quality_score ?? 0,
       sortable: true,
       cell: (r) => <OptionalScore value={r.avg_quality_score} />,
     },
     {
       id: "license",
-      header: "License",
+      header: t("license_Milg"),
       accessor: (r) => r.avg_license_score ?? 0,
       sortable: true,
       cell: (r) => <OptionalScore value={r.avg_license_score} />,
     },
     {
       id: "metadata",
-      header: "Metadata",
+      header: t("metadata_JR7c"),
       accessor: (r) => r.avg_metadata_score ?? 0,
       sortable: true,
       cell: (r) => <OptionalScore value={r.avg_metadata_score} />,
     },
     {
       id: "artifacts",
-      header: "Artifacts",
+      header: t("artifacts_pbef"),
       accessor: (r) => r.artifacts_evaluated,
       sortable: true,
       cell: (r) => (
@@ -292,7 +297,7 @@ export default function HealthDashboardPage() {
     },
     {
       id: "passing",
-      header: "Passing",
+      header: t("passing_30YD"),
       accessor: (r) => r.artifacts_passing,
       sortable: true,
       cell: (r) => (
@@ -308,7 +313,7 @@ export default function HealthDashboardPage() {
     },
     {
       id: "failing",
-      header: "Failing",
+      header: t("failing_IYH1"),
       accessor: (r) => r.artifacts_failing,
       sortable: true,
       cell: (r) =>
@@ -325,8 +330,8 @@ export default function HealthDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Health Dashboard"
-        description="Monitor artifact health scores, quality metrics, and grade distribution across all repositories."
+        title={t("healthDashboard_IC6B")}
+        description={t("monitorArtifactHealthScores_lLsC")}
         actions={
           <Button
             variant="outline"
@@ -369,32 +374,32 @@ export default function HealthDashboardPage() {
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-2 xl:grid-cols-3">
               <StatCard
                 icon={Package}
-                label="Artifacts Evaluated"
+                label={t("artifactsEvaluated_8WqY")}
                 value={dashboard.total_artifacts_evaluated}
                 color="blue"
               />
               <StatCard
                 icon={HeartPulse}
-                label="Repositories"
+                label={t("repositories_yR5u")}
                 value={dashboard.total_repositories}
                 color="green"
               />
               <StatCard
                 icon={ShieldCheck}
-                label="Grade A Repos"
+                label={t("gradeARepos_Fylz")}
                 value={dashboard.repos_grade_a}
                 color="green"
               />
               <StatCard
                 icon={AlertTriangle}
-                label="Below Threshold"
+                label={t("belowThreshold_oWpM")}
                 value={reposBelowThreshold}
-                description="Grade D or F"
+                description={t("gradeDOrF_FwrT")}
                 color={reposBelowThreshold > 0 ? "red" : "green"}
               />
               <StatCard
                 icon={AlertCircle}
-                label="Failing Artifacts"
+                label={t("failingArtifacts_qxlr")}
                 value={totalCriticalIssues}
                 color={totalCriticalIssues > 0 ? "red" : "green"}
               />
@@ -405,7 +410,7 @@ export default function HealthDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">
-                Grade Distribution
+                {t("gradeDistribution_nTej")}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -416,13 +421,13 @@ export default function HealthDashboardPage() {
           {/* Repository Health Table */}
           <div>
             <h2 className="text-lg font-semibold tracking-tight mb-4">
-              Repository Health Scores
+              {t("repositoryHealthScores_rDTn")}
             </h2>
             <DataTable
               columns={columns}
               data={dashboard.repositories ?? []}
               loading={false}
-              emptyMessage="No repositories have been evaluated yet. Health scores are computed after artifact scans complete."
+              emptyMessage={t("noRepositoriesHaveBeen_ywwy")}
               rowKey={(r) => r.repository_id}
             />
           </div>

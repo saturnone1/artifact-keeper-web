@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -182,6 +184,7 @@ function GradeBadge({ grade }: { grade: string }) {
 // -- Health Grade Distribution Bar --
 
 function GradeDistributionBar({ dashboard }: { dashboard: HealthDashboard }) {
+  const t = useTranslations("qualityGates");
   const grades = [
     { label: "A", count: dashboard.repos_grade_a, color: "bg-emerald-500" },
     { label: "B", count: dashboard.repos_grade_b, color: "bg-blue-500" },
@@ -201,7 +204,7 @@ function GradeDistributionBar({ dashboard }: { dashboard: HealthDashboard }) {
               key={g.label}
               className={`${g.color} transition-all`}
               style={{ width: `${(g.count / total) * 100}%` }}
-              title={`Grade ${g.label}: ${g.count}`}
+              title={t("grade_Hf57", { label: g.label, count: g.count })}
             />
           ) : null
         )}
@@ -243,6 +246,7 @@ function GateFormDialog({
   loading: boolean;
   submitLabel: string;
 }) {
+  const t = useTranslations("qualityGates");
   const toggleCheck = (check: string) => {
     setForm({
       ...form,
@@ -262,32 +266,32 @@ function GateFormDialog({
         <div className="space-y-5 py-2">
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="gate-name">Name</Label>
+            <Label htmlFor="gate-name">{t("name_cJoj")}</Label>
             <Input
               id="gate-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g., Production Release Gate"
+              placeholder={t("eGProductionRelease_w6w1")}
             />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="gate-description">Description</Label>
+            <Label htmlFor="gate-description">{t("description_Vfjr")}</Label>
             <Input
               id="gate-description"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Optional description"
+              placeholder={t("optionalDescription_purP")}
             />
           </div>
 
           {/* Score Thresholds */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Minimum Score Thresholds (0-100)</Label>
+            <Label className="text-sm font-medium">{t("minimumScoreThresholds_nqrF")}</Label>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="gate-min-health-score" className="text-xs text-muted-foreground">Health Score</Label>
+                <Label htmlFor="gate-min-health-score" className="text-xs text-muted-foreground">{t("healthScore_YDbz")}</Label>
                 <Input
                   id="gate-min-health-score"
                   type="number"
@@ -299,7 +303,7 @@ function GateFormDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="gate-min-security-score" className="text-xs text-muted-foreground">Security Score</Label>
+                <Label htmlFor="gate-min-security-score" className="text-xs text-muted-foreground">{t("securityScore_gQcw")}</Label>
                 <Input
                   id="gate-min-security-score"
                   type="number"
@@ -311,7 +315,7 @@ function GateFormDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="gate-min-quality-score" className="text-xs text-muted-foreground">Quality Score</Label>
+                <Label htmlFor="gate-min-quality-score" className="text-xs text-muted-foreground">{t("qualityScore_PXB5")}</Label>
                 <Input
                   id="gate-min-quality-score"
                   type="number"
@@ -323,7 +327,7 @@ function GateFormDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="gate-min-metadata-score" className="text-xs text-muted-foreground">Metadata Score</Label>
+                <Label htmlFor="gate-min-metadata-score" className="text-xs text-muted-foreground">{t("metadataScore_Nvq9")}</Label>
                 <Input
                   id="gate-min-metadata-score"
                   type="number"
@@ -339,10 +343,10 @@ function GateFormDialog({
 
           {/* Max Issues */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Maximum Issue Counts</Label>
+            <Label className="text-sm font-medium">{t("maximumIssueCounts_gsdd")}</Label>
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="gate-max-critical" className="text-xs text-muted-foreground">Critical</Label>
+                <Label htmlFor="gate-max-critical" className="text-xs text-muted-foreground">{t("critical_BLey")}</Label>
                 <Input
                   id="gate-max-critical"
                   type="number"
@@ -353,7 +357,7 @@ function GateFormDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="gate-max-high" className="text-xs text-muted-foreground">High</Label>
+                <Label htmlFor="gate-max-high" className="text-xs text-muted-foreground">{t("high_saWV")}</Label>
                 <Input
                   id="gate-max-high"
                   type="number"
@@ -364,7 +368,7 @@ function GateFormDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="gate-max-medium" className="text-xs text-muted-foreground">Medium</Label>
+                <Label htmlFor="gate-max-medium" className="text-xs text-muted-foreground">{t("medium_1ASW")}</Label>
                 <Input
                   id="gate-max-medium"
                   type="number"
@@ -379,7 +383,7 @@ function GateFormDialog({
 
           {/* Required Checks */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Required Checks</Label>
+            <Label className="text-sm font-medium">{t("requiredChecks_fi6L")}</Label>
             <div className="grid grid-cols-2 gap-2">
               {CHECK_TYPES.map((check) => (
                 <label
@@ -400,7 +404,7 @@ function GateFormDialog({
 
           {/* Action */}
           <div className="space-y-2">
-            <Label>Action When Gate Fails</Label>
+            <Label>{t("actionWhenGateFails_m5lv")}</Label>
             <Select
               value={form.action}
               onValueChange={(v) => setForm({ ...form, action: v })}
@@ -409,26 +413,26 @@ function GateFormDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="allow">Allow (log only)</SelectItem>
-                <SelectItem value="warn">Warn (proceed with warning)</SelectItem>
-                <SelectItem value="block">Block (prevent action)</SelectItem>
+                <SelectItem value="allow">{t("allowLogOnly_oFPo")}</SelectItem>
+                <SelectItem value="warn">{t("warnProceedWithWarning_qy0v")}</SelectItem>
+                <SelectItem value="block">{t("blockPreventAction_KpUx")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {/* Enforcement */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Enforcement</Label>
+            <Label className="text-sm font-medium">{t("enforcement_LvPf")}</Label>
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-md border px-3 py-2.5">
                 <div>
-                  <p className="text-sm font-medium">Enforce on Promotion</p>
+                  <p className="text-sm font-medium">{t("enforceOnPromotion_Dc5z")}</p>
                   <p className="text-xs text-muted-foreground">
-                    Evaluate this gate when artifacts are promoted
+                    {t("evaluateThisGateWhen_fcvT")}
                   </p>
                 </div>
                 <Switch
-                  aria-label="Enforce on Promotion"
+                  aria-label={t("enforceOnPromotion_Dc5z")}
                   checked={form.enforce_on_promotion}
                   onCheckedChange={(checked) =>
                     setForm({ ...form, enforce_on_promotion: checked })
@@ -437,13 +441,13 @@ function GateFormDialog({
               </div>
               <div className="flex items-center justify-between rounded-md border px-3 py-2.5">
                 <div>
-                  <p className="text-sm font-medium">Enforce on Download</p>
+                  <p className="text-sm font-medium">{t("enforceOnDownload_j1qp")}</p>
                   <p className="text-xs text-muted-foreground">
-                    Evaluate this gate when artifacts are downloaded
+                    {t("evaluateThisGateWhen_VMLR")}
                   </p>
                 </div>
                 <Switch
-                  aria-label="Enforce on Download"
+                  aria-label={t("enforceOnDownload_j1qp")}
                   checked={form.enforce_on_download}
                   onCheckedChange={(checked) =>
                     setForm({ ...form, enforce_on_download: checked })
@@ -455,7 +459,7 @@ function GateFormDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("cancel_d9SE")}
           </Button>
           <Button
             onClick={onSubmit}
@@ -473,6 +477,7 @@ function GateFormDialog({
 // -- Main page --
 
 export default function QualityGatesPage() {
+  const t = useTranslations("qualityGates");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -499,33 +504,33 @@ export default function QualityGatesPage() {
   const createMutation = useMutation({
     mutationFn: (req: CreateQualityGateRequest) => qualityGatesApi.createGate(req),
     onSuccess: () => {
-      toast.success("Quality gate created");
+      toast.success(t("qualityGateCreated_uhU5"));
       queryClient.invalidateQueries({ queryKey: ["quality-gates"] });
       setCreateOpen(false);
       setCreateForm(emptyForm);
     },
-    onError: mutationErrorToast("Failed to create quality gate"),
+    onError: mutationErrorToast(t("failedToCreateQuality_wvTo")),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, req }: { id: string; req: UpdateQualityGateRequest }) =>
       qualityGatesApi.updateGate(id, req),
     onSuccess: () => {
-      toast.success("Quality gate updated");
+      toast.success(t("qualityGateUpdated_5Rpl"));
       queryClient.invalidateQueries({ queryKey: ["quality-gates"] });
       setEditTarget(null);
     },
-    onError: mutationErrorToast("Failed to update quality gate"),
+    onError: mutationErrorToast(t("failedToUpdateQuality_bwki")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => qualityGatesApi.deleteGate(id),
     onSuccess: () => {
-      toast.success("Quality gate deleted");
+      toast.success(t("qualityGateDeleted_P8lS"));
       queryClient.invalidateQueries({ queryKey: ["quality-gates"] });
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete quality gate"),
+    onError: mutationErrorToast(t("failedToDeleteQuality_A6vR")),
   });
 
   const toggleMutation = useMutation({
@@ -534,7 +539,7 @@ export default function QualityGatesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["quality-gates"] });
     },
-    onError: mutationErrorToast("Failed to update quality gate"),
+    onError: mutationErrorToast(t("failedToUpdateQuality_bwki")),
   });
 
   // -- Helpers --
@@ -559,9 +564,9 @@ export default function QualityGatesPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Quality Gates" />
+        <PageHeader title={t("qualityGates_WxnW")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
         </Alert>
       </div>
     );
@@ -573,8 +578,8 @@ export default function QualityGatesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Quality Gates"
-        description="Define quality thresholds that artifacts must pass before promotion or download."
+        title={t("qualityGates_WxnW")}
+        description={t("defineQualityThresholdsThat_xLRU")}
         actions={
           <div className="flex gap-2">
             <Button
@@ -595,7 +600,7 @@ export default function QualityGatesPage() {
               }}
             >
               <Plus className="size-4 mr-1.5" />
-              New Gate
+              {t("newGate_xJji")}
             </Button>
           </div>
         }
@@ -613,25 +618,25 @@ export default function QualityGatesPage() {
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <StatCard
               icon={Activity}
-              label="Avg Health Score"
+              label={t("avgHealthScore_ZF8J")}
               value={`${dashboard.avg_health_score}/100`}
               color={dashboard.avg_health_score >= 70 ? "green" : dashboard.avg_health_score >= 40 ? "yellow" : "red"}
             />
             <StatCard
               icon={BarChart3}
-              label="Artifacts Evaluated"
+              label={t("artifactsEvaluated_8WqY")}
               value={dashboard.total_artifacts_evaluated}
               color="blue"
             />
             <StatCard
               icon={Award}
-              label="Grade A Repos"
+              label={t("gradeARepos_Fylz")}
               value={dashboard.repos_grade_a}
               color="green"
             />
             <StatCard
               icon={AlertTriangle}
-              label="Grade F Repos"
+              label={t("gradeFRepos_4UPj")}
               value={dashboard.repos_grade_f}
               color={dashboard.repos_grade_f > 0 ? "red" : "green"}
             />
@@ -640,7 +645,7 @@ export default function QualityGatesPage() {
           {/* Grade Distribution */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Repository Grade Distribution</CardTitle>
+              <CardTitle className="text-base">{t("repositoryGradeDistribution_vbaY")}</CardTitle>
             </CardHeader>
             <CardContent>
               <GradeDistributionBar dashboard={dashboard} />
@@ -651,18 +656,18 @@ export default function QualityGatesPage() {
           {dashboard.repositories.length > 0 && (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Repository Health</CardTitle>
+                <CardTitle className="text-base">{t("repositoryHealth_4FMt")}</CardTitle>
               </CardHeader>
               <CardContent className="px-0">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Repository</TableHead>
-                      <TableHead>Grade</TableHead>
-                      <TableHead>Score</TableHead>
-                      <TableHead className="text-right">Evaluated</TableHead>
-                      <TableHead className="text-right">Passing</TableHead>
-                      <TableHead className="text-right">Failing</TableHead>
+                      <TableHead>{t("repository_MSOG")}</TableHead>
+                      <TableHead>{t("grade_rsxJ")}</TableHead>
+                      <TableHead>{t("score_SJ9I")}</TableHead>
+                      <TableHead className="text-right">{t("evaluated_2AM9")}</TableHead>
+                      <TableHead className="text-right">{t("passing_30YD")}</TableHead>
+                      <TableHead className="text-right">{t("failing_IYH1")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -713,19 +718,19 @@ export default function QualityGatesPage() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           <StatCard
             icon={ShieldCheck}
-            label="Total Gates"
+            label={t("totalGates_Evv7")}
             value={gates?.length ?? 0}
             color="blue"
           />
           <StatCard
             icon={CheckCircle2}
-            label="Enabled"
+            label={t("enabled_3xdK")}
             value={enabledCount}
             color="green"
           />
           <StatCard
             icon={AlertTriangle}
-            label="Blocking"
+            label={t("blocking_14XA")}
             value={blockCount}
             color={blockCount > 0 ? "red" : "default"}
           />
@@ -735,7 +740,7 @@ export default function QualityGatesPage() {
       {/* Quality Gates Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Quality Gates</CardTitle>
+          <CardTitle className="text-base">{t("qualityGates_WxnW")}</CardTitle>
         </CardHeader>
         <CardContent className="px-0">
           {gatesLoading ? (
@@ -748,8 +753,8 @@ export default function QualityGatesPage() {
             <div className="px-6 pb-4">
               <EmptyState
                 icon={ShieldCheck}
-                title="No quality gates"
-                description="Create a quality gate to enforce minimum standards for your artifacts."
+                title={t("noQualityGates_KmCd")}
+                description={t("createAQualityGate_AxN0")}
                 action={
                   <Button
                     size="sm"
@@ -759,7 +764,7 @@ export default function QualityGatesPage() {
                     }}
                   >
                     <Plus className="size-4 mr-1.5" />
-                    Create Gate
+                    {t("createGate_K1Nw")}
                   </Button>
                 }
               />
@@ -768,12 +773,12 @@ export default function QualityGatesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead>Thresholds</TableHead>
-                  <TableHead>Enforcement</TableHead>
-                  <TableHead>Active</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("name_cJoj")}</TableHead>
+                  <TableHead>{t("action_l8ia")}</TableHead>
+                  <TableHead>{t("thresholds_jK1j")}</TableHead>
+                  <TableHead>{t("enforcement_LvPf")}</TableHead>
+                  <TableHead>{t("active_pzO4")}</TableHead>
+                  <TableHead className="text-right">{t("actions_w81j")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -801,37 +806,37 @@ export default function QualityGatesPage() {
                       <div className="flex flex-wrap gap-1">
                         {gate.min_health_score != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            Health {"\u2265"} {gate.min_health_score}
+                            {t("health_NwPN")} {"\u2265"} {gate.min_health_score}
                           </Badge>
                         )}
                         {gate.min_security_score != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            Security {"\u2265"} {gate.min_security_score}
+                            {t("security_8lzh")} {"\u2265"} {gate.min_security_score}
                           </Badge>
                         )}
                         {gate.min_quality_score != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            Quality {"\u2265"} {gate.min_quality_score}
+                            {t("quality_pg8s")} {"\u2265"} {gate.min_quality_score}
                           </Badge>
                         )}
                         {gate.min_metadata_score != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            Metadata {"\u2265"} {gate.min_metadata_score}
+                            {t("metadata_JR7c")} {"\u2265"} {gate.min_metadata_score}
                           </Badge>
                         )}
                         {gate.max_critical_issues != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            Critical {"\u2264"} {gate.max_critical_issues}
+                            {t("critical_BLey")} {"\u2264"} {gate.max_critical_issues}
                           </Badge>
                         )}
                         {gate.max_high_issues != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            High {"\u2264"} {gate.max_high_issues}
+                            {t("high_saWV")} {"\u2264"} {gate.max_high_issues}
                           </Badge>
                         )}
                         {gate.max_medium_issues != null && (
                           <Badge variant="secondary" className="text-xs font-normal">
-                            Medium {"\u2264"} {gate.max_medium_issues}
+                            {t("medium_1ASW")} {"\u2264"} {gate.max_medium_issues}
                           </Badge>
                         )}
                         {gate.min_health_score == null &&
@@ -842,7 +847,7 @@ export default function QualityGatesPage() {
                          gate.max_high_issues == null &&
                          gate.max_medium_issues == null && (
                           <span className="text-xs text-muted-foreground">
-                            No thresholds set
+                            {t("noThresholdsSet_dwD6")}
                           </span>
                         )}
                       </div>
@@ -851,17 +856,17 @@ export default function QualityGatesPage() {
                       <div className="flex flex-wrap gap-1">
                         {gate.enforce_on_promotion && (
                           <Badge variant="outline" className="text-xs font-normal">
-                            Promotion
+                            {t("promotion_VQri")}
                           </Badge>
                         )}
                         {gate.enforce_on_download && (
                           <Badge variant="outline" className="text-xs font-normal">
-                            Download
+                            {t("download_pHnJ")}
                           </Badge>
                         )}
                         {!gate.enforce_on_promotion && !gate.enforce_on_download && (
                           <span className="text-xs text-muted-foreground">
-                            None
+                            {t("none_bu9m")}
                           </span>
                         )}
                       </div>
@@ -885,7 +890,7 @@ export default function QualityGatesPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => openEdit(gate)}
-                          aria-label={`Edit gate ${gate.name}`}
+                          aria-label={t("editGate_k893", { name: gate.name })}
                         >
                           <Pencil className="size-4" />
                         </Button>
@@ -893,7 +898,7 @@ export default function QualityGatesPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setDeleteTarget(gate)}
-                          aria-label={`Delete gate ${gate.name}`}
+                          aria-label={t("deleteGate_iED9", { name: gate.name })}
                         >
                           <Trash2 className="size-4 text-destructive" />
                         </Button>
@@ -914,13 +919,13 @@ export default function QualityGatesPage() {
           setCreateOpen(o);
           if (!o) setCreateForm(emptyForm);
         }}
-        title="Create Quality Gate"
-        description="Define thresholds that artifacts must pass."
+        title={t("createQualityGate_XOSI")}
+        description={t("defineThresholdsThatArtifacts_cRne")}
         form={createForm}
         setForm={setCreateForm}
         onSubmit={handleCreate}
         loading={createMutation.isPending}
-        submitLabel="Create"
+        submitLabel={t("create_bhV8")}
       />
 
       {/* Edit Dialog */}
@@ -929,20 +934,20 @@ export default function QualityGatesPage() {
         onOpenChange={(o) => {
           if (!o) setEditTarget(null);
         }}
-        title="Edit Quality Gate"
-        description="Update the quality gate settings."
+        title={t("editQualityGate_mMhi")}
+        description={t("updateTheQualityGate_PAkr")}
         form={editForm}
         setForm={setEditForm}
         onSubmit={handleUpdate}
         loading={updateMutation.isPending}
-        submitLabel="Save Changes"
+        submitLabel={t("saveChanges_imEs")}
       />
 
       {/* Delete Confirm */}
       <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete Quality Gate"
+        title={t("deleteQualityGate_igGQ")}
         description={`Delete "${deleteTarget?.name}"? This cannot be undone.`}
         danger
         onConfirm={() => {

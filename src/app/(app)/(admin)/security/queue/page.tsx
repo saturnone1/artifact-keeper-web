@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
@@ -57,6 +59,7 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 export default function ScanQueuePage() {
+  const t = useTranslations("security");
   const [state, setState] = useState<QueueState | undefined>();
   const [kind, setKind] = useState<QueueKind | undefined>();
   const [page, setPage] = useState(1);
@@ -90,8 +93,8 @@ export default function ScanQueuePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Scan Queue"
-        description="Scans waiting for the worker. A finished job is deleted, so only pending, running and failed rows appear here."
+        title={t("scanQueue_fHUu")}
+        description={t("scansWaitingForThe_aWl8")}
         actions={
           <Button
             variant="outline"
@@ -104,7 +107,7 @@ export default function ScanQueuePage() {
             <RefreshCw
               className={`size-4 ${isFetching ? "animate-spin" : ""}`}
             />
-            Refresh
+            {t("refresh_VuO6")}
           </Button>
         }
       />
@@ -122,7 +125,7 @@ export default function ScanQueuePage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <FilterSelect
-          label="State"
+          label={t("state_pyUC")}
           allLabel="All states"
           options={QUEUE_STATES}
           active={state}
@@ -134,7 +137,7 @@ export default function ScanQueuePage() {
         {/* ml-auto keeps kind on the right edge; it wraps below on narrow viewports. */}
         <div className="ml-auto">
           <FilterSelect
-            label="Kind"
+            label={t("kind_4ArC")}
             allLabel="All kinds"
             className="w-48"
             options={QUEUE_KINDS}
@@ -154,7 +157,7 @@ export default function ScanQueuePage() {
           className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm"
         >
           {apiErrorMessage(error) ??
-            toUserMessage(error, "Failed to load the scan queue.")}
+            toUserMessage(error, t("failedToLoadThe_04Jb"))}
         </div>
       )}
 
@@ -191,6 +194,7 @@ function workerHost(claimedBy?: string | null): string {
 function DepthTiles({
   depth,
 }: Readonly<{ depth: ReadonlyArray<ScanQueueDepth> }>) {
+  const t = useTranslations("security");
   // Aggregate across kinds and render a fixed row, so the tiles keep their
   // place at zero instead of appearing and shifting the page as work arrives.
   // The per-kind split lives in the Kind filter and the table's Kind column.
@@ -200,7 +204,7 @@ function DepthTiles({
 
   return (
     <section
-      aria-label="Queue depth"
+      aria-label={t("queueDepth_0n3A")}
       data-testid="queue-depth"
       className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
@@ -213,7 +217,7 @@ function DepthTiles({
         />
       ))}
       <DepthTile
-        label="Oldest pending"
+        label={t("oldestPending_P6qx")}
         value={oldest > 0 ? formatAge(oldest) : "-"}
         tone={oldest > 0 ? TILE_TONE.age : undefined}
       />

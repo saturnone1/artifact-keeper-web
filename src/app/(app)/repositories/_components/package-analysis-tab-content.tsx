@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, FileQuestion, PackageSearch } from "lucide-react";
 
@@ -30,6 +32,7 @@ interface PackageAnalysisTabContentProps {
  * clean/empty state as "clean" when it says the contents were inspected.
  */
 export function PackageAnalysisTabContent({ artifact }: PackageAnalysisTabContentProps) {
+  const t = useTranslations("repositories");
   // Proxy-cached remote artifacts have no `artifacts` row and 404 on every
   // analysis endpoint (artifact-keeper#2292); don't even ask.
   const analyzable = isArtifactAnalyzable(artifact);
@@ -48,7 +51,7 @@ export function PackageAnalysisTabContent({ artifact }: PackageAnalysisTabConten
         data-testid="package-analysis-unavailable"
       >
         <FileQuestion className="mb-3 size-10 text-muted-foreground/50" aria-hidden="true" />
-        <p className="text-sm text-muted-foreground">This artifact cannot be analyzed.</p>
+        <p className="text-sm text-muted-foreground">{t("thisArtifactCannotBe_Jq5r")}</p>
         <p className="mt-1 text-xs text-muted-foreground">{ANALYZABLE_DISABLED_REASON}</p>
       </div>
     );
@@ -66,7 +69,7 @@ export function PackageAnalysisTabContent({ artifact }: PackageAnalysisTabConten
         />
         <div>
           <p className="text-sm font-medium text-red-800 dark:text-red-400">
-            Could not load package analysis
+            {t("couldNotLoadPackage_mPF6")}
           </p>
           <p className="mt-1 text-xs text-red-700 dark:text-red-500">
             {error instanceof Error
@@ -97,9 +100,9 @@ export function PackageAnalysisTabContent({ artifact }: PackageAnalysisTabConten
         data-testid="package-analysis-none"
       >
         <PackageSearch className="mb-3 size-10 text-muted-foreground/50" aria-hidden="true" />
-        <p className="text-sm text-muted-foreground">No package analysis recorded</p>
+        <p className="text-sm text-muted-foreground">{t("noPackageAnalysisRecorded_CBe3")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          The package contents have not been analyzed. Analysis runs when the artifact is scanned.
+          {t("thePackageContentsHave_DPUJ")}
         </p>
       </div>
     );
@@ -122,13 +125,13 @@ export function PackageAnalysisTabContent({ artifact }: PackageAnalysisTabConten
         />
         {filesKnown && (
           <span>
-            {completeness.files_read} of {completeness.files_total} files read
+            {t("ofFilesRead_WgrS", { files_read: completeness.files_read ?? 0, files_total: completeness.files_total ?? 0 })}
           </span>
         )}
         <span className="uppercase">{data.format}</span>
         {data.analyzed_at && (
           <span className="ml-auto" title={data.analyzed_at}>
-            Analyzed {new Date(data.analyzed_at).toLocaleString()}
+            {t("analyzed_WOVi")} {new Date(data.analyzed_at).toLocaleString()}
           </span>
         )}
       </div>

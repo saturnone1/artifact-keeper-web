@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 interface TrendDataPoint {
   date: string;
   critical: number;
@@ -30,13 +32,14 @@ export function TrendChart({
   height = 200,
   className,
 }: TrendChartProps) {
+  const t = useTranslations("dt");
   if (data.length === 0) {
     return (
       <div
         className={`flex items-center justify-center text-sm text-muted-foreground ${className ?? ""}`}
         style={{ height }}
       >
-        No trend data available
+        {t("noTrendDataAvailable_AaZZ")}
       </div>
     );
   }

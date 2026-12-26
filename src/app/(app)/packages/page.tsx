@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { Suspense, useState, useCallback, useEffect } from "react";
@@ -96,6 +98,7 @@ function PackageListItem({
   onClick: () => void;
   viewMode: ViewMode;
 }) {
+  const t = useTranslations("packages");
   if (viewMode === "grid") {
     return (
       <div
@@ -182,7 +185,7 @@ function PackageListItem({
       <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
         {pkg.version && <span>{formatVersionLabel(pkg.version, pkg.format)}</span>}
         {formatPackageDownloads(pkg.download_count) && (
-          <span>{formatPackageDownloads(pkg.download_count)} downloads</span>
+          <span>{formatPackageDownloads(pkg.download_count)} {t("downloads_oqVe")}</span>
         )}
       </div>
     </div>
@@ -200,6 +203,7 @@ function PackageDetailPanel({
   versions: PackageVersion[];
   isLoadingDetail: boolean;
 }) {
+  const t = useTranslations("packages");
   const [copiedInstall, setCopiedInstall] = useState(false);
 
   const installCmd = getInstallCommand(
@@ -233,7 +237,7 @@ function PackageDetailPanel({
             </div>
             {pkg.version && (
               <p className="text-sm text-muted-foreground mt-0.5">
-                Latest: {formatVersionLabel(pkg.version, pkg.format)}
+                {t("latest_Z0HV")} {formatVersionLabel(pkg.version, pkg.format)}
               </p>
             )}
             {pkg.description && (
@@ -250,7 +254,7 @@ function PackageDetailPanel({
                   className="gap-1.5"
                 >
                   <ExternalLink className="size-3.5" />
-                  Homepage
+                  {t("homepage_rAZl")}
                 </a>
               </Button>
             ) : homepageUrl ? (
@@ -259,7 +263,7 @@ function PackageDetailPanel({
             <Button variant="outline" size="sm" asChild>
               <Link href={packageDetailHref(pkg)} className="gap-1.5">
                 <ExternalLink className="size-3.5" />
-                View Details
+                {t("viewDetails_kHs7")}
               </Link>
             </Button>
           </div>
@@ -271,9 +275,9 @@ function PackageDetailPanel({
         <Tabs defaultValue="overview" className="h-full flex flex-col">
           <div className="px-6 pt-4">
             <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
               <TabsTrigger value="versions">
-                Versions{versions.length > 0 ? ` (${versions.length})` : ""}
+                {t("versions_ojkQ")}{versions.length > 0 ? ` (${versions.length})` : ""}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -283,7 +287,7 @@ function PackageDetailPanel({
             <div className="space-y-6">
               {/* Install command */}
               <div>
-                <h3 className="text-sm font-medium mb-2">Install</h3>
+                <h3 className="text-sm font-medium mb-2">{t("install_Wwv3")}</h3>
                 <div className="relative">
                   <pre className="rounded-lg bg-muted p-3 text-xs font-mono overflow-x-auto">
                     {installCmd}
@@ -305,29 +309,29 @@ function PackageDetailPanel({
 
               {/* Metadata grid */}
               <div>
-                <h3 className="text-sm font-medium mb-2">Details</h3>
+                <h3 className="text-sm font-medium mb-2">{t("details_3D3s")}</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <MetadataItem label="Format" value={pkg.format} />
-                  <MetadataItem label="Repository" value={pkg.repository_key} />
+                  <MetadataItem label={t("format_BBpd")} value={pkg.format} />
+                  <MetadataItem label={t("repository_MSOG")} value={pkg.repository_key} />
                   <MetadataItem
-                    label="Size"
+                    label={t("size_txUj")}
                     value={formatBytes(pkg.size_bytes)}
                   />
                   {downloads && (
-                    <MetadataItem label="Downloads" value={downloads} />
+                    <MetadataItem label={t("downloads_qGLC")} value={downloads} />
                   )}
                   {license && (
-                    <MetadataItem label="License" value={license} />
+                    <MetadataItem label={t("license_Milg")} value={license} />
                   )}
                   {author && (
-                    <MetadataItem label="Author" value={author} />
+                    <MetadataItem label={t("author_X9oj")} value={author} />
                   )}
                   <MetadataItem
-                    label="Created"
+                    label={t("created_rM9A")}
                     value={formatDate(pkg.created_at)}
                   />
                   <MetadataItem
-                    label="Updated"
+                    label={t("updated_8vhX")}
                     value={formatDate(pkg.updated_at)}
                   />
                 </div>
@@ -348,17 +352,17 @@ function PackageDetailPanel({
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Tag className="size-8 text-muted-foreground/40 mb-2" />
                 <p className="text-sm text-muted-foreground">
-                  No version information available
+                  {t("noVersionInformationAvailable_DHeU")}
                 </p>
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Version</TableHead>
-                    <TableHead className="text-right">Size</TableHead>
-                    <TableHead className="text-right">Downloads</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead>{t("version_LaYA")}</TableHead>
+                    <TableHead className="text-right">{t("size_txUj")}</TableHead>
+                    <TableHead className="text-right">{t("downloads_qGLC")}</TableHead>
+                    <TableHead>{t("date_65pL")}</TableHead>
                     <TableHead className="w-10" />
                   </TableRow>
                 </TableHeader>
@@ -417,6 +421,7 @@ export default function PackagesPage() {
 }
 
 function PackagesContent() {
+  const t = useTranslations("packages");
   const searchParams = useSearchParams();
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -543,10 +548,10 @@ function PackagesContent() {
         {/* Header */}
         <div className="p-4 border-b space-y-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-lg font-semibold">Packages</h1>
+            <h1 className="text-lg font-semibold">{t("packages_CpmQ")}</h1>
             {!packagesLoading && (
               <span className="text-xs text-muted-foreground">
-                {totalPackages} total
+                {t("total_FSXq", { totalPackages })}
               </span>
             )}
           </div>
@@ -555,7 +560,7 @@ function PackagesContent() {
           <div className="relative">
             <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Search packages..."
+              placeholder={t("searchPackages_280y")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -575,10 +580,10 @@ function PackagesContent() {
               }}
             >
               <SelectTrigger className="w-[120px]" size="sm">
-                <SelectValue placeholder="Format" />
+                <SelectValue placeholder={t("format_BBpd")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All formats</SelectItem>
+                <SelectItem value="__all__">{t("allFormats_Y5RL")}</SelectItem>
                 {FORMAT_OPTIONS.map((f) => (
                   <SelectItem key={f} value={f}>
                     {f}
@@ -595,10 +600,10 @@ function PackagesContent() {
               }}
             >
               <SelectTrigger className="w-[130px]" size="sm">
-                <SelectValue placeholder="Repository" />
+                <SelectValue placeholder={t("repository_MSOG")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All repos</SelectItem>
+                <SelectItem value="__all__">{t("allRepos_5kpP")}</SelectItem>
                 {repositories.map((r) => (
                   <SelectItem key={r.id} value={r.key}>
                     {r.key}
@@ -615,9 +620,9 @@ function PackagesContent() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="downloads">Downloads</SelectItem>
-                <SelectItem value="name">Name</SelectItem>
-                <SelectItem value="updated">Updated</SelectItem>
+                <SelectItem value="downloads">{t("downloads_qGLC")}</SelectItem>
+                <SelectItem value="name">{t("name_cJoj")}</SelectItem>
+                <SelectItem value="updated">{t("updated_8vhX")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -655,7 +660,7 @@ function PackagesContent() {
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <PackageIcon className="size-10 text-muted-foreground/40 mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  No packages found
+                  {t("noPackagesFound_2UzK")}
                 </p>
               </div>
             )}
@@ -705,9 +710,9 @@ function PackagesContent() {
   const detailPanel = !effectiveSelectedId ? (
     <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
       <PackageIcon className="size-12 mb-3 opacity-30" />
-      <p className="text-sm font-medium">Select a package</p>
+      <p className="text-sm font-medium">{t("selectAPackage_sbgX")}</p>
       <p className="text-xs mt-1">
-        Choose a package from the list to view details.
+        {t("chooseAPackageFrom_nlWa")}
       </p>
     </div>
   ) : detailPkg ? (

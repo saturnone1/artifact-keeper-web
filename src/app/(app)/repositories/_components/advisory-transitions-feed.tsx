@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 
 import { environmentsApi } from "@/lib/api/environments";
@@ -37,6 +39,7 @@ const KIND_LABEL: Record<string, { label: string; className: string }> = {
  * read, so it is filtered here to the repository being viewed.
  */
 export function AdvisoryTransitionsFeed({ repoKey }: { repoKey: string }) {
+  const tk = useTranslations("repositories");
   const { data, isLoading, error } = useQuery({
     queryKey: ["environments-advisory-transitions"],
     queryFn: () => environmentsApi.transitions(),
@@ -47,31 +50,30 @@ export function AdvisoryTransitionsFeed({ repoKey }: { repoKey: string }) {
   return (
     <section className="space-y-3" data-testid="advisory-transitions">
       <div>
-        <h3 className="text-sm font-medium">Advisory changes</h3>
+        <h3 className="text-sm font-medium">{tk("advisoryChanges_BXZI")}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Environments in {repoKey} that became, or stopped being, affected by
-          an advisory when the advisory data changed. Newest first.
+          {tk("environmentsInThatBecame_mGud", { repoKey })}
         </p>
       </div>
       {isLoading ? (
         <Skeleton className="h-8 w-full" />
       ) : error ? (
         <p className="text-xs text-muted-foreground" role="status">
-          {toUserMessage(error, "Could not load advisory changes")}
+          {toUserMessage(error, tk("couldNotLoadAdvisory_2OSQ"))}
         </p>
       ) : rows.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          No advisory changes recorded for this repository&apos;s environments.
+          {tk("noAdvisoryChangesRecorded_tb1U")}
         </p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Detected</TableHead>
-              <TableHead>Change</TableHead>
-              <TableHead>Environment</TableHead>
-              <TableHead>Advisory</TableHead>
-              <TableHead>Package</TableHead>
+              <TableHead>{tk("detected_dPss")}</TableHead>
+              <TableHead>{tk("change_ZPvZ")}</TableHead>
+              <TableHead>{tk("environment_1EOh")}</TableHead>
+              <TableHead>{tk("advisory_dR3V")}</TableHead>
+              <TableHead>{tk("package_dDHj")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -113,7 +115,7 @@ export function AdvisoryTransitionsFeed({ repoKey }: { repoKey: string }) {
                     {t.package.version && ` ${t.package.version}`}
                     {t.advisory.fixedVersion && (
                       <div className="text-muted-foreground">
-                        fixed in {t.advisory.fixedVersion}
+                        {tk("fixedIn_Q0z5", { fixedVersion: t.advisory.fixedVersion })}
                       </div>
                     )}
                   </TableCell>

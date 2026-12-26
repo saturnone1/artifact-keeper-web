@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   AlertTriangle,
@@ -97,6 +99,7 @@ export function VendoredComponentsPanel({
    */
   advisoryScan?: AdvisoryScan | null;
 }) {
+  const t = useTranslations("repositories");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [expandedAdvisories, setExpandedAdvisories] = useState<Set<string>>(
     () => new Set()
@@ -132,7 +135,7 @@ export function VendoredComponentsPanel({
   const columns: DataTableColumn<VendoredComponent>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (c) => c.name,
       sortable: true,
       cell: (c) => (
@@ -154,7 +157,7 @@ export function VendoredComponentsPanel({
     },
     {
       id: "version",
-      header: "Version",
+      header: t("version_LaYA"),
       accessor: (c) => c.version ?? "",
       cell: (c) =>
         c.version ? (
@@ -174,11 +177,11 @@ export function VendoredComponentsPanel({
             title={ABI_VERSION_EXPLANATION}
           >
             <span className="text-xs text-muted-foreground">
-              Version not determinable
+              {t("versionNotDeterminable_wqwW")}
             </span>
             {(c.abi_version || c.soname) && (
               <div className="font-mono text-xs text-muted-foreground">
-                {c.abi_version && <span>ABI {c.abi_version}</span>}
+                {c.abi_version && <span>{t("abi_aNXl", { abi_version: c.abi_version })}</span>}
                 {c.abi_version && c.soname && <span> · </span>}
                 {c.soname && <span>{c.soname}</span>}
               </div>
@@ -188,7 +191,7 @@ export function VendoredComponentsPanel({
     },
     {
       id: "advisories",
-      header: "Advisories",
+      header: t("advisories_Mtpi"),
       // `null` (not queried) sorts apart from `0` (queried, clean) rather
       // than collapsing into it.
       accessor: (c) => (c.advisories == null ? -1 : c.advisories.length),
@@ -225,7 +228,7 @@ export function VendoredComponentsPanel({
               data-testid="advisories-clean"
             >
               <CheckCircle2 className="size-3 shrink-0" aria-hidden="true" />
-              No known advisories
+              {t("noKnownAdvisories_SocA")}
             </span>
           );
         }
@@ -257,13 +260,13 @@ export function VendoredComponentsPanel({
     },
     {
       id: "source",
-      header: "Source",
+      header: t("source_baE6"),
       accessor: (c) => c.source_url ?? "",
       cell: (c) => <SourceCell url={c.source_url} />,
     },
     {
       id: "confidence",
-      header: "Confidence",
+      header: t("confidence_gvp9"),
       accessor: (c) => c.confidence,
       cell: (c) => (
         <StatusBadge
@@ -275,7 +278,7 @@ export function VendoredComponentsPanel({
     },
     {
       id: "patches",
-      header: "Patches",
+      header: t("patches_FEGY"),
       accessor: (c) => c.applied_patches.length,
       sortable: true,
       cell: (c) => {
@@ -316,7 +319,7 @@ export function VendoredComponentsPanel({
     <div className="space-y-4" data-testid="vendored-components-panel">
       <div className="flex items-center gap-3">
         <Package className="size-5 text-muted-foreground" aria-hidden="true" />
-        <h3 className="text-sm font-medium">Vendored Components</h3>
+        <h3 className="text-sm font-medium">{t("vendoredComponents_kM7h")}</h3>
         {inspected && components.length > 0 && (
           <Badge variant="secondary" className="text-xs">
             {components.length} component{components.length === 1 ? "" : "s"}
@@ -347,7 +350,7 @@ export function VendoredComponentsPanel({
         >
           <FileQuestion className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div>
-            <p className="text-sm font-medium">Package contents were not inspected</p>
+            <p className="text-sm font-medium">{t("packageContentsWereNot_lkJT")}</p>
             <p className="mt-1 text-xs">
               {completeness.reason ??
                 (completeness.status === "unsupported"
@@ -369,7 +372,7 @@ export function VendoredComponentsPanel({
               />
               <div>
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
-                  This list may be incomplete
+                  {t("thisListMayBe_bjQk")}
                 </p>
                 <p className="mt-1 text-xs text-amber-700 dark:text-amber-500">
                   {completeness.files_read != null && completeness.files_total != null
@@ -392,12 +395,12 @@ export function VendoredComponentsPanel({
                   aria-hidden="true"
                 />
                 <p className="text-sm text-emerald-800 dark:text-emerald-400">
-                  No vendored native libraries detected
+                  {t("noVendoredNativeLibraries_Nknq")}
                 </p>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground" data-testid="vendored-partial-empty">
-                No vendored native libraries detected in the files that were read.
+                {t("noVendoredNativeLibraries_mBTa")}
               </p>
             )
           ) : (
@@ -408,7 +411,7 @@ export function VendoredComponentsPanel({
               pageSize={components.length}
               total={components.length}
               onPageChange={() => {}}
-              emptyMessage="No vendored components"
+              emptyMessage={t("noVendoredComponents_ruW7")}
               rowKey={(c) => idOf(c)}
             />
           )}
@@ -468,7 +471,7 @@ export function VendoredComponentsPanel({
                     </>
                   )}
                   {summary.gaps.not_scanned > 0 && (
-                    <> No completed dependency scan has recorded advisories yet.</>
+                    <> {t("noCompletedDependencyScan_mP5W")}</>
                   )}
                 </p>
               </div>
@@ -483,7 +486,7 @@ export function VendoredComponentsPanel({
               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{c.name}</span>
                 <span>{c.version ? `@ ${c.version}` : "(version not determinable)"}</span>
-                <span>advisories</span>
+                <span>{t("advisories_uEWV")}</span>
               </div>
               <ul className="space-y-2">
                 {sortAdvisoriesBySeverity(c.advisories ?? []).map((a) => (
@@ -516,8 +519,8 @@ export function VendoredComponentsPanel({
             >
               <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{c.name}</span>
-                <span>patches</span>
-                {c.detection_method && <span>· detected via {c.detection_method}</span>}
+                <span>{t("patches_EvOZ")}</span>
+                {c.detection_method && <span>{t("detectedVia_6qHQ", { detection_method: c.detection_method })}</span>}
                 {c.purl && (
                   <code className="truncate font-mono" title={c.purl}>
                     {c.purl}

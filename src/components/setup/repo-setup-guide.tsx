@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { tDyn } from "@/i18n/dynamic";
 import type { Repository, RepositoryType } from "@/types";
 
 import {
@@ -1380,6 +1382,7 @@ function CodeBlock({ code }: { code: string }) {
 // -- StepsList component (numbered step list with code blocks) --
 
 export function StepsList({ steps }: { steps: SetupStep[] }) {
+  const t = useTranslations("setupSteps");
   return (
     <div className="space-y-6">
       {steps.map((step, i) => (
@@ -1388,11 +1391,11 @@ export function StepsList({ steps }: { steps: SetupStep[] }) {
             <span className="flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
               {i + 1}
             </span>
-            {step.title}
+            {tDyn(t, step.title)}
           </h4>
           {step.description && (
             <p className="text-sm text-muted-foreground ml-8">
-              {step.description}
+              {tDyn(t, step.description)}
             </p>
           )}
           {step.code !== undefined && (
@@ -1412,6 +1415,7 @@ export function StepsList({ steps }: { steps: SetupStep[] }) {
  *  tabs (JVM/npm/PyPI) or a flat step list. Used by the Setup page and the
  *  per-repo Setup tab (#560). */
 export function RepoSetupGuide({ repo }: { repo: Repository }) {
+  const t = useTranslations("setupSteps");
   const content = getRepoSetupContent(repo);
 
   if (content.kind === "variants") {
@@ -1422,7 +1426,7 @@ export function RepoSetupGuide({ repo }: { repo: Repository }) {
         <TabsList className="h-auto flex-wrap">
           {content.variants.map((variant) => (
             <TabsTrigger key={variant.key} value={variant.key}>
-              {variant.label}
+              {tDyn(t, variant.label)}
             </TabsTrigger>
           ))}
         </TabsList>

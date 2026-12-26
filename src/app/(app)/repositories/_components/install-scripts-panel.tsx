@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   AlertTriangle,
   CheckCircle2,
@@ -61,6 +63,7 @@ function FindingRow({ finding }: { finding: ScriptFinding }) {
 }
 
 function ScriptCard({ script }: { script: InstallScript }) {
+  const t = useTranslations("repositories");
   const findings = script.findings;
   const worst = maxSeverity(findings.map((f) => f.severity));
   const criticalCount = findings.filter((f) => f.severity.toLowerCase() === "critical").length;
@@ -93,10 +96,10 @@ function ScriptCard({ script }: { script: InstallScript }) {
             variant="outline"
             className="gap-1 text-xs font-normal"
             data-testid="script-runs-as-root"
-            title="This hook runs with root privileges during a normal package install, not as the invoking user."
+            title={t("thisHookRunsWith_lLCN")}
           >
             <KeyRound className="size-3" aria-hidden="true" />
-            runs as root
+            {t("runsAsRoot_PguS")}
           </Badge>
         )}
         {/*
@@ -112,12 +115,12 @@ function ScriptCard({ script }: { script: InstallScript }) {
           {worst && <SeverityBadge severity={worst} />}
           {criticalCount > 0 && (
             <Badge className={`${severityBadgeClass("critical")} border text-xs`}>
-              {criticalCount} crit
+              {t("crit_fGdr", { criticalCount })}
             </Badge>
           )}
           {highCount > 0 && (
             <Badge className={`${severityBadgeClass("high")} border text-xs`}>
-              {highCount} high
+              {t("high_3KPt", { highCount })}
             </Badge>
           )}
         </div>
@@ -129,7 +132,7 @@ function ScriptCard({ script }: { script: InstallScript }) {
           data-testid="script-unreadable"
         >
           <FileQuestion className="size-4 shrink-0" aria-hidden="true" />
-          Script present but contents could not be read
+          {t("scriptPresentButContents_PcBq")}
         </div>
       ) : findings.length === 0 ? (
         <div
@@ -137,7 +140,7 @@ function ScriptCard({ script }: { script: InstallScript }) {
           data-testid="script-clean"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-          No static-analysis findings
+          {t("noStaticAnalysisFindings_Ls3e")}
         </div>
       ) : (
         <Collapsible defaultOpen={defaultOpen} className="mt-3">
@@ -150,7 +153,7 @@ function ScriptCard({ script }: { script: InstallScript }) {
                 className="size-3.5 transition-transform group-data-[state=closed]:-rotate-90"
                 aria-hidden="true"
               />
-              {findings.length} finding{findings.length === 1 ? "" : "s"}
+              {t("finding_2idY", { length: findings.length })}{findings.length === 1 ? "" : "s"}
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
@@ -185,6 +188,7 @@ export function InstallScriptsPanel({
   scripts: InstallScript[];
   completeness: AnalysisCompleteness;
 }) {
+  const t = useTranslations("repositories");
   const inspected =
     completeness.status === "complete" || completeness.status === "partial";
 
@@ -192,10 +196,10 @@ export function InstallScriptsPanel({
     <div className="space-y-4" data-testid="install-scripts-panel">
       <div className="flex items-center gap-3">
         <Terminal className="size-5 text-muted-foreground" aria-hidden="true" />
-        <h3 className="text-sm font-medium">Install Scripts</h3>
+        <h3 className="text-sm font-medium">{t("installScripts_iGQH")}</h3>
         {inspected && scripts.length > 0 && (
           <Badge variant="secondary" className="text-xs">
-            {scripts.length} script{scripts.length === 1 ? "" : "s"}
+            {t("script_Dx0i", { length: scripts.length })}{scripts.length === 1 ? "" : "s"}
           </Badge>
         )}
       </div>
@@ -207,7 +211,7 @@ export function InstallScriptsPanel({
         >
           <FileQuestion className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           <div>
-            <p className="text-sm font-medium">Package contents were not inspected</p>
+            <p className="text-sm font-medium">{t("packageContentsWereNot_lkJT")}</p>
             <p className="mt-1 text-xs">
               {completeness.reason ??
                 (completeness.status === "unsupported"
@@ -229,7 +233,7 @@ export function InstallScriptsPanel({
               />
               <div>
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
-                  This list may be incomplete
+                  {t("thisListMayBe_bjQk")}
                 </p>
                 <p className="mt-1 text-xs text-amber-700 dark:text-amber-500">
                   {completeness.files_read != null && completeness.files_total != null
@@ -252,12 +256,12 @@ export function InstallScriptsPanel({
                   aria-hidden="true"
                 />
                 <p className="text-sm text-emerald-800 dark:text-emerald-400">
-                  No install scripts found
+                  {t("noInstallScriptsFound_TDXA")}
                 </p>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground" data-testid="scripts-partial-empty">
-                No install scripts found in the files that were read.
+                {t("noInstallScriptsFound_AlmY")}
               </p>
             )
           ) : (

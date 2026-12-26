@@ -213,7 +213,7 @@ export function formatQuarantineExpiry(quarantineUntil: string | null | undefine
     return `Expires in ${diffDays} day${diffDays !== 1 ? "s" : ""}`;
   }
 
-  return `Expires on ${expiry.toLocaleDateString("en-US", {
+  return `Expires on ${expiry.toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",

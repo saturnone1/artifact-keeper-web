@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -145,6 +147,7 @@ function TreeNodeRow({
   onFileSelect,
   selectedPath,
 }: TreeNodeRowProps) {
+  const t = useTranslations("repositories");
   if (node.type === "artifact") {
     const relativePath = repositoryRelativePath(repositoryKey, node.path);
     const paddingLeft = depth * INDENT_PX + BASE_PAD_PX;
@@ -155,7 +158,7 @@ function TreeNodeRow({
         type="button"
         role="treeitem"
         aria-selected={isSelected}
-        aria-label={`File ${relativePath}`}
+        aria-label={t("file_r45S", { relativePath })}
         data-testid="artifact-tree-file"
         className={cn(
           "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted/50",
@@ -197,6 +200,7 @@ function FolderRow({
   onFileSelect,
   selectedPath,
 }: FolderRowProps) {
+  const t = useTranslations("repositories");
   // Closed by default. This is the lazy-loading boundary: children are not
   // requested until the operator expands this specific folder.
   const [isOpen, setIsOpen] = useState(false);
@@ -224,7 +228,7 @@ function FolderRow({
       role="treeitem"
       aria-expanded={isOpen}
       aria-selected={false}
-      aria-label={`Folder ${relativePath}`}
+      aria-label={t("folder_7sjm", { relativePath })}
       aria-busy={isOpen && isLoading}
     >
       <button
@@ -279,7 +283,7 @@ function FolderRow({
               data-testid="artifact-tree-folder-loading"
             >
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              Loading…
+              {t("loading_M85B")}
             </div>
           )}
 
@@ -292,14 +296,14 @@ function FolderRow({
               }}
               data-testid="artifact-tree-folder-error"
             >
-              <span>Failed to load folder.</span>
+              <span>{t("failedToLoadFolder_zLLF")}</span>
               <button
                 type="button"
                 className="inline-flex items-center gap-1 underline"
                 onClick={() => void refetch()}
               >
                 <RotateCcw className="size-3" aria-hidden="true" />
-                Retry
+                {t("retry_n1zY")}
               </button>
             </div>
           )}
@@ -328,7 +332,7 @@ function FolderRow({
                     (depth + 1) * INDENT_PX + BASE_PAD_PX + 16,
                 }}
               >
-                Folder is empty.
+                {t("folderIsEmpty_FlpZ")}
               </div>
             )}
         </div>
@@ -356,6 +360,7 @@ export function ArtifactFolderTree({
   selectedPath,
   emptyMessage = "No artifacts in this repository.",
 }: ArtifactFolderTreeProps) {
+  const t = useTranslations("repositories");
   const {
     data: rootNodes = [],
     isLoading,
@@ -394,7 +399,7 @@ export function ArtifactFolderTree({
           aria-hidden="true"
         />
         <p className="text-sm text-muted-foreground">
-          Could not load repository tree.
+          {t("couldNotLoadRepository_tsdc")}
         </p>
         <button
           type="button"
@@ -402,7 +407,7 @@ export function ArtifactFolderTree({
           onClick={() => void refetch()}
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
-          Retry
+          {t("retry_n1zY")}
         </button>
       </div>
     );
@@ -428,13 +433,13 @@ export function ArtifactFolderTree({
       <div className="flex items-center border-b px-3 py-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <FolderOpen className="size-3.5" aria-hidden="true" />
-          Folder tree
+          {t("folderTree_nCP5")}
         </span>
       </div>
 
       <div
         role="tree"
-        aria-label="Repository folder tree"
+        aria-label={t("repositoryFolderTree_QXxk")}
         data-testid="artifact-folder-tree"
         className="py-1"
       >

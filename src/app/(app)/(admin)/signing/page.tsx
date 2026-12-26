@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState } from "react";
@@ -53,6 +55,7 @@ const emptyForm: CreateSigningKeyRequest = {
 };
 
 export default function SigningPage() {
+  const tk = useTranslations("signing");
   useDocumentTitle("Signing Keys");
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -78,9 +81,9 @@ export default function SigningPage() {
       invalidate();
       setCreateOpen(false);
       setForm(emptyForm);
-      toast.success(`Signing key "${key.name}" created`);
+      toast.success(tk("signingKeyCreated_qdle", { name: key.name }));
     },
-    onError: mutationErrorToast("Failed to create signing key"),
+    onError: mutationErrorToast(tk("failedToCreateSigning_Tomn")),
   });
 
   const rotateMutation = useMutation({
@@ -88,9 +91,9 @@ export default function SigningPage() {
     onSuccess: () => {
       invalidate();
       setRotateTarget(null);
-      toast.success("Signing key rotated");
+      toast.success(tk("signingKeyRotated_TTqD"));
     },
-    onError: mutationErrorToast("Failed to rotate signing key"),
+    onError: mutationErrorToast(tk("failedToRotateSigning_lsBr")),
   });
 
   const revokeMutation = useMutation({
@@ -98,9 +101,9 @@ export default function SigningPage() {
     onSuccess: () => {
       invalidate();
       setRevokeTarget(null);
-      toast.success("Signing key revoked");
+      toast.success(tk("signingKeyRevoked_l6tp"));
     },
-    onError: mutationErrorToast("Failed to revoke signing key"),
+    onError: mutationErrorToast(tk("failedToRevokeSigning_rpAY")),
   });
 
   const deleteMutation = useMutation({
@@ -108,16 +111,16 @@ export default function SigningPage() {
     onSuccess: () => {
       invalidate();
       setDeleteTarget(null);
-      toast.success("Signing key deleted");
+      toast.success(tk("signingKeyDeleted_o5Wx"));
     },
-    onError: mutationErrorToast("Failed to delete signing key"),
+    onError: mutationErrorToast(tk("failedToDeleteSigning_2l4H")),
   });
 
   if (!user?.is_admin) {
     return (
       <div className="p-8 text-center text-muted-foreground" role="alert">
         <FileSignature className="mx-auto mb-2 size-8 opacity-50" />
-        <p className="text-sm">Signing key management requires administrator access.</p>
+        <p className="text-sm">{tk("signingKeyManagementRequires_hsHw")}</p>
       </div>
     );
   }
@@ -140,15 +143,15 @@ export default function SigningPage() {
         <div className="flex items-center gap-2">
           <FileSignature className="size-6" />
           <div>
-            <h1 className="text-xl font-semibold">Signing Keys</h1>
+            <h1 className="text-xl font-semibold">{tk("signingKeys_4oHv")}</h1>
             <p className="text-sm text-muted-foreground">
-              GPG and RSA keys used to sign Debian, RPM, Alpine, and Conda artifacts.
+              {tk("gpgAndRsaKeys_WGOQ")}
             </p>
           </div>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="size-4" />
-          New Key
+          {tk("newKey_Eo3B")}
         </Button>
       </div>
 
@@ -156,7 +159,7 @@ export default function SigningPage() {
 
       <SigningRepositoriesPanel />
 
-      <h2 className="text-sm font-medium">Signing keys</h2>
+      <h2 className="text-sm font-medium">{tk("signingKeys_rwfA")}</h2>
 
       {isLoading && (
         <div className="space-y-2" role="status" aria-busy="true">
@@ -168,9 +171,9 @@ export default function SigningPage() {
       {!isLoading && isError && isForbiddenError(error) && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">You don&apos;t have permission to manage signing keys</p>
+          <p className="text-sm font-medium">{tk("youDonTHave_K2G3")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Signing-key management is restricted to administrators.
+            {tk("signingKeyManagementIs_Vz2i")}
           </p>
         </div>
       )}
@@ -178,11 +181,11 @@ export default function SigningPage() {
       {!isLoading && isError && !isForbiddenError(error) && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load signing keys</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, "Unknown error")}</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadSigning_X8UJ")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
             <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -190,8 +193,8 @@ export default function SigningPage() {
       {!isLoading && !isError && (keys?.length ?? 0) === 0 && (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center text-muted-foreground">
           <FileSignature className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">No signing keys yet.</p>
-          <p className="text-xs">Create one to start signing artifacts.</p>
+          <p className="text-sm">{tk("noSigningKeysYet_Oooy")}</p>
+          <p className="text-xs">{tk("createOneToStart_Ki0X")}</p>
         </div>
       )}
 
@@ -204,9 +207,9 @@ export default function SigningPage() {
                   <span className="truncate font-medium">{key.name}</span>
                   <Badge variant="outline" className="uppercase">{key.key_type}</Badge>
                   {key.is_active ? (
-                    <Badge variant="secondary">active</Badge>
+                    <Badge variant="secondary">{tk("active_K7a5")}</Badge>
                   ) : (
-                    <Badge variant="destructive">revoked</Badge>
+                    <Badge variant="destructive">{tk("revoked_g3XN")}</Badge>
                   )}
                 </div>
                 <p className="truncate font-mono text-xs text-muted-foreground">
@@ -214,18 +217,18 @@ export default function SigningPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon-sm" aria-label={`View public key for ${key.name}`} onClick={() => setViewKey(key)}>
+                <Button variant="ghost" size="icon-sm" aria-label={tk("viewPublicKeyFor_ofIb", { name: key.name })} onClick={() => setViewKey(key)}>
                   <Eye className="size-4" />
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label={`Rotate ${key.name}`} onClick={() => setRotateTarget(key)}>
+                <Button variant="ghost" size="icon-sm" aria-label={tk("rotate_6spY", { name: key.name })} onClick={() => setRotateTarget(key)}>
                   <RotateCcw className="size-4" />
                 </Button>
                 {key.is_active && (
-                  <Button variant="ghost" size="icon-sm" aria-label={`Revoke ${key.name}`} onClick={() => setRevokeTarget(key)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={tk("revoke_jTVW", { name: key.name })} onClick={() => setRevokeTarget(key)}>
                     <Ban className="size-4 text-amber-500" />
                   </Button>
                 )}
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${key.name}`} onClick={() => setDeleteTarget(key)}>
+                <Button variant="ghost" size="icon-sm" aria-label={tk("delete_EWSm", { name: key.name })} onClick={() => setDeleteTarget(key)}>
                   <Trash2 className="size-4 text-destructive" />
                 </Button>
               </div>
@@ -239,14 +242,14 @@ export default function SigningPage() {
         <DialogContent>
           <form onSubmit={submitCreate}>
             <DialogHeader>
-              <DialogTitle>New signing key</DialogTitle>
+              <DialogTitle>{tk("newSigningKey_ft0v")}</DialogTitle>
               <DialogDescription>
-                Generate a key pair. The private key never leaves the server.
+                {tk("generateAKeyPair_acW6")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label htmlFor="key-name">Name</Label>
+                <Label htmlFor="key-name">{tk("name_cJoj")}</Label>
                 <Input
                   id="key-name"
                   value={form.name}
@@ -255,7 +258,7 @@ export default function SigningPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="key-type">Type</Label>
+                <Label htmlFor="key-type">{tk("type_Pet0")}</Label>
                 <Select
                   value={form.key_type}
                   onValueChange={(v) => setForm((f) => ({ ...f, key_type: v }))}
@@ -271,7 +274,7 @@ export default function SigningPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="uid-name">UID name (optional)</Label>
+                  <Label htmlFor="uid-name">{tk("uidNameOptional_rwAs")}</Label>
                   <Input
                     id="uid-name"
                     value={form.uid_name ?? ""}
@@ -279,7 +282,7 @@ export default function SigningPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="uid-email">UID email (optional)</Label>
+                  <Label htmlFor="uid-email">{tk("uidEmailOptional_42UW")}</Label>
                   <Input
                     id="uid-email"
                     type="email"
@@ -291,11 +294,11 @@ export default function SigningPage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)}>
-                Cancel
+                {tk("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={!canCreate}>
                 {createMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-                Create
+                {tk("create_bhV8")}
               </Button>
             </DialogFooter>
           </form>
@@ -306,8 +309,8 @@ export default function SigningPage() {
       <Dialog open={viewKey !== null} onOpenChange={(o) => !o && setViewKey(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Public key — {viewKey?.name}</DialogTitle>
-            <DialogDescription>Distribute this to verify signed artifacts.</DialogDescription>
+            <DialogTitle>{tk("publicKey_MTlc")} {viewKey?.name}</DialogTitle>
+            <DialogDescription>{tk("distributeThisToVerify_Pj7X")}</DialogDescription>
           </DialogHeader>
           <div className="relative">
             <pre className="max-h-72 overflow-auto rounded-md bg-muted p-3 font-mono text-xs">
@@ -323,9 +326,9 @@ export default function SigningPage() {
       <ConfirmDialog
         open={rotateTarget !== null}
         onOpenChange={(o) => !o && setRotateTarget(null)}
-        title="Rotate signing key?"
+        title={tk("rotateSigningKey_SYWL")}
         description={`A new key replaces "${rotateTarget?.name ?? ""}". Artifacts already signed stay valid; new signatures use the new key.`}
-        confirmText="Rotate"
+        confirmText={tk("rotate_h7hd")}
         loading={rotateMutation.isPending}
         onConfirm={() => rotateTarget && rotateMutation.mutate(rotateTarget.id)}
       />
@@ -333,9 +336,9 @@ export default function SigningPage() {
       <ConfirmDialog
         open={revokeTarget !== null}
         onOpenChange={(o) => !o && setRevokeTarget(null)}
-        title="Revoke signing key?"
+        title={tk("revokeSigningKey_0baQ")}
         description={`"${revokeTarget?.name ?? ""}" will be marked revoked and can no longer sign artifacts.`}
-        confirmText="Revoke"
+        confirmText={tk("revoke_Ccgd")}
         danger
         loading={revokeMutation.isPending}
         onConfirm={() => revokeTarget && revokeMutation.mutate(revokeTarget.id)}
@@ -344,9 +347,9 @@ export default function SigningPage() {
       <ConfirmDialog
         open={deleteTarget !== null}
         onOpenChange={(o) => !o && setDeleteTarget(null)}
-        title="Delete signing key?"
+        title={tk("deleteSigningKey_bbRR")}
         description={`"${deleteTarget?.name ?? ""}" will be permanently deleted. This cannot be undone.`}
-        confirmText="Delete"
+        confirmText={tk("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}

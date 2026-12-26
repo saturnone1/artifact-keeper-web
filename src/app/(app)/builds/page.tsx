@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState, useCallback } from "react";
@@ -88,7 +90,7 @@ function formatDuration(ms: number | undefined): string {
 
 function formatDateTime(dateStr: string | undefined): string {
   if (!dateStr) return "--";
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -149,6 +151,7 @@ function BuildDetailDialog({
   onOpenChange: (open: boolean) => void;
   onCompare: () => void;
 }) {
+  const t = useTranslations("builds");
   if (!build) return null;
 
   return (
@@ -163,7 +166,7 @@ function BuildDetailDialog({
 
         <Tabs defaultValue="overview" className="flex-1 overflow-hidden flex flex-col">
           <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
             <TabsTrigger value="modules">
               Modules ({build.modules?.length ?? 0})
             </TabsTrigger>
@@ -175,7 +178,7 @@ function BuildDetailDialog({
               <div className="grid grid-cols-2 gap-3">
                 <InfoItem
                   icon={<Clock className="size-3.5" />}
-                  label="Status"
+                  label={t("status_uufV")}
                 >
                   <Badge variant={statusBadgeVariant(build.status)}>
                     {build.status}
@@ -183,26 +186,26 @@ function BuildDetailDialog({
                 </InfoItem>
                 <InfoItem
                   icon={<Timer className="size-3.5" />}
-                  label="Duration"
+                  label={t("duration_E3AA")}
                 >
                   {formatDuration(build.duration_ms)}
                 </InfoItem>
                 <InfoItem
                   icon={<CalendarDays className="size-3.5" />}
-                  label="Started"
+                  label={t("started_qnn5")}
                 >
                   {formatDateTime(build.started_at)}
                 </InfoItem>
                 <InfoItem
                   icon={<CalendarDays className="size-3.5" />}
-                  label="Finished"
+                  label={t("finished_NVvM")}
                 >
                   {formatDateTime(build.finished_at)}
                 </InfoItem>
                 {build.vcs_branch && (
                   <InfoItem
                     icon={<GitBranch className="size-3.5" />}
-                    label="Branch"
+                    label={t("branch_FidR")}
                   >
                     {build.vcs_branch}
                   </InfoItem>
@@ -210,7 +213,7 @@ function BuildDetailDialog({
                 {build.vcs_revision && (
                   <InfoItem
                     icon={<GitCommit className="size-3.5" />}
-                    label="Commit"
+                    label={t("commit_Ghhz")}
                   >
                     <code className="text-xs">
                       {build.vcs_revision.slice(0, 8)}
@@ -219,13 +222,13 @@ function BuildDetailDialog({
                 )}
                 <InfoItem
                   icon={<Layers className="size-3.5" />}
-                  label="Modules"
+                  label={t("modules_BOlG")}
                 >
                   {build.modules?.length ?? 0}
                 </InfoItem>
                 <InfoItem
                   icon={<Package className="size-3.5" />}
-                  label="Artifacts"
+                  label={t("artifacts_pbef")}
                 >
                   {build.artifact_count ?? 0}
                 </InfoItem>
@@ -233,21 +236,21 @@ function BuildDetailDialog({
 
               {build.vcs_url && (
                 <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Repository:</span>{" "}
+                  <span className="font-medium text-foreground">{t("repository_PowF")}</span>{" "}
                   <BuildUrl url={build.vcs_url} />
                 </div>
               )}
 
               {build.vcs_message && (
                 <div className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Commit:</span>{" "}
+                  <span className="font-medium text-foreground">{t("commit_jaVF")}</span>{" "}
                   {build.vcs_message}
                 </div>
               )}
 
               {build.agent && (
                 <div className="text-sm text-muted-foreground">
-                  Triggered by{" "}
+                  {t("triggeredBy_CJtv")}{" "}
                   <span className="font-medium text-foreground">
                     {build.agent}
                   </span>
@@ -264,7 +267,7 @@ function BuildDetailDialog({
                   className="gap-1.5"
                 >
                   <ArrowRightLeft className="size-3.5" />
-                  Compare with another build
+                  {t("compareWithAnotherBuild_MFci")}
                 </Button>
               </div>
             </div>
@@ -277,7 +280,7 @@ function BuildDetailDialog({
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Layers className="size-8 text-muted-foreground/40 mb-2" />
                   <p className="text-sm text-muted-foreground">
-                    No module information available
+                    {t("noModuleInformationAvailable_dRKI")}
                   </p>
                 </div>
               ) : (
@@ -367,13 +370,14 @@ function BuildDiffDialog({
   onOpenChange: (open: boolean) => void;
   isLoading: boolean;
 }) {
+  const t = useTranslations("builds");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ArrowRightLeft className="size-4" />
-            Build Comparison
+            {t("buildComparison_3cho")}
           </DialogTitle>
         </DialogHeader>
 
@@ -384,7 +388,7 @@ function BuildDiffDialog({
         ) : !diff ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <p className="text-sm text-muted-foreground">
-              No diff data available
+              {t("noDiffDataAvailable_K45R")}
             </p>
           </div>
         ) : (
@@ -392,11 +396,11 @@ function BuildDiffDialog({
             {/* Build IDs */}
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-lg border p-3">
-                <p className="text-xs text-muted-foreground mb-1">Build A</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("buildA_91cW")}</p>
                 <code className="text-xs">{diff.build_a.slice(0, 8)}</code>
               </div>
               <div className="rounded-lg border p-3">
-                <p className="text-xs text-muted-foreground mb-1">Build B</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("buildB_yI3H")}</p>
                 <code className="text-xs">{diff.build_b.slice(0, 8)}</code>
               </div>
             </div>
@@ -405,7 +409,7 @@ function BuildDiffDialog({
             {diff.added.length > 0 && (
               <div>
                 <h3 className="text-sm font-medium mb-2">
-                  Added ({diff.added.length})
+                  {t("added_0veB", { length: diff.added.length })}
                 </h3>
                 <div className="space-y-1">
                   {diff.added.map((art) => (
@@ -432,7 +436,7 @@ function BuildDiffDialog({
             {diff.removed.length > 0 && (
               <div>
                 <h3 className="text-sm font-medium mb-2">
-                  Removed ({diff.removed.length})
+                  {t("removed_iYab", { length: diff.removed.length })}
                 </h3>
                 <div className="space-y-1">
                   {diff.removed.map((art) => (
@@ -459,14 +463,14 @@ function BuildDiffDialog({
             {diff.modified.length > 0 && (
               <div>
                 <h3 className="text-sm font-medium mb-2">
-                  Modified ({diff.modified.length})
+                  {t("modified_0mIB", { length: diff.modified.length })}
                 </h3>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead className="text-right">Old Size</TableHead>
-                      <TableHead className="text-right">New Size</TableHead>
+                      <TableHead>{t("name_cJoj")}</TableHead>
+                      <TableHead className="text-right">{t("oldSize_dt5d")}</TableHead>
+                      <TableHead className="text-right">{t("newSize_Knkw")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -491,7 +495,7 @@ function BuildDiffDialog({
             {diff.added.length === 0 && diff.removed.length === 0 && diff.modified.length === 0 && (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <p className="text-sm text-muted-foreground">
-                  No differences found between these builds
+                  {t("noDifferencesFoundBetween_gKlQ")}
                 </p>
               </div>
             )}
@@ -505,6 +509,7 @@ function BuildDiffDialog({
 // ---- Main Builds Page ----
 
 export default function BuildsPage() {
+  const t = useTranslations("builds");
   useDocumentTitle("Builds");
   // Filters
   const [search, setSearch] = useState("");
@@ -640,9 +645,9 @@ export default function BuildsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Builds</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("builds_uCs6")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            View build history, details, and comparisons
+            {t("viewBuildHistoryDetails_tuYU")}
           </p>
         </div>
         {comparisonMode && (
@@ -653,7 +658,7 @@ export default function BuildsPage() {
             className="gap-1.5"
           >
             <X className="size-3.5" />
-            Exit comparison
+            {t("exitComparison_u6B7")}
           </Button>
         )}
         {canDelete && !comparisonMode && checked.size > 0 && (
@@ -664,7 +669,7 @@ export default function BuildsPage() {
             className="gap-1.5"
           >
             <Trash2 className="size-3.5" />
-            Delete selected ({checked.size})
+            {t("deleteSelected_dKkH", { size: checked.size })}
           </Button>
         )}
       </div>
@@ -688,7 +693,7 @@ export default function BuildsPage() {
             <div className="relative flex-1 min-w-[200px]">
               <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search builds..."
+                placeholder={t("searchBuilds_pPfo")}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -706,10 +711,10 @@ export default function BuildsPage() {
               }}
             >
               <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={t("status_uufV")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All statuses</SelectItem>
+                <SelectItem value="__all__">{t("allStatuses_ZAUX")}</SelectItem>
                 {STATUS_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
@@ -723,9 +728,9 @@ export default function BuildsPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="created_at">Date</SelectItem>
-                <SelectItem value="build_number">Build Number</SelectItem>
-                <SelectItem value="duration">Duration</SelectItem>
+                <SelectItem value="created_at">{t("date_65pL")}</SelectItem>
+                <SelectItem value="build_number">{t("buildNumber_lq9t")}</SelectItem>
+                <SelectItem value="duration">{t("duration_E3AA")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -739,7 +744,7 @@ export default function BuildsPage() {
                   setPage(1);
                 }}
               >
-                Clear filters
+                {t("clearFilters_QSIm")}
               </Button>
             )}
           </div>
@@ -763,7 +768,7 @@ export default function BuildsPage() {
           ) : builds.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Hammer className="size-10 text-muted-foreground/40 mb-3" />
-              <p className="text-sm text-muted-foreground">No builds found</p>
+              <p className="text-sm text-muted-foreground">{t("noBuildsFound_nHIF")}</p>
             </div>
           ) : (
             <Table>
@@ -772,7 +777,7 @@ export default function BuildsPage() {
                   {canDelete && !comparisonMode && (
                     <TableHead className="w-10">
                       <Checkbox
-                        aria-label="Select all builds on this page"
+                        aria-label={t("selectAllBuildsOn_90TN")}
                         checked={allOnPageChecked}
                         onCheckedChange={(on) =>
                           builds.forEach((b) => toggleChecked(b.id, on === true))
@@ -781,13 +786,13 @@ export default function BuildsPage() {
                     </TableHead>
                   )}
                   <TableHead className="w-10" />
-                  <TableHead>Build</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Started</TableHead>
-                  <TableHead>Duration</TableHead>
-                  <TableHead>Branch</TableHead>
-                  <TableHead className="text-right">Modules</TableHead>
-                  <TableHead className="text-right">Artifacts</TableHead>
+                  <TableHead>{t("build_u9gM")}</TableHead>
+                  <TableHead>{t("status_uufV")}</TableHead>
+                  <TableHead>{t("started_qnn5")}</TableHead>
+                  <TableHead>{t("duration_E3AA")}</TableHead>
+                  <TableHead>{t("branch_FidR")}</TableHead>
+                  <TableHead className="text-right">{t("modules_BOlG")}</TableHead>
+                  <TableHead className="text-right">{t("artifacts_pbef")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -810,7 +815,7 @@ export default function BuildsPage() {
                       {canDelete && !comparisonMode && (
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <Checkbox
-                            aria-label={`Select ${build.name} #${build.number}`}
+                            aria-label={t("select_bSBc", { name: build.name, number: build.number })}
                             checked={checked.has(build.id)}
                             onCheckedChange={(on) =>
                               toggleChecked(build.id, on === true)
@@ -830,7 +835,7 @@ export default function BuildsPage() {
                         </div>
                         {build.agent && (
                           <p className="text-xs text-muted-foreground">
-                            by {build.agent}
+                            {t("by_glWO", { agent: build.agent })}
                           </p>
                         )}
                       </TableCell>
@@ -876,7 +881,7 @@ export default function BuildsPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground">
-              Page {page} of {totalPages}
+              {t("pageOf_GZ97", { page, totalPages })}
             </span>
             <Select
               value={String(pageSize)}
@@ -885,13 +890,13 @@ export default function BuildsPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-[110px]" aria-label="Builds per page">
+              <SelectTrigger className="w-[110px]" aria-label={t("buildsPerPage_Mbim")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {PAGE_SIZES.map((size) => (
                   <SelectItem key={size} value={String(size)}>
-                    {size} / page
+                    {t("page_StQV", { size })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -906,7 +911,7 @@ export default function BuildsPage() {
               className="gap-1"
             >
               <ChevronLeft className="size-4" />
-              Previous
+              {t("previous_UPlC")}
             </Button>
             <Button
               variant="outline"
@@ -915,7 +920,7 @@ export default function BuildsPage() {
               onClick={() => setPage((p) => p + 1)}
               className="gap-1"
             >
-              Next
+              {t("next_vJgZ")}
               <ChevronRight className="size-4" />
             </Button>
           </div>
@@ -934,8 +939,8 @@ export default function BuildsPage() {
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
         title={`Delete ${checked.size} ${checked.size === 1 ? "build" : "builds"}?`}
-        description="The build records and their artifact lists are deleted. The artifacts in repositories are not touched."
-        confirmText="Delete"
+        description={t("theBuildRecordsAnd_IOuD")}
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteMutation.mutate([...checked])}

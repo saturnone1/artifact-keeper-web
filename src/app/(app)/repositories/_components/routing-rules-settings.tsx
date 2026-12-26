@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Trash2, Route, ArrowRight } from "lucide-react";
@@ -38,6 +40,7 @@ interface RoutingRulesSettingsProps {
  * complete set via a single POST. Deleting the last rule clears all rules.
  */
 export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const queryKey = useMemo(
     () => ["repository", repository.key, "routing-rules"],
@@ -96,9 +99,9 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
     onSuccess: (resp) => {
       setRules(resp.rules);
       queryClient.invalidateQueries({ queryKey });
-      toast.success("Routing rules saved");
+      toast.success(t("routingRulesSaved_ctlh"));
     },
-    onError: mutationErrorToast("Failed to save routing rules"),
+    onError: mutationErrorToast(t("failedToSaveRouting_gVmL")),
   });
 
   const clearMutation = useMutation({
@@ -106,9 +109,9 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
     onSuccess: () => {
       setRules([]);
       queryClient.invalidateQueries({ queryKey });
-      toast.success("Routing rules cleared");
+      toast.success(t("routingRulesCleared_30ox"));
     },
-    onError: mutationErrorToast("Failed to clear routing rules"),
+    onError: mutationErrorToast(t("failedToClearRouting_Jo6G")),
   });
 
   const isBusy = saveMutation.isPending || clearMutation.isPending;
@@ -136,7 +139,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
         setRules(resp.rules);
         setDraft({ path_pattern: "", rewrite_to: "" });
         queryClient.invalidateQueries({ queryKey });
-        toast.success("Routing rule added");
+        toast.success(t("routingRuleAdded_Y9EU"));
       },
     });
   };
@@ -152,7 +155,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
       onSuccess: (resp) => {
         setRules(resp.rules);
         queryClient.invalidateQueries({ queryKey });
-        toast.success("Routing rule removed");
+        toast.success(t("routingRuleRemoved_pnUY"));
       },
     });
   };
@@ -175,7 +178,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
           id="settings-routing-rules-heading"
           className="text-base font-semibold"
         >
-          Routing Rules
+          {t("routingRules_UuMA")}
         </h3>
       </div>
       <p className="text-xs text-muted-foreground mb-4">
@@ -196,17 +199,16 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
           {rules.length === 0 ? (
             <div className="rounded-md border border-dashed p-6 text-center">
               <p className="text-sm text-muted-foreground">
-                No routing rules configured. Requests are forwarded upstream
-                unchanged.
+                {t("noRoutingRulesConfigured_YPoK")}
               </p>
             </div>
           ) : (
-            <Table aria-label="Routing rules">
+            <Table aria-label={t("routingRules_Sc42")}>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-12">#</TableHead>
-                  <TableHead>Path pattern</TableHead>
-                  <TableHead>Rewrite to</TableHead>
+                  <TableHead>{t("pathPattern_9bTf")}</TableHead>
+                  <TableHead>{t("rewriteTo_lua3")}</TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
@@ -265,7 +267,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
                 {saveMutation.isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Saving...
+                    {t("saving_rn6I")}
                   </>
                 ) : (
                   "Save changes"
@@ -277,18 +279,18 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
                 onClick={() => setRules(data?.rules ?? [])}
                 disabled={isBusy}
               >
-                Discard
+                {t("discard_Nv2P")}
               </Button>
             </div>
           )}
 
           {/* Add a new rule */}
           <div className="rounded-md border p-4 space-y-3">
-            <p className="text-sm font-medium">Add a rule</p>
+            <p className="text-sm font-medium">{t("addARule_0RmI")}</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr]">
               <div className="space-y-1.5">
                 <Label htmlFor="routing-rule-pattern" className="text-xs">
-                  Path pattern
+                  {t("pathPattern_9bTf")}
                 </Label>
                 <Input
                   id="routing-rule-pattern"
@@ -308,7 +310,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="routing-rule-rewrite" className="text-xs">
-                  Rewrite to
+                  {t("rewriteTo_lua3")}
                 </Label>
                 <Input
                   id="routing-rule-rewrite"
@@ -340,7 +342,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
               ) : (
                 <Plus className="size-4" />
               )}
-              Add rule
+              {t("addRule_Ecwr")}
             </Button>
           </div>
         </div>

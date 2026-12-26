@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -103,6 +105,7 @@ const POLICY_CONFIG_HINTS: Record<string, string> = {
 };
 
 export default function LifecyclePage() {
+  const t = useTranslations("lifecycle");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
@@ -143,14 +146,14 @@ export default function LifecyclePage() {
   const createMutation = useMutation({
     mutationFn: (req: CreateLifecyclePolicyRequest) => lifecycleApi.create(req),
     onSuccess: () => {
-      toast.success("Policy created");
+      toast.success(t("policyCreated_yx5g"));
       queryClient.invalidateQueries({ queryKey: ["lifecycle-policies"] });
       setCreateOpen(false);
       resetForm();
     },
     onError: (err) => {
       setConfigError(parseLifecycleConfigError(err));
-      mutationErrorToast("Failed to create policy")(err);
+      mutationErrorToast(t("failedToCreatePolicy_jo0g"))(err);
     },
   });
 
@@ -158,14 +161,14 @@ export default function LifecyclePage() {
     mutationFn: ({ id, req }: { id: string; req: UpdateLifecyclePolicyRequest }) =>
       lifecycleApi.update(id, req),
     onSuccess: () => {
-      toast.success("Policy updated");
+      toast.success(t("policyUpdated_YC09"));
       queryClient.invalidateQueries({ queryKey: ["lifecycle-policies"] });
       setEditTarget(null);
       resetForm();
     },
     onError: (err) => {
       setConfigError(parseLifecycleConfigError(err));
-      mutationErrorToast("Failed to update policy")(err);
+      mutationErrorToast(t("failedToUpdatePolicy_NwZ9"))(err);
     },
   });
   const savePending = createMutation.isPending || updateMutation.isPending;
@@ -173,11 +176,11 @@ export default function LifecyclePage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => lifecycleApi.delete(id),
     onSuccess: () => {
-      toast.success("Policy deleted");
+      toast.success(t("policyDeleted_MEdN"));
       queryClient.invalidateQueries({ queryKey: ["lifecycle-policies"] });
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete policy"),
+    onError: mutationErrorToast(t("failedToDeletePolicy_FdsQ")),
   });
 
   const toggleMutation = useMutation({
@@ -186,7 +189,7 @@ export default function LifecyclePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lifecycle-policies"] });
     },
-    onError: mutationErrorToast("Failed to update policy"),
+    onError: mutationErrorToast(t("failedToUpdatePolicy_NwZ9")),
   });
 
   const executeMutation = useMutation({
@@ -197,13 +200,13 @@ export default function LifecyclePage() {
       );
       queryClient.invalidateQueries({ queryKey: ["lifecycle-policies"] });
     },
-    onError: mutationErrorToast("Execution failed"),
+    onError: mutationErrorToast(t("executionFailed_zSDZ")),
   });
 
   const previewMutation = useMutation({
     mutationFn: (id: string) => lifecycleApi.preview(id),
     onSuccess: (result) => setPreviewResult(result),
-    onError: mutationErrorToast("Preview failed"),
+    onError: mutationErrorToast(t("previewFailed_1J2j")),
   });
 
   const executeAllMutation = useMutation({
@@ -219,7 +222,7 @@ export default function LifecyclePage() {
       );
       queryClient.invalidateQueries({ queryKey: ["lifecycle-policies"] });
     },
-    onError: mutationErrorToast("Execute all failed"),
+    onError: mutationErrorToast(t("executeAllFailed_hyQT")),
   });
 
   function resetForm() {
@@ -263,13 +266,13 @@ export default function LifecyclePage() {
     try {
       config = JSON.parse(formConfig);
     } catch {
-      toast.error("Invalid JSON in config field");
+      toast.error(t("invalidJsonInConfig_yJ7D"));
       return;
     }
     if (policy.cron_schedule && !formCron.trim()) {
       // The backend reads a missing or null schedule as "keep", so an
       // emptied field would look saved while the old schedule kept running.
-      toast.error("A cron schedule cannot be cleared once set. Enter a schedule or keep the current one.");
+      toast.error(t("aCronScheduleCannot_k4IF"));
       return;
     }
     if (configError) setConfigError(null);
@@ -289,14 +292,14 @@ export default function LifecyclePage() {
 
   function handleCreate() {
     if (!canAssign) {
-      toast.error("Cleanup policy assignment support must be confirmed before creation.");
+      toast.error(t("cleanupPolicyAssignmentSupport_t83D"));
       return;
     }
     let config: Record<string, unknown>;
     try {
       config = JSON.parse(formConfig);
     } catch {
-      toast.error("Invalid JSON in config field");
+      toast.error(t("invalidJsonInConfig_yJ7D"));
       return;
     }
     // Only clear a standing rejection — an unconditional reset would
@@ -340,9 +343,9 @@ export default function LifecyclePage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Lifecycle Policies" />
+        <PageHeader title={t("lifecyclePolicies_VYMQ")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
         </Alert>
       </div>
     );
@@ -359,8 +362,8 @@ export default function LifecyclePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Lifecycle Policies"
-        description="Manage artifact retention and cleanup policies."
+        title={t("lifecyclePolicies_VYMQ")}
+        description={t("manageArtifactRetentionAnd_Ntyr")}
         actions={
           <div className="flex gap-2">
             <Button
@@ -374,11 +377,11 @@ export default function LifecyclePage() {
               ) : (
                 <Play className="size-4 mr-1.5" />
               )}
-              Execute All
+              {t("executeAll_GaUZ")}
             </Button>
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="size-4 mr-1.5" />
-              New Policy
+              {t("newPolicy_1dQ1")}
             </Button>
           </div>
         }
@@ -390,8 +393,7 @@ export default function LifecyclePage() {
         onRetry={() => capabilities.refetch()}
       />
       <p className="text-sm text-muted-foreground">
-        Preview and execution cover the policy&apos;s entire scope, not just one repository.
-        Unassigned policies have no effect. Scope changes affect the next run, not runs already in progress.
+        {t("previewAndExecutionCover_Tu3d")}
       </p>
 
       {/* Stats */}
@@ -405,19 +407,19 @@ export default function LifecyclePage() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           <StatCard
             icon={Recycle}
-            label="Total Policies"
+            label={t("totalPolicies_FmbU")}
             value={policies?.length ?? 0}
             color="blue"
           />
           <StatCard
             icon={CheckCircle2}
-            label="Enabled"
+            label={t("enabled_3xdK")}
             value={enabledCount}
             color="green"
           />
           <StatCard
             icon={RefreshCw}
-            label="Last Execution"
+            label={t("lastExecution_vrdE")}
             value={
               lastRunPolicy?.last_run_at
                 ? formatDateTime(lastRunPolicy.last_run_at)
@@ -431,7 +433,7 @@ export default function LifecyclePage() {
       {/* Policy Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Policies</CardTitle>
+          <CardTitle className="text-base">{t("policies_jWEY")}</CardTitle>
         </CardHeader>
         <CardContent className="px-0">
           {isLoading ? (
@@ -442,22 +444,22 @@ export default function LifecyclePage() {
             </div>
           ) : policiesError ? (
             <Alert variant="destructive">
-              <AlertTitle>Could not load cleanup policies</AlertTitle>
+              <AlertTitle>{t("couldNotLoadCleanup_tZIc")}</AlertTitle>
               <AlertDescription>
-                {toUserMessage(policiesError, "Failed to load cleanup policies")}
-                <Button variant="outline" size="sm" onClick={() => refetchPolicies()}>Retry</Button>
+                {toUserMessage(policiesError, t("failedToLoadCleanup_GZFg"))}
+                <Button variant="outline" size="sm" onClick={() => refetchPolicies()}>{t("retry_n1zY")}</Button>
               </AlertDescription>
             </Alert>
           ) : !policies?.length ? (
             <div className="px-6 pb-4">
               <EmptyState
                 icon={Recycle}
-                title="No lifecycle policies"
-                description="Create a policy to automatically manage artifact retention."
+                title={t("noLifecyclePolicies_Gurz")}
+                description={t("createAPolicyTo_7at2")}
                 action={
                   <Button size="sm" onClick={() => setCreateOpen(true)}>
                     <Plus className="size-4 mr-1.5" />
-                    Create Policy
+                    {t("createPolicy_B7Sz")}
                   </Button>
                 }
               />
@@ -466,13 +468,13 @@ export default function LifecyclePage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Scope</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Last Run</TableHead>
-                  <TableHead className="text-right">Removed</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("name_cJoj")}</TableHead>
+                  <TableHead>{t("type_Pet0")}</TableHead>
+                  <TableHead>{t("scope_RlGj")}</TableHead>
+                  <TableHead>{t("status_uufV")}</TableHead>
+                  <TableHead className="text-right">{t("lastRun_ce2v")}</TableHead>
+                  <TableHead className="text-right">{t("removed_ted8")}</TableHead>
+                  <TableHead className="text-right">{t("actions_w81j")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -500,7 +502,7 @@ export default function LifecyclePage() {
                         {lifecycleScopeLabel(policy)}
                       </Badge>
                       {policy.scope_source === "legacy" && (
-                        <p className="text-xs text-muted-foreground">Legacy scope (read-only)</p>
+                        <p className="text-xs text-muted-foreground">{t("legacyScopeReadOnly_d8iF")}</p>
                       )}
                     </TableCell>
                     <TableCell>
@@ -540,7 +542,7 @@ export default function LifecyclePage() {
                           size="sm"
                           onClick={() => previewMutation.mutate(policy.id)}
                           disabled={previewMutation.isPending}
-                          aria-label={`Preview policy ${policy.name} (dry run)`}
+                          aria-label={t("previewPolicyDryRun_0kvP", { name: policy.name })}
                         >
                           <Eye className="size-4" />
                         </Button>
@@ -549,7 +551,7 @@ export default function LifecyclePage() {
                           size="sm"
                           onClick={() => executeMutation.mutate(policy.id)}
                           disabled={executeMutation.isPending}
-                          aria-label={`Execute policy ${policy.name}`}
+                          aria-label={t("executePolicy_c5kt", { name: policy.name })}
                         >
                           <Play className="size-4" />
                         </Button>
@@ -557,7 +559,7 @@ export default function LifecyclePage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => openEdit(policy)}
-                          aria-label={`Edit policy ${policy.name}`}
+                          aria-label={t("editPolicy_CUMO", { name: policy.name })}
                         >
                           <Pencil className="size-4" />
                         </Button>
@@ -565,7 +567,7 @@ export default function LifecyclePage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setDeleteTarget(policy)}
-                          aria-label={`Delete policy ${policy.name}`}
+                          aria-label={t("deletePolicy_BjVm", { name: policy.name })}
                         >
                           <Trash2 className="size-4 text-destructive" />
                         </Button>
@@ -600,25 +602,25 @@ export default function LifecyclePage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="lifecycle-name">Name</Label>
+              <Label htmlFor="lifecycle-name">{t("name_cJoj")}</Label>
               <Input
                 id="lifecycle-name"
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
-                placeholder="e.g., Cleanup old snapshots"
+                placeholder={t("eGCleanupOld_Mn18")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lifecycle-description">Description</Label>
+              <Label htmlFor="lifecycle-description">{t("description_Vfjr")}</Label>
               <Input
                 id="lifecycle-description"
                 value={formDescription}
                 onChange={(e) => setFormDescription(e.target.value)}
-                placeholder="Optional description"
+                placeholder={t("optionalDescription_purP")}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lifecycle-type">Policy Type</Label>
+              <Label htmlFor="lifecycle-type">{t("policyType_gLiP")}</Label>
               <Select
                 value={formType}
                 disabled={isEdit}
@@ -645,7 +647,7 @@ export default function LifecyclePage() {
               </Select>
               {isEdit && (
                 <p className="text-sm text-muted-foreground">
-                  The policy type cannot be changed. Create a new policy for a different type.
+                  {t("thePolicyTypeCannot_7Utq")}
                 </p>
               )}
             </div>
@@ -659,7 +661,7 @@ export default function LifecyclePage() {
                   disabled={scopeLocked}
                 />
                 <Label htmlFor="lifecycle-applies-to-all">
-                  Automatically apply to all current and future repositories
+                  {t("automaticallyApplyToAll_Y3eh")}
                 </Label>
               </div>
               <p id="lifecycle-scope-help" className="text-sm text-muted-foreground">
@@ -667,7 +669,7 @@ export default function LifecyclePage() {
               </p>
               {isEdit && editTarget?.scope_source === "legacy" && (
                 <p className="text-sm text-muted-foreground">
-                  This policy uses a legacy scope, which cannot be changed here.
+                  {t("thisPolicyUsesA_g49W")}
                 </p>
               )}
               {!canAssign && (
@@ -679,7 +681,7 @@ export default function LifecyclePage() {
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lifecycle-config">Config (JSON)</Label>
+              <Label htmlFor="lifecycle-config">{t("configJson_NVFq")}</Label>
               <Textarea
                 id="lifecycle-config"
                 value={formConfig}
@@ -704,7 +706,7 @@ export default function LifecyclePage() {
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lifecycle-cron">Schedule (cron, optional)</Label>
+              <Label htmlFor="lifecycle-cron">{t("scheduleCronOptional_OM3g")}</Label>
               <Input
                 id="lifecycle-cron"
                 value={formCron}
@@ -736,7 +738,7 @@ export default function LifecyclePage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => handleDialogOpenChange(false)}>
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleSubmit}
@@ -759,7 +761,7 @@ export default function LifecyclePage() {
       <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete Policy"
+        title={t("deletePolicy_TZMH")}
         description={`Delete "${deleteTarget?.name}"? This cannot be undone.`}
         danger
         onConfirm={() => {

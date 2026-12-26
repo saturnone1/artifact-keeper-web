@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDeferredValue } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -35,6 +37,7 @@ export function TokenAccessNotice({
   grantsLoading = false,
   selector,
 }: TokenAccessNoticeProps) {
+  const t = useTranslations("serviceAccounts");
   const deferred = useDeferredValue(selector);
   const limited = selectorHasFilters(deferred);
   const check = limited && !grantsLoading && grants.length > 0;
@@ -70,20 +73,19 @@ export function TokenAccessNotice({
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
-        Scopes and repository limits narrow what {account.username} can do. They never add access.
+        {t("scopesAndRepositoryLimits_XGBY", { username: account.username })}
       </p>
       {!grantsLoading && grants.length === 0 && (
         <Alert variant="destructive">
           <AlertDescription>
-            {account.username} has no access yet, so this token will be refused everywhere until
-            the account is granted access.
+            {t("hasNoAccessYet_9eg1", { username: account.username })}
           </AlertDescription>
         </Alert>
       )}
       {ungranted.length > 0 && (
         <Alert variant="destructive">
           <AlertDescription>
-            {account.username} has no grant on {named}
+            {t("hasNoGrantOn_F0ZU", { username: account.username, named })}
             {more > 0 ? ` and ${more} more` : ""}. This token cannot work there until the account
             is granted access.
           </AlertDescription>

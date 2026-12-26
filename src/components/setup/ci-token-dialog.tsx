@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -78,19 +80,19 @@ const STEP_LABELS: Record<CiStepId, string> = {
  * backend today.
  */
 export function CiTokenCard({ repository }: { repository: Repository }) {
+  const t = useTranslations("setup");
   const [open, setOpen] = useState(false);
   return (
     <div className="rounded-lg border p-4 space-y-2" data-testid="ci-token-card">
       <h3 className="text-sm font-semibold flex items-center gap-2">
         <KeyRound className="size-4" />
-        CI token
+        {t("ciToken_Typb")}
       </h3>
       <p className="text-sm text-muted-foreground">
-        Create a service account that can reach this repository, grant it access and mint a
-        token restricted to it, in one step. {CI_ACCESS_MODEL}
+        {t("createAServiceAccount_oSBp", { CI_ACCESS_MODEL })}
       </p>
       <Button size="sm" onClick={() => setOpen(true)}>
-        Create a CI token for this repository
+        {t("createACiToken_KuBg")}
       </Button>
       {open && <CiTokenDialog repository={repository} onClose={() => setOpen(false)} />}
     </div>
@@ -106,6 +108,7 @@ export function CiTokenDialog({
   repository: Repository;
   onClose: () => void;
 }) {
+  const t = useTranslations("setup");
   const queryClient = useQueryClient();
   const suggested = suggestCiAccountName(repository.key);
 
@@ -212,14 +215,14 @@ export function CiTokenDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Create a CI token for {repository.key}</DialogTitle>
+              <DialogTitle>{t("createACiToken_2YrX", { key: repository.key })}</DialogTitle>
               <DialogDescription>{CI_ACCESS_MODEL}</DialogDescription>
             </DialogHeader>
 
             {phase === "form" ? (
               <div className="space-y-5">
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">Service account</legend>
+                  <legend className="text-sm font-medium">{t("serviceAccount_3O0y")}</legend>
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="radio"
@@ -228,12 +231,12 @@ export function CiTokenDialog({
                       onChange={() => setAccountMode("new")}
                       className="accent-primary"
                     />
-                    New service account
+                    {t("newServiceAccount_blxy")}
                   </label>
                   {accountMode === "new" && (
                     <div className="ml-6 space-y-1">
                       <Label htmlFor="ci-account-name" className="sr-only">
-                        Name
+                        {t("name_cJoj")}
                       </Label>
                       <Input
                         id="ci-account-name"
@@ -257,12 +260,12 @@ export function CiTokenDialog({
                       onChange={() => setAccountMode("existing")}
                       className="accent-primary"
                     />
-                    Existing service account
+                    {t("existingServiceAccount_0pdZ")}
                   </label>
                   {accountMode === "existing" && (
                     <div className="ml-6">
                       <Select value={existingId} onValueChange={setExistingId}>
-                        <SelectTrigger aria-label="Existing service account" className="w-full">
+                        <SelectTrigger aria-label={t("existingServiceAccount_0pdZ")} className="w-full">
                           <SelectValue
                             placeholder={
                               accountsLoading
@@ -287,7 +290,7 @@ export function CiTokenDialog({
                 </fieldset>
 
                 <fieldset className="space-y-2">
-                  <legend className="text-sm font-medium">Access</legend>
+                  <legend className="text-sm font-medium">{t("access_L4Gi")}</legend>
                   {(["push", "pull"] as const).map((value) => (
                     <label key={value} className="flex items-start gap-2 text-sm">
                       <input
@@ -300,7 +303,7 @@ export function CiTokenDialog({
                       <span>
                         <span className="block">{value === "push" ? "Push and pull" : "Pull only"}</span>
                         <span className="block text-xs text-muted-foreground">
-                          Grants {CI_ACCESS[value].actions.join(" and ")} on this repository.
+                          {t("grants_5G04")} {CI_ACCESS[value].actions.join(" and ")} on this repository.
                           Token scopes: {CI_ACCESS[value].scopes.join(", ")}.
                         </span>
                       </span>
@@ -309,7 +312,7 @@ export function CiTokenDialog({
                 </fieldset>
 
                 <div className="space-y-1">
-                  <Label htmlFor="ci-token-expiry">Token expiry</Label>
+                  <Label htmlFor="ci-token-expiry">{t("tokenExpiry_liZz")}</Label>
                   <Select value={effectiveExpiry} onValueChange={setExpiry}>
                     <SelectTrigger id="ci-token-expiry" className="w-48">
                       <SelectValue />
@@ -329,8 +332,7 @@ export function CiTokenDialog({
 
                 {repository.repo_type === "virtual" && (
                   <p className="text-xs text-muted-foreground">
-                    This is a virtual repository. The account also needs read on each private
-                    member it serves; you will see any it cannot reach once the token is made.
+                    {t("thisIsAVirtual_UKQR")}
                   </p>
                 )}
               </div>
@@ -342,10 +344,10 @@ export function CiTokenDialog({
               {phase === "form" ? (
                 <>
                   <Button variant="outline" onClick={onClose}>
-                    Cancel
+                    {t("cancel_d9SE")}
                   </Button>
                   <Button onClick={run} disabled={!canStart}>
-                    Create token
+                    {t("createToken_SzyO")}
                   </Button>
                 </>
               ) : (
@@ -358,20 +360,20 @@ export function CiTokenDialog({
                         setPhase("form");
                       }}
                     >
-                      Back
+                      {t("back_tSs2")}
                     </Button>
                   )}
                   {failedStep === "grant" && (
                     <Button variant="outline" asChild>
-                      <Link href="/permissions">Open Permissions</Link>
+                      <Link href="/permissions">{t("openPermissions_I4pq")}</Link>
                     </Button>
                   )}
                   <Button variant="outline" onClick={onClose} disabled={running}>
-                    Close
+                    {t("close_up3P")}
                   </Button>
                   {failedStep && (
                     <Button onClick={run} disabled={running}>
-                      Retry
+                      {t("retry_n1zY")}
                     </Button>
                   )}
                 </>
@@ -408,8 +410,9 @@ const STATUS_TEXT: Record<CiSteps[CiStepId]["status"], string> = {
 };
 
 function StepProgress({ steps }: { steps: CiSteps }) {
+  const t = useTranslations("setup");
   return (
-    <ol className="space-y-3" aria-label="Progress">
+    <ol className="space-y-3" aria-label={t("progress_G5An")}>
       {CI_STEP_ORDER.map((id, i) => (
         <li key={id} className="flex gap-3" data-testid={`ci-step-${id}`} data-status={steps[id].status}>
           <span className="mt-0.5">
@@ -459,6 +462,7 @@ function ResultView({
   scopeAnalysis: TokenScopeAnalysis | null;
   onDone: () => void;
 }) {
+  const t = useTranslations("setup");
   const snippets = useMemo(
     () => buildCiTokenSnippets(repository, token, username),
     [repository, token, username],
@@ -474,9 +478,9 @@ function ResultView({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>CI token for {repository.key}</DialogTitle>
+        <DialogTitle>{t("ciTokenFor_w5uu", { key: repository.key })}</DialogTitle>
         <DialogDescription>
-          Copy this token now. You will not be able to see it again.
+          {t("copyThisTokenNow_mRY7")}
         </DialogDescription>
       </DialogHeader>
 
@@ -495,7 +499,7 @@ function ResultView({
             {expiryLabel
               ? `Expires ${expiryLabel}${policyApplied ? " · set by instance policy" : ""}`
               : "Never expires"}
-            {" · "}Service account {username}
+            {" · "}{t("serviceAccount_1aZ8", { username })}
           </span>
         </div>
       </div>
@@ -503,7 +507,7 @@ function ResultView({
       {noGrantMembers.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="size-4" />
-          <AlertTitle>Some members are out of reach</AlertTitle>
+          <AlertTitle>{t("someMembersAreOut_wCli")}</AlertTitle>
           <AlertDescription>
             {username} has no read grant on {noGrantMembers.join(", ")}, so this token cannot
             pull their content through {repository.key}. Grant read on those repositories on
@@ -513,10 +517,9 @@ function ResultView({
       )}
 
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold">Use it in your client</h4>
+        <h4 className="text-sm font-semibold">{t("useItInYour_ODHe")}</h4>
         <p className="text-xs text-muted-foreground">
-          Store the token as a CI secret rather than in the repository. Where a client asks for a
-          username and a password, any username works and the token is the password.
+          {t("storeTheTokenAs_7eVf")}
         </p>
         {snippets.kind === "variants" ? (
           <Tabs defaultValue={snippets.defaultKey}>
@@ -539,7 +542,7 @@ function ResultView({
       </div>
 
       <DialogFooter>
-        <Button onClick={onDone}>Done</Button>
+        <Button onClick={onDone}>{t("done_6bRQ")}</Button>
       </DialogFooter>
     </>
   );

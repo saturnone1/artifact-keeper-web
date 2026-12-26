@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }) {
+  const t = useTranslations("repositories");
   const { user } = useAuth();
   const isAdmin = !!user?.is_admin;
   const queryClient = useQueryClient();
@@ -51,18 +54,18 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
     onSuccess: async () => {
       setSelectedId("");
       await invalidatePolicies();
-      toast.success("Cleanup policy attached for future runs");
+      toast.success(t("cleanupPolicyAttachedFor_QN9x"));
     },
-    onError: mutationErrorToast("Failed to attach cleanup policy"),
+    onError: mutationErrorToast(t("failedToAttachCleanup_31zS")),
   });
   const detach = useMutation({
     mutationFn: (id: string) => lifecycleApi.detach(id, repositoryId),
     onSuccess: async () => {
       setDetachTarget(null);
       await invalidatePolicies();
-      toast.success("Cleanup policy detached for future runs");
+      toast.success(t("cleanupPolicyDetachedFor_A3ui"));
     },
-    onError: mutationErrorToast("Failed to detach cleanup policy"),
+    onError: mutationErrorToast(t("failedToDetachCleanup_bWLE")),
   });
   const busy = attach.isPending || detach.isPending;
   const canChange = canAssign && !effective.isError && !effective.isPending && !busy;
@@ -70,14 +73,13 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
   return (
     <section aria-labelledby="settings-cleanup-heading" className="space-y-4">
       <div>
-        <h3 id="settings-cleanup-heading" className="text-base font-semibold">Cleanup Policies</h3>
+        <h3 id="settings-cleanup-heading" className="text-base font-semibold">{t("cleanupPolicies_U0Q2")}</h3>
         <p className="text-sm text-muted-foreground">
-          Policies that apply to this repository. Assignment changes affect the next run;
-          they do not cancel cleanup already in progress.
+          {t("policiesThatApplyTo_X1Ox")}
         </p>
       </div>
       {!isAdmin ? (
-        <p className="text-sm text-muted-foreground">Administrator access is required to view and manage cleanup policies.</p>
+        <p className="text-sm text-muted-foreground">{t("administratorAccessIsRequired_SlZn")}</p>
       ) : (
         <>
           <LifecycleCapabilityNotice
@@ -86,22 +88,22 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
             onRetry={() => capabilities.refetch()}
           />
           <p className="text-sm text-muted-foreground">
-            <Link href="/lifecycle" className="text-primary underline">Manage policies in Lifecycle administration</Link>
+            <Link href="/lifecycle" className="text-primary underline">{t("managePoliciesInLifecycle_ZoDR")}</Link>
             {" "}to create, preview, execute or delete a policy across its entire scope.
           </p>
           {effective.isPending ? (
             <Skeleton className="h-12 w-full" />
           ) : effective.isError ? (
             <Alert variant="destructive">
-              <AlertTitle>Could not load cleanup policies</AlertTitle>
+              <AlertTitle>{t("couldNotLoadCleanup_tZIc")}</AlertTitle>
               <AlertDescription>
-                {toUserMessage(effective.error, "Failed to load cleanup policies")}
-                <Button variant="outline" size="sm" onClick={() => effective.refetch()}>Retry policies</Button>
+                {toUserMessage(effective.error, t("failedToLoadCleanup_GZFg"))}
+                <Button variant="outline" size="sm" onClick={() => effective.refetch()}>{t("retryPolicies_vd73")}</Button>
               </AlertDescription>
             </Alert>
           ) : !effective.data?.length ? (
             <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-              No cleanup policies apply to this repository.
+              {t("noCleanupPoliciesApply_zsTo")}
             </p>
           ) : (
             <ul className="space-y-2">
@@ -115,14 +117,14 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
                       <Badge variant="outline" className="whitespace-normal">{lifecycleScopeLabel(policy)}</Badge>
                     </div>
                     {policy.applies_to_all && (
-                      <p className="text-xs text-muted-foreground">Inherited global policy. Individual repositories cannot detach.</p>
+                      <p className="text-xs text-muted-foreground">{t("inheritedGlobalPolicyIndividua_s2xn")}</p>
                     )}
                     {policy.scope_source === "legacy" && (
-                      <p className="text-xs text-muted-foreground">Legacy scope (read-only). Upgrade the backend to manage assignments.</p>
+                      <p className="text-xs text-muted-foreground">{t("legacyScopeReadOnly_VgYH")}</p>
                     )}
                     {policy.last_run_at && (
                       <p className="text-xs text-muted-foreground">
-                        Last run: {new Date(policy.last_run_at).toLocaleDateString()}
+                        {t("lastRun_MiYd")} {new Date(policy.last_run_at).toLocaleDateString()}
                         {policy.last_run_items_removed != null && ` (${policy.last_run_items_removed} removed across the policy scope)`}
                       </p>
                     )}
@@ -131,10 +133,10 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
                     <Button
                       variant="outline"
                       size="sm"
-                      aria-label={`Detach policy ${policy.name}`}
+                      aria-label={t("detachPolicy_xYow", { name: policy.name })}
                       disabled={!canChange}
                       onClick={() => setDetachTarget(policy)}
-                    >Detach</Button>
+                    >{t("detach_Oglf")}</Button>
                   )}
                 </li>
               ))}
@@ -142,17 +144,17 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
           )}
           {canAssign && (
             <div className="space-y-2">
-              <Label htmlFor="cleanup-existing-policy">Attach an existing cleanup policy</Label>
+              <Label htmlFor="cleanup-existing-policy">{t("attachAnExistingCleanup_pDl2")}</Label>
               {available.isError ? (
                 <Alert variant="destructive">
-                  <AlertTitle>Could not load available policies</AlertTitle>
+                  <AlertTitle>{t("couldNotLoadAvailable_Lruk")}</AlertTitle>
                   <AlertDescription>
-                    {toUserMessage(available.error, "Failed to load available policies")}
-                    <Button variant="outline" size="sm" onClick={() => available.refetch()}>Retry available policies</Button>
+                    {toUserMessage(available.error, t("failedToLoadAvailable_tAR0"))}
+                    <Button variant="outline" size="sm" onClick={() => available.refetch()}>{t("retryAvailablePolicies_j7n1")}</Button>
                   </AlertDescription>
                 </Alert>
               ) : available.isPending ? (
-                <p role="status" className="text-sm text-muted-foreground">Loading available policies...</p>
+                <p role="status" className="text-sm text-muted-foreground">{t("loadingAvailablePolicies_Eiye")}</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   <Select
@@ -161,7 +163,7 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
                     disabled={!canChange || candidates.length === 0}
                   >
                     <SelectTrigger id="cleanup-existing-policy" className="w-full sm:w-80">
-                      <SelectValue placeholder="Select a policy" />
+                      <SelectValue placeholder={t("selectAPolicy_QNio")} />
                     </SelectTrigger>
                     <SelectContent>
                       {candidates.map((policy) => (
@@ -178,20 +180,19 @@ export function CleanupPolicySettings({ repositoryId }: { repositoryId: string }
                 </div>
               )}
               {!available.isError && !available.isPending && candidates.length === 0 && (
-                <p className="text-sm text-muted-foreground">No additional selected-scope or unassigned policies are available.</p>
+                <p className="text-sm text-muted-foreground">{t("noAdditionalSelectedScope_CKJw")}</p>
               )}
               <p className="text-xs text-muted-foreground">
-                Attaching an enabled policy permits cleanup in this repository on future runs.
-                Detaching preserves the policy and its assignments to other repositories.
+                {t("attachingAnEnabledPolicy_imUS")}
               </p>
             </div>
           )}
           <ConfirmDialog
             open={!!detachTarget}
             onOpenChange={(open) => !open && setDetachTarget(null)}
-            title="Detach Cleanup Policy"
+            title={t("detachCleanupPolicy_his9")}
             description={`Detach "${detachTarget?.name}" from this repository? The policy and its other assignments are preserved. Runs already in progress may still clean up this repository; detachment affects the next run.`}
-            confirmText="Detach policy"
+            confirmText={t("detachPolicy_wDTS")}
             loading={detach.isPending}
             onConfirm={() => {
               if (detachTarget) detach.mutate(detachTarget.id);

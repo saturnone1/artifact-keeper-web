@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import React, { useState, useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -126,13 +128,14 @@ function PolicyFormFields({
   repos?: Repository[];
   reposLoading?: boolean;
 }) {
+  const t = useTranslations("security");
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="policy-name">Policy Name</Label>
+        <Label htmlFor="policy-name">{t("policyName_crq0")}</Label>
         <Input
           id="policy-name"
-          placeholder="e.g., Block Critical CVEs"
+          placeholder={t("eGBlockCritical_LGyM")}
           value={form.name}
           onChange={(e) =>
             setForm((f) => ({ ...f, name: e.target.value }))
@@ -141,7 +144,7 @@ function PolicyFormFields({
         />
       </div>
       <div className="space-y-2">
-        <Label>Max Severity Threshold</Label>
+        <Label>{t("maxSeverityThreshold_nNYB")}</Label>
         <Select
           value={form.max_severity}
           onValueChange={(v) =>
@@ -160,7 +163,7 @@ function PolicyFormFields({
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
-          Block artifacts with findings at or above this severity.
+          {t("blockArtifactsWithFindings_x3GO")}
         </p>
       </div>
       <div className="flex items-center gap-3">
@@ -172,7 +175,7 @@ function PolicyFormFields({
           }
         />
         <Label htmlFor="block-unscanned" className="text-sm">
-          Block unscanned artifacts
+          {t("blockUnscannedArtifacts_G4xk")}
         </Label>
       </div>
       <div className="flex items-center gap-3">
@@ -184,7 +187,7 @@ function PolicyFormFields({
           }
         />
         <Label htmlFor="block-on-fail" className="text-sm">
-          Block on scan failure
+          {t("blockOnScanFailure_HPBE")}
         </Label>
       </div>
       {showEnabled && (
@@ -197,7 +200,7 @@ function PolicyFormFields({
             }
           />
           <Label htmlFor="policy-enabled" className="text-sm">
-            Policy enabled
+            {t("policyEnabled_SP8u")}
           </Label>
         </div>
       )}
@@ -208,13 +211,12 @@ function PolicyFormFields({
         />
       ) : (
         <p className="text-xs text-muted-foreground">
-          This backend does not report conda or origin predicates for this
-          policy, so none are shown or sent.
+          {t("thisBackendDoesNot_5J9j")}
         </p>
       )}
       {showRepoId && (
         <div className="space-y-2">
-          <Label htmlFor="policy-repo-id">Repository (optional)</Label>
+          <Label htmlFor="policy-repo-id">{t("repositoryOptional_8LUt")}</Label>
           <Select
             value={form.repository_id || GLOBAL_VALUE}
             onValueChange={(v) =>
@@ -229,7 +231,7 @@ function PolicyFormFields({
               <SelectValue placeholder={reposLoading ? "Loading..." : "Select a repository"} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={GLOBAL_VALUE}>Global (all repositories)</SelectItem>
+              <SelectItem value={GLOBAL_VALUE}>{t("globalAllRepositories_fkZk")}</SelectItem>
               {(repos ?? []).map((repo) => (
                 <SelectItem key={repo.id} value={repo.id}>
                   {repoLabel(repo)}
@@ -238,8 +240,7 @@ function PolicyFormFields({
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            Scope this policy to a specific repository, or choose Global for
-            all repositories.
+            {t("scopeThisPolicyTo_gAXA")}
           </p>
         </div>
       )}
@@ -248,6 +249,7 @@ function PolicyFormFields({
 }
 
 export default function SecurityPoliciesPage() {
+  const t = useTranslations("security");
   const queryClient = useQueryClient();
 
   // -- modal state --
@@ -288,9 +290,9 @@ export default function SecurityPoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["security", "policies"] });
       setCreateOpen(false);
       setCreateForm({ ...DEFAULT_FORM });
-      toast.success("Policy created.");
+      toast.success(t("policyCreated_DfR2"));
     },
-    onError: mutationErrorToast("Failed to create policy"),
+    onError: mutationErrorToast(t("failedToCreatePolicy_jo0g")),
   });
 
   const updateMutation = useMutation({
@@ -300,9 +302,9 @@ export default function SecurityPoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["security", "policies"] });
       setEditOpen(false);
       setSelectedPolicy(null);
-      toast.success("Policy updated.");
+      toast.success(t("policyUpdated_RGsU"));
     },
-    onError: mutationErrorToast("Failed to update policy"),
+    onError: mutationErrorToast(t("failedToUpdatePolicy_NwZ9")),
   });
 
   const deleteMutation = useMutation({
@@ -311,9 +313,9 @@ export default function SecurityPoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["security", "policies"] });
       setDeleteOpen(false);
       setSelectedPolicy(null);
-      toast.success("Policy deleted.");
+      toast.success(t("policyDeleted_jcPT"));
     },
-    onError: mutationErrorToast("Failed to delete policy"),
+    onError: mutationErrorToast(t("failedToDeletePolicy_FdsQ")),
   });
 
   const handleEdit = useCallback((policy: ScanPolicy) => {
@@ -340,7 +342,7 @@ export default function SecurityPoliciesPage() {
   const columns: DataTableColumn<ScanPolicy>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (r) => r.name,
       sortable: true,
       cell: (r) => (
@@ -348,7 +350,7 @@ export default function SecurityPoliciesPage() {
           <span className="text-sm font-medium">{r.name}</span>
           {r.predicates && !isInert(r.predicates) && (
             <Badge variant="outline" className="text-[11px] font-normal">
-              {countPredicates(r.predicates)} predicate
+              {countPredicates(r.predicates)} {t("predicate_BERD")}
               {countPredicates(r.predicates) === 1 ? "" : "s"}
             </Badge>
           )}
@@ -357,7 +359,7 @@ export default function SecurityPoliciesPage() {
     },
     {
       id: "scope",
-      header: "Scope",
+      header: t("scope_RlGj"),
       accessor: (r) => (r.repository_id ? "repo" : "global"),
       cell: (r) =>
         r.repository_id ? (
@@ -371,13 +373,13 @@ export default function SecurityPoliciesPage() {
             variant="outline"
             className="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800 text-xs font-medium"
           >
-            Global
+            {t("global_XxGE")}
           </Badge>
         ),
     },
     {
       id: "max_severity",
-      header: "Severity Threshold",
+      header: t("severityThreshold_TjnE"),
       accessor: (r) => r.max_severity,
       cell: (r) => (
         <Badge
@@ -390,37 +392,37 @@ export default function SecurityPoliciesPage() {
     },
     {
       id: "block_unscanned",
-      header: "Block Unscanned",
+      header: t("blockUnscanned_FiGo"),
       cell: (r) =>
         r.block_unscanned ? (
           <Badge
             variant="outline"
             className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800 text-xs font-medium"
           >
-            Yes
+            {t("yes_U5fg")}
           </Badge>
         ) : (
-          <span className="text-sm text-muted-foreground">No</span>
+          <span className="text-sm text-muted-foreground">{t("no_gWxS")}</span>
         ),
     },
     {
       id: "block_on_fail",
-      header: "Block on Fail",
+      header: t("blockOnFail_uIo5"),
       cell: (r) =>
         r.block_on_fail ? (
           <Badge
             variant="outline"
             className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800 text-xs font-medium"
           >
-            Yes
+            {t("yes_U5fg")}
           </Badge>
         ) : (
-          <span className="text-sm text-muted-foreground">No</span>
+          <span className="text-sm text-muted-foreground">{t("no_gWxS")}</span>
         ),
     },
     {
       id: "enabled",
-      header: "Enabled",
+      header: t("enabled_3xdK"),
       accessor: (r) => (r.is_enabled ? "yes" : "no"),
       cell: (r) =>
         r.is_enabled ? (
@@ -428,17 +430,17 @@ export default function SecurityPoliciesPage() {
             variant="outline"
             className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 text-xs font-medium"
           >
-            Active
+            {t("active_pzO4")}
           </Badge>
         ) : (
           <Badge variant="secondary" className="text-xs font-normal">
-            Disabled
+            {t("disabled_9PRH")}
           </Badge>
         ),
     },
     {
       id: "created_at",
-      header: "Created",
+      header: t("created_rM9A"),
       accessor: (r) => r.created_at,
       sortable: true,
       cell: (r) => (
@@ -460,13 +462,13 @@ export default function SecurityPoliciesPage() {
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`Edit ${r.name}`}
+                aria-label={t("edit_Pfrh", { name: r.name })}
                 onClick={() => handleEdit(r)}
               >
                 <Pencil className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
+            <TooltipContent>{t("edit_UwFk")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -479,7 +481,7 @@ export default function SecurityPoliciesPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -489,12 +491,12 @@ export default function SecurityPoliciesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Security Policies"
-        description="Define enforcement rules that control which artifacts can be downloaded based on scan results."
+        title={t("securityPolicies_e876")}
+        description={t("defineEnforcementRulesThat_S5aT")}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
-            Create Policy
+            {t("createPolicy_B7Sz")}
           </Button>
         }
       />
@@ -504,7 +506,7 @@ export default function SecurityPoliciesPage() {
         columns={columns}
         data={policies ?? []}
         loading={isLoading}
-        emptyMessage="No security policies defined yet."
+        emptyMessage={t("noSecurityPoliciesDefined_CvTg")}
         rowKey={(r) => r.id}
       />
 
@@ -518,10 +520,9 @@ export default function SecurityPoliciesPage() {
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Create Security Policy</DialogTitle>
+            <DialogTitle>{t("createSecurityPolicy_nTiD")}</DialogTitle>
             <DialogDescription>
-              Define a new policy to enforce security requirements on artifact
-              downloads.
+              {t("defineANewPolicy_Ph21")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -557,7 +558,7 @@ export default function SecurityPoliciesPage() {
                   setCreateForm({ ...DEFAULT_FORM });
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button
                 type="submit"
@@ -582,9 +583,9 @@ export default function SecurityPoliciesPage() {
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Policy</DialogTitle>
+            <DialogTitle>{t("editPolicy_kIE8")}</DialogTitle>
             <DialogDescription>
-              Update the enforcement rules for this security policy.
+              {t("updateTheEnforcementRules_xoG5")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -624,7 +625,7 @@ export default function SecurityPoliciesPage() {
                   setSelectedPolicy(null);
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button
                 type="submit"
@@ -646,9 +647,9 @@ export default function SecurityPoliciesPage() {
           setDeleteOpen(o);
           if (!o) setSelectedPolicy(null);
         }}
-        title="Delete Policy"
+        title={t("deletePolicy_TZMH")}
         description={`Are you sure you want to delete the policy "${selectedPolicy?.name}"? This action cannot be undone.`}
-        confirmText="Delete Policy"
+        confirmText={t("deletePolicy_TZMH")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { Suspense, useState } from "react";
@@ -132,6 +134,7 @@ export default function SecurityScanDetailPage() {
 }
 
 function ScanDetailContent() {
+  const t = useTranslations("security");
   useDocumentTitle("Scan Details");
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -269,9 +272,9 @@ function ScanDetailContent() {
       queryClient.invalidateQueries({ queryKey: ["security", "acknowledgements"] });
       setAckOpen(false);
       resetAckForm();
-      toast.success("Finding acknowledged.");
+      toast.success(t("findingAcknowledged_lU6G"));
     },
-    onError: mutationErrorToast("Failed to acknowledge finding"),
+    onError: mutationErrorToast(t("failedToAcknowledgeFinding_OjxE")),
   });
 
   const revokeMutation = useMutation({
@@ -294,7 +297,7 @@ function ScanDetailContent() {
         }),
       );
     },
-    onError: mutationErrorToast("Failed to revoke acknowledgment"),
+    onError: mutationErrorToast(t("failedToRevokeAcknowledgment_eWVd")),
   });
 
   const findings = findingsError ? [] : (findingsData?.items ?? []);
@@ -346,7 +349,7 @@ function ScanDetailContent() {
   const columns: DataTableColumn<ScanFinding>[] = [
     {
       id: "severity",
-      header: "Severity",
+      header: t("severity_3jFP"),
       accessor: (r) => SEVERITY_ORDER[r.severity] ?? 5,
       sortable: true,
       cell: (r) => (
@@ -360,7 +363,7 @@ function ScanDetailContent() {
     },
     {
       id: "title",
-      header: "Title",
+      header: t("title_do4M"),
       accessor: (r) => r.title,
       sortable: true,
       cell: (r) => (
@@ -376,7 +379,7 @@ function ScanDetailContent() {
     },
     {
       id: "component",
-      header: "Package",
+      header: t("package_dDHj"),
       accessor: (r) => r.affected_component ?? "",
       cell: (r) => (
         <span className="text-sm">
@@ -386,7 +389,7 @@ function ScanDetailContent() {
     },
     {
       id: "installed_version",
-      header: "Installed",
+      header: t("installed_e7RA"),
       cell: (r) =>
         r.affected_version ? (
           <code className="text-xs text-red-600 dark:text-red-400">
@@ -398,7 +401,7 @@ function ScanDetailContent() {
     },
     {
       id: "fixed_version",
-      header: "Fixed",
+      header: t("fixed_q5j1"),
       cell: (r) =>
         r.fixed_version ? (
           <code className="text-xs text-emerald-600 dark:text-emerald-400">
@@ -410,7 +413,7 @@ function ScanDetailContent() {
     },
     {
       id: "cve_id",
-      header: "Advisory",
+      header: t("advisory_dR3V"),
       accessor: (r) => r.cve_id ?? "",
       cell: (r) =>
         r.cve_id ? (
@@ -418,8 +421,8 @@ function ScanDetailContent() {
             <VulnIdLink id={r.cve_id} />
             <Link
               href={blastRadiusHref(r.cve_id)}
-              aria-label={`Blast radius of ${r.cve_id}`}
-              title="Who is exposed to this vulnerability?"
+              aria-label={t("blastRadiusOf_nQvS", { cve_id: r.cve_id })}
+              title={t("whoIsExposedTo_YuAL")}
               className="inline-flex items-center text-muted-foreground hover:text-foreground"
               onClick={(e) => e.stopPropagation()}
             >
@@ -432,7 +435,7 @@ function ScanDetailContent() {
     },
     {
       id: "source",
-      header: "Source",
+      header: t("source_baE6"),
       accessor: (r) => r.source ?? "",
       sortable: true,
       // The vendor identity of an `external` scan lives here, not in
@@ -446,7 +449,7 @@ function ScanDetailContent() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       cell: (r) =>
         r.is_acknowledged ? (
           <div className="space-y-1">
@@ -455,11 +458,11 @@ function ScanDetailContent() {
               className="bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800 text-xs font-medium"
             >
               <CheckCircle className="size-3 mr-1" />
-              Acknowledged
+              {t("acknowledged_lBWv")}
             </Badge>
             {r.acknowledgement_expires_at && (
               <p className="text-xs text-muted-foreground" data-testid="ack-expires">
-                Until {new Date(r.acknowledgement_expires_at).toLocaleString()}
+                {t("until_lr22")} {new Date(r.acknowledgement_expires_at).toLocaleString()}
               </p>
             )}
           </div>
@@ -468,7 +471,7 @@ function ScanDetailContent() {
             variant="outline"
             className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-xs font-medium"
           >
-            Open
+            {t("open_z5t3")}
           </Badge>
         ),
     },
@@ -487,7 +490,7 @@ function ScanDetailContent() {
             }}
           >
             <Undo2 className="size-3.5 mr-1" />
-            Revoke
+            {t("revoke_Ccgd")}
           </Button>
         ) : (
           <Button
@@ -500,7 +503,7 @@ function ScanDetailContent() {
             }}
           >
             <CheckCircle className="size-3.5 mr-1" />
-            Acknowledge
+            {t("acknowledge_muW2")}
           </Button>
         ),
     },
@@ -528,11 +531,11 @@ function ScanDetailContent() {
           onClick={() => router.push("/security/scans")}
         >
           <ArrowLeft className="size-4 mr-1" />
-          Scans
+          {t("scans_cfr3")}
         </Button>
         <span>/</span>
         <span className="font-medium text-foreground">
-          Scan #{id?.slice(0, 8)}
+          {t("scan_y1pn")}{id?.slice(0, 8)}
         </span>
       </div>
 
@@ -542,7 +545,7 @@ function ScanDetailContent() {
           <CardContent className="pt-6">
             <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Status</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("status_uufV")}</p>
                 <Badge
                   variant="outline"
                   className={`border font-medium capitalize text-xs ${STATUS_BADGE[scan.status] ?? ""}`}
@@ -551,7 +554,7 @@ function ScanDetailContent() {
                 </Badge>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Scanner</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("scanner_x5IO")}</p>
                 <ScanTypeBadge
                   scanType={scan.scan_type}
                   scannerVersion={scan.scanner_version}
@@ -559,7 +562,7 @@ function ScanDetailContent() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">
-                  Artifact
+                  {t("artifact_qneL")}
                 </p>
                 <p className="text-sm font-medium">
                   {scan.artifact_name ?? scan.artifact_id.slice(0, 12)}
@@ -572,14 +575,14 @@ function ScanDetailContent() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">
-                  Duration
+                  {t("duration_E3AA")}
                 </p>
                 <p className="text-sm">
                   {formatDuration(scan.started_at, scan.completed_at)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground mb-1">Started</p>
+                <p className="text-xs text-muted-foreground mb-1">{t("started_qnn5")}</p>
                 <p className="text-sm">
                   {scan.started_at
                     ? new Date(scan.started_at).toLocaleString()
@@ -588,7 +591,7 @@ function ScanDetailContent() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">
-                  Completed
+                  {t("completed_F5iz")}
                 </p>
                 <p className="text-sm">
                   {scan.completed_at
@@ -599,7 +602,7 @@ function ScanDetailContent() {
               {(scan.vuln_db_version || scan.vuln_db_published_at) && (
                 <div data-testid="scan-vuln-db">
                   <p className="text-xs text-muted-foreground mb-1">
-                    Vulnerability DB
+                    {t("vulnerabilityDb_23qc")}
                   </p>
                   <p className="text-sm">
                     {scan.vuln_db_version ? (
@@ -621,7 +624,7 @@ function ScanDetailContent() {
               )}
               {scan.error_message && (
                 <div className="col-span-full">
-                  <p className="text-xs text-muted-foreground mb-1">Error</p>
+                  <p className="text-xs text-muted-foreground mb-1">{t("error_fy9q")}</p>
                   <p className="text-sm text-red-600 dark:text-red-400">
                     {scan.error_message}
                   </p>
@@ -636,13 +639,11 @@ function ScanDetailContent() {
       {copyArtifactId && (
         <Alert data-testid="scan-copy-notice">
           <Info className="size-4" />
-          <AlertTitle>Viewing a copy of this scan</AlertTitle>
+          <AlertTitle>{t("viewingACopyOf_8WLJ")}</AlertTitle>
           <AlertDescription>
             {/* One paragraph: the description lays out its children as a grid. */}
             <p>
-              These results were copied from another scan of the same bytes. The
-              scan details above are the original&apos;s. The findings below are
-              the copy&apos;s
+              {t("theseResultsWereCopied_A4HJ")}
               {viewingRepositoryLabel ? (
                 <>
                   {" "}
@@ -662,7 +663,7 @@ function ScanDetailContent() {
           <AlertCircle className="size-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-red-800 dark:text-red-400">
-              This scan failed to complete
+              {t("thisScanFailedTo_PEGI")}
             </p>
             <p className="text-xs text-red-700 dark:text-red-500 mt-1">
               {scan.error_message
@@ -682,7 +683,7 @@ function ScanDetailContent() {
           <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-              Not cataloged
+              {t("notCataloged_9bk3")}
             </p>
             <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
               {scan.scan_completeness_reason
@@ -704,7 +705,7 @@ function ScanDetailContent() {
           <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-              Scanned on an out-of-date database
+              {t("scannedOnAnOut_J6Lo")}
             </p>
             <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
               The database was built {formatDbAge(scanDbAge)} before this scan,
@@ -722,31 +723,31 @@ function ScanDetailContent() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <StatCard
             icon={Bug}
-            label="Total Findings"
+            label={t("totalFindings_yU6x")}
             value={scan.findings_count}
             color={scan.findings_count > 0 ? "yellow" : "green"}
           />
           <StatCard
             icon={AlertCircle}
-            label="Critical"
+            label={t("critical_BLey")}
             value={scan.critical_count}
             color={scan.critical_count > 0 ? "red" : "green"}
           />
           <StatCard
             icon={AlertTriangle}
-            label="High"
+            label={t("high_saWV")}
             value={scan.high_count}
             color={scan.high_count > 0 ? "red" : "green"}
           />
           <StatCard
             icon={ShieldAlert}
-            label="Medium"
+            label={t("medium_1ASW")}
             value={scan.medium_count}
             color={scan.medium_count > 0 ? "yellow" : "green"}
           />
           <StatCard
             icon={Info}
-            label="Low"
+            label={t("low_oSSU")}
             value={scan.low_count}
             color="blue"
           />
@@ -755,7 +756,7 @@ function ScanDetailContent() {
 
       {/* Findings filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Findings</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{t("findings_yptf")}</h2>
         <Select
           value={severityFilter}
           onValueChange={(v) => {
@@ -763,16 +764,16 @@ function ScanDetailContent() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[150px]" aria-label="Severity">
-            <SelectValue placeholder="Severity" />
+          <SelectTrigger className="w-[150px]" aria-label={t("severity_3jFP")}>
+            <SelectValue placeholder={t("severity_3jFP")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All severities</SelectItem>
-            <SelectItem value="critical">Critical</SelectItem>
-            <SelectItem value="high">High</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="low">Low</SelectItem>
-            <SelectItem value="info">Info</SelectItem>
+            <SelectItem value="__all__">{t("allSeverities_BoYW")}</SelectItem>
+            <SelectItem value="critical">{t("critical_BLey")}</SelectItem>
+            <SelectItem value="high">{t("high_saWV")}</SelectItem>
+            <SelectItem value="medium">{t("medium_1ASW")}</SelectItem>
+            <SelectItem value="low">{t("low_oSSU")}</SelectItem>
+            <SelectItem value="info">{t("info_S2Mf")}</SelectItem>
           </SelectContent>
         </Select>
         <form
@@ -783,26 +784,26 @@ function ScanDetailContent() {
           }}
         >
           <Input
-            aria-label="Source"
-            placeholder="Source (e.g. grype)"
+            aria-label={t("source_baE6")}
+            placeholder={t("sourceEGGrype_3gDN")}
             className="h-9 w-[180px]"
             value={sourceInput}
             onChange={(e) => setSourceInput(e.target.value)}
           />
           <Input
             aria-label="CVE"
-            placeholder="CVE (e.g. CVE-2024-3094)"
+            placeholder={t("cveEGCve_U4kb")}
             className="h-9 w-[200px]"
             value={cveInput}
             onChange={(e) => setCveInput(e.target.value)}
           />
           <Button type="submit" variant="outline" size="sm">
-            Apply
+            {t("apply_zpBn")}
           </Button>
         </form>
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear
+            {t("clear_cZ6j")}
           </Button>
         )}
       </div>
@@ -812,11 +813,11 @@ function ScanDetailContent() {
       {findingsError && (
         <Alert variant="destructive" data-testid="findings-error">
           <AlertCircle className="size-4" />
-          <AlertTitle>Could not load findings</AlertTitle>
+          <AlertTitle>{t("couldNotLoadFindings_j991")}</AlertTitle>
           <AlertDescription>
             {toUserMessage(
               findingsErrorValue,
-              "The findings could not be loaded.",
+              t("theFindingsCouldNot_DyAA"),
             )}
           </AlertDescription>
         </Alert>
@@ -857,23 +858,21 @@ function ScanDetailContent() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Acknowledge Finding</DialogTitle>
+            <DialogTitle>{t("acknowledgeFinding_lret")}</DialogTitle>
             <DialogDescription>
-              Acknowledging a finding records a decision to accept the risk for
-              these exact bytes: this advisory, on this component and version. A
-              rescan keeps it. A new build under the same version is not covered.
+              {t("acknowledgingAFindingRecords_jrpD")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             {ackScope === "repository" && viewingRepositoryLabel && (
               <p className="text-sm" data-testid="ack-repository">
-                Applies in{" "}
+                {t("appliesIn_6Aae")}{" "}
                 <span className="font-medium">{viewingRepositoryLabel}</span>.
                 Other repositories holding these bytes are not covered.
               </p>
             )}
             <div className="space-y-2">
-              <Label>Reason</Label>
+              <Label>{t("reason_8hnM")}</Label>
               <Select value={ackReason} onValueChange={setAckReason}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -888,17 +887,17 @@ function ScanDetailContent() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ack-notes">Notes (optional)</Label>
+              <Label htmlFor="ack-notes">{t("notesOptional_TVbK")}</Label>
               <Textarea
                 id="ack-notes"
                 rows={3}
-                placeholder="Additional context for acknowledging this finding..."
+                placeholder={t("additionalContextForAcknowledg_UTBx")}
                 value={ackNotes}
                 onChange={(e) => setAckNotes(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="ack-expires-at">Expires (optional)</Label>
+              <Label htmlFor="ack-expires-at">{t("expiresOptional_Ixay")}</Label>
               <Input
                 id="ack-expires-at"
                 type="datetime-local"
@@ -915,24 +914,23 @@ function ScanDetailContent() {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  The finding reopens at this time. Leave it empty to keep the
-                  decision until it is revoked.
+                  {t("theFindingReopensAt_RfKE")}
                 </p>
               )}
             </div>
             {canActEverywhere && (
               <div className="space-y-2">
-                <Label>Applies in</Label>
+                <Label>{t("appliesIn_6Aae")}</Label>
                 <Select
                   value={ackScope}
                   onValueChange={(v) => setAckScope(v as AcknowledgementScope)}
                 >
-                  <SelectTrigger className="w-full" aria-label="Applies in">
+                  <SelectTrigger className="w-full" aria-label={t("appliesIn_6Aae")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="repository">This repository</SelectItem>
-                    <SelectItem value="all_repositories">Every repository</SelectItem>
+                    <SelectItem value="repository">{t("thisRepository_Z1Ik")}</SelectItem>
+                    <SelectItem value="all_repositories">{t("everyRepository_6PkQ")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {ackScope === "all_repositories" && (
@@ -940,9 +938,7 @@ function ScanDetailContent() {
                     className="text-xs text-amber-700 dark:text-amber-400"
                     data-testid="ack-scope-warning"
                   >
-                    Accepts this finding for these bytes in every repository that
-                    holds them or later receives them, with no further decision
-                    there.
+                    {t("acceptsThisFindingFor_qElL")}
                   </p>
                 )}
               </div>
@@ -956,7 +952,7 @@ function ScanDetailContent() {
                 resetAckForm();
               }}
             >
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               disabled={acknowledgeMutation.isPending}
@@ -977,9 +973,9 @@ function ScanDetailContent() {
           setRevokeOpen(o);
           if (!o) setRevokeFindingId(null);
         }}
-        title="Revoke Acknowledgment"
-        description="The finding opens again, counts against the repository security score, and the scan policy can refuse the artifact. Copies a promotion made of this decision are revoked too, where you have authority over them. Are you sure?"
-        confirmText="Revoke"
+        title={t("revokeAcknowledgment_depl")}
+        description={t("theFindingOpensAgain_86uH")}
+        confirmText={t("revoke_Ccgd")}
         danger
         loading={revokeMutation.isPending}
         onConfirm={() => {

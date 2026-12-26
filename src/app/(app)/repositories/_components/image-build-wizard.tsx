@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hammer, Plus, Trash2, TriangleAlert } from "lucide-react";
@@ -183,6 +185,7 @@ export function ImageBuildWizard({
   /** Pre-fill from an existing build's spec ("rebuild with changes"). */
   initialSpec?: ImageBuildSpec | null;
 }) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // The initial form is derived once per mount; the parent remounts the
   // wizard (a fresh `key`) each time it opens, so no effect is needed.
@@ -229,7 +232,7 @@ export function ImageBuildWizard({
   const create = useMutation({
     mutationFn: () => imageBuildsApi.create(repoKey, { image: form.image.trim(), tag: form.tag.trim(), spec }),
     onSuccess: (build) => {
-      toast.success(`Build queued: ${build.reference}`);
+      toast.success(t("buildQueued_qTfM", { reference: build.reference }));
       queryClient.invalidateQueries({ queryKey: ["image-builds", repoKey] });
       onOpenChange(false);
     },
@@ -253,17 +256,15 @@ export function ImageBuildWizard({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Hammer className="size-4" aria-hidden />
-            New image
+            {t("newImage_g3NC")}
           </DialogTitle>
           <DialogDescription>
-            Describe what goes on top of an approved base image. The server renders the
-            Containerfile, BuildKit builds it and pushes the result into this repository with
-            a provenance attestation that embeds the exact Containerfile.
+            {t("describeWhatGoesOn_1lvk")}
           </DialogDescription>
         </DialogHeader>
 
         {settings.allow_dockerfile ? (
-          <div role="radiogroup" aria-label="Build from" className="inline-flex rounded-md border p-0.5 text-sm">
+          <div role="radiogroup" aria-label={t("buildFrom_AkU8")} className="inline-flex rounded-md border p-0.5 text-sm">
             {(["spec", "dockerfile"] as const).map((m) => (
               <button
                 key={m}
@@ -287,19 +288,19 @@ export function ImageBuildWizard({
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <Label htmlFor="ib-image">Image name</Label>
+                <Label htmlFor="ib-image">{t("imageName_VGOA")}</Label>
                 <Input id="ib-image" value={form.image} onChange={(e) => patch({ image: e.target.value })} placeholder="team/app" />
-                <p className="text-xs text-muted-foreground">Path inside {repoKey}; lowercase segments.</p>
+                <p className="text-xs text-muted-foreground">{t("pathInsideLowercaseSegments_Ve1i", { repoKey })}</p>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="ib-tag">Tag</Label>
+                <Label htmlFor="ib-tag">{t("tag_mClj")}</Label>
                 <Input id="ib-tag" value={form.tag} onChange={(e) => patch({ tag: e.target.value })} placeholder="1.0.0" />
               </div>
             </div>
 
             {form.mode === "dockerfile" ? (
               <div className="space-y-1">
-                <Label htmlFor="ib-dockerfile">Dockerfile</Label>
+                <Label htmlFor="ib-dockerfile">{t("dockerfile_ZlHd")}</Label>
                 <Textarea
                   id="ib-dockerfile"
                   rows={18}
@@ -318,7 +319,7 @@ export function ImageBuildWizard({
             ) : (
               <>
                 <div className="space-y-1">
-                  <Label htmlFor="ib-base">Base image</Label>
+                  <Label htmlFor="ib-base">{t("baseImage_eOJo")}</Label>
                   <Input id="ib-base" className="font-mono text-xs" value={form.baseImage} onChange={(e) => patch({ baseImage: e.target.value })} placeholder="python:3.12-slim" />
                   <p className="text-xs text-muted-foreground">
                     {settings.base_allowlist.length > 0
@@ -328,7 +329,7 @@ export function ImageBuildWizard({
                   {detected ? (
                     <p className="text-xs" data-testid="base-detected">
                       <Badge variant="secondary" className="mr-1 font-mono">{detected}</Badge>
-                      system packages, from {detectedFrom}
+                      {t("systemPackagesFrom_WLPA", { detectedFrom: detectedFrom ?? "" })}
                       {probe?.architecture ? ` · ${probe.os}/${probe.architecture}` : ""}
                       {probe?.user ? ` · runs as ${probe.user}` : ""}
                       {probe && !probe.has_pip ? " · no pip in the image" : ""}
@@ -343,10 +344,10 @@ export function ImageBuildWizard({
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label>Packages</Label>
+                    <Label>{t("packages_CpmQ")}</Label>
                     <Button type="button" size="sm" variant="outline" onClick={addGroup}>
                       <Plus className="size-3.5 mr-1" aria-hidden />
-                      Add package group
+                      {t("addPackageGroup_JYe8")}
                     </Button>
                   </div>
                   {form.groups.map((g, i) => (
@@ -364,9 +365,9 @@ export function ImageBuildWizard({
                             </option>
                           ))}
                         </select>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => patch({ groups: form.groups.filter((_, j) => j !== i) })} title="Remove group">
+                        <Button type="button" size="sm" variant="ghost" onClick={() => patch({ groups: form.groups.filter((_, j) => j !== i) })} title={t("removeGroup_mlMZ")}>
                           <Trash2 className="size-4" aria-hidden />
-                          <span className="sr-only">Remove group {i + 1}</span>
+                          <span className="sr-only">{t("removeGroup_mlMZ")} {i + 1}</span>
                         </Button>
                       </div>
                       <Textarea
@@ -394,14 +395,14 @@ export function ImageBuildWizard({
                         />
                       ) : null}
                       {SYSTEM_PACKAGE_MANAGERS.has(g.manager) ? (
-                        <p className="text-xs text-muted-foreground">Installs as root in the final stage; set the user below.</p>
+                        <p className="text-xs text-muted-foreground">{t("installsAsRootIn_YDwq")}</p>
                       ) : null}
                     </div>
                   ))}
                   {form.groups.length > 1 ? (
                     <Button type="button" size="sm" variant="ghost" className="w-full" onClick={addGroup}>
                       <Plus className="size-3.5 mr-1" aria-hidden />
-                      Add another package group
+                      {t("addAnotherPackageGroup_BnVx")}
                     </Button>
                   ) : null}
                   <label className="flex items-center gap-2 text-sm">
@@ -409,38 +410,38 @@ export function ImageBuildWizard({
                       type="checkbox"
                       checked={form.multistage}
                       onChange={(e) => patch({ multistage: e.target.checked })}
-                      aria-label="Two-stage build"
+                      aria-label={t("twoStageBuild_tZRU")}
                     />
-                    Two-stage build: install pip packages in a builder stage and copy only the result
+                    {t("twoStageBuildInstall_itP2")}
                   </label>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label htmlFor="ib-user">User</Label>
+                    <Label htmlFor="ib-user">{t("user_n4oj")}</Label>
                     <Input id="ib-user" value={form.user} onChange={(e) => patch({ user: e.target.value })} placeholder={probe?.user ?? "app"} />
                     {systemNeedsUser ? (
-                      <p className="text-xs text-amber-700 dark:text-amber-400">System packages need the user the image runs as afterwards.</p>
+                      <p className="text-xs text-amber-700 dark:text-amber-400">{t("systemPackagesNeedThe_KMXd")}</p>
                     ) : null}
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="ib-workdir">Working dir</Label>
+                    <Label htmlFor="ib-workdir">{t("workingDir_ZEs2")}</Label>
                     <Input id="ib-workdir" value={form.workdir} onChange={(e) => patch({ workdir: e.target.value })} placeholder="/app" />
                   </div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label htmlFor="ib-env">Environment (KEY=value per line)</Label>
+                    <Label htmlFor="ib-env">{t("environmentKeyValuePer_cD1Q")}</Label>
                     <Textarea id="ib-env" rows={3} spellCheck={false} className="font-mono text-xs" value={form.env} onChange={(e) => patch({ env: e.target.value })} placeholder={"OMP_NUM_THREADS=1"} />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="ib-labels">Labels (key=value per line)</Label>
+                    <Label htmlFor="ib-labels">{t("labelsKeyValuePer_pVqO")}</Label>
                     <Textarea id="ib-labels" rows={3} spellCheck={false} className="font-mono text-xs" value={form.labels} onChange={(e) => patch({ labels: e.target.value })} placeholder={"org.opencontainers.image.source=https://…"} />
                   </div>
                 </div>
                 {settings.allow_run ? (
                   <div className="space-y-1">
-                    <Label htmlFor="ib-run">Raw RUN lines (administrator-enabled)</Label>
+                    <Label htmlFor="ib-run">{t("rawRunLinesAdministrator_ziz0")}</Label>
                     <Textarea id="ib-run" rows={3} spellCheck={false} className="font-mono text-xs" value={form.run} onChange={(e) => patch({ run: e.target.value })} />
                   </div>
                 ) : null}
@@ -450,8 +451,8 @@ export function ImageBuildWizard({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Containerfile the server will build</Label>
-              {preview.isFetching ? <span className="text-xs text-muted-foreground">rendering…</span> : null}
+              <Label>{t("containerfileTheServerWill_R6h9")}</Label>
+              {preview.isFetching ? <span className="text-xs text-muted-foreground">{t("rendering_08uq")}</span> : null}
             </div>
             {previewError ? (
               <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive" data-testid="render-error">
@@ -483,7 +484,7 @@ export function ImageBuildWizard({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("cancel_d9SE")}</Button>
           <Button onClick={() => create.mutate()} disabled={!canSubmit}>
             <Hammer className="size-4 mr-1" aria-hidden />
             {create.isPending ? "Queuing…" : "Build image"}

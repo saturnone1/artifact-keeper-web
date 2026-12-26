@@ -1,3 +1,6 @@
+"use client";
+
+import { useDyn } from "@/i18n/dynamic";
 import { CloudOff } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +28,7 @@ export function CacheOnlyBadge({
    */
   focusable?: boolean;
 }) {
+  const td = useDyn();
   if (!isCacheOnly(upstreamMode)) return null;
   return (
     <Tooltip>
@@ -35,13 +39,13 @@ export function CacheOnlyBadge({
             "border-amber-500/50 text-amber-700 dark:text-amber-400 font-normal",
             className,
           )}
-          {...(focusable ? { tabIndex: 0, "aria-label": CACHE_ONLY_TOOLTIP } : {})}
+          {...(focusable ? { tabIndex: 0, "aria-label": td(CACHE_ONLY_TOOLTIP) } : {})}
         >
           <CloudOff aria-hidden="true" />
-          Cache-only
+          {td("Cache-only")}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent className="max-w-xs">{CACHE_ONLY_TOOLTIP}</TooltipContent>
+      <TooltipContent className="max-w-xs">{td(CACHE_ONLY_TOOLTIP)}</TooltipContent>
     </Tooltip>
   );
 }

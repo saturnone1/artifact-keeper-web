@@ -1,5 +1,8 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -124,6 +127,8 @@ interface NotificationsTabContentProps {
 // ---------------------------------------------------------------------------
 
 export function NotificationsTabContent({ repositoryId }: NotificationsTabContentProps) {
+  const t = useTranslations("repositories");
+  const td = useDyn();
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [webhookToDelete, setWebhookToDelete] = useState<string | null>(null);
@@ -166,9 +171,9 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setCreateOpen(false);
       resetForm();
-      toast.success("Webhook created");
+      toast.success(t("webhookCreated_TxB5"));
     },
-    onError: mutationErrorToast("Failed to create webhook"),
+    onError: mutationErrorToast(t("failedToCreateWebhook_I8E5")),
   });
 
   const deleteMutation = useMutation({
@@ -177,11 +182,11 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setWebhookToDelete(null);
       setActingWebhookId(null);
-      toast.success("Webhook deleted");
+      toast.success(t("webhookDeleted_V58I"));
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to delete webhook"));
+      toast.error(toUserMessage(err, t("failedToDeleteWebhook_S4TE")));
     },
   });
 
@@ -190,11 +195,11 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setActingWebhookId(null);
-      toast.success("Webhook enabled");
+      toast.success(t("webhookEnabled_jHm4"));
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to enable webhook"));
+      toast.error(toUserMessage(err, t("failedToEnableWebhook_g3pR")));
     },
   });
 
@@ -203,11 +208,11 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks", repositoryId] });
       setActingWebhookId(null);
-      toast.success("Webhook disabled");
+      toast.success(t("webhookDisabled_ogfh"));
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to disable webhook"));
+      toast.error(toUserMessage(err, t("failedToDisableWebhook_coMP")));
     },
   });
 
@@ -216,14 +221,14 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     onSuccess: (result) => {
       setActingWebhookId(null);
       if (result.success) {
-        toast.success(`Test delivery succeeded (HTTP ${result.status_code})`);
+        toast.success(t("testDeliverySucceededHttp_eoYs", { status_code: result.status_code ?? "" }));
       } else {
         toast.error(result.error ?? "Test delivery failed");
       }
     },
     onError: (err: unknown) => {
       setActingWebhookId(null);
-      toast.error(toUserMessage(err, "Failed to send test"));
+      toast.error(toUserMessage(err, t("failedToSendTest_FcS1")));
     },
   });
 
@@ -242,7 +247,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
 
   const handleCreate = useCallback(() => {
     if (!formName.trim() || !formUrl.trim() || formEvents.length === 0) {
-      toast.error("Name, URL, and at least one event are required");
+      toast.error(t("nameUrlAndAt_WR4D"));
       return;
     }
     const trimmedUrl = formUrl.trim();
@@ -284,10 +289,10 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Bell className="size-5 text-muted-foreground" />
-          <h3 className="text-sm font-medium">Webhook Notifications</h3>
+          <h3 className="text-sm font-medium">{t("webhookNotifications_BEWF")}</h3>
           {webhooks.length > 0 && (
             <Badge variant="secondary" className="text-xs">
-              {webhooks.length} configured
+              {t("configured_NV7s", { length: webhooks.length })}
             </Badge>
           )}
         </div>
@@ -297,7 +302,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
           data-testid="add-webhook-button"
         >
           <Plus className="size-4 mr-1" />
-          Add Webhook
+          {t("addWebhook_J49V")}
         </Button>
       </div>
 
@@ -306,10 +311,10 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Bell className="size-12 text-muted-foreground/40 mb-4" />
           <p className="text-sm text-muted-foreground">
-            No webhooks configured for this repository.
+            {t("noWebhooksConfiguredFor_HJoo")}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Add a webhook to receive notifications when events occur.
+            {t("addAWebhookTo_qGdW")}
           </p>
         </div>
       ) : (
@@ -345,22 +350,22 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add Webhook</DialogTitle>
+            <DialogTitle>{t("addWebhook_J49V")}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="webhook-name">Name</Label>
+              <Label htmlFor="webhook-name">{t("name_cJoj")}</Label>
               <Input
                 id="webhook-name"
-                placeholder="e.g. CI/CD Pipeline"
+                placeholder={t("eGCiCd_514a")}
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="webhook-url">Payload URL</Label>
+              <Label htmlFor="webhook-url">{t("payloadUrl_oJf6")}</Label>
               <Input
                 id="webhook-url"
                 type="url"
@@ -380,20 +385,20 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
 
             <div className="space-y-2">
               <Label htmlFor="webhook-secret">
-                Secret{" "}
-                <span className="text-muted-foreground font-normal">(optional)</span>
+                {t("secret_9Oeo")}{" "}
+                <span className="text-muted-foreground font-normal">{t("optional_sWx6")}</span>
               </Label>
               <Input
                 id="webhook-secret"
                 type="password"
-                placeholder="Used to sign payloads"
+                placeholder={t("usedToSignPayloads_khLg")}
                 value={formSecret}
                 onChange={(e) => setFormSecret(e.target.value)}
               />
             </div>
 
             <div className="space-y-3">
-              <Label>Events</Label>
+              <Label>{t("events_xUl7")}</Label>
               <div className="grid gap-2">
                 {WEBHOOK_EVENTS.map((event) => (
                   <label
@@ -405,12 +410,12 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
                       onCheckedChange={(checked) =>
                         handleToggleEvent(event.value, checked === true)
                       }
-                      aria-label={event.label}
+                      aria-label={td(event.label)}
                     />
                     <div className="space-y-0.5">
-                      <span className="text-sm font-medium">{event.label}</span>
+                      <span className="text-sm font-medium">{td(event.label)}</span>
                       <p className="text-xs text-muted-foreground">
-                        {event.description}
+                        {td(event.description)}
                       </p>
                     </div>
                   </label>
@@ -427,7 +432,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
                 resetForm();
               }}
             >
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleCreate}
@@ -437,7 +442,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
               {createMutation.isPending ? (
                 <>
                   <Loader2 className="size-4 mr-1 animate-spin" />
-                  Creating...
+                  {t("creating_KOp2")}
                 </>
               ) : (
                 "Create Webhook"
@@ -453,9 +458,9 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
         onOpenChange={(open) => {
           if (!open) setWebhookToDelete(null);
         }}
-        title="Delete Webhook"
-        description="This will permanently remove this webhook. It will no longer receive event notifications."
-        confirmText="Delete Webhook"
+        title={t("deleteWebhook_ALYV")}
+        description={t("thisWillPermanentlyRemove_ydVY")}
+        confirmText={t("deleteWebhook_ALYV")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {
@@ -492,6 +497,7 @@ function WebhookCard({
   isDeleting,
   isTesting,
 }: WebhookCardProps) {
+  const t = useTranslations("repositories");
   return (
     <div
       className="rounded-lg border bg-card p-4 space-y-3"
@@ -521,7 +527,7 @@ function WebhookCard({
                 size="icon-xs"
                 onClick={() => onTest(webhook.id)}
                 disabled={isTesting}
-                aria-label="Test webhook"
+                aria-label={t("testWebhook_Acit")}
               >
                 {isTesting ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -530,7 +536,7 @@ function WebhookCard({
                 )}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Send test delivery</TooltipContent>
+            <TooltipContent>{t("sendTestDelivery_WXZe")}</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -565,12 +571,12 @@ function WebhookCard({
                 className="text-destructive hover:text-destructive"
                 onClick={() => onDelete(webhook.id)}
                 disabled={isDeleting}
-                aria-label="Delete webhook"
+                aria-label={t("deleteWebhook_HTh8")}
               >
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       </div>
@@ -596,14 +602,14 @@ function WebhookCard({
               <CheckCircle2 className="size-3 text-green-500" />
               <Clock className="size-3" />
               <span>
-                Last triggered{" "}
+                {t("lastTriggered_BehG")}{" "}
                 {new Date(webhook.last_triggered_at).toLocaleDateString()}
               </span>
             </>
           ) : (
             <>
               <XCircle className="size-3" />
-              <span>Never triggered</span>
+              <span>{t("neverTriggered_yRs0")}</span>
             </>
           )}
         </div>

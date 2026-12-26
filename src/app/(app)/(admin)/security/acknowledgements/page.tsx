@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Undo2 } from "lucide-react";
@@ -28,13 +30,14 @@ const CREATED_VIA_LABELS: Record<string, string> = {
 };
 
 function StateBadge({ decision }: { decision: AcknowledgementDecision }) {
+  const t = useTranslations("security");
   if (decision.state === "active") {
     return (
       <Badge
         variant="outline"
         className="bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800 text-xs"
       >
-        Active
+        {t("active_pzO4")}
       </Badge>
     );
   }
@@ -54,6 +57,7 @@ function StateBadge({ decision }: { decision: AcknowledgementDecision }) {
  * (artifact-keeper#5224), so they need their own place to be seen and undone.
  */
 export default function AcknowledgementsPage() {
+  const t = useTranslations("security");
   useDocumentTitle("Acknowledgements");
   const queryClient = useQueryClient();
 
@@ -93,7 +97,7 @@ export default function AcknowledgementsPage() {
       setRevokeId(null);
       reportRevokeOutcome(describeRevokeById(outcome));
     },
-    onError: mutationErrorToast("Failed to revoke the decision"),
+    onError: mutationErrorToast(t("failedToRevokeThe_ukM7")),
   });
 
   function repositoryLabel(id: string | null): string {
@@ -104,12 +108,12 @@ export default function AcknowledgementsPage() {
   const columns: DataTableColumn<AcknowledgementDecision>[] = [
     {
       id: "advisory",
-      header: "Advisory",
+      header: t("advisory_dR3V"),
       cell: (d) => <span className="text-sm font-medium">{d.advisory}</span>,
     },
     {
       id: "component",
-      header: "Component",
+      header: t("component_ySxS"),
       cell: (d) =>
         d.component ? (
           <span className="text-sm">
@@ -124,12 +128,12 @@ export default function AcknowledgementsPage() {
     },
     {
       id: "repository",
-      header: "Applies in",
+      header: t("appliesIn_6Aae"),
       cell: (d) => <span className="text-sm">{repositoryLabel(d.repository_id)}</span>,
     },
     {
       id: "bytes",
-      header: "Bytes",
+      header: t("bytes_jlau"),
       cell: (d) => (
         <code className="text-xs" title={d.checksum_sha256}>
           {d.checksum_sha256.slice(0, 12)}
@@ -138,7 +142,7 @@ export default function AcknowledgementsPage() {
     },
     {
       id: "max_severity",
-      header: "Accepted up to",
+      header: t("acceptedUpTo_KoYg"),
       cell: (d) => (
         <Badge variant="outline" className="text-xs uppercase">
           {d.max_severity}
@@ -147,7 +151,7 @@ export default function AcknowledgementsPage() {
     },
     {
       id: "reason",
-      header: "Reason",
+      header: t("reason_8hnM"),
       cell: (d) => (
         <p className="max-w-xs truncate text-sm" title={d.reason ?? undefined}>
           {d.reason ?? "-"}
@@ -156,7 +160,7 @@ export default function AcknowledgementsPage() {
     },
     {
       id: "made",
-      header: "Made",
+      header: t("made_eFwt"),
       cell: (d) => (
         <div>
           <p className="text-xs text-muted-foreground">
@@ -170,7 +174,7 @@ export default function AcknowledgementsPage() {
     },
     {
       id: "expires_at",
-      header: "Expires",
+      header: t("expires_qZvj"),
       cell: (d) => (
         <span className="text-xs text-muted-foreground">
           {d.expires_at ? new Date(d.expires_at).toLocaleString() : "Until revoked"}
@@ -179,7 +183,7 @@ export default function AcknowledgementsPage() {
     },
     {
       id: "state",
-      header: "State",
+      header: t("state_pyUC"),
       cell: (d) => <StateBadge decision={d} />,
     },
     {
@@ -189,7 +193,7 @@ export default function AcknowledgementsPage() {
         d.state === "revoked" ? null : (
           <Button variant="ghost" size="sm" onClick={() => setRevokeId(d.id)}>
             <Undo2 className="size-3.5 mr-1" />
-            Revoke
+            {t("revoke_Ccgd")}
           </Button>
         ),
     },
@@ -198,22 +202,22 @@ export default function AcknowledgementsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Acknowledgements"
-        description="Decisions to accept the risk of a finding, for specific bytes, in a repository or in all of them."
+        title={t("acknowledgements_sOvP")}
+        description={t("decisionsToAcceptThe_6pGm")}
       />
 
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <Switch
             id="acknowledgements-inactive"
-            aria-label="Include expired and revoked"
+            aria-label={t("includeExpiredAndRevoked_Hreh")}
             checked={includeInactive}
             onCheckedChange={(checked) => {
               setIncludeInactive(checked);
               setPage(1);
             }}
           />
-          <Label htmlFor="acknowledgements-inactive">Include expired and revoked</Label>
+          <Label htmlFor="acknowledgements-inactive">{t("includeExpiredAndRevoked_Hreh")}</Label>
         </div>
         <form
           className="flex items-center gap-2"
@@ -224,14 +228,14 @@ export default function AcknowledgementsPage() {
           }}
         >
           <Input
-            aria-label="Advisory"
-            placeholder="CVE id or finding title"
+            aria-label={t("advisory_dR3V")}
+            placeholder={t("cveIdOrFinding_FDW6")}
             className="h-9 w-[240px]"
             value={advisoryInput}
             onChange={(e) => setAdvisoryInput(e.target.value)}
           />
           <Button type="submit" variant="outline" size="sm">
-            Apply
+            {t("apply_zpBn")}
           </Button>
         </form>
       </div>
@@ -239,11 +243,11 @@ export default function AcknowledgementsPage() {
       {isError && (
         <Alert variant="destructive" data-testid="acknowledgements-error">
           <AlertCircle className="size-4" />
-          <AlertTitle>Could not load decisions</AlertTitle>
+          <AlertTitle>{t("couldNotLoadDecisions_Pcy7")}</AlertTitle>
           <AlertDescription>
             {isForbiddenError(error)
               ? "This list covers every repository, so it needs an administrator with an unrestricted credential and an instance-wide role. Repository roles alone are not enough, and creating a repository grants those. A decision can still be revoked from its finding."
-              : toUserMessage(error, "The decisions could not be loaded.")}
+              : toUserMessage(error, t("theDecisionsCouldNot_ncvm"))}
           </AlertDescription>
         </Alert>
       )}
@@ -273,9 +277,9 @@ export default function AcknowledgementsPage() {
         onOpenChange={(o) => {
           if (!o) setRevokeId(null);
         }}
-        title="Revoke Decision"
-        description="The finding opens again where this decision applied, and the scan policy can refuse the artifact. Copies a promotion made of it are revoked too, where you have authority over them. Are you sure?"
-        confirmText="Revoke"
+        title={t("revokeDecision_EEgf")}
+        description={t("theFindingOpensAgain_y2x0")}
+        confirmText={t("revoke_Ccgd")}
         danger
         loading={revokeMutation.isPending}
         onConfirm={() => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -116,6 +118,7 @@ function renderRepoAccess(t: ServiceAccountToken) {
 }
 
 export default function ServiceAccountsPage() {
+  const tk = useTranslations("serviceAccounts");
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
 
@@ -238,9 +241,9 @@ export default function ServiceAccountsPage() {
       }
       setCreateOpen(false);
       resetCreate();
-      toast.success("Service account created");
+      toast.success(tk("serviceAccountCreated_Nbv4"));
     },
-    onError: mutationErrorToast("Failed to create service account"),
+    onError: mutationErrorToast(tk("failedToCreateService_Qf14")),
   });
 
   const retryCreateGrants = async () => {
@@ -250,7 +253,7 @@ export default function ServiceAccountsPage() {
       setCreateFailed(still);
       queryClient.invalidateQueries({ queryKey: SERVICE_ACCOUNT_GRANTS_KEY });
       if (still.length === 0) {
-        toast.success("Access granted");
+        toast.success(tk("accessGranted_LF6c"));
         setCreateOpen(false);
         resetCreate();
       }
@@ -273,9 +276,9 @@ export default function ServiceAccountsPage() {
       queryClient.invalidateQueries({ queryKey: ["service-accounts"] });
       setEditOpen(false);
       setEditAccount(null);
-      toast.success("Service account updated");
+      toast.success(tk("serviceAccountUpdated_xFJQ"));
     },
-    onError: mutationErrorToast("Failed to update service account"),
+    onError: mutationErrorToast(tk("failedToUpdateService_aC4W")),
   });
 
   const deleteMutation = useMutation({
@@ -284,9 +287,9 @@ export default function ServiceAccountsPage() {
       queryClient.invalidateQueries({ queryKey: ["service-accounts"] });
       setDeleteOpen(false);
       setDeleteAccount(null);
-      toast.success("Service account deleted");
+      toast.success(tk("serviceAccountDeleted_jlXR"));
     },
-    onError: mutationErrorToast("Failed to delete service account"),
+    onError: mutationErrorToast(tk("failedToDeleteService_Tihp")),
   });
 
   const createTokenMutation = useMutation({
@@ -302,13 +305,13 @@ export default function ServiceAccountsPage() {
       setTokenScopes(SERVICE_ACCOUNT_TOKEN_SCOPES);
       setTokenExpiry("90");
       setTokenRepoSelector({});
-      toast.success("Token created");
+      toast.success(tk("tokenCreated_CIkJ"));
     },
     // Backend 1.10.0 refuses an out-of-range `expires_in_days` with a 400 whose
     // message names the range the instance policy permits
     // (artifact-keeper#3460, #854) — show that text, not the ApiError envelope.
     onError: (err: unknown) =>
-      toast.error(apiErrorMessage(err) ?? toUserMessage(err, "Failed to create token")),
+      toast.error(apiErrorMessage(err) ?? toUserMessage(err, tk("failedToCreateToken_s2S4"))),
   });
 
   const revokeTokenMutation = useMutation({
@@ -320,9 +323,9 @@ export default function ServiceAccountsPage() {
       });
       queryClient.invalidateQueries({ queryKey: ["service-accounts"] });
       setRevokeTokenId(null);
-      toast.success("Token revoked");
+      toast.success(tk("tokenRevoked_YCwN"));
     },
-    onError: mutationErrorToast("Failed to revoke token"),
+    onError: mutationErrorToast(tk("failedToRevokeToken_HfLE")),
   });
 
   // Handlers
@@ -358,9 +361,9 @@ export default function ServiceAccountsPage() {
   if (!currentUser?.is_admin) {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Access Denied</AlertTitle>
+        <AlertTitle>{tk("accessDenied_Fke5")}</AlertTitle>
         <AlertDescription>
-          You need admin privileges to manage service accounts.
+          {tk("youNeedAdminPrivileges_DxDp")}
         </AlertDescription>
       </Alert>
     );
@@ -370,7 +373,7 @@ export default function ServiceAccountsPage() {
   const columns: DataTableColumn<ServiceAccount>[] = [
     {
       id: "username",
-      header: "Username",
+      header: tk("username_hMKQ"),
       accessor: (a) => a.username,
       sortable: true,
       cell: (a) => (
@@ -382,7 +385,7 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "display_name",
-      header: "Description",
+      header: tk("description_Vfjr"),
       cell: (a) => (
         <span className="text-sm text-muted-foreground">
           {a.display_name || "-"}
@@ -391,7 +394,7 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: tk("status_uufV"),
       cell: (a) => (
         <StatusBadge
           status={a.is_active ? "Active" : "Inactive"}
@@ -401,14 +404,14 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "access",
-      header: "Access",
+      header: tk("access_L4Gi"),
       cell: (a) => {
         if (grantsLoading) {
           return <span className="text-xs text-muted-foreground">...</span>;
         }
         // Not "No access": the rules could not be read, so nothing is known.
         if (grantsError) {
-          return <span className="text-xs text-muted-foreground">Unavailable</span>;
+          return <span className="text-xs text-muted-foreground">{tk("unavailable_LJwf")}</span>;
         }
         const grants = grantsFor.get(a.id) ?? [];
         if (grants.length > 0) {
@@ -423,7 +426,7 @@ export default function ServiceAccountsPage() {
               className="h-auto p-0 text-xs"
               onClick={() => handleManageTokens(a, true)}
             >
-              Add access
+              {tk("addAccess_FYwA")}
             </Button>
           </div>
         );
@@ -431,7 +434,7 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "tokens",
-      header: "Tokens",
+      header: tk("tokens_w4xs"),
       accessor: (a) => a.token_count,
       cell: (a) => (
         <Badge variant="secondary" className="text-xs">
@@ -441,7 +444,7 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "created",
-      header: "Created",
+      header: tk("created_rM9A"),
       accessor: (a) => a.created_at,
       sortable: true,
       cell: (a) => (
@@ -465,7 +468,7 @@ export default function ServiceAccountsPage() {
                 <Key className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Access and tokens</TooltipContent>
+            <TooltipContent>{tk("accessAndTokens_c3Tf")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -477,7 +480,7 @@ export default function ServiceAccountsPage() {
                 <Pencil className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
+            <TooltipContent>{tk("edit_UwFk")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -516,7 +519,7 @@ export default function ServiceAccountsPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{tk("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -527,7 +530,7 @@ export default function ServiceAccountsPage() {
   const tokenColumns: DataTableColumn<ServiceAccountToken>[] = [
     {
       id: "name",
-      header: "Name",
+      header: tk("name_cJoj"),
       accessor: (t) => t.name,
       cell: (t) => (
         <div className="flex items-center gap-2 min-w-0">
@@ -537,7 +540,7 @@ export default function ServiceAccountsPage() {
           </span>
           {t.is_expired && (
             <Badge variant="destructive" className="text-xs">
-              Expired
+              {tk("expired_pomp")}
             </Badge>
           )}
         </div>
@@ -545,7 +548,7 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "prefix",
-      header: "Prefix",
+      header: tk("prefix_kOzr"),
       cell: (t) => (
         <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
           {t.token_prefix}...
@@ -554,24 +557,24 @@ export default function ServiceAccountsPage() {
     },
     {
       id: "scopes",
-      header: "Scopes",
+      header: tk("scopes_wjVA"),
       cell: (t) => <TokenScopeBadges scopes={t.scopes} />,
     },
     {
       id: "repo_access",
-      header: "Repo Access",
+      header: tk("repoAccess_cZk7"),
       cell: renderRepoAccess,
     },
     {
       id: "last_used",
-      header: "Last Used",
+      header: tk("lastUsed_7A0b"),
       cell: (t) =>
         t.last_used_at ? (
           <span className="text-sm text-muted-foreground">
             {new Date(t.last_used_at).toLocaleDateString()}
           </span>
         ) : (
-          <span className="text-sm text-muted-foreground">Never</span>
+          <span className="text-sm text-muted-foreground">{tk("never_gMMF")}</span>
         ),
     },
     {
@@ -590,7 +593,7 @@ export default function ServiceAccountsPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Revoke</TooltipContent>
+            <TooltipContent>{tk("revoke_Ccgd")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -600,12 +603,12 @@ export default function ServiceAccountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Service Accounts"
-        description="Machine identities for CI/CD pipelines and automated systems. Each service account can have its own API tokens, independent of any human user."
+        title={tk("serviceAccounts_Pd2L")}
+        description={tk("machineIdentitiesForCi_1GlC")}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
-            Create Service Account
+            {tk("createServiceAccount_HE2g")}
           </Button>
         }
       />
@@ -613,12 +616,12 @@ export default function ServiceAccountsPage() {
       {accounts.length === 0 && !isLoading ? (
         <EmptyState
           icon={Bot}
-          title="No service accounts"
-          description="Create a service account to give CI/CD pipelines and automated systems their own identity and API tokens."
+          title={tk("noServiceAccounts_xhNN")}
+          description={tk("createAServiceAccount_nakr")}
           action={
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create Service Account
+              {tk("createServiceAccount_HE2g")}
             </Button>
           }
         />
@@ -628,7 +631,7 @@ export default function ServiceAccountsPage() {
           data={accounts}
           loading={isLoading}
           rowKey={(a) => a.id}
-          emptyMessage="No service accounts found."
+          emptyMessage={tk("noServiceAccountsFound_N845")}
         />
       )}
 
@@ -642,22 +645,21 @@ export default function ServiceAccountsPage() {
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Create Service Account</DialogTitle>
+            <DialogTitle>{tk("createServiceAccount_HE2g")}</DialogTitle>
             <DialogDescription>
-              Service accounts are machine identities. The username will be
-              prefixed with &quot;svc-&quot; automatically.
+              {tk("serviceAccountsAreMachine_eGtI")}
             </DialogDescription>
           </DialogHeader>
           {createdAccount ? (
             <div className="space-y-4">
               <GrantFailures
-                title={`${createdAccount.username} was created, but some access was not granted`}
+                title={tk("wasCreatedButSome_DQup", { username: createdAccount.username })}
                 failed={createFailed}
                 retrying={retryingGrants}
                 onRetry={() => void retryCreateGrants()}
               />
               <p className="text-xs text-muted-foreground">
-                The account is kept. You can also add access later from the account.
+                {tk("theAccountIsKept_hQgH")}
               </p>
               <DialogFooter>
                 <Button
@@ -668,7 +670,7 @@ export default function ServiceAccountsPage() {
                     resetCreate();
                   }}
                 >
-                  Close
+                  {tk("close_up3P")}
                 </Button>
               </DialogFooter>
             </div>
@@ -687,7 +689,7 @@ export default function ServiceAccountsPage() {
               }}
             >
               <div className="space-y-2">
-                <Label htmlFor="svc-name">Name</Label>
+                <Label htmlFor="svc-name">{tk("name_cJoj")}</Label>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">svc-</span>
                   <Input
@@ -699,20 +701,20 @@ export default function ServiceAccountsPage() {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Alphanumeric characters and hyphens only.
+                  {tk("alphanumericCharactersAndHyphe_4aTY")}
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="svc-description">Description</Label>
+                <Label htmlFor="svc-description">{tk("description_Vfjr")}</Label>
                 <Input
                   id="svc-description"
                   value={createDescription}
                   onChange={(e) => setCreateDescription(e.target.value)}
-                  placeholder="Production deployment pipeline"
+                  placeholder={tk("productionDeploymentPipeline_8uhL")}
                 />
               </div>
               <fieldset className="space-y-3 border-t pt-4">
-                <legend className="text-sm font-medium">What can this account reach?</legend>
+                <legend className="text-sm font-medium">{tk("whatCanThisAccount_ERsQ")}</legend>
                 <p className="text-xs text-muted-foreground">{ACCESS_MODEL_COPY}</p>
                 <div className="flex flex-wrap gap-4">
                   <label className="flex items-center gap-2 text-sm">
@@ -722,7 +724,7 @@ export default function ServiceAccountsPage() {
                       checked={createAccess === "grant"}
                       onChange={() => setCreateAccess("grant")}
                     />
-                    Grant access now
+                    {tk("grantAccessNow_EOuh")}
                   </label>
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -731,7 +733,7 @@ export default function ServiceAccountsPage() {
                       checked={createAccess === "none"}
                       onChange={() => setCreateAccess("none")}
                     />
-                    No access for now
+                    {tk("noAccessForNow_IAnT")}
                   </label>
                 </div>
                 {createAccess === "grant" ? (
@@ -743,9 +745,9 @@ export default function ServiceAccountsPage() {
                   />
                 ) : (
                   <Alert variant="destructive">
-                    <AlertTitle>No access</AlertTitle>
+                    <AlertTitle>{tk("noAccess_Y73l")}</AlertTitle>
                     <AlertDescription>
-                      Tokens for this account will be refused everywhere until it is granted access.
+                      {tk("tokensForThisAccount_MJel")}
                     </AlertDescription>
                   </Alert>
                 )}
@@ -759,7 +761,7 @@ export default function ServiceAccountsPage() {
                     resetCreate();
                   }}
                 >
-                  Cancel
+                  {tk("cancel_d9SE")}
                 </Button>
                 <Button
                   type="submit"
@@ -788,7 +790,7 @@ export default function ServiceAccountsPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              Edit: {editAccount?.username}
+              {tk("edit_LHnC")} {editAccount?.username}
             </DialogTitle>
           </DialogHeader>
           <form
@@ -804,12 +806,12 @@ export default function ServiceAccountsPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="edit-display-name">Description</Label>
+              <Label htmlFor="edit-display-name">{tk("description_Vfjr")}</Label>
               <Input
                 id="edit-display-name"
                 value={editDisplayName}
                 onChange={(e) => setEditDisplayName(e.target.value)}
-                placeholder="Description for this service account"
+                placeholder={tk("descriptionForThisService_Gvzl")}
               />
             </div>
             <DialogFooter>
@@ -818,7 +820,7 @@ export default function ServiceAccountsPage() {
                 type="button"
                 onClick={() => setEditOpen(false)}
               >
-                Cancel
+                {tk("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={updateMutation.isPending}>
                 {updateMutation.isPending ? "Saving..." : "Save"}
@@ -850,14 +852,14 @@ export default function ServiceAccountsPage() {
           <DialogHeader>
             <DialogTitle>{tokenAccount?.username}</DialogTitle>
             <DialogDescription>
-              What this service account can reach, and its API tokens.
+              {tk("whatThisServiceAccount_WcwR")}
             </DialogDescription>
           </DialogHeader>
 
           {newlyCreatedToken ? (
             <TokenCreatedAlert
-              title="Token Created"
-              description="Copy this token now. You will not be able to see it again."
+              title={tk("tokenCreated_4cZB")}
+              description={tk("copyThisTokenNow_mRY7")}
               token={newlyCreatedToken.token}
               expiresAt={newlyCreatedToken.expires_at}
               policyApplied={newlyCreatedToken.policy_applied}
@@ -865,8 +867,8 @@ export default function ServiceAccountsPage() {
             />
           ) : createTokenOpen ? (
             <TokenCreateForm
-              title="Create Token"
-              description="Generate a new API token for this service account."
+              title={tk("createToken_LS9F")}
+              description={tk("generateANewApi_ABQT")}
               name={tokenName}
               onNameChange={setTokenName}
               namePlaceholder="e.g., production-deploy"
@@ -895,7 +897,7 @@ export default function ServiceAccountsPage() {
                 }
               }}
               onCancel={() => setCreateTokenOpen(false)}
-              submitLabel="Create Token"
+              submitLabel={tk("createToken_LS9F")}
               showRepoSelector
               repoSelector={tokenRepoSelector}
               onRepoSelectorChange={setTokenRepoSelector}
@@ -924,28 +926,28 @@ export default function ServiceAccountsPage() {
                 />
               )}
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium">Tokens</h3>
+                <h3 className="text-sm font-medium">{tk("tokens_w4xs")}</h3>
                 <Button
                   size="sm"
                   onClick={openCreateToken}
                 >
                   <Plus className="size-4" />
-                  Create Token
+                  {tk("createToken_LS9F")}
                 </Button>
               </div>
 
               {tokens.length === 0 && !tokensLoading ? (
                 <EmptyState
                   icon={Key}
-                  title="No tokens"
-                  description="Create a token for this service account."
+                  title={tk("noTokens_kdlJ")}
+                  description={tk("createATokenFor_XTOx")}
                   action={
                     <Button
                       size="sm"
                       onClick={openCreateToken}
                     >
                       <Plus className="size-4" />
-                      Create Token
+                      {tk("createToken_LS9F")}
                     </Button>
                   }
                 />
@@ -955,7 +957,7 @@ export default function ServiceAccountsPage() {
                   data={tokens}
                   loading={tokensLoading}
                   rowKey={(t) => t.id}
-                  emptyMessage="No tokens found."
+                  emptyMessage={tk("noTokensFound_snIP")}
                 />
               )}
             </div>
@@ -972,9 +974,9 @@ export default function ServiceAccountsPage() {
             setDeleteAccount(null);
           }
         }}
-        title="Delete Service Account"
+        title={tk("deleteServiceAccount_hGLl")}
         description={`This will permanently delete "${deleteAccount?.username}" and revoke all its tokens. Any pipelines using those tokens will lose access immediately.`}
-        confirmText="Delete"
+        confirmText={tk("delete_9v2S")}
         typeToConfirm={deleteAccount?.username}
         danger
         loading={deleteMutation.isPending}
@@ -989,9 +991,9 @@ export default function ServiceAccountsPage() {
         onOpenChange={(o) => {
           if (!o) setRevokeTokenId(null);
         }}
-        title="Revoke Token"
-        description="This will permanently invalidate this token. Any systems using it will lose access immediately."
-        confirmText="Revoke"
+        title={tk("revokeToken_sJMk")}
+        description={tk("thisWillPermanentlyInvalidate_KMTd")}
+        confirmText={tk("revoke_Ccgd")}
         danger
         loading={revokeTokenMutation.isPending}
         onConfirm={() => {

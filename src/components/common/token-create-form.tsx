@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,6 +75,7 @@ export function TokenCreateForm({
   onRepoSelectorChange,
   notice,
 }: TokenCreateFormProps) {
+  const tk = useTranslations("common");
   const toggleScope = (scope: string) => {
     onScopesChange(
       scopes.includes(scope)
@@ -103,7 +108,7 @@ export function TokenCreateForm({
         }}
       >
         <div className="space-y-2">
-          <Label htmlFor="token-form-name">Name</Label>
+          <Label htmlFor="token-form-name">{tk("name_cJoj")}</Label>
           <Input
             id="token-form-name"
             value={name}
@@ -113,7 +118,7 @@ export function TokenCreateForm({
           />
         </div>
         <div className="space-y-2">
-          <Label>Expiration</Label>
+          <Label>{tk("expiration_HIIR")}</Label>
           <Select value={expiry} onValueChange={onExpiryChange}>
             <SelectTrigger className="w-full">
               <SelectValue />
@@ -128,7 +133,7 @@ export function TokenCreateForm({
           </Select>
         </div>
         <div className="space-y-3">
-          <Label>Scopes</Label>
+          <Label>{tk("scopes_wjVA")}</Label>
           <div className="grid grid-cols-2 gap-3">
             {availableScopes.map((s) => (
               <label
@@ -166,7 +171,7 @@ export function TokenCreateForm({
                   size="sm"
                   onClick={() => onScopesChange([...scopes, ARTIFACT_READ_SCOPE])}
                 >
-                  Add Read
+                  {tk("addRead_KnfF")}
                 </Button>
               )}
             </div>
@@ -174,10 +179,9 @@ export function TokenCreateForm({
         </div>
         {showRepoSelector && repoSelector && onRepoSelectorChange && (
           <div className="space-y-2 border-t pt-4">
-            <Label>Repository Access</Label>
+            <Label>{tk("repositoryAccess_Z9WP")}</Label>
             <p className="text-xs text-muted-foreground">
-              Restrict which repositories this token can access. Leave empty for
-              unrestricted access.
+              {tk("restrictWhichRepositoriesThis_e4Fy")}
             </p>
             <RepoSelectorForm
               value={repoSelector}
@@ -188,7 +192,7 @@ export function TokenCreateForm({
         {notice}
         <DialogFooter>
           <Button variant="outline" type="button" onClick={onCancel}>
-            Cancel
+            {tk("cancel_d9SE")}
           </Button>
           <Button
             type="submit"

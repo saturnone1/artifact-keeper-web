@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload,
@@ -69,6 +71,7 @@ function ChunkedProgressDisplay({
   progress: UploadProgress;
   status: UploadStatus;
 }) {
+  const t = useTranslations("common");
   return (
     <div className="space-y-2">
       <Progress value={progress.percentage} className="h-2" />
@@ -86,19 +89,19 @@ function ChunkedProgressDisplay({
           </>
         )}
         {status === "hashing" && (
-          <span className="col-span-2">Computing file checksum...</span>
+          <span className="col-span-2">{t("computingFileChecksum_V32E")}</span>
         )}
         {status === "finalizing" && (
-          <span className="col-span-2">Finalizing upload...</span>
+          <span className="col-span-2">{t("finalizingUpload_0lIx")}</span>
         )}
         {status === "paused" && (
-          <span className="col-span-2">Upload paused</span>
+          <span className="col-span-2">{t("uploadPaused_VkyO")}</span>
         )}
       </div>
       {progress.chunksTotal > 0 && (
         <p className="text-xs text-muted-foreground">
           {progress.chunksCompleted.toLocaleString()} /{" "}
-          {progress.chunksTotal.toLocaleString()} chunks
+          {progress.chunksTotal.toLocaleString()} {t("chunks_fgeM")}
         </p>
       )}
     </div>
@@ -120,6 +123,7 @@ export function FileUpload({
   onChunkedComplete,
   maxUploadSizeBytes = 0,
 }: FileUploadProps) {
+  const t = useTranslations("common");
   const [file, setFile] = useState<File | null>(null);
   const [customPath, setCustomPath] = useState("");
   const [simpleProgress, setSimpleProgress] = useState(0);
@@ -354,7 +358,7 @@ export function FileUpload({
               <p className="text-muted-foreground">
                 {formatBytes(file.size)}
                 {isChunkedMode && (
-                  <span className="ml-2 text-xs opacity-70">(chunked upload)</span>
+                  <span className="ml-2 text-xs opacity-70">{t("chunkedUpload_P0dr")}</span>
                 )}
               </p>
             </div>
@@ -376,12 +380,12 @@ export function FileUpload({
             <Upload className="size-8 text-muted-foreground/60" />
             <div className="text-center">
               <p className="text-sm font-medium">
-                Drop a file here, or click to browse
+                {t("dropAFileHere_grs1")}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Upload a single artifact file
+                {t("uploadASingleArtifact_ggzZ")}
                 {maxUploadSizeBytes > 0 && (
-                  <> (max {formatBytes(maxUploadSizeBytes)})</>
+                  <> {t("max_U6W6")} {formatBytes(maxUploadSizeBytes)})</>
                 )}
               </p>
             </div>
@@ -394,8 +398,7 @@ export function FileUpload({
         <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
           <RotateCcw className="size-4 text-amber-500 shrink-0" />
           <span className="text-muted-foreground">
-            A previous upload session was found for this file. Uploading will
-            resume from where it left off.
+            {t("aPreviousUploadSession_rSh5")}
           </span>
         </div>
       )}
@@ -413,7 +416,7 @@ export function FileUpload({
         <div className="space-y-1.5">
           <Progress value={simpleProgress} className="h-1.5" />
           <p className="text-xs text-muted-foreground text-center">
-            Uploading... {simpleProgress}%
+            {t("uploading_VaQJ", { simpleProgress })}
           </p>
         </div>
       )}
@@ -435,7 +438,7 @@ export function FileUpload({
                   rel="noopener noreferrer"
                   className="font-medium underline underline-offset-2"
                 >
-                  Learn more<span className="sr-only"> (opens in a new tab)</span>
+                  {t("learnMore_gk12")}<span className="sr-only"> {t("opensInANew_v1uZ")}</span>
                 </a>
               </>
             )}
@@ -449,18 +452,18 @@ export function FileUpload({
           {isChunkedMode && chunked.status === "uploading" && (
             <Button variant="outline" size="sm" onClick={chunked.pause}>
               <Pause className="size-3.5 mr-1.5" />
-              Pause
+              {t("pause_eBlh")}
             </Button>
           )}
           {isChunkedMode && chunked.status === "paused" && (
             <Button variant="outline" size="sm" onClick={chunked.resume}>
               <Play className="size-3.5 mr-1.5" />
-              Resume
+              {t("resume_s70L")}
             </Button>
           )}
 
           <Button variant="outline" onClick={handleCancel} disabled={chunked.status === "finalizing"}>
-            Cancel
+            {t("cancel_d9SE")}
           </Button>
           {!isActive && (
             <Button onClick={handleUpload} disabled={!!pathError}>

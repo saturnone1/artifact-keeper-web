@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useState, useCallback, useMemo, useDeferredValue } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -129,6 +131,7 @@ const PERMISSIONS_MAX_PER_PAGE = 100;
 // -- page --
 
 export default function PermissionsPage() {
+  const t = useTranslations("permissions");
   const { user: currentUser } = useAuth();
   const queryClient = useQueryClient();
 
@@ -363,12 +366,12 @@ export default function PermissionsPage() {
   const createMutation = useMutation({
     mutationFn: (data: CreatePermissionRequest) => permissionsApi.create(data),
     onSuccess: () => {
-      toast.success("Permission created successfully");
+      toast.success(t("permissionCreatedSuccessfully_iX63"));
       queryClient.invalidateQueries({ queryKey: ["admin-permissions"] });
       setCreateOpen(false);
       setForm(EMPTY_FORM);
     },
-    onError: mutationErrorToast("Failed to create permission"),
+    onError: mutationErrorToast(t("failedToCreatePermission_uErm")),
   });
 
   const updateMutation = useMutation({
@@ -380,23 +383,23 @@ export default function PermissionsPage() {
       data: CreatePermissionRequest;
     }) => permissionsApi.update(id, data),
     onSuccess: () => {
-      toast.success("Permission updated successfully");
+      toast.success(t("permissionUpdatedSuccessfully_tZPW"));
       queryClient.invalidateQueries({ queryKey: ["admin-permissions"] });
       setEditOpen(false);
       setSelectedPermission(null);
     },
-    onError: mutationErrorToast("Failed to update permission"),
+    onError: mutationErrorToast(t("failedToUpdatePermission_nNMD")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => permissionsApi.delete(id),
     onSuccess: () => {
-      toast.success("Permission deleted successfully");
+      toast.success(t("permissionDeletedSuccessfully_aS0R"));
       queryClient.invalidateQueries({ queryKey: ["admin-permissions"] });
       setDeleteOpen(false);
       setSelectedPermission(null);
     },
-    onError: mutationErrorToast("Failed to delete permission"),
+    onError: mutationErrorToast(t("failedToDeletePermission_2Cd7")),
   });
 
   // -- handlers --
@@ -433,7 +436,7 @@ export default function PermissionsPage() {
   const columns: DataTableColumn<Permission>[] = [
     {
       id: "principal",
-      header: "Principal",
+      header: t("principal_87hr"),
       accessor: getPrincipalLabel,
       sortable: true,
       cell: (p) => (
@@ -459,7 +462,7 @@ export default function PermissionsPage() {
     },
     {
       id: "target",
-      header: "Target",
+      header: t("target_Ya1Q"),
       accessor: (p) => p.target_name ?? p.target_id,
       sortable: true,
       cell: (p) => (
@@ -475,7 +478,7 @@ export default function PermissionsPage() {
     },
     {
       id: "actions_list",
-      header: "Actions",
+      header: t("actions_w81j"),
       cell: (p) => (
         <div className="flex items-center gap-1 flex-wrap">
           {p.actions.map((a) => (
@@ -491,7 +494,7 @@ export default function PermissionsPage() {
     },
     {
       id: "created_at",
-      header: "Created",
+      header: t("created_rM9A"),
       accessor: (p) => p.created_at,
       sortable: true,
       cell: (p) => (
@@ -518,7 +521,7 @@ export default function PermissionsPage() {
                 <Pencil className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
+            <TooltipContent>{t("edit_UwFk")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -531,7 +534,7 @@ export default function PermissionsPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -543,7 +546,7 @@ export default function PermissionsPage() {
     <>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Principal Type</Label>
+          <Label>{t("principalType_HfyN")}</Label>
           <Select
             value={form.principal_type}
             onValueChange={(v) => {
@@ -561,14 +564,14 @@ export default function PermissionsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="user">User</SelectItem>
-              <SelectItem value="service_account">Service Account</SelectItem>
-              <SelectItem value="group">Group</SelectItem>
+              <SelectItem value="user">{t("user_n4oj")}</SelectItem>
+              <SelectItem value="service_account">{t("serviceAccount_jnsk")}</SelectItem>
+              <SelectItem value="group">{t("group_FxoG")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Principal</Label>
+          <Label>{t("principal_87hr")}</Label>
           <Popover
             open={principalPickerOpen}
             onOpenChange={(open) => {
@@ -581,7 +584,7 @@ export default function PermissionsPage() {
                 type="button"
                 variant="outline"
                 role="combobox"
-                aria-label="Principal"
+                aria-label={t("principal_87hr")}
                 aria-expanded={principalPickerOpen}
                 className="w-full justify-between font-normal"
                 disabled={
@@ -609,8 +612,8 @@ export default function PermissionsPage() {
             >
               <Command shouldFilter={false}>
                 <CommandInput
-                  aria-label="Search principals"
-                  placeholder="Search principals..."
+                  aria-label={t("searchPrincipals_uT2F")}
+                  placeholder={t("searchPrincipals_mU4Q")}
                   value={principalSearch}
                   onValueChange={setPrincipalSearch}
                 />
@@ -663,7 +666,7 @@ export default function PermissionsPage() {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Target Type</Label>
+          <Label>{t("targetType_QmaR")}</Label>
           <Select
             value={form.target_type}
             onValueChange={(v) =>
@@ -679,9 +682,9 @@ export default function PermissionsPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="repository">Repository</SelectItem>
-              <SelectItem value="group">Group</SelectItem>
-              <SelectItem value="artifact">Artifact</SelectItem>
+              <SelectItem value="repository">{t("repository_MSOG")}</SelectItem>
+              <SelectItem value="group">{t("group_FxoG")}</SelectItem>
+              <SelectItem value="artifact">{t("artifact_qneL")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -689,7 +692,7 @@ export default function PermissionsPage() {
           <Label>{form.target_type === "repository" ? "Repository" : form.target_type === "group" ? "Group (view / manage access)" : "Artifact ID"}</Label>
           {form.target_type === "artifact" ? (
             <Input
-              placeholder="Artifact UUID"
+              placeholder={t("artifactUuid_oT1r")}
               value={form.target_id}
               onChange={(e) =>
                 setForm((f) => ({ ...f, target_id: e.target.value.trim() }))
@@ -709,7 +712,7 @@ export default function PermissionsPage() {
                   bounds it and the value truncates; the dropdown is capped and
                   its items truncate too. */}
               <SelectTrigger className="w-full">
-                <SelectValue placeholder={`Select ${form.target_type}...`} />
+                <SelectValue placeholder={t("select_Xss2", { target_type: form.target_type })} />
               </SelectTrigger>
               <SelectContent className="max-w-[min(90vw,32rem)]">
                 {targetOptions.map((o) => (
@@ -725,11 +728,9 @@ export default function PermissionsPage() {
             // object, not membership and not the group's repository access.
             // A user read "Target Group" as "add this account to the group".
             <p className="text-xs text-muted-foreground">
-              This controls who can view or manage the group itself. To give
-              this principal the group&apos;s repository access, add it as a
-              member on the{" "}
+              {t("thisControlsWhoCan_xjrH")}{" "}
               <Link href="/groups" className="underline underline-offset-2">
-                Groups page
+                {t("groupsPage_3P5b")}
               </Link>
               .
             </p>
@@ -738,7 +739,7 @@ export default function PermissionsPage() {
       </div>
 
       <div className="space-y-2">
-        <Label>Actions</Label>
+        <Label>{t("actions_w81j")}</Label>
         <div className="flex items-center gap-4">
           {ALL_ACTIONS.map((action) => (
             <div key={action} className="flex items-center gap-2">
@@ -764,9 +765,9 @@ export default function PermissionsPage() {
   if (!currentUser?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Permissions" />
+        <PageHeader title={t("permissions_0G1V")} />
         <p className="text-sm text-muted-foreground">
-          You must be an administrator to view this page.
+          {t("youMustBeAn_OkPx")}
         </p>
       </div>
     );
@@ -775,8 +776,8 @@ export default function PermissionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Permissions"
-        description="Control access to repositories and resources."
+        title={t("permissions_0G1V")}
+        description={t("controlAccessToRepositories_8YAj")}
         actions={
           <Button
             onClick={() => {
@@ -785,7 +786,7 @@ export default function PermissionsPage() {
             }}
           >
             <Plus className="size-4" />
-            Create Permission
+            {t("createPermission_4pNX")}
           </Button>
         }
       />
@@ -793,7 +794,7 @@ export default function PermissionsPage() {
       {scopedAccountId && (
         <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
           <span>
-            Showing rules for service account{" "}
+            {t("showingRulesForService_8i3Y")}{" "}
             <Link
               href={`/service-accounts?account=${encodeURIComponent(scopedAccountId)}`}
               className="font-medium underline underline-offset-2"
@@ -803,7 +804,7 @@ export default function PermissionsPage() {
             .
           </span>
           <Button variant="ghost" size="sm" onClick={clearScopedAccount}>
-            Show all rules
+            {t("showAllRules_dBRF")}
           </Button>
         </div>
       )}
@@ -820,8 +821,8 @@ export default function PermissionsPage() {
       {!permissionsLoading && permissionsTotal === 0 && !filtersActive && !scopedAccountId ? (
         <EmptyState
           icon={Shield}
-          title="No permissions configured"
-          description="Create a permission rule to control access to repositories and resources."
+          title={t("noPermissionsConfigured_EoAv")}
+          description={t("createAPermissionRule_J3OU")}
           action={
             <Button
               onClick={() => {
@@ -830,7 +831,7 @@ export default function PermissionsPage() {
               }}
             >
               <Plus className="size-4" />
-              Create Permission
+              {t("createPermission_4pNX")}
             </Button>
           }
         />
@@ -840,7 +841,7 @@ export default function PermissionsPage() {
               so a column sort can only order the page on screen (#1187) */}
           {permissionsTotal > pageSize && (
             <p className="text-xs text-muted-foreground">
-              Sorting by a column, and filtering by name or action, applies to the rules on this page only.
+              {t("sortingByAColumn_jMBY")}
             </p>
           )}
           <DataTable
@@ -891,9 +892,9 @@ export default function PermissionsPage() {
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Create Permission</DialogTitle>
+            <DialogTitle>{t("createPermission_4pNX")}</DialogTitle>
             <DialogDescription>
-              Grant a user, service account, or group access to a target resource.
+              {t("grantAUserService_Ea5X")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -901,7 +902,7 @@ export default function PermissionsPage() {
             onSubmit={(e) => {
               e.preventDefault();
               if (!form.principal_id || !form.target_id || form.actions.length === 0) {
-                toast.error("Please fill in all required fields");
+                toast.error(t("pleaseFillInAll_R6qz"));
                 return;
               }
               createMutation.mutate({
@@ -923,7 +924,7 @@ export default function PermissionsPage() {
                   setForm(EMPTY_FORM);
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? "Creating..." : "Create Permission"}
@@ -946,9 +947,9 @@ export default function PermissionsPage() {
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Permission</DialogTitle>
+            <DialogTitle>{t("editPermission_MpAt")}</DialogTitle>
             <DialogDescription>
-              Update the granted actions for this permission.
+              {t("updateTheGrantedActions_GoGh")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -980,7 +981,7 @@ export default function PermissionsPage() {
                   setForm(EMPTY_FORM);
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={updateMutation.isPending}>
                 {updateMutation.isPending ? "Saving..." : "Save Changes"}
@@ -997,9 +998,9 @@ export default function PermissionsPage() {
           setDeleteOpen(o);
           if (!o) setSelectedPermission(null);
         }}
-        title="Delete Permission"
-        description="Deleting this permission will revoke the associated access. Users, service accounts, or groups will lose the granted actions on the target resource. This action cannot be undone."
-        confirmText="Delete Permission"
+        title={t("deletePermission_l9zo")}
+        description={t("deletingThisPermissionWill_3Aaw")}
+        confirmText={t("deletePermission_l9zo")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {

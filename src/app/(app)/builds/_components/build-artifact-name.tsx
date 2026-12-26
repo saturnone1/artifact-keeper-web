@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +13,7 @@ import type { BuildArtifact } from "@/types/builds";
  * says so
  */
 export function BuildArtifactName({ artifact }: { artifact: BuildArtifact }) {
+  const t = useTranslations("builds");
   if (!artifact.artifact_id || !artifact.repository_key) {
     return <span className="truncate">{artifact.name}</span>;
   }
@@ -21,7 +24,7 @@ export function BuildArtifactName({ artifact }: { artifact: BuildArtifact }) {
       ) : (
         <Link
           href={`/repositories/${encodeURIComponent(artifact.repository_key)}`}
-          aria-label={`${artifact.name}, open repository ${artifact.repository_key}`}
+          aria-label={t("openRepository_xnmO", { name: artifact.name, repository_key: artifact.repository_key })}
           className="truncate text-blue-600 hover:underline dark:text-blue-400"
         >
           {artifact.name}
@@ -32,7 +35,7 @@ export function BuildArtifactName({ artifact }: { artifact: BuildArtifact }) {
       </Badge>
       {artifact.artifact_deleted && (
         <Badge variant="secondary" className="shrink-0 text-[10px]">
-          in trash
+          {t("inTrash_k4Dp")}
         </Badge>
       )}
     </span>

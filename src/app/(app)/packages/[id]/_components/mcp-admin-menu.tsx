@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -73,6 +75,7 @@ export function McpAdminMenu({
   /** Repository administration (`mcp_caller_is_repo_admin` or instance admin). */
   isRepoAdmin: boolean;
 }) {
+  const t = useTranslations("packages");
   const qc = useQueryClient();
   const [target, setTarget] = useState<McpServerStatus | null>(null);
   const [message, setMessage] = useState("");
@@ -96,7 +99,7 @@ export function McpAdminMenu({
   const probe = useMutation({
     mutationFn: () => mcpApi.probe(repoKey, name, version),
     onSuccess: () => {
-      toast.success("Probe queued");
+      toast.success(t("probeQueued_XElR"));
       qc.invalidateQueries({ queryKey: mcpKeys.capabilities(repoKey, name, version) });
     },
     onError: (err) => toast.error(mcpProblemMessage(err) ?? "Probe failed"),
@@ -113,7 +116,7 @@ export function McpAdminMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon-sm" aria-label="Version actions">
+          <Button variant="outline" size="icon-sm" aria-label={t("versionActions_WcpR")}>
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -130,10 +133,10 @@ export function McpAdminMenu({
           {choices.length > 0 && (showCuration || showProbe) && <DropdownMenuSeparator />}
           {showCuration && (
             <DropdownMenuItem asChild>
-              <Link href={`/repositories/${encodeURIComponent(repoKey)}?tab=curation`}>Open in curation queue</Link>
+              <Link href={`/repositories/${encodeURIComponent(repoKey)}?tab=curation`}>{t("openInCurationQueue_C60f")}</Link>
             </DropdownMenuItem>
           )}
-          {showProbe && <DropdownMenuItem onSelect={() => probe.mutate()}>Re-probe tools</DropdownMenuItem>}
+          {showProbe && <DropdownMenuItem onSelect={() => probe.mutate()}>{t("reProbeTools_fZct")}</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -150,7 +153,7 @@ export function McpAdminMenu({
               </DialogHeader>
               {target !== "active" && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="mcp-status-message">Reason (optional, shown to clients)</Label>
+                  <Label htmlFor="mcp-status-message">{t("reasonOptionalShownTo_Y8TB")}</Label>
                   <Textarea
                     id="mcp-status-message"
                     value={message}
@@ -164,7 +167,7 @@ export function McpAdminMenu({
               )}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setTarget(null)}>
-                  Cancel
+                  {t("cancel_d9SE")}
                 </Button>
                 <Button
                   variant={target === "deleted" ? "destructive" : "default"}

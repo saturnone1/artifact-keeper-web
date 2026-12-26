@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -53,6 +55,7 @@ function BuildRetentionForm({
   stored: BuildRetention;
   className?: string;
 }) {
+  const t = useTranslations("settings");
   const queryClient = useQueryClient();
   const [days, setDays] = useState(String(stored.days));
   const [keepLast, setKeepLast] = useState(String(stored.keep_last));
@@ -64,10 +67,10 @@ function BuildRetentionForm({
   const save = useMutation({
     mutationFn: (value: BuildRetention) => settingsApi.updateBuildRetention(value),
     onSuccess: () => {
-      toast.success("Build retention saved");
+      toast.success(t("buildRetentionSaved_q3xs"));
       queryClient.invalidateQueries({ queryKey: BUILD_RETENTION_QUERY_KEY });
     },
-    onError: mutationErrorToast("Failed to save build retention"),
+    onError: mutationErrorToast(t("failedToSaveBuild_FInv")),
   });
 
   return (
@@ -75,17 +78,16 @@ function BuildRetentionForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Hammer className="size-4" />
-          Build retention
+          {t("buildRetention_6ENv")}
         </CardTitle>
         <CardDescription>
-          Build records are cleaned up every hour. Only the records go, the
-          artifacts in repositories stay. 0 turns a rule off
+          {t("buildRecordsAreCleaned_HTcm")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="build-retention-days">Delete builds older than (days)</Label>
+            <Label htmlFor="build-retention-days">{t("deleteBuildsOlderThan_LcFa")}</Label>
             <Input
               id="build-retention-days"
               inputMode="numeric"
@@ -95,7 +97,7 @@ function BuildRetentionForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="build-retention-keep-last">Keep the newest builds per name</Label>
+            <Label htmlFor="build-retention-keep-last">{t("keepTheNewestBuilds_hdRi")}</Label>
             <Input
               id="build-retention-keep-last"
               inputMode="numeric"
@@ -106,7 +108,7 @@ function BuildRetentionForm({
           </div>
         </div>
         {!valid && (
-          <p className="text-sm text-destructive">Use a whole number, 0 or more</p>
+          <p className="text-sm text-destructive">{t("useAWholeNumber_IXdi")}</p>
         )}
         <Button
           size="sm"
@@ -116,7 +118,7 @@ function BuildRetentionForm({
           }
         >
           {save.isPending && <Loader2 className="size-4 animate-spin" />}
-          Save
+          {t("save_78AH")}
         </Button>
       </CardContent>
     </Card>

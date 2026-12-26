@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -47,6 +49,7 @@ interface CatalogEntry {
  * middleware proxies to the backend.
  */
 export default function McpCatalogPage() {
+  const t = useTranslations("mcp");
   const [filters, setFilters] = useState<McpServerFilters>(DEFAULT_MCP_FILTERS);
   const [repoFilter, setRepoFilter] = useState("all");
   const [view, setView] = useState<McpGalleryView>("grid");
@@ -97,16 +100,16 @@ export default function McpCatalogPage() {
       </McpServerGrid>
     );
   } else if (repos.isError) {
-    body = <EmptyState icon={AlertTriangle} title="Could not load MCP repositories" />;
+    body = <EmptyState icon={AlertTriangle} title={t("couldNotLoadMcp_Qu7J")} />;
   } else if (repoKeys.length === 0) {
     body = (
       <EmptyState
         icon={Plug}
-        title="No MCP registries"
-        description="Create a repository with the MCP Registry format to publish or curate servers."
+        title={t("noMcpRegistries_BAT8")}
+        description={t("createARepositoryWith_GhWq")}
         action={
           <Button asChild variant="outline" size="sm">
-            <Link href="/repositories">Go to repositories</Link>
+            <Link href="/repositories">{t("goToRepositories_B5Oa")}</Link>
           </Button>
         }
       />
@@ -115,7 +118,7 @@ export default function McpCatalogPage() {
     body = (
       <EmptyState
         icon={Plug}
-        title="No servers match"
+        title={t("noServersMatch_dBFb")}
         action={
           <Button
             variant="outline"
@@ -125,7 +128,7 @@ export default function McpCatalogPage() {
               setRepoFilter("all");
             }}
           >
-            Clear filters
+            {t("clearFilters_QSIm")}
           </Button>
         }
       />
@@ -149,7 +152,7 @@ export default function McpCatalogPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="MCP Servers" description="Servers from every MCP registry you can read." />
+      <PageHeader title={t("mcpServers_PCO3")} description={t("serversFromEveryMcp_V7AD")} />
       <McpServerFilterBar
         filters={filters}
         onChange={setFilters}
@@ -158,11 +161,11 @@ export default function McpCatalogPage() {
         extra={
           repoKeys.length > 1 && (
             <Select value={repoFilter} onValueChange={setRepoFilter}>
-              <SelectTrigger aria-label="Repository" size="sm" className="w-auto">
+              <SelectTrigger aria-label={t("repository_MSOG")} size="sm" className="w-auto">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All repositories</SelectItem>
+                <SelectItem value="all">{t("allRepositories_xx04")}</SelectItem>
                 {repoKeys.map((k) => (
                   <SelectItem key={k} value={k}>
                     {k}
@@ -175,17 +178,17 @@ export default function McpCatalogPage() {
       />
       {failed.length > 0 && (
         <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
-          Could not read {failed.join(", ")}.
+          {t("couldNotRead_8G81")} {failed.join(", ")}.
         </p>
       )}
       {body}
       {truncated.length > 0 && (
-        <ul className="space-y-1 text-sm text-muted-foreground" aria-label="Registries with more servers">
+        <ul className="space-y-1 text-sm text-muted-foreground" aria-label={t("registriesWithMoreServers_kiip")}>
           {truncated.map((k) => (
             <li key={k}>
-              {k} has more servers:{" "}
+              {t("hasMoreServers_U8nd", { k })}{" "}
               <Link href={`/repositories/${encodeURIComponent(k)}?tab=packages`} className="text-primary hover:underline">
-                browse {k}
+                {t("browse_Mgr7", { k })}
               </Link>
             </li>
           ))}

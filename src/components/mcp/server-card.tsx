@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { useId } from "react";
 import { SafeText } from "@/components/common/safe-text";
 import { NAME_MAX_LENGTH, safeText } from "@/lib/untrusted-text";
@@ -47,6 +51,7 @@ export function McpServerCard({
   onInstall?: (e: McpServedEntry) => void;
   showRepo?: boolean;
 }) {
+  const t = useTranslations("mcp");
   const titleId = useId();
   const { server } = entry;
   const { namespace, shortName } = splitServerName(server.name);
@@ -85,13 +90,13 @@ export function McpServerCard({
           memberRepository={sourceMeta?.repository}
         />
         <Badge variant="outline" className="font-mono font-normal">
-          v{server.version}
+          {t("v_kCQn", { version: server.version })}
         </Badge>
-        {official?.isLatest && <Badge variant="secondary">latest</Badge>}
+        {official?.isLatest && <Badge variant="secondary">{t("latest_FIHQ")}</Badge>}
         {status !== "active" && <McpStatusBadge status={status} />}
         {showRepo && (
-          <Badge variant="outline" className="font-normal" title={`Repository ${repoKey}`}>
-            <span className="sr-only">Repository </span>
+          <Badge variant="outline" className="font-normal" title={t("repository_PUAG", { repoKey })}>
+            <span className="sr-only">{t("repository_MSOG")} </span>
             {repoKey}
           </Badge>
         )}
@@ -107,7 +112,7 @@ export function McpServerCard({
             title={`Needs ${secrets.join(", ")}`}
           >
             <KeyRound className="size-3" aria-hidden="true" />
-            {secrets.length} secret{secrets.length === 1 ? "" : "s"}
+            {t("secret_S6pT", { length: secrets.length })}{secrets.length === 1 ? "" : "s"}
           </span>
         )}
         <McpRiskBadges signals={signals} max={2} />
@@ -123,7 +128,7 @@ export function McpServerCard({
             aria-label={`Install ${safeText(server.name, { max: NAME_MAX_LENGTH })}`}
           >
             <Plug className="size-3.5" aria-hidden="true" />
-            Install
+            {t("install_Wwv3")}
           </Button>
         </div>
       )}

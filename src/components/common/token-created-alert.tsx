@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { AlertTriangle, CalendarClock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -47,6 +51,7 @@ export function TokenCreatedAlert({
   policyApplied,
   onDone,
 }: TokenCreatedAlertProps) {
+  const t = useTranslations("common");
   const expiryLabel = expiresAt ? formatExpiry(expiresAt) : null;
   return (
     <>
@@ -59,9 +64,9 @@ export function TokenCreatedAlert({
         className="border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800"
       >
         <AlertTriangle className="size-4" />
-        <AlertTitle>Store it safely</AlertTitle>
+        <AlertTitle>{t("storeItSafely_D3Dr")}</AlertTitle>
         <AlertDescription>
-          This will only be shown once. Store it in a secure location.
+          {t("thisWillOnlyBe_30If")}
         </AlertDescription>
       </Alert>
       <div className="flex items-center gap-2 rounded-md border bg-muted p-3">
@@ -73,7 +78,7 @@ export function TokenCreatedAlert({
         <span>
           {expiryLabel ? (
             <>
-              Expires <span title={expiresAt ?? undefined}>{expiryLabel}</span>
+              {t("expires_qZvj")} <span title={expiresAt ?? undefined}>{expiryLabel}</span>
               {policyApplied ? " \u00b7 set by instance policy" : null}
             </>
           ) : (
@@ -82,7 +87,7 @@ export function TokenCreatedAlert({
         </span>
       </div>
       <DialogFooter>
-        <Button onClick={onDone}>Done</Button>
+        <Button onClick={onDone}>{t("done_6bRQ")}</Button>
       </DialogFooter>
     </>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { SafeText } from "@/components/common/safe-text";
 import { NAME_MAX_LENGTH } from "@/lib/untrusted-text";
 import { useQuery } from "@tanstack/react-query";
@@ -14,9 +16,10 @@ import { diffVersion, plural, requestNote, summaryTransports, typosquatNote, unr
 
 /** Muted note for a surface the backend does not serve. */
 export function McpNotAvailable({ what }: { what: string }) {
+  const t = useTranslations("curation");
   return (
     <p className="rounded-md border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-      {what} is not available on this server.
+      {t("isNotAvailableOn_pElI", { what })}
     </p>
   );
 }
@@ -40,13 +43,14 @@ export function McpReviewStatusBadge({ status }: { status: string }) {
  * catalog item, never from the upstream document's own text.
  */
 export function McpCatalogNotes({ item }: { item: McpCatalogItem }) {
+  const t = useTranslations("curation");
   const typo = typosquatNote(item);
   const requested = requestNote(item);
   const unresolved = unresolvedNote(item);
   return (
     <>
       {item.denied && (
-        <p className="mt-1 text-xs text-destructive">Matches a deny glob: never served, whatever its status.</p>
+        <p className="mt-1 text-xs text-destructive">{t("matchesADenyGlob_u5vM")}</p>
       )}
       {typo && <SafeText as="p" max={NAME_MAX_LENGTH} className="mt-1 text-xs text-amber-700 dark:text-amber-400" value={typo} />}
       {requested && <SafeText as="p" className="mt-1 text-xs text-muted-foreground" value={requested} />}
@@ -112,9 +116,10 @@ const RISK_CLASS: Record<McpRiskLevel, string> = {
 };
 
 export function McpRiskText({ level, score }: { level: McpRiskLevel; score: number }) {
+  const t = useTranslations("curation");
   return (
-    <Badge variant="outline" className={RISK_CLASS[level]} title={`Risk score ${score}`}>
-      Risk {MCP_RISK_LEVEL_LABEL[level]}
+    <Badge variant="outline" className={RISK_CLASS[level]} title={t("riskScore_VMU8", { score })}>
+      {t("risk_Wo8j")} {MCP_RISK_LEVEL_LABEL[level]}
     </Badge>
   );
 }

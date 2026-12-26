@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { SafeText } from "@/components/common/safe-text";
 import { NAME_MAX_LENGTH } from "@/lib/untrusted-text";
 import Link from "next/link";
@@ -100,6 +102,7 @@ function pkgOrigin(pkg: Package): string | undefined {
 }
 
 export function McpServerDetail({ pkg }: { pkg: Package }) {
+  const t = useTranslations("packages");
   const repoKey = pkg.repository_key;
   const name = pkg.name;
   const router = useRouter();
@@ -207,7 +210,7 @@ export function McpServerDetail({ pkg }: { pkg: Package }) {
   if (versionsQ.isLoading) {
     return (
       <div className="flex justify-center py-16">
-        <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading server" />
+        <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label={t("loadingServer_PCZ6")} />
       </div>
     );
   }
@@ -225,7 +228,7 @@ export function McpServerDetail({ pkg }: { pkg: Package }) {
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/repositories">Repositories</Link>
+              <Link href="/repositories">{t("repositories_yR5u")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -263,30 +266,30 @@ export function McpServerDetail({ pkg }: { pkg: Package }) {
               />
             )}
             <span className="font-mono text-xs">
-              v{version}
+              {t("v_kCQn", { version })}
               {isLatest ? " (latest)" : ""}
             </span>
             {server && <McpTransportBadges server={server} />}
             {server?.repository?.url && isSafeHttpUrl(server.repository.url) && (
-              <SafeLink url={server.repository.url}>repository</SafeLink>
+              <SafeLink url={server.repository.url}>{t("repository_fZit")}</SafeLink>
             )}
           </div>
           {risk && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Risk</span>
+              <span className="text-muted-foreground">{t("risk_Wo8j")}</span>
               <McpRiskLevelBadge level={risk.level} score={risk.score} />
               <McpRiskBadges signals={risk.signals} max={4} />
               {secrets.length > 0 && (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <KeyRound className="size-3.5" aria-hidden="true" />
-                  {secrets.length} secret{secrets.length === 1 ? "" : "s"}
+                  {t("secret_S6pT", { length: secrets.length })}{secrets.length === 1 ? "" : "s"}
                 </span>
               )}
             </div>
           )}
         </div>
         <div className="flex items-center gap-2">
-          {entry && <Button onClick={() => setParam("tab", "install")}>Install / Connect</Button>}
+          {entry && <Button onClick={() => setParam("tab", "install")}>{t("installConnect_hnFN")}</Button>}
           {/* Status changes and the soft delete need only repository write,
               which the UI cannot see: any signed-in caller gets them on a
               hosted repository and the backend's 403 is shown. Remote and
@@ -310,25 +313,25 @@ export function McpServerDetail({ pkg }: { pkg: Package }) {
 
       {!server ? (
         storedQ.isLoading || readQ.isLoading ? (
-          <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" aria-label="Loading version" />
+          <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" aria-label={t("loadingVersion_7dye")} />
         ) : (
-          <EmptyState icon={Plug} title="No metadata readable for this version" description="Pick another version below." />
+          <EmptyState icon={Plug} title={t("noMetadataReadableFor_ixwe")} description={t("pickAnotherVersionBelow_gR0A")} />
         )
       ) : null}
 
       <Tabs value={tab} onValueChange={(v) => setParam("tab", v)}>
         <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="install">Install</TabsTrigger>
-          <TabsTrigger value="packages">Packages &amp; Remotes</TabsTrigger>
-          <TabsTrigger value="config">Configuration</TabsTrigger>
-          <TabsTrigger value="versions">Versions ({rows.length})</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
-          <TabsTrigger value="lineage">Lineage</TabsTrigger>
+          <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
+          <TabsTrigger value="install">{t("install_Wwv3")}</TabsTrigger>
+          <TabsTrigger value="packages">{t("packagesRemotes_20MG")}</TabsTrigger>
+          <TabsTrigger value="config">{t("configuration_dUFk")}</TabsTrigger>
+          <TabsTrigger value="versions">{t("versions_pVL7", { length: rows.length })}</TabsTrigger>
+          <TabsTrigger value="security">{t("security_8lzh")}</TabsTrigger>
+          <TabsTrigger value="lineage">{t("lineage_9pZG")}</TabsTrigger>
           <TabsTrigger value="tools">
-            Tools
+            {t("tools_T6jM")}
             <Badge variant="secondary" className="ml-1 px-1 py-0 text-[10px]">
-              beta
+              {t("beta_opXg")}
             </Badge>
           </TabsTrigger>
         </TabsList>
@@ -351,7 +354,7 @@ export function McpServerDetail({ pkg }: { pkg: Package }) {
               {entry ? (
                 <McpInstallPanel repoKey={repoKey} entry={entry} versions={served} onVersionChange={(v) => setParam("version", v)} />
               ) : (
-                <p className="text-sm text-muted-foreground">This version is not served, so clients cannot install it.</p>
+                <p className="text-sm text-muted-foreground">{t("thisVersionIsNot_bdVA")}</p>
               )}
             </TabsContent>
             <TabsContent value="packages" className="pt-4">

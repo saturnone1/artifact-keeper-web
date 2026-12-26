@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -237,6 +239,7 @@ interface MappingsPanelProps {
 }
 
 function MappingsPanel({ provider }: MappingsPanelProps) {
+  const tk = useTranslations("settings");
   const queryClient = useQueryClient();
   const qKey = [...QUERY_KEYS.CI_OIDC_MAPPINGS, provider.id];
 
@@ -272,10 +275,10 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
       ciOidcApi.createMapping(provider.id, req),
     onSuccess: () => {
       invalidate();
-      toast.success("Mapping created");
+      toast.success(tk("mappingCreated_ivO1"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to create mapping"),
+    onError: mutationErrorToast(tk("failedToCreateMapping_nSdd")),
   });
 
   const updateMutation = useMutation({
@@ -288,20 +291,20 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
     }) => ciOidcApi.updateMapping(provider.id, id, req),
     onSuccess: () => {
       invalidate();
-      toast.success("Mapping updated");
+      toast.success(tk("mappingUpdated_gzns"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to update mapping"),
+    onError: mutationErrorToast(tk("failedToUpdateMapping_PpB4")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => ciOidcApi.deleteMapping(provider.id, id),
     onSuccess: () => {
       invalidate();
-      toast.success("Mapping deleted");
+      toast.success(tk("mappingDeleted_o6n7"));
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete mapping"),
+    onError: mutationErrorToast(tk("failedToDeleteMapping_QeW2")),
   });
 
   const toggleMutation = useMutation({
@@ -310,7 +313,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
         ? ciOidcApi.enableMapping(provider.id, id)
         : ciOidcApi.disableMapping(provider.id, id),
     onSuccess: () => invalidate(),
-    onError: mutationErrorToast("Failed to toggle mapping"),
+    onError: mutationErrorToast(tk("failedToToggleMapping_2zpr")),
   });
 
   function closeDialog() {
@@ -425,11 +428,11 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
     <div className="border-t bg-muted/30">
       <div className="px-6 py-3 flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Identity Mappings
+          {tk("identityMappings_UvkK")}
         </span>
         <Button size="sm" variant="outline" onClick={openCreate}>
           <Plus className="size-3.5 mr-1" />
-          Add Mapping
+          {tk("addMapping_eDDe")}
         </Button>
       </div>
 
@@ -442,12 +445,12 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-6 w-16">Priority</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Claim Filters</TableHead>
-              <TableHead>Repository Scope</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right pr-6">Actions</TableHead>
+              <TableHead className="pl-6 w-16">{tk("priority_iGyd")}</TableHead>
+              <TableHead>{tk("name_cJoj")}</TableHead>
+              <TableHead>{tk("claimFilters_D1Xp")}</TableHead>
+              <TableHead>{tk("repositoryScope_EVYK")}</TableHead>
+              <TableHead>{tk("status_uufV")}</TableHead>
+              <TableHead className="text-right pr-6">{tk("actions_w81j")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -495,7 +498,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                       variant="ghost"
                       size="icon"
                       className="size-7"
-                      aria-label={`Edit mapping ${m.name}`}
+                      aria-label={tk("editMapping_oApG", { name: m.name })}
                       onClick={() => openEdit(m)}
                     >
                       <Pencil className="size-3.5" />
@@ -504,7 +507,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                       variant="ghost"
                       size="icon"
                       className="size-7 text-destructive hover:text-destructive"
-                      aria-label={`Delete mapping ${m.name}`}
+                      aria-label={tk("deleteMapping_ocEl", { name: m.name })}
                       onClick={() => setDeleteTarget(m)}
                     >
                       <Trash2 className="size-3.5" />
@@ -518,7 +521,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
       ) : (
         <div className="px-6 pb-6 text-center text-sm text-muted-foreground">
           <Filter className="size-6 mx-auto mb-2 text-muted-foreground/40" />
-          No identity mappings yet. Add one to allow pipelines to authenticate.
+          {tk("noIdentityMappingsYet_BtX7")}
         </div>
       )}
 
@@ -530,25 +533,23 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
               {editTarget ? "Edit Identity Mapping" : "Add Identity Mapping"}
             </DialogTitle>
             <DialogDescription>
-              Mappings are evaluated in priority order (lowest number first).
-              The first enabled mapping whose claim filters all match the CI JWT
-              wins.
+              {tk("mappingsAreEvaluatedIn_nngZ")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="m-name">Name</Label>
+              <Label htmlFor="m-name">{tk("name_cJoj")}</Label>
               <Input
                 id="m-name"
-                placeholder="e.g. Production deploy jobs"
+                placeholder={tk("eGProductionDeploy_Jvv9")}
                 value={form.name}
                 onChange={(e) => setField("name", e.target.value)}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="m-priority">Priority</Label>
+              <Label htmlFor="m-priority">{tk("priority_iGyd")}</Label>
               <Input
                 id="m-priority"
                 type="number"
@@ -558,16 +559,15 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                 onChange={(e) => setField("priority", e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Lower = evaluated first. Use 10, 20, 30 … to leave room for
-                reordering.
+                {tk("lowerEvaluatedFirstUse_m6wK")}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="m-filters">
-                Claim Filters{" "}
+                {tk("claimFilters_D1Xp")}{" "}
                 <span className="text-muted-foreground font-normal">
-                  (JSON)
+                  {tk("json_9GLz")}
                 </span>
               </Label>
               <Textarea
@@ -590,7 +590,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
             </div>
 
             <div className="space-y-2">
-              <Label>Repository Access Scope</Label>
+              <Label>{tk("repositoryAccessScope_35uf")}</Label>
               <Select
                 value={form.repo_scope_mode}
                 onValueChange={(value) =>
@@ -602,9 +602,9 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all" disabled={cannotWidenToAll}>
-                    All repositories
+                    {tk("allRepositories_xx04")}
                   </SelectItem>
-                  <SelectItem value="selected">Selected repositories only</SelectItem>
+                  <SelectItem value="selected">{tk("selectedRepositoriesOnly_SWSh")}</SelectItem>
                 </SelectContent>
               </Select>
               {cannotWidenToAll && (
@@ -622,7 +622,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                     </div>
                   ) : repositories.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      No repositories found.
+                      {tk("noRepositoriesFound_wi3G")}
                     </p>
                   ) : (
                     <>
@@ -670,8 +670,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                       )}
 
                       <p className="text-xs text-muted-foreground">
-                        Pick the repositories this mapping may publish to.
-                        Leaving all unchecked will deny repository access.
+                        {tk("pickTheRepositoriesThis_r15y")}
                       </p>
                     </>
                   )}
@@ -682,7 +681,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
 
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog}>
-              Cancel
+              {tk("cancel_d9SE")}
             </Button>
             <Button onClick={handleSubmit} disabled={isSaving || !form.name}>
               {isSaving && <Loader2 className="size-4 mr-1.5 animate-spin" />}
@@ -694,9 +693,9 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Delete Identity Mapping"
+        title={tk("deleteIdentityMapping_YdjI")}
         description={`Remove "${deleteTarget?.name}"? Pipelines that matched this mapping will no longer be able to authenticate.`}
-        confirmText="Delete"
+        confirmText={tk("delete_9v2S")}
         danger
         onConfirm={() => {
           if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
@@ -714,6 +713,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
 // ---------------------------------------------------------------------------
 
 export default function CiOidcPage() {
+  const tk = useTranslations("settings");
   const queryClient = useQueryClient();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -731,10 +731,10 @@ export default function CiOidcPage() {
     mutationFn: ciOidcApi.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CI_OIDC });
-      toast.success("CI OIDC provider created");
+      toast.success(tk("ciOidcProviderCreated_Tnwm"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to create CI OIDC provider"),
+    onError: mutationErrorToast(tk("failedToCreateCi_wUHj")),
   });
 
   const updateMutation = useMutation({
@@ -747,20 +747,20 @@ export default function CiOidcPage() {
     }) => ciOidcApi.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CI_OIDC });
-      toast.success("CI OIDC provider updated");
+      toast.success(tk("ciOidcProviderUpdated_8CzS"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to update CI OIDC provider"),
+    onError: mutationErrorToast(tk("failedToUpdateCi_VFnL")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: ciOidcApi.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CI_OIDC });
-      toast.success("CI OIDC provider deleted");
+      toast.success(tk("ciOidcProviderDeleted_JfyQ"));
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete CI OIDC provider"),
+    onError: mutationErrorToast(tk("failedToDeleteCi_zZp8")),
   });
 
 const toggleMutation = useMutation({
@@ -769,7 +769,7 @@ const toggleMutation = useMutation({
         ? ciOidcApi.enableProvider(id)
         : ciOidcApi.disableProvider(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.CI_OIDC }),
-    onError: mutationErrorToast("Failed to toggle CI OIDC provider"),
+    onError: mutationErrorToast(tk("failedToToggleCi_Km8N")),
   });
 
   function closeDialog() {
@@ -833,16 +833,16 @@ const toggleMutation = useMutation({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="CI / CD OIDC Providers"
-        description="Allow CI pipelines to authenticate without static API tokens using priority-ordered identity mappings."
+        title={tk("ciCdOidcProviders_IfMc")}
+        description={tk("allowCiPipelinesTo_LR3R")}
       />
 
       <Alert>
         <ShieldCheck className="size-4" />
-        <AlertTitle>Identity Mapping model</AlertTitle>
+        <AlertTitle>{tk("identityMappingModel_oAcD")}</AlertTitle>
         <AlertDescription>
           Each provider holds priority-ordered{" "}
-          <strong>Identity Mappings</strong>. When a pipeline posts its CI JWT,
+          <strong>{tk("identityMappings_UvkK")}</strong>. When a pipeline posts its CI JWT,
           the first enabled mapping whose claim filters all match wins — the
           pipeline authenticates as a stable service account. No static secrets
           required.
@@ -852,14 +852,14 @@ const toggleMutation = useMutation({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle className="text-base">Configured Providers</CardTitle>
+            <CardTitle className="text-base">{tk("configuredProviders_2qF5")}</CardTitle>
             <CardDescription>
-              Expand a provider row to manage its identity mappings.
+              {tk("expandAProviderRow_fzAn")}
             </CardDescription>
           </div>
           <Button size="sm" onClick={openCreate}>
             <Plus className="size-4 mr-1.5" />
-            Add Provider
+            {tk("addProvider_6zhR")}
           </Button>
         </CardHeader>
 
@@ -910,7 +910,7 @@ const toggleMutation = useMutation({
                       </div>
 
                       <Badge variant="secondary" className="text-xs shrink-0">
-                        {p.mapping_count} mapping
+                        {tk("mapping_EjZK", { mapping_count: p.mapping_count })}
                         {p.mapping_count !== 1 ? "s" : ""}
                       </Badge>
 
@@ -943,7 +943,7 @@ const toggleMutation = useMutation({
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          aria-label={`Edit provider ${p.name}`}
+                          aria-label={tk("editProvider_sK2K", { name: p.name })}
                           onClick={(e) => {
                             e.stopPropagation();
                             openEdit(p);
@@ -955,7 +955,7 @@ const toggleMutation = useMutation({
                           variant="ghost"
                           size="icon"
                           className="size-8 text-destructive hover:text-destructive"
-                          aria-label={`Delete provider ${p.name}`}
+                          aria-label={tk("deleteProvider_1VoL", { name: p.name })}
                           onClick={(e) => {
                             e.stopPropagation();
                             setDeleteTarget(p);
@@ -977,7 +977,7 @@ const toggleMutation = useMutation({
             <div className="flex flex-col items-center justify-center py-12 text-center px-6">
               <Cpu className="size-10 text-muted-foreground/50 mb-3" />
               <p className="text-sm text-muted-foreground">
-                No CI OIDC providers configured yet.
+                {tk("noCiOidcProviders_Um38")}
               </p>
               <Button
                 variant="outline"
@@ -986,7 +986,7 @@ const toggleMutation = useMutation({
                 onClick={openCreate}
               >
                 <Plus className="size-4 mr-1.5" />
-                Add Provider
+                {tk("addProvider_6zhR")}
               </Button>
             </div>
           )}
@@ -1009,17 +1009,17 @@ const toggleMutation = useMutation({
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="ci-name">Name</Label>
+              <Label htmlFor="ci-name">{tk("name_cJoj")}</Label>
               <Input
                 id="ci-name"
-                placeholder="e.g. GitLab Production"
+                placeholder={tk("eGGitlabProduction_AjzY")}
                 value={form.name}
                 onChange={(e) => setField("name", e.target.value)}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="ci-type">Provider Type</Label>
+              <Label htmlFor="ci-type">{tk("providerType_1nyC")}</Label>
               <Select
                 value={form.provider_type}
                 onValueChange={(v) =>
@@ -1027,18 +1027,18 @@ const toggleMutation = useMutation({
                 }
               >
                 <SelectTrigger id="ci-type">
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={tk("selectType_kF0B")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="gitlab">GitLab</SelectItem>
                   <SelectItem value="github">GitHub Actions</SelectItem>
-                  <SelectItem value="generic">Generic OIDC</SelectItem>
+                  <SelectItem value="generic">{tk("genericOidc_9q9X")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="ci-issuer">Issuer URL</Label>
+              <Label htmlFor="ci-issuer">{tk("issuerUrl_BAwG")}</Label>
               <Input
                 id="ci-issuer"
                 placeholder="https://gitlab.com"
@@ -1051,7 +1051,7 @@ const toggleMutation = useMutation({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="ci-audience">Audience</Label>
+              <Label htmlFor="ci-audience">{tk("audience_UdmT")}</Label>
               <Input
                 id="ci-audience"
                 placeholder="artifact-keeper"
@@ -1066,7 +1066,7 @@ const toggleMutation = useMutation({
 
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog}>
-              Cancel
+              {tk("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleSubmit}
@@ -1082,9 +1082,9 @@ const toggleMutation = useMutation({
       {/* Provider Delete Confirm */}
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Delete CI OIDC Provider"
+        title={tk("deleteCiOidcProvider_70Dz")}
         description={`This will permanently remove "${deleteTarget?.name}" and all its identity mappings. Pipelines using this provider will stop working.`}
-        confirmText="Delete"
+        confirmText={tk("delete_9v2S")}
         danger
         onConfirm={() => {
           if (deleteTarget) deleteMutation.mutate(deleteTarget.id);

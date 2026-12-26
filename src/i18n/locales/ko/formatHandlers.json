@@ -1,0 +1,22 @@
+{
+  "failedToToggleFormat_m1Ps": "포맷 핸들러를 전환하지 못했습니다",
+  "formatTestFailed_rZFY": "포맷 테스트에 실패했습니다",
+  "formatHandlerManagementRequire_C7Ul": "포맷 핸들러 관리는 관리자 권한이 필요합니다.",
+  "formatHandlers_Cldz": "포맷 핸들러",
+  "enableDisableAndTest_EuGJ": "패키지 포맷 핸들러(내장 및 WASM 플러그인)를 사용·중지하고 테스트합니다.",
+  "filterByFormatName_Xjgv": "포맷, 이름, 확장자로 필터…",
+  "filterHandlers_aQA0": "핸들러 필터",
+  "couldnTLoadFormat_juhu": "포맷 핸들러를 불러오지 못했습니다",
+  "unknownError_5f2a": "알 수 없는 오류",
+  "retry_n1zY": "다시 시도",
+  "enable_Wfpp": "{display_name} 사용",
+  "priority_RntM": "· 우선순위 {priority}",
+  "test_5PUR": "{display_name} 테스트",
+  "test_ZAqy": "테스트",
+  "dryRunTheHandler_gdCZ": "샘플 콘텐츠로 핸들러를 시험 실행합니다. 아무것도 저장하지 않고 파싱만 확인합니다.",
+  "artifactPath_rLCD": "아티팩트 경로",
+  "content_T5vg": "콘텐츠",
+  "pasteArtifactContentOr_UGAP": "아티팩트 콘텐츠나 메타데이터를 붙여 넣으세요…",
+  "close_up3P": "닫기",
+  "runTest_bsrt": "테스트 실행"
+}

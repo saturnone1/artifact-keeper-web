@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCanListFindings } from "@/hooks/use-can-list-findings";
@@ -169,20 +170,22 @@ function NavGroup({
   items: NavItem[];
   pathname: string;
 }) {
+  const t = useTranslations("nav");
+  const itemLabel = (title: string) => t(`items.${title.replace(/\W+/g, "")}`);
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupLabel>{t(`groups.${label}`)}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
               asChild
               isActive={pathname === item.href}
-              tooltip={item.title}
+              tooltip={itemLabel(item.title)}
             >
               <Link href={item.href}>
                 <item.icon className="size-4" />
-                <span>{item.title}</span>
+                <span>{itemLabel(item.title)}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -193,6 +196,7 @@ function NavGroup({
 }
 
 export function AppSidebar() {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const { isAuthenticated, user } = useAuth();
   const isAdmin = user?.is_admin ?? false;
@@ -272,8 +276,8 @@ export function AppSidebar() {
                     title={webBuild.title}
                     data-testid="app-version"
                   >
-                    Web {webBuild.label}
-                    {health?.version ? ` / Server ${health.version}` : ""}
+                    {t("webPrefix")} {webBuild.label}
+                    {health?.version ? ` / ${t("serverPrefix")} ${health.version}` : ""}
                     {health?.dirty && health?.commit
                       ? ` (${health.commit.slice(0, 7)})`
                       : ""}

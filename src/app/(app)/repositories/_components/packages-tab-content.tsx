@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -70,6 +72,7 @@ function CatalogPackagesTab({
   repositoryKey,
   repositoryFormat,
 }: PackagesTabContentProps) {
+  const t = useTranslations("repositories");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -135,7 +138,7 @@ function CatalogPackagesTab({
   const columns: DataTableColumn<Package>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (p) => p.name,
       sortable: true,
       cell: (p) => (
@@ -153,7 +156,7 @@ function CatalogPackagesTab({
     },
     {
       id: "version",
-      header: "Latest Version",
+      header: t("latestVersion_Ki6c"),
       accessor: (p) => p.version ?? "",
       cell: (p) =>
         p.version ? (
@@ -166,7 +169,7 @@ function CatalogPackagesTab({
     },
     {
       id: "downloads",
-      header: "Downloads",
+      header: t("downloads_qGLC"),
       accessor: (p) => p.download_count,
       sortable: true,
       cell: (p) => (
@@ -178,7 +181,7 @@ function CatalogPackagesTab({
     },
     {
       id: "size",
-      header: "Size",
+      header: t("size_txUj"),
       accessor: (p) => p.size_bytes,
       sortable: true,
       cell: (p) => (
@@ -189,7 +192,7 @@ function CatalogPackagesTab({
     },
     {
       id: "updated",
-      header: "Updated",
+      header: t("updated_8vhX"),
       accessor: (p) => p.updated_at,
       sortable: true,
       cell: (p) => (
@@ -206,7 +209,7 @@ function CatalogPackagesTab({
         <div className="relative max-w-sm flex-1">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Search packages..."
+            placeholder={t("searchPackages_280y")}
             className="pl-8"
             value={search}
             onChange={(e) => {
@@ -229,7 +232,7 @@ function CatalogPackagesTab({
           setPage(1);
         }}
         loading={packagesLoading}
-        emptyMessage="No packages in this repository yet."
+        emptyMessage={t("noPackagesInThis_AmoB")}
         rowKey={(p) => p.id}
         onRowClick={handleSelectPackage}
       />
@@ -254,6 +257,7 @@ function PackageDetailView({
   repositoryFormat: string;
   onBack: () => void;
 }) {
+  const t = useTranslations("repositories");
   const [selectedFile, setSelectedFile] = useState<TreeNode | null>(null);
   const installLocation = { host: currentRegistryHost(), repoKey: repositoryKey };
   const installCmd = getInstallCommand(
@@ -274,7 +278,7 @@ function PackageDetailView({
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={onBack} className="gap-1">
           <ArrowLeft className="size-4" />
-          Back
+          {t("back_tSs2")}
         </Button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -285,7 +289,7 @@ function PackageDetailView({
           </div>
           {pkg.version && (
             <p className="text-sm text-muted-foreground mt-0.5">
-              Latest: {formatVersionLabel(pkg.version, repositoryFormat)}
+              {t("latest_Z0HV")} {formatVersionLabel(pkg.version, repositoryFormat)}
             </p>
           )}
         </div>
@@ -298,21 +302,21 @@ function PackageDetailView({
       {/* Sub-tabs */}
       <Tabs defaultValue="overview">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
           <TabsTrigger value="versions">
-            Versions{versions.length > 0 ? ` (${versions.length})` : ""}
+            {t("versions_ojkQ")}{versions.length > 0 ? ` (${versions.length})` : ""}
           </TabsTrigger>
           <TabsTrigger value="files" className="gap-1">
             <FolderTree className="size-3.5" />
-            Files
+            {t("files_bObF")}
           </TabsTrigger>
           <TabsTrigger value="dependencies" className="gap-1">
             <GitBranch className="size-3.5" />
-            Dependencies
+            {t("dependencies_BWLz")}
           </TabsTrigger>
           <TabsTrigger value="metadata" className="gap-1">
             <FileJson className="size-3.5" />
-            Metadata
+            {t("metadata_JR7c")}
           </TabsTrigger>
         </TabsList>
 
@@ -320,7 +324,7 @@ function PackageDetailView({
         <TabsContent value="overview" className="mt-4 space-y-6">
           {/* Install command */}
           <div>
-            <h4 className="text-sm font-medium mb-2">Install</h4>
+            <h4 className="text-sm font-medium mb-2">{t("install_Wwv3")}</h4>
             <div className="relative">
               <pre className="rounded-lg bg-muted p-3 text-xs font-mono overflow-x-auto pr-10">
                 {installCmd}
@@ -333,24 +337,24 @@ function PackageDetailView({
 
           {/* Metadata grid */}
           <div>
-            <h4 className="text-sm font-medium mb-2">Details</h4>
+            <h4 className="text-sm font-medium mb-2">{t("details_3D3s")}</h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <MetadataItem label="Format" value={repositoryFormat} />
-              <MetadataItem label="Repository" value={pkg.repository_key} />
+              <MetadataItem label={t("format_BBpd")} value={repositoryFormat} />
+              <MetadataItem label={t("repository_MSOG")} value={pkg.repository_key} />
               <MetadataItem
-                label="Size"
+                label={t("size_txUj")}
                 value={pkg.size_bytes ? formatBytes(pkg.size_bytes) : "--"}
               />
               {downloads && (
                 <MetadataItem
-                  label="Downloads"
+                  label={t("downloads_qGLC")}
                   value={downloads}
                 />
               )}
-              {license && <MetadataItem label="License" value={license} />}
-              {author && <MetadataItem label="Author" value={author} />}
-              <MetadataItem label="Created" value={formatDate(pkg.created_at)} />
-              <MetadataItem label="Updated" value={formatDate(pkg.updated_at)} />
+              {license && <MetadataItem label={t("license_Milg")} value={license} />}
+              {author && <MetadataItem label={t("author_X9oj")} value={author} />}
+              <MetadataItem label={t("created_rM9A")} value={formatDate(pkg.created_at)} />
+              <MetadataItem label={t("updated_8vhX")} value={formatDate(pkg.updated_at)} />
             </div>
           </div>
         </TabsContent>
@@ -365,17 +369,17 @@ function PackageDetailView({
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Tag className="size-8 text-muted-foreground/40 mb-2" />
               <p className="text-sm text-muted-foreground">
-                No version information available
+                {t("noVersionInformationAvailable_DHeU")}
               </p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Version</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead className="text-right">Downloads</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>{t("version_LaYA")}</TableHead>
+                  <TableHead className="text-right">{t("size_txUj")}</TableHead>
+                  <TableHead className="text-right">{t("downloads_qGLC")}</TableHead>
+                  <TableHead>{t("date_65pL")}</TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
               </TableHeader>
@@ -404,7 +408,7 @@ function PackageDetailView({
                           repositoryFormat,
                           installLocation
                         )}
-                        label="Copy install command"
+                        label={t("copyInstallCommand_w273")}
                       />
                     </TableCell>
                   </TableRow>

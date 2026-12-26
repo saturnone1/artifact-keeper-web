@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { List, Boxes, FolderTree } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -85,6 +87,7 @@ export function ArtifactBrowserToggle({
   format,
   className,
 }: ArtifactBrowserToggleProps) {
+  const t = useTranslations("repositories");
   const groupable = supportsGrouping(format);
   const treeable = supportsTree(format);
   if (!groupable && !treeable) return null;
@@ -102,7 +105,7 @@ export function ArtifactBrowserToggle({
   return (
     <div
       role="group"
-      aria-label="Artifact view mode"
+      aria-label={t("artifactViewMode_jd9B")}
       className={cn(
         "inline-flex items-center rounded-md border bg-background p-0.5",
         className,
@@ -115,12 +118,12 @@ export function ArtifactBrowserToggle({
         size="sm"
         className="h-8 px-3 text-xs"
         aria-pressed={value === "flat"}
-        aria-label="Flat list view"
+        aria-label={t("flatListView_CXv7")}
         data-testid="toggle-flat"
         onClick={() => onChange("flat")}
       >
         <List className="size-3.5" aria-hidden="true" />
-        Flat
+        {t("flat_ecnh")}
       </Button>
       <Button
         type="button"

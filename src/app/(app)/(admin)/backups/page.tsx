@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -129,6 +131,7 @@ const TYPE_COLORS: Record<string, string> = {
 // -- page --
 
 export default function BackupsPage() {
+  const t = useTranslations("backups");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -176,12 +179,12 @@ export default function BackupsPage() {
       return data as any as Backup;
     },
     onSuccess: () => {
-      toast.success("Backup created successfully");
+      toast.success(t("backupCreatedSuccessfully_s50d"));
       queryClient.invalidateQueries({ queryKey: ["backups"] });
       setCreateOpen(false);
       setBackupType("full");
     },
-    onError: mutationErrorToast("Failed to create backup"),
+    onError: mutationErrorToast(t("failedToCreateBackup_ZmrE")),
   });
 
   const executeMutation = useMutation({
@@ -189,10 +192,10 @@ export default function BackupsPage() {
       await unwrap(executeBackup({ path: { id } }));
     },
     onSuccess: () => {
-      toast.success("Backup started");
+      toast.success(t("backupStarted_LhrR"));
       queryClient.invalidateQueries({ queryKey: ["backups"] });
     },
-    onError: mutationErrorToast("Failed to start backup"),
+    onError: mutationErrorToast(t("failedToStartBackup_MwuU")),
   });
 
   const cancelMutation = useMutation({
@@ -200,10 +203,10 @@ export default function BackupsPage() {
       await unwrap(cancelBackup({ path: { id } }));
     },
     onSuccess: () => {
-      toast.success("Backup cancelled");
+      toast.success(t("backupCancelled_z0rf"));
       queryClient.invalidateQueries({ queryKey: ["backups"] });
     },
-    onError: mutationErrorToast("Failed to cancel backup"),
+    onError: mutationErrorToast(t("failedToCancelBackup_82YJ")),
   });
 
   const restoreMutation = useMutation({
@@ -214,12 +217,12 @@ export default function BackupsPage() {
       }));
     },
     onSuccess: () => {
-      toast.success("Restore started");
+      toast.success(t("restoreStarted_dPKj"));
       queryClient.invalidateQueries({ queryKey: ["backups"] });
       setRestoreOpen(false);
       setSelectedBackup(null);
     },
-    onError: mutationErrorToast("Failed to start restore"),
+    onError: mutationErrorToast(t("failedToStartRestore_B1e6")),
   });
 
   const deleteMutation = useMutation({
@@ -227,12 +230,12 @@ export default function BackupsPage() {
       await unwrap(deleteBackup({ path: { id } }));
     },
     onSuccess: () => {
-      toast.success("Backup deleted");
+      toast.success(t("backupDeleted_8ukv"));
       queryClient.invalidateQueries({ queryKey: ["backups"] });
       setDeleteOpen(false);
       setSelectedBackup(null);
     },
-    onError: mutationErrorToast("Failed to delete backup"),
+    onError: mutationErrorToast(t("failedToDeleteBackup_6rPm")),
   });
 
   // -- handlers --
@@ -250,7 +253,7 @@ export default function BackupsPage() {
   const columns: DataTableColumn<Backup>[] = [
     {
       id: "type",
-      header: "Type",
+      header: t("type_Pet0"),
       accessor: (b) => b.type,
       cell: (b) => (
         <span
@@ -262,7 +265,7 @@ export default function BackupsPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       accessor: (b) => b.status,
       cell: (b) => (
         <div className="flex items-center gap-1.5">
@@ -276,7 +279,7 @@ export default function BackupsPage() {
     },
     {
       id: "size",
-      header: "Size",
+      header: t("size_txUj"),
       accessor: (b) => b.size_bytes,
       sortable: true,
       cell: (b) => (
@@ -287,7 +290,7 @@ export default function BackupsPage() {
     },
     {
       id: "artifacts",
-      header: "Artifacts",
+      header: t("artifacts_pbef"),
       accessor: (b) => b.artifact_count,
       sortable: true,
       cell: (b) => (
@@ -298,7 +301,7 @@ export default function BackupsPage() {
     },
     {
       id: "duration",
-      header: "Duration",
+      header: t("duration_E3AA"),
       cell: (b) => (
         <span className="text-sm text-muted-foreground">
           {b.started_at ? formatDuration(b.started_at, b.completed_at) : "\u2014"}
@@ -307,7 +310,7 @@ export default function BackupsPage() {
     },
     {
       id: "created_at",
-      header: "Created",
+      header: t("created_rM9A"),
       accessor: (b) => b.created_at,
       sortable: true,
       cell: (b) => (
@@ -318,7 +321,7 @@ export default function BackupsPage() {
     },
     {
       id: "error",
-      header: "Error",
+      header: t("error_fy9q"),
       cell: (b) =>
         b.error_message ? (
           <Tooltip>
@@ -355,7 +358,7 @@ export default function BackupsPage() {
                   <Play className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Execute</TooltipContent>
+              <TooltipContent>{t("execute_bqNs")}</TooltipContent>
             </Tooltip>
           )}
           {b.status === "in_progress" && (
@@ -370,7 +373,7 @@ export default function BackupsPage() {
                   <StopCircle className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Cancel</TooltipContent>
+              <TooltipContent>{t("cancel_d9SE")}</TooltipContent>
             </Tooltip>
           )}
           {b.status === "completed" && (
@@ -384,7 +387,7 @@ export default function BackupsPage() {
                   <Download className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Restore</TooltipContent>
+              <TooltipContent>{t("restore_PL5t")}</TooltipContent>
             </Tooltip>
           )}
           {(b.status === "completed" ||
@@ -401,7 +404,7 @@ export default function BackupsPage() {
                   <Trash2 className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
+              <TooltipContent>{t("delete_9v2S")}</TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -413,11 +416,11 @@ export default function BackupsPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Backups" />
+        <PageHeader title={t("backups_UwzC")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view this page.
+            {t("youMustBeAn_OkPx")}
           </AlertDescription>
         </Alert>
       </div>
@@ -427,8 +430,8 @@ export default function BackupsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Backups"
-        description="Create, manage, and restore system backups."
+        title={t("backups_UwzC")}
+        description={t("createManageAndRestore_OFbt")}
         actions={
           <div className="flex items-center gap-2">
             <Tooltip>
@@ -445,11 +448,11 @@ export default function BackupsPage() {
                   />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Refresh</TooltipContent>
+              <TooltipContent>{t("refresh_VuO6")}</TooltipContent>
             </Tooltip>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create Backup
+              {t("createBackup_0GDP")}
             </Button>
           </div>
         }
@@ -459,10 +462,9 @@ export default function BackupsPage() {
       {inProgressBackups > 0 && (
         <Alert>
           <Loader2 className="size-4 animate-spin" />
-          <AlertTitle>Backup in progress</AlertTitle>
+          <AlertTitle>{t("backupInProgress_k8QJ")}</AlertTitle>
           <AlertDescription>
-            {inProgressBackups} backup(s) currently running. This page auto-refreshes
-            every 10 seconds.
+            {t("backupSCurrentlyRunning_pcLk", { inProgressBackups })}
           </AlertDescription>
         </Alert>
       )}
@@ -471,25 +473,25 @@ export default function BackupsPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={Archive}
-          label="Total Backups"
+          label={t("totalBackups_RYuP")}
           value={backups.length}
           color="blue"
         />
         <StatCard
           icon={CheckCircle2}
-          label="Completed"
+          label={t("completed_F5iz")}
           value={completedBackups}
           color="green"
         />
         <StatCard
           icon={HardDrive}
-          label="Total Backup Size"
+          label={t("totalBackupSize_lGGz")}
           value={formatBytes(totalSize)}
           color="purple"
         />
         <StatCard
           icon={CalendarDays}
-          label="Last Backup"
+          label={t("lastBackup_uGVg")}
           value={
             lastBackup
               ? new Date(lastBackup.created_at).toLocaleDateString()
@@ -503,15 +505,15 @@ export default function BackupsPage() {
       <div className="flex items-center gap-3">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Filter by status" />
+            <SelectValue placeholder={t("filterByStatus_9DZT")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All statuses</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="in_progress">In Progress</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
+            <SelectItem value="__all__">{t("allStatuses_ZAUX")}</SelectItem>
+            <SelectItem value="pending">{t("pending_lvYI")}</SelectItem>
+            <SelectItem value="in_progress">{t("inProgress_9h6t")}</SelectItem>
+            <SelectItem value="completed">{t("completed_F5iz")}</SelectItem>
+            <SelectItem value="failed">{t("failed_Cf71")}</SelectItem>
+            <SelectItem value="cancelled">{t("cancelled_obS7")}</SelectItem>
           </SelectContent>
         </Select>
         {statusFilter !== "__all__" && (
@@ -520,7 +522,7 @@ export default function BackupsPage() {
             size="sm"
             onClick={() => setStatusFilter("__all__")}
           >
-            Clear filter
+            {t("clearFilter_tmfW")}
           </Button>
         )}
       </div>
@@ -529,12 +531,12 @@ export default function BackupsPage() {
       {!isLoading && backups.length === 0 ? (
         <EmptyState
           icon={Archive}
-          title="No backups yet"
-          description="Create a backup to protect your data."
+          title={t("noBackupsYet_IBTx")}
+          description={t("createABackupTo_t9v4")}
           action={
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create Backup
+              {t("createBackup_0GDP")}
             </Button>
           }
         />
@@ -543,7 +545,7 @@ export default function BackupsPage() {
           columns={columns}
           data={backups}
           loading={isLoading}
-          emptyMessage="No backups found."
+          emptyMessage={t("noBackupsFound_N7MB")}
           rowKey={(b) => b.id}
         />
       )}
@@ -559,9 +561,9 @@ export default function BackupsPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Create Backup</DialogTitle>
+            <DialogTitle>{t("createBackup_0GDP")}</DialogTitle>
             <DialogDescription>
-              Choose a backup type to create a new system backup.
+              {t("chooseABackupType_r18g")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -572,20 +574,20 @@ export default function BackupsPage() {
             }}
           >
             <div className="space-y-2">
-              <Label>Backup Type</Label>
+              <Label>{t("backupType_DuJY")}</Label>
               <Select value={backupType} onValueChange={setBackupType}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="full">
-                    Full - Complete backup of all data and artifacts
+                    {t("fullCompleteBackupOf_HEk5")}
                   </SelectItem>
                   <SelectItem value="incremental">
-                    Incremental - Only changes since last backup
+                    {t("incrementalOnlyChangesSince_x5OB")}
                   </SelectItem>
                   <SelectItem value="metadata">
-                    Metadata - Database only, no artifacts
+                    {t("metadataDatabaseOnlyNo_4y5R")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -599,7 +601,7 @@ export default function BackupsPage() {
                   setBackupType("full");
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? "Creating..." : "Create Backup"}
@@ -616,9 +618,9 @@ export default function BackupsPage() {
           setRestoreOpen(o);
           if (!o) setSelectedBackup(null);
         }}
-        title="Restore from Backup"
+        title={t("restoreFromBackup_Xffw")}
         description={`This will restore all data from the backup created on ${selectedBackup ? new Date(selectedBackup.created_at).toLocaleString() : ""}. This operation may overwrite current data. Are you sure?`}
-        confirmText="Yes, Restore"
+        confirmText={t("yesRestore_ClLR")}
         danger
         loading={restoreMutation.isPending}
         onConfirm={() => {
@@ -633,9 +635,9 @@ export default function BackupsPage() {
           setDeleteOpen(o);
           if (!o) setSelectedBackup(null);
         }}
-        title="Delete Backup"
-        description="This will permanently delete the backup file. This action cannot be undone."
-        confirmText="Delete Backup"
+        title={t("deleteBackup_1HNI")}
+        description={t("thisWillPermanentlyDelete_UDWt")}
+        confirmText={t("deleteBackup_1HNI")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {

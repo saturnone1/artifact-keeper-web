@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -38,17 +40,18 @@ const CVES_SHOWN = 3;
  * listed item under either is refused today. Only `record_only` still serves it.
  */
 function ActionBadge({ action }: { action: string | null }) {
+  const t = useTranslations("security");
   if (action === "record_only") {
     return (
       <Badge variant="outline" className="text-xs">
-        Served today (record_only)
+        {t("servedTodayRecordOnly_7I0R")}
       </Badge>
     );
   }
   if (action === "fail_open" || action === "fail_closed") {
     return (
       <Badge variant="destructive" className="text-xs">
-        Refused today ({action})
+        {t("refusedToday_zowU", { action })}
       </Badge>
     );
   }
@@ -95,38 +98,38 @@ function WouldBlockSummary({
   summary: ProxyWouldBlockSummary;
   severityFiltered: boolean;
 }) {
+  const t = useTranslations("security");
   return (
     <section className="space-y-3 rounded-lg border p-4" data-testid="would-block-summary">
-      <h2 className="text-sm font-semibold">If these repositories enforced</h2>
+      <h2 className="text-sm font-semibold">{t("ifTheseRepositoriesEnforced_PiQS")}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCount
           testId="would-block-digests"
           value={String(summary.would_block_digests)}
-          title="Files that would be refused"
+          title={t("filesThatWouldBe_tdce")}
         >
-          Their stored verdict fails the gate, so the next pull answers 403. This
-          includes any refused today.
+          {t("theirStoredVerdictFails_swE5")}
         </SummaryCount>
         <SummaryCount
           testId="would-block-no-verdict"
           value={upTo(summary.no_verdict)}
-          title="No verdict"
+          title={t("noVerdict_SdAX")}
         >
-          Not pulled since scanning was enabled, or the scan did not finish.
+          {t("notPulledSinceScanning_4sf3")}
         </SummaryCount>
         <SummaryCount
           testId="would-block-stale"
           value={upTo(summary.stale_verdict)}
-          title="Stale verdict"
+          title={t("staleVerdict_bWQz")}
         >
-          The verdict is older than the scan window.
+          {t("theVerdictIsOlder_uC1z")}
         </SummaryCount>
         <SummaryCount
           testId="would-block-clean-nothing"
           value={upTo(summary.clean_graded_nothing)}
-          title="Clean, but graded nothing"
+          title={t("cleanButGradedNothing_7P8x")}
         >
-          A clean verdict that cataloged no component.
+          {t("aCleanVerdictThat_7GUu")}
         </SummaryCount>
       </div>
       <p className="text-xs text-muted-foreground">
@@ -139,16 +142,14 @@ function WouldBlockSummary({
         {severityFiltered ? " They ignore the severity filter." : ""}
       </p>
       <p className="text-xs text-muted-foreground">
-        The preview reads stored verdicts only. A pull can still come out differently when the
-        CVE database has advanced since the verdict, for a format that reuses a verdict only for
-        the coordinate it was graded as, and on a Virtual route, where the stricter of two
-        policies applies.
+        {t("thePreviewReadsStored_ZuLb")}
       </p>
     </section>
   );
 }
 
 function ProxyBlockedContent() {
+  const t = useTranslations("security");
   useDocumentTitle("Proxy Blocked");
   const searchParams = useSearchParams();
 
@@ -187,7 +188,7 @@ function ProxyBlockedContent() {
   const columns: DataTableColumn<ProxyBlockedItem>[] = [
     {
       id: "repository",
-      header: "Repository",
+      header: t("repository_MSOG"),
       cell: (r) => (
         <div>
           <p className="text-sm font-medium">{r.repository_key}</p>
@@ -197,7 +198,7 @@ function ProxyBlockedContent() {
     },
     {
       id: "file",
-      header: "File",
+      header: t("file_LDyv"),
       cell: (r) => (
         <div className="max-w-xs">
           <p className="text-sm font-medium truncate">{r.name}</p>
@@ -209,7 +210,7 @@ function ProxyBlockedContent() {
     },
     {
       id: "severity",
-      header: "Highest severity",
+      header: t("highestSeverity_Jt1F"),
       cell: (r) =>
         r.max_severity ? (
           <Badge variant="outline" className="text-xs uppercase">
@@ -217,17 +218,17 @@ function ProxyBlockedContent() {
           </Badge>
         ) : (
           // Blocked under every gate, so it must not read as low risk.
-          <span className="text-sm text-muted-foreground">Not recorded</span>
+          <span className="text-sm text-muted-foreground">{t("notRecorded_MFzD")}</span>
         ),
     },
     {
       id: "findings",
-      header: "Findings",
+      header: t("findings_yptf"),
       cell: (r) => <span className="text-sm tabular-nums">{r.findings_count}</span>,
     },
     {
       id: "advisories",
-      header: "Advisories",
+      header: t("advisories_Mtpi"),
       cell: (r) =>
         r.cve_ids.length === 0 ? (
           <span className="text-sm text-muted-foreground">-</span>
@@ -248,14 +249,14 @@ function ProxyBlockedContent() {
       ? [
           {
             id: "action",
-            header: "Today",
+            header: t("today_JDRa"),
             cell: (r: ProxyBlockedItem) => <ActionBadge action={r.proxy_scan_action} />,
           },
         ]
       : []),
     {
       id: "scanned_at",
-      header: "Scanned",
+      header: t("scanned_eKIv"),
       cell: (r) => (
         <span className="text-xs text-muted-foreground">
           {new Date(r.scanned_at).toLocaleString()}
@@ -267,7 +268,7 @@ function ProxyBlockedContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Proxy Blocked"
+        title={t("proxyBlocked_H9Gb")}
         description={
           wouldBlock
             ? "Proxied files each repository's scan gate would refuse if it enforced, from their stored verdicts."
@@ -279,14 +280,14 @@ function ProxyBlockedContent() {
         <div className="flex items-center gap-2">
           <Switch
             id="proxy-blocked-preview"
-            aria-label="Preview enforcement"
+            aria-label={t("previewEnforcement_v7Ee")}
             checked={wouldBlock}
             onCheckedChange={(checked) => {
               setWouldBlock(checked);
               setPage(1);
             }}
           />
-          <Label htmlFor="proxy-blocked-preview">Preview enforcement</Label>
+          <Label htmlFor="proxy-blocked-preview">{t("previewEnforcement_v7Ee")}</Label>
         </div>
         <Select
           value={severityFilter}
@@ -295,14 +296,14 @@ function ProxyBlockedContent() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[170px]" aria-label="Minimum severity">
+          <SelectTrigger className="w-[170px]" aria-label={t("minimumSeverity_qmEO")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ANY_SEVERITY}>Any severity</SelectItem>
+            <SelectItem value={ANY_SEVERITY}>{t("anySeverity_hwWZ")}</SelectItem>
             {SEVERITIES.map((s) => (
               <SelectItem key={s} value={s} className="capitalize">
-                {s} and above
+                {t("andAbove_gH6s", { s })}
               </SelectItem>
             ))}
           </SelectContent>
@@ -317,14 +318,14 @@ function ProxyBlockedContent() {
           }}
         >
           <Input
-            aria-label="Repository"
-            placeholder="Repository key"
+            aria-label={t("repository_MSOG")}
+            placeholder={t("repositoryKey_97NV")}
             className="h-9 w-[200px]"
             value={repositoryInput}
             onChange={(e) => setRepositoryInput(e.target.value)}
           />
           <Button type="submit" variant="outline" size="sm">
-            Apply
+            {t("apply_zpBn")}
           </Button>
         </form>
       </div>
@@ -333,8 +334,7 @@ function ProxyBlockedContent() {
         <Alert>
           <Info className="size-4" />
           <AlertDescription>
-            Grading every repository&apos;s stored verdicts and counting its cached files. This can
-            take a while on a large catalog.
+            {t("gradingEveryRepositoryS_SUiQ")}
           </AlertDescription>
         </Alert>
       )}
@@ -342,11 +342,11 @@ function ProxyBlockedContent() {
       {isError && (
         <Alert variant="destructive" data-testid="proxy-blocked-error">
           <AlertCircle className="size-4" />
-          <AlertTitle>Could not load proxy-blocked files</AlertTitle>
+          <AlertTitle>{t("couldNotLoadProxy_74pZ")}</AlertTitle>
           <AlertDescription>
             {isForbiddenError(error)
               ? "This list covers every repository, so it needs an instance administrator signed in with an unrestricted credential."
-              : toUserMessage(error, "The list could not be loaded.")}
+              : toUserMessage(error, t("theListCouldNot_oaOd"))}
           </AlertDescription>
         </Alert>
       )}

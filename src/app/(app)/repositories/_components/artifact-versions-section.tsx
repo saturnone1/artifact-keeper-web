@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { Download, History } from "lucide-react";
 import { toast } from "sonner";
@@ -54,6 +56,7 @@ export function ArtifactVersionsSection({
   repoKey,
   artifact,
 }: ArtifactVersionsSectionProps) {
+  const t = useTranslations("repositories");
   const {
     data,
     isLoading,
@@ -87,7 +90,7 @@ export function ArtifactVersionsSection({
       link.click();
       document.body.removeChild(link);
     } catch {
-      toast.error(`Could not start download for revision ${entry.revision}`);
+      toast.error(t("couldNotStartDownload_OSjT", { revision: entry.revision }));
     }
   };
 
@@ -106,7 +109,7 @@ export function ArtifactVersionsSection({
       <Alert data-testid="artifact-versions-error">
         <History className="size-4" />
         <AlertDescription>
-          Version history is unavailable for this artifact right now.
+          {t("versionHistoryIsUnavailable_243a")}
         </AlertDescription>
       </Alert>
     );
@@ -121,11 +124,10 @@ export function ArtifactVersionsSection({
         data-testid="artifact-versions-empty"
       >
         <p className="text-sm text-muted-foreground">
-          No version history recorded for this artifact.
+          {t("noVersionHistoryRecorded_hUMi")}
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          History starts with the first re-upload after versioning is enabled;
-          until then the single stored copy is downloadable as usual.
+          {t("historyStartsWithThe_into")}
         </p>
       </div>
     );
@@ -147,14 +149,14 @@ export function ArtifactVersionsSection({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Revision</TableHead>
-            <TableHead>Label</TableHead>
-            <TableHead>Size</TableHead>
+            <TableHead>{t("revision_Oua1")}</TableHead>
+            <TableHead>{t("label_dDQe")}</TableHead>
+            <TableHead>{t("size_txUj")}</TableHead>
             <TableHead>SHA-256</TableHead>
-            {showUploader && <TableHead>Uploaded by</TableHead>}
-            <TableHead>Stored</TableHead>
+            {showUploader && <TableHead>{t("uploadedBy_T9xY")}</TableHead>}
+            <TableHead>{t("stored_srU5")}</TableHead>
             <TableHead className="text-right">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("actions_w81j")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -166,7 +168,7 @@ export function ArtifactVersionsSection({
                   <span className="text-sm font-medium">{v.revision}</span>
                   {v.revision === latestRevision && (
                     <Badge variant="outline" className="text-xs font-normal">
-                      latest
+                      {t("latest_FIHQ")}
                     </Badge>
                   )}
                 </div>
@@ -215,13 +217,13 @@ export function ArtifactVersionsSection({
                       variant="ghost"
                       size="icon-xs"
                       onClick={() => handleDownloadRevision(v)}
-                      aria-label={`Download revision ${v.revision}`}
+                      aria-label={t("downloadRevision_MiIm", { revision: v.revision })}
                     >
                       <Download className="size-3.5" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    Download revision {v.revision}
+                    {t("downloadRevision_MiIm", { revision: v.revision })}
                   </TooltipContent>
                 </Tooltip>
               </TableCell>

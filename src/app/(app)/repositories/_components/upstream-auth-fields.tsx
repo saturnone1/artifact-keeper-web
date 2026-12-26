@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 /**
  * Upstream authentication type options, request builder and the conditional
  * AWS field group (issue #857, backend 1.10.0 artifact-keeper#1559).
@@ -190,6 +192,7 @@ export function AwsUpstreamAuthFields({
   onChange,
   idPrefix,
 }: AwsUpstreamAuthFieldsProps) {
+  const t = useTranslations("repositories");
   if (!isAwsUpstreamAuthType(authType)) return null;
   const isCodeArtifact = authType === AUTH_TYPE_CODEARTIFACT;
   const set = (patch: Partial<AwsUpstreamAuthValue>) =>
@@ -206,7 +209,7 @@ export function AwsUpstreamAuthFields({
         not returned on read, so re-enter them to change them.
       </p>
 
-      <Label htmlFor={`${idPrefix}-aws-region`}>AWS region</Label>
+      <Label htmlFor={`${idPrefix}-aws-region`}>{t("awsRegion_gWZL")}</Label>
       <Input
         id={`${idPrefix}-aws-region`}
         placeholder="us-east-1"
@@ -218,7 +221,7 @@ export function AwsUpstreamAuthFields({
 
       {isCodeArtifact ? (
         <>
-          <Label htmlFor={`${idPrefix}-aws-domain`}>CodeArtifact domain</Label>
+          <Label htmlFor={`${idPrefix}-aws-domain`}>{t("codeartifactDomain_HeUp")}</Label>
           <Input
             id={`${idPrefix}-aws-domain`}
             placeholder="my-domain"
@@ -229,7 +232,7 @@ export function AwsUpstreamAuthFields({
           />
 
           <Label htmlFor={`${idPrefix}-aws-domain-owner`}>
-            Domain owner (optional)
+            {t("domainOwnerOptional_rM1X")}
           </Label>
           <Input
             id={`${idPrefix}-aws-domain-owner`}
@@ -239,12 +242,11 @@ export function AwsUpstreamAuthFields({
             autoComplete="off"
           />
           <p className="text-xs text-muted-foreground">
-            12-digit account id owning the domain. Defaults to the server&apos;s
-            own account.
+            {t("digitAccountIdOwning_6G59")}
           </p>
 
           <Label htmlFor={`${idPrefix}-aws-duration`}>
-            Token lifetime (optional)
+            {t("tokenLifetimeOptional_SMLZ")}
           </Label>
           <Input
             id={`${idPrefix}-aws-duration`}
@@ -255,13 +257,13 @@ export function AwsUpstreamAuthFields({
             autoComplete="off"
           />
           <p className="text-xs text-muted-foreground">
-            Seconds: 0, or 900–43200. Defaults to the AWS default of 12 hours.
+            {t("secondsOrDefaultsTo_KlfD")}
           </p>
         </>
       ) : (
         <>
           <Label htmlFor={`${idPrefix}-aws-registry-id`}>
-            Registry ID (optional)
+            {t("registryIdOptional_ZbuZ")}
           </Label>
           <Input
             id={`${idPrefix}-aws-registry-id`}
@@ -271,8 +273,7 @@ export function AwsUpstreamAuthFields({
             autoComplete="off"
           />
           <p className="text-xs text-muted-foreground">
-            12-digit account id of the ECR registry being proxied. Pins the
-            upstream host; leave empty to accept any account in the region.
+            {t("digitAccountIdOf_64FT")}
           </p>
         </>
       )}

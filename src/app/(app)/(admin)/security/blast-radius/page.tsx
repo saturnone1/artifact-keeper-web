@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
@@ -87,6 +89,7 @@ function truncateId(id: string): string {
  * (backend artifact-keeper#3813) is next: every signed-in user can read it.
  */
 export function AccessScopeBadge({ scope }: { scope: string }) {
+  const t = useTranslations("security");
   if (scope === "public") {
     return (
       <Badge
@@ -94,7 +97,7 @@ export function AccessScopeBadge({ scope }: { scope: string }) {
         className={RED_BADGE}
       >
         <AlertTriangle className="mr-1 size-3" />
-        Public — everyone exposed
+        {t("publicEveryoneExposed_jbZK")}
       </Badge>
     );
   }
@@ -104,7 +107,7 @@ export function AccessScopeBadge({ scope }: { scope: string }) {
     return (
       <Badge variant="outline" className={`font-semibold ${AMBER_BADGE}`}>
         <Users className="mr-1 size-3" />
-        Internal — every signed-in user
+        {t("internalEverySignedIn_sxkc")}
       </Badge>
     );
   }
@@ -115,7 +118,7 @@ export function AccessScopeBadge({ scope }: { scope: string }) {
         className={AMBER_BADGE}
       >
         <Lock className="mr-1 size-3" />
-        Restricted (explicit ACL)
+        {t("restrictedExplicitAcl_IEHB")}
       </Badge>
     );
   }
@@ -123,7 +126,7 @@ export function AccessScopeBadge({ scope }: { scope: string }) {
     return (
       <Badge variant="secondary">
         <Lock className="mr-1 size-3" />
-        Restricted (roles)
+        {t("restrictedRoles_AhLN")}
       </Badge>
     );
   }
@@ -145,11 +148,12 @@ export function ExposureBadge({
   exposure: string;
   scope?: string;
 }) {
+  const t = useTranslations("security");
   if (exposure === "everyone" && scope === "internal") {
     return (
       <Badge variant="outline" className={`font-semibold ${AMBER_BADGE}`}>
         <Users className="mr-1 size-3" />
-        Every signed-in user — internal repository
+        {t("everySignedInUser_oAYl")}
       </Badge>
     );
   }
@@ -160,7 +164,7 @@ export function ExposureBadge({
         className={RED_BADGE}
       >
         <Globe className="mr-1 size-3" />
-        Everyone — public repository
+        {t("everyonePublicRepository_I9qU")}
       </Badge>
     );
   }
@@ -171,7 +175,7 @@ export function ExposureBadge({
         className={AMBER_BADGE}
       >
         <AlertTriangle className="mr-1 size-3" />
-        Effectively everyone
+        {t("effectivelyEveryone_VMB5")}
       </Badge>
     );
   }
@@ -179,7 +183,7 @@ export function ExposureBadge({
     return (
       <Badge variant="secondary">
         <Users className="mr-1 size-3" />
-        Enumerable set
+        {t("enumerableSet_Kcwz")}
       </Badge>
     );
   }
@@ -227,6 +231,7 @@ export default function BlastRadiusPage() {
 }
 
 function BlastRadiusContent() {
+  const t = useTranslations("security");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
@@ -350,7 +355,7 @@ function BlastRadiusContent() {
   const repoColumns: DataTableColumn<AffectedRepo>[] = [
     {
       id: "repository",
-      header: "Repository",
+      header: t("repository_MSOG"),
       accessor: (r) => r.repository_key,
       cell: (r) => (
         <span className="font-medium" title={r.repository_id}>
@@ -361,7 +366,7 @@ function BlastRadiusContent() {
     },
     {
       id: "visibility",
-      header: "Visibility",
+      header: t("visibility_fZ08"),
       // `access_scope` distinguishes `internal` from private; the `is_public`
       // mirror cannot, and would label an org-wide repository "private".
       // Ranked public > internal > private (a visibility value is also a
@@ -379,7 +384,7 @@ function BlastRadiusContent() {
     },
     {
       id: "access_scope",
-      header: "Access scope",
+      header: t("accessScope_4N6o"),
       accessor: (r) => accessScopeRank(r.access_scope),
       cell: (r) => <AccessScopeBadge scope={r.access_scope} />,
       sortable: true,
@@ -389,11 +394,11 @@ function BlastRadiusContent() {
   const downloaderColumns: DataTableColumn<BlastRadiusDownloader>[] = [
     {
       id: "user",
-      header: "User",
+      header: t("user_n4oj"),
       accessor: (d) => d.username ?? "",
       cell: (d) => {
         if (!d.user_id) {
-          return <span className="text-muted-foreground">anonymous</span>;
+          return <span className="text-muted-foreground">{t("anonymous_CpL6")}</span>;
         }
         return d.username ? (
           <span title={d.user_id}>{d.username}</span>
@@ -407,14 +412,14 @@ function BlastRadiusContent() {
     },
     {
       id: "downloads",
-      header: "Downloads",
+      header: t("downloads_qGLC"),
       accessor: (d) => d.download_count,
       cell: (d) => <span className="tabular-nums">{d.download_count}</span>,
       sortable: true,
     },
     {
       id: "ips",
-      header: "IPs",
+      header: t("ips_NRY4"),
       accessor: (d) => d.distinct_ip_count,
       className: "max-w-[280px]",
       cell: (d) => (
@@ -429,7 +434,7 @@ function BlastRadiusContent() {
     },
     {
       id: "first_download",
-      header: "First download",
+      header: t("firstDownload_eZ2k"),
       accessor: (d) => d.first_download,
       cell: (d) => (
         <span className="whitespace-nowrap text-sm" title={d.first_download}>
@@ -440,7 +445,7 @@ function BlastRadiusContent() {
     },
     {
       id: "last_download",
-      header: "Last download",
+      header: t("lastDownload_507F"),
       accessor: (d) => d.last_download,
       cell: (d) => (
         <span className="whitespace-nowrap text-sm" title={d.last_download}>
@@ -454,7 +459,7 @@ function BlastRadiusContent() {
   const accessibleColumns: DataTableColumn<AccessibleUser>[] = [
     {
       id: "user",
-      header: "User",
+      header: t("user_n4oj"),
       accessor: (u) => u.username,
       cell: (u) => (
         <span title={u.user_id}>
@@ -467,7 +472,7 @@ function BlastRadiusContent() {
     },
     {
       id: "via",
-      header: "Access via",
+      header: t("accessVia_bIsZ"),
       accessor: (u) => u.via,
       cell: (u) => <ViaBadge via={u.via} />,
       sortable: true,
@@ -477,11 +482,11 @@ function BlastRadiusContent() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Blast Radius" />
+        <PageHeader title={t("blastRadius_mIyq")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view CVE blast-radius reports.
+            {t("youMustBeAn_RCrw")}
           </AlertDescription>
         </Alert>
       </div>
@@ -491,15 +496,15 @@ function BlastRadiusContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Blast Radius"
-        description="Who is exposed to a vulnerability — the users and network locations that downloaded an affected artifact, and how widely each affected repository is reachable."
+        title={t("blastRadius_mIyq")}
+        description={t("whoIsExposedTo_BFsz")}
         actions={
           <div className="flex items-center gap-2">
             <Crosshair className="size-5 text-muted-foreground" />
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Refresh blast radius"
+              aria-label={t("refreshBlastRadius_U8Cu")}
               onClick={() => {
                 queryClient.invalidateQueries({
                   queryKey: BLAST_RADIUS_QUERY_KEY,
@@ -523,8 +528,8 @@ function BlastRadiusContent() {
       <div className="space-y-2">
         <Tabs value={mode} onValueChange={(v) => switchMode(v as TargetKind)}>
           <TabsList>
-            <TabsTrigger value="cve">By CVE</TabsTrigger>
-            <TabsTrigger value="artifact">By Artifact</TabsTrigger>
+            <TabsTrigger value="cve">{t("byCve_YEDj")}</TabsTrigger>
+            <TabsTrigger value="artifact">{t("byArtifact_WfSs")}</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex flex-wrap items-end gap-3">
@@ -548,7 +553,7 @@ function BlastRadiusContent() {
               aria-describedby="blast-radius-input-error"
             />
           </div>
-          <Button onClick={analyze}>Analyze</Button>
+          <Button onClick={analyze}>{t("analyze_DlJN")}</Button>
         </div>
         {/* Persistent live region so the validation error is announced and
             stays associated with the target input. */}
@@ -563,20 +568,16 @@ function BlastRadiusContent() {
 
       {applied == null ? (
         <Alert>
-          <AlertTitle>Pick a target</AlertTitle>
+          <AlertTitle>{t("pickATarget_ed6w")}</AlertTitle>
           <AlertDescription>
-            Enter a CVE id (or switch to artifact mode and enter an artifact
-            id) to see who downloaded the affected artifacts and which
-            repositories expose them. You can also open this page from a scan
-            finding&apos;s advisory link.
+            {t("enterACveId_2sqo")}
           </AlertDescription>
         </Alert>
       ) : isError ? (
         <Alert variant="destructive">
-          <AlertTitle>Blast radius unavailable</AlertTitle>
+          <AlertTitle>{t("blastRadiusUnavailable_2Syd")}</AlertTitle>
           <AlertDescription>
-            Unable to load the blast-radius report. This server may not
-            support the blast-radius endpoints yet, or the request failed.
+            {t("unableToLoadThe_W9S0")}
           </AlertDescription>
         </Alert>
       ) : isLoading || !data ? (
@@ -587,7 +588,7 @@ function BlastRadiusContent() {
         <>
           {/* Report scope + anonymous flag */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">Report for</span>
+            <span className="text-sm text-muted-foreground">{t("reportFor_zppZ")}</span>
             <Badge variant="outline" className="font-mono">
               {data.target.value}
             </Badge>
@@ -597,7 +598,7 @@ function BlastRadiusContent() {
                 className="border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
               >
                 <AlertTriangle className="mr-1 size-3" />
-                Anonymous downloads present
+                {t("anonymousDownloadsPresent_3UHd")}
               </Badge>
             )}
           </div>
@@ -606,7 +607,7 @@ function BlastRadiusContent() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <StatCard
               icon={Bug}
-              label="Affected artifacts"
+              label={t("affectedArtifacts_XO7p")}
               value={data.summary.affected_artifact_count}
               color={
                 data.summary.affected_artifact_count > 0 ? "red" : "green"
@@ -614,13 +615,13 @@ function BlastRadiusContent() {
             />
             <StatCard
               icon={Database}
-              label="Affected repos"
+              label={t("affectedRepos_IVpn")}
               value={data.summary.affected_repo_count}
               color={data.summary.affected_repo_count > 0 ? "yellow" : "green"}
             />
             <StatCard
               icon={Users}
-              label="Downloaders"
+              label={t("downloaders_r3QG")}
               value={data.summary.downloader_user_count}
               description={
                 data.summary.anonymous_download_present
@@ -636,36 +637,36 @@ function BlastRadiusContent() {
             />
             <StatCard
               icon={Network}
-              label="Distinct IPs"
+              label={t("distinctIps_6M68")}
               value={data.summary.distinct_ip_count}
               color="blue"
             />
             <StatCard
               icon={Download}
-              label="Total downloads"
+              label={t("totalDownloads_92eM")}
               value={data.summary.total_download_count}
               color={data.summary.total_download_count > 0 ? "yellow" : "green"}
             />
           </div>
 
           {/* Affected repositories */}
-          <section className="space-y-2" aria-label="Affected repositories">
+          <section className="space-y-2" aria-label={t("affectedRepositories_W9Fg")}>
             <h2 className="text-lg font-semibold tracking-tight">
-              Affected repositories
+              {t("affectedRepositories_W9Fg")}
             </h2>
             <DataTable
               columns={repoColumns}
               data={data.affected_repos}
               loading={false}
-              emptyMessage="No repositories hold an affected artifact."
+              emptyMessage={t("noRepositoriesHoldAn_apve")}
               rowKey={(r) => r.repository_id}
             />
           </section>
 
           {/* Downloaders */}
-          <section className="space-y-2" aria-label="Downloaders">
+          <section className="space-y-2" aria-label={t("downloaders_r3QG")}>
             <h2 className="text-lg font-semibold tracking-tight">
-              Downloaders
+              {t("downloaders_r3QG")}
             </h2>
             <DataTable
               columns={downloaderColumns}
@@ -680,7 +681,7 @@ function BlastRadiusContent() {
               }}
               pageSizeOptions={[20, 50, 100]}
               loading={false}
-              emptyMessage="No downloads of affected artifacts recorded."
+              emptyMessage={t("noDownloadsOfAffected_bntb")}
               rowKey={(d) => d.user_id ?? "anonymous"}
             />
           </section>
@@ -690,19 +691,19 @@ function BlastRadiusContent() {
               distinct from the confirmed downloaders above. */}
           <section
             className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/50 p-4 dark:border-amber-900/40 dark:bg-amber-950/20"
-            aria-label="Accessible but not downloaded"
+            aria-label={t("accessibleButNotDownloaded_jnsa")}
           >
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <ShieldAlert className="size-5 text-amber-600 dark:text-amber-400" />
                 <h2 className="text-lg font-semibold tracking-tight">
-                  Accessible, not downloaded
+                  {t("accessibleNotDownloaded_Tfx6")}
                 </h2>
                 <Badge
                   variant="outline"
                   className="border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
                 >
-                  Latent exposure
+                  {t("latentExposure_3em6")}
                 </Badge>
               </div>
               <p className="max-w-3xl text-sm text-muted-foreground">
@@ -717,7 +718,7 @@ function BlastRadiusContent() {
             {applied.kind === "cve" && affectedRepos.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="accessible-repo" className="text-sm">
-                  Repository
+                  {t("repository_MSOG")}
                 </Label>
                 <Select
                   value={effectiveRepoId ?? undefined}
@@ -727,7 +728,7 @@ function BlastRadiusContent() {
                   }}
                 >
                   <SelectTrigger id="accessible-repo" className="w-[280px]">
-                    <SelectValue placeholder="Select a repository" />
+                    <SelectValue placeholder={t("selectARepository_Oke7")} />
                   </SelectTrigger>
                   <SelectContent>
                     {affectedRepos.map((r) => (
@@ -742,11 +743,9 @@ function BlastRadiusContent() {
 
             {accessibleError ? (
               <Alert variant="destructive">
-                <AlertTitle>Latent exposure unavailable</AlertTitle>
+                <AlertTitle>{t("latentExposureUnavailable_m5y5")}</AlertTitle>
                 <AlertDescription>
-                  Unable to load the accessible-but-not-downloaded report. This
-                  server may not support the accessible-users endpoint yet, or
-                  the request failed.
+                  {t("unableToLoadThe_P9Qf")}
                 </AlertDescription>
               </Alert>
             ) : accessibleLoading || !accessibleData ? (
@@ -757,7 +756,7 @@ function BlastRadiusContent() {
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm text-muted-foreground">
-                    Exposure
+                    {t("exposure_hi7j")}
                   </span>
                   <ExposureBadge
                     exposure={accessibleData.exposure}
@@ -768,7 +767,7 @@ function BlastRadiusContent() {
                   </Badge>
                   {accessibleData.total != null && (
                     <span className="text-sm text-muted-foreground">
-                      {accessibleData.total} with latent access
+                      {t("withLatentAccess_OLPc", { total: accessibleData.total })}
                     </span>
                   )}
                 </div>
@@ -790,7 +789,7 @@ function BlastRadiusContent() {
                     }}
                     pageSizeOptions={[20, 50, 100]}
                     loading={false}
-                    emptyMessage="No users have latent access without a recorded download."
+                    emptyMessage={t("noUsersHaveLatent_Gbpn")}
                     rowKey={(u) => u.user_id}
                   />
                 ) : (

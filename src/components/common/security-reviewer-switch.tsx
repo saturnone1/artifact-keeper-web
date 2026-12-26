@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -34,6 +36,7 @@ function SecurityReviewerSwitch({
   name: string;
   checked: boolean;
 }) {
+  const t = useTranslations("common");
   const queryClient = useQueryClient();
   const toggle = useMutation({
     mutationFn: (on: boolean) => securityReviewersApi.set(kind, id, on),
@@ -43,14 +46,14 @@ function SecurityReviewerSwitch({
         `${name} ${on ? "can now" : "can no longer"} review package exceptions`,
       );
     },
-    onError: mutationErrorToast("Failed to update security reviewer"),
+    onError: mutationErrorToast(t("failedToUpdateSecurity_qWlq")),
   });
   return (
     <Switch
       checked={checked}
       disabled={toggle.isPending}
       onCheckedChange={(on: boolean) => toggle.mutate(on)}
-      aria-label={`Security reviewer: ${name}`}
+      aria-label={t("securityReviewer_gxj5", { name })}
     />
   );
 }

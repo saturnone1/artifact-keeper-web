@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -52,10 +54,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 // -- helpers --
 
 function PolicySummary({ request }: { request: ApprovalRequest }) {
+  const t = useTranslations("approvals");
   const result = request.policy_result;
   if (!result) {
     return (
-      <span className="text-sm text-muted-foreground">No policy data</span>
+      <span className="text-sm text-muted-foreground">{t("noPolicyData_9XQt")}</span>
     );
   }
 
@@ -66,7 +69,7 @@ function PolicySummary({ request }: { request: ApprovalRequest }) {
       <div className="flex items-center gap-1.5">
         <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
         <span className="text-sm text-emerald-700 dark:text-emerald-400">
-          Passed
+          {t("passed_Jx1g")}
         </span>
       </div>
     );
@@ -76,7 +79,7 @@ function PolicySummary({ request }: { request: ApprovalRequest }) {
     <div className="flex items-center gap-1.5">
       <ShieldAlert className="size-3.5 text-red-600 dark:text-red-400" />
       <span className="text-sm text-red-700 dark:text-red-400">
-        {violationCount} violation{violationCount !== 1 ? "s" : ""}
+        {t("violation_kBQA", { violationCount })}{violationCount !== 1 ? "s" : ""}
       </span>
     </div>
   );
@@ -97,6 +100,7 @@ function ApprovalStatusBadge({ status }: { status: ApprovalRequest["status"] }) 
 // -- page --
 
 export default function ApprovalsPage() {
+  const t = useTranslations("approvals");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -162,22 +166,22 @@ export default function ApprovalsPage() {
     mutationFn: ({ id, notes }: { id: string; notes?: string }) =>
       approvalsApi.approve(id, notes),
     onSuccess: () => {
-      toast.success("Approval request approved");
+      toast.success(t("approvalRequestApproved_xWHt"));
       queryClient.invalidateQueries({ queryKey: ["approvals"] });
       resetActionDialog();
     },
-    onError: mutationErrorToast("Failed to approve request"),
+    onError: mutationErrorToast(t("failedToApproveRequest_DRk4")),
   });
 
   const rejectMutation = useMutation({
     mutationFn: ({ id, notes }: { id: string; notes?: string }) =>
       approvalsApi.reject(id, notes),
     onSuccess: () => {
-      toast.success("Approval request rejected");
+      toast.success(t("approvalRequestRejected_HpkB"));
       queryClient.invalidateQueries({ queryKey: ["approvals"] });
       resetActionDialog();
     },
-    onError: mutationErrorToast("Failed to reject request"),
+    onError: mutationErrorToast(t("failedToRejectRequest_DOmy")),
   });
 
   const isActioning = approveMutation.isPending || rejectMutation.isPending;
@@ -200,9 +204,9 @@ export default function ApprovalsPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Approval Queue" />
+        <PageHeader title={t("approvalQueue_xFKt")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
         </Alert>
       </div>
     );
@@ -212,7 +216,7 @@ export default function ApprovalsPage() {
 
   const artifactColumn: DataTableColumn<ApprovalRequest> = {
     id: "artifact",
-    header: "Artifact",
+    header: t("artifact_qneL"),
     accessor: (r) => r.artifact_id,
     cell: (r) => (
       <span className="text-sm font-medium font-mono truncate max-w-[200px] block">
@@ -223,7 +227,7 @@ export default function ApprovalsPage() {
 
   const promotionPathColumn: DataTableColumn<ApprovalRequest> = {
     id: "promotion_path",
-    header: "Promotion Path",
+    header: t("promotionPath_JRVP"),
     accessor: (r) => r.source_repository,
     cell: (r) => (
       <div className="flex items-center gap-1.5 text-sm">
@@ -241,7 +245,7 @@ export default function ApprovalsPage() {
     promotionPathColumn,
     {
       id: "requested_by",
-      header: "Requested By",
+      header: t("requestedBy_NDlZ"),
       accessor: (r) => r.requested_by,
       sortable: true,
       cell: (r) => (
@@ -250,7 +254,7 @@ export default function ApprovalsPage() {
     },
     {
       id: "requested_at",
-      header: "Requested",
+      header: t("requested_wmv2"),
       accessor: (r) => r.requested_at,
       sortable: true,
       cell: (r) => (
@@ -261,12 +265,12 @@ export default function ApprovalsPage() {
     },
     {
       id: "policy",
-      header: "Policy",
+      header: t("policy_u5zx"),
       cell: (r) => <PolicySummary request={r} />,
     },
     {
       id: "actions",
-      header: "Actions",
+      header: t("actions_w81j"),
       cell: (r) => (
         <div className="flex items-center gap-2">
           <Button
@@ -279,7 +283,7 @@ export default function ApprovalsPage() {
             }}
           >
             <CheckCircle2 className="size-3.5 mr-1" />
-            Approve
+            {t("approve_eyxF")}
           </Button>
           <Button
             size="sm"
@@ -291,7 +295,7 @@ export default function ApprovalsPage() {
             }}
           >
             <XCircle className="size-3.5 mr-1" />
-            Reject
+            {t("reject_KwO1")}
           </Button>
         </div>
       ),
@@ -305,14 +309,14 @@ export default function ApprovalsPage() {
     promotionPathColumn,
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       accessor: (r) => r.status,
       sortable: true,
       cell: (r) => <ApprovalStatusBadge status={r.status} />,
     },
     {
       id: "requested_by",
-      header: "Requested By",
+      header: t("requestedBy_NDlZ"),
       accessor: (r) => r.requested_by,
       sortable: true,
       cell: (r) => (
@@ -321,7 +325,7 @@ export default function ApprovalsPage() {
     },
     {
       id: "reviewed_by",
-      header: "Reviewed By",
+      header: t("reviewedBy_Plyk"),
       accessor: (r) => r.reviewed_by ?? "",
       sortable: true,
       cell: (r) => (
@@ -332,7 +336,7 @@ export default function ApprovalsPage() {
     },
     {
       id: "reviewed_at",
-      header: "Reviewed",
+      header: t("reviewed_MeFk"),
       accessor: (r) => r.reviewed_at ?? "",
       sortable: true,
       cell: (r) => (
@@ -343,7 +347,7 @@ export default function ApprovalsPage() {
     },
     {
       id: "review_notes",
-      header: "Notes",
+      header: t("notes_cEQA"),
       cell: (r) => (
         <span className="text-sm text-muted-foreground truncate max-w-[200px] block">
           {r.review_notes || "-"}
@@ -355,13 +359,13 @@ export default function ApprovalsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Approval Queue"
-        description="Review and manage pending artifact promotion approval requests."
+        title={t("approvalQueue_xFKt")}
+        description={t("reviewAndManagePending_LANw")}
         actions={
           <Button
             variant="outline"
             size="icon"
-            aria-label="Refresh approvals"
+            aria-label={t("refreshApprovals_Pamo")}
             onClick={() =>
               queryClient.invalidateQueries({ queryKey: ["approvals"] })
             }
@@ -382,19 +386,19 @@ export default function ApprovalsPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <StatCard
             icon={Clock}
-            label="Pending Requests"
+            label={t("pendingRequests_Rdqg")}
             value={pendingTotal}
             color={pendingTotal > 0 ? "yellow" : "green"}
           />
           <StatCard
             icon={CheckCircle2}
-            label="Approved"
+            label={t("approved_Qbge")}
             value={historyData?.items?.filter((i) => i.status === "approved").length ?? 0}
             color="green"
           />
           <StatCard
             icon={XCircle}
-            label="Rejected"
+            label={t("rejected_J63o")}
             value={historyData?.items?.filter((i) => i.status === "rejected").length ?? 0}
             color="red"
           />
@@ -408,7 +412,7 @@ export default function ApprovalsPage() {
       >
         <TabsList>
           <TabsTrigger value="pending">
-            Pending
+            {t("pending_lvYI")}
             {pendingTotal > 0 && (
               <Badge
                 variant="secondary"
@@ -418,7 +422,7 @@ export default function ApprovalsPage() {
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="history">{t("history_kMzW")}</TabsTrigger>
         </TabsList>
 
         {/* Pending Tab */}
@@ -432,8 +436,8 @@ export default function ApprovalsPage() {
           ) : pendingItems.length === 0 ? (
             <EmptyState
               icon={Inbox}
-              title="No pending approvals"
-              description="All promotion requests have been reviewed. New requests will appear here when artifacts are submitted for promotion."
+              title={t("noPendingApprovals_BU1g")}
+              description={t("allPromotionRequestsHave_14wx")}
             />
           ) : (
             <DataTable
@@ -444,7 +448,7 @@ export default function ApprovalsPage() {
               pageSize={perPage}
               onPageChange={setPendingPage}
               rowKey={(r) => r.id}
-              emptyMessage="No pending approval requests."
+              emptyMessage={t("noPendingApprovalRequests_PhuR")}
             />
           )}
         </TabsContent>
@@ -453,7 +457,7 @@ export default function ApprovalsPage() {
         <TabsContent value="history" className="mt-6 space-y-4">
           <div className="flex items-center gap-3">
             <Label className="text-sm text-muted-foreground">
-              Filter by status
+              {t("filterByStatus_9DZT")}
             </Label>
             <Select
               value={historyStatus}
@@ -466,9 +470,9 @@ export default function ApprovalsPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__all__">All</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="__all__">{t("all_anII")}</SelectItem>
+                <SelectItem value="approved">{t("approved_Qbge")}</SelectItem>
+                <SelectItem value="rejected">{t("rejected_J63o")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -482,8 +486,8 @@ export default function ApprovalsPage() {
           ) : historyItems.length === 0 ? (
             <EmptyState
               icon={ClipboardCheck}
-              title="No approval history"
-              description="Completed approval reviews will appear here once requests have been approved or rejected."
+              title={t("noApprovalHistory_THFi")}
+              description={t("completedApprovalReviewsWill_5pSh")}
             />
           ) : (
             <DataTable
@@ -494,7 +498,7 @@ export default function ApprovalsPage() {
               pageSize={perPage}
               onPageChange={setHistoryPage}
               rowKey={(r) => r.id}
-              emptyMessage="No approval history found."
+              emptyMessage={t("noApprovalHistoryFound_hJJg")}
             />
           )}
         </TabsContent>
@@ -525,31 +529,31 @@ export default function ApprovalsPage() {
             <div className="space-y-4">
               <div className="rounded-md border p-3 space-y-2 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Artifact</span>
+                  <span className="text-muted-foreground">{t("artifact_qneL")}</span>
                   <span className="font-mono text-xs">
                     {actionDialog.request.artifact_id}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">From</span>
+                  <span className="text-muted-foreground">{t("from_P2YF")}</span>
                   <span className="font-medium">
                     {actionDialog.request.source_repository}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">To</span>
+                  <span className="text-muted-foreground">{t("to_rnnq")}</span>
                   <span className="font-medium">
                     {actionDialog.request.target_repository}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Requested by</span>
+                  <span className="text-muted-foreground">{t("requestedBy_UQjC")}</span>
                   <span>{actionDialog.request.requested_by}</span>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="action-notes">Notes (optional)</Label>
+                <Label htmlFor="action-notes">{t("notesOptional_TVbK")}</Label>
                 <Textarea
                   id="action-notes"
                   value={actionNotes}
@@ -571,7 +575,7 @@ export default function ApprovalsPage() {
               onClick={resetActionDialog}
               disabled={isActioning}
             >
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               variant={actionDialog?.type === "approve" ? "default" : "destructive"}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -60,6 +62,7 @@ export function SbomTabContent({
   artifact,
   repositoryFormat,
 }: SbomTabContentProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // Proxy-cached remote artifacts have no artifacts row on the backend, so
   // SBOM generation returns 404 (artifact-keeper#2292). Gate the Generate /
@@ -110,9 +113,9 @@ export function SbomTabContent({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sboms", artifact.id] });
-      toast.success("SBOM generated successfully");
+      toast.success(t("sbomGeneratedSuccessfully_7X9M"));
     },
-    onError: mutationErrorToast("Failed to generate SBOM"),
+    onError: mutationErrorToast(t("failedToGenerateSbom_7GuI")),
   });
 
   // Download SBOM as JSON
@@ -136,7 +139,7 @@ export function SbomTabContent({
   const componentColumns: DataTableColumn<SbomComponent>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (c) => c.name,
       sortable: true,
       cell: (c) => (
@@ -148,7 +151,7 @@ export function SbomTabContent({
     },
     {
       id: "version",
-      header: "Version",
+      header: t("version_LaYA"),
       accessor: (c) => c.version ?? "",
       cell: (c) =>
         c.version ? (
@@ -161,7 +164,7 @@ export function SbomTabContent({
     },
     {
       id: "licenses",
-      header: "Licenses",
+      header: t("licenses_7pLI"),
       accessor: (c) => c.licenses?.join(", ") ?? "",
       cell: (c) =>
         c.licenses?.length > 0 ? (
@@ -179,12 +182,12 @@ export function SbomTabContent({
             )}
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">Unknown</span>
+          <span className="text-xs text-muted-foreground">{t("unknown_vHgZ")}</span>
         ),
     },
     {
       id: "purl",
-      header: "Package URL",
+      header: t("packageUrl_pMDw"),
       accessor: (c) => c.purl ?? "",
       cell: (c) =>
         c.purl ? (
@@ -233,7 +236,7 @@ export function SbomTabContent({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <FileText className="size-5 text-muted-foreground" />
-          <h3 className="text-sm font-medium">Software Bill of Materials</h3>
+          <h3 className="text-sm font-medium">{t("softwareBillOfMaterials_i1IE")}</h3>
         </div>
         <div className="flex items-center gap-2">
           <Select
@@ -263,7 +266,7 @@ export function SbomTabContent({
           {currentSbom && (
             <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download className="size-4" />
-              Download
+              {t("download_pHnJ")}
             </Button>
           )}
         </div>
@@ -275,20 +278,20 @@ export function SbomTabContent({
           {/* Stats grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <StatCard
-              label="Format"
+              label={t("format_BBpd")}
               value={currentSbom.format.toUpperCase()}
               subvalue={`v${currentSbom.format_version}`}
             />
             <StatCard
-              label="Components"
+              label={t("components_kolH")}
               value={currentSbom.component_count.toString()}
             />
             <StatCard
-              label="Dependencies"
+              label={t("dependencies_BWLz")}
               value={currentSbom.dependency_count.toString()}
             />
             <StatCard
-              label="Licenses"
+              label={t("licenses_7pLI")}
               value={currentSbom.license_count.toString()}
             />
           </div>
@@ -297,7 +300,7 @@ export function SbomTabContent({
           {currentSbom.licenses?.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                Detected Licenses
+                {t("detectedLicenses_zRcZ")}
               </p>
               <div className="flex flex-wrap gap-1">
                 {currentSbom.licenses.map((lic) => (
@@ -323,7 +326,7 @@ export function SbomTabContent({
                 total={components?.length}
                 onPageChange={setComponentsPage}
                 loading={componentsLoading}
-                emptyMessage="No components found"
+                emptyMessage={t("noComponentsFound_OD9O")}
                 rowKey={(c) => c.id}
               />
             </div>
@@ -359,7 +362,7 @@ export function SbomTabContent({
                     <ChevronRight className="size-4" />
                   )}
                   <span className="text-xs font-medium text-muted-foreground">
-                    View Raw JSON
+                    {t("viewRawJson_9qCJ")}
                   </span>
                 </Button>
               </CollapsibleTrigger>
@@ -375,7 +378,7 @@ export function SbomTabContent({
 
           {/* Generation info */}
           <p className="text-xs text-muted-foreground">
-            Generated {new Date(currentSbom.generated_at).toLocaleString()}
+            {t("generated_judU")} {new Date(currentSbom.generated_at).toLocaleString()}
             {currentSbom.generator && ` by ${currentSbom.generator}`}
           </p>
         </div>
@@ -393,7 +396,7 @@ export function SbomTabContent({
             title={analyzable ? undefined : ANALYZABLE_DISABLED_REASON}
           >
             <FileText className="size-4" />
-            Generate {selectedFormat.toUpperCase()} SBOM
+            {t("generate_EX5t")} {selectedFormat.toUpperCase()} SBOM
           </Button>
         </div>
       )}

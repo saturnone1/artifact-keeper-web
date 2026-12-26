@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Package as PackageIcon,
   AlertCircle,
@@ -177,6 +179,7 @@ interface PackageDependenciesProps {
 }
 
 export function PackageDependencies({ format, metadata }: PackageDependenciesProps) {
+  const t = useTranslations("repositories");
   const deps = extractDependencies(format, metadata);
 
   if (deps.length === 0) {
@@ -184,10 +187,10 @@ export function PackageDependencies({ format, metadata }: PackageDependenciesPro
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <AlertCircle className="size-8 text-muted-foreground/40 mb-2" />
         <p className="text-sm text-muted-foreground">
-          No dependency information available
+          {t("noDependencyInformationAvailab_SrW9")}
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          Dependencies are extracted from package metadata when available.
+          {t("dependenciesAreExtractedFrom_5kQR")}
         </p>
       </div>
     );
@@ -209,9 +212,9 @@ export function PackageDependencies({ format, metadata }: PackageDependenciesPro
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Package</TableHead>
-            <TableHead>Version</TableHead>
-            <TableHead>Scope</TableHead>
+            <TableHead>{t("package_dDHj")}</TableHead>
+            <TableHead>{t("version_LaYA")}</TableHead>
+            <TableHead>{t("scope_RlGj")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

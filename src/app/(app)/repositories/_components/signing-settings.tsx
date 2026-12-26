@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,6 +49,7 @@ interface SigningSettingsProps {
 }
 
 export function SigningSettings({ repository }: SigningSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const signable = supportsRepositorySigning(repository.format, repository.repo_type);
   const requiredType = requiredKeyType(repository.format);
@@ -108,9 +111,9 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["signing-config", repository.id] });
       setDraft(null);
-      toast.success("Repository signing configuration saved");
+      toast.success(t("repositorySigningConfiguration_G9Vs"));
     },
-    onError: mutationErrorToast("Failed to save repository signing configuration"),
+    onError: mutationErrorToast(t("failedToSaveRepository_jvHG")),
   });
 
   const createKeyMutation = useMutation({
@@ -131,11 +134,11 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
     onSuccess: async (key) => {
       await queryClient.invalidateQueries({ queryKey: ["signing-keys"] });
       edit({ keyId: key.id, signMetadata: true });
-      toast.success(`Created signing key "${key.name}"`, {
-        description: "Save the configuration below to enable signing for this repository.",
+      toast.success(t("createdSigningKey_yDvO", { name: key.name }), {
+        description: t("saveTheConfigurationBelow_QnBj"),
       });
     },
-    onError: mutationErrorToast("Failed to create repository signing key"),
+    onError: mutationErrorToast(t("failedToCreateRepository_jd42")),
   });
 
   if (!signable) {
@@ -144,7 +147,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
         <div className="flex items-center gap-2 mb-2">
           <FileSignature className="size-4 text-muted-foreground" />
           <h3 id="settings-signing-heading" className="text-base font-semibold">
-            Repository Signing
+            {t("repositorySigning_z9cU")}
           </h3>
         </div>
         <Alert>
@@ -167,7 +170,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
         <div className="flex items-center gap-2">
           <FileSignature className="size-4 text-muted-foreground" />
           <h3 id="settings-signing-heading" className="text-base font-semibold">
-            Repository Signing
+            {t("repositorySigning_z9cU")}
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mt-1">
@@ -185,7 +188,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
       ) : (
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="repo-signing-key">Signing key</Label>
+            <Label htmlFor="repo-signing-key">{t("signingKey_apkn")}</Label>
             <Select
               value={effectiveKeyId}
               onValueChange={(value) => {
@@ -193,10 +196,10 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
               }}
             >
               <SelectTrigger id="repo-signing-key">
-                <SelectValue placeholder="Select a signing key" />
+                <SelectValue placeholder={t("selectASigningKey_0OJi")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NONE_KEY}>No signing key</SelectItem>
+                <SelectItem value={NONE_KEY}>{t("noSigningKey_5ss2")}</SelectItem>
                 {selectableKeys.map((key) => {
                   const compatible = keyTypeMatchesFormat(key.key_type, repository.format);
                   return (
@@ -234,12 +237,12 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
               ) : (
                 <FileSignature className="size-4" />
               )}
-              Create {requiredType.toUpperCase()} key for this repository
+              {t("create_bhV8")} {requiredType.toUpperCase()} {t("keyForThisRepository_Y5OV")}
             </Button>
             <Button type="button" variant="ghost" size="sm" asChild>
               <Link href="/signing">
                 <ExternalLink className="size-4" />
-                Open signing keys
+                {t("openSigningKeys_nWhT")}
               </Link>
             </Button>
           </div>
@@ -247,9 +250,9 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
           <div className="space-y-3 rounded-md border p-3">
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <Label htmlFor="repo-sign-metadata">Sign metadata</Label>
+                <Label htmlFor="repo-sign-metadata">{t("signMetadata_s4t1")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Sign {metaLabel} with the selected key when clients fetch repository indexes.
+                  {t("signWithTheSelected_Re38", { metaLabel })}
                 </p>
               </div>
               <Switch
@@ -264,9 +267,9 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
 
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <Label htmlFor="repo-sign-packages">Verify package signatures</Label>
+                <Label htmlFor="repo-sign-packages">{t("verifyPackageSignatures_1eUB")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Validate detached signatures on uploaded packages when present.
+                  {t("validateDetachedSignaturesOn_ag6z")}
                 </p>
               </div>
               <Switch
@@ -281,9 +284,9 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
 
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <Label htmlFor="repo-require-signatures">Require signatures on upload</Label>
+                <Label htmlFor="repo-require-signatures">{t("requireSignaturesOnUpload_HWJ9")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Reject uploads that are not signed when signature verification is enabled.
+                  {t("rejectUploadsThatAre_sMAj")}
                 </p>
               </div>
               <Switch
@@ -300,7 +303,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
           {keyTypeMismatch && selectedKey && (
             <Alert variant="destructive">
               <ShieldAlert className="size-4" />
-              <AlertTitle>Incompatible key type</AlertTitle>
+              <AlertTitle>{t("incompatibleKeyType_DL9o")}</AlertTitle>
               <AlertDescription>
                 {repository.format.toUpperCase()} repositories require a{" "}
                 <span className="font-medium uppercase">{requiredType}</span> key, but{" "}
@@ -315,7 +318,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
           {selectedKey && (
             <div className="rounded-md border p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium">Selected key details</p>
+                <p className="text-sm font-medium">{t("selectedKeyDetails_6EwY")}</p>
                 <Badge variant="outline" className="uppercase text-xs">
                   {selectedKey.key_type}
                 </Badge>
@@ -325,7 +328,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
               </p>
               {(selectedKey.uid_name || selectedKey.uid_email) && (
                 <p className="text-xs text-muted-foreground">
-                  GPG UID:{" "}
+                  {t("gpgUid_Lh15")}{" "}
                   <span className="text-foreground">
                     {selectedKey.uid_name}
                     {selectedKey.uid_email ? ` <${selectedKey.uid_email}>` : ""}
@@ -341,8 +344,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Distribute this public key to clients so they can trust signed metadata from this
-                repository.
+                {t("distributeThisPublicKey_wlVN")}
               </p>
             </div>
           )}
@@ -360,7 +362,7 @@ export function SigningSettings({ repository }: SigningSettingsProps) {
               {saveMutation.isPending ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Saving...
+                  {t("saving_rn6I")}
                 </>
               ) : (
                 "Save Signing Configuration"

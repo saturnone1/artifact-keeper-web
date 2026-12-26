@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
@@ -41,10 +43,11 @@ function SignalIcon({ s }: { s: McpRiskSignal }) {
 const COUNT_KEYS = ["critical", "high", "medium", "low"] as const;
 
 function PackageSection({ link, health }: { link: McpPackageLink; health: McpHealth | null | undefined }) {
+  const t = useTranslations("mcp");
   const row = healthFor(link, health);
   const repo = link.repository;
   return (
-    <section className="rounded-lg border p-3 space-y-2" aria-label={`Package ${link.coordinate}`}>
+    <section className="rounded-lg border p-3 space-y-2" aria-label={t("package_iK9U", { coordinate: link.coordinate })}>
       <div className="flex flex-wrap items-center gap-2">
         <code className="font-mono text-xs">{link.coordinate}</code>
         {repo && (
@@ -58,14 +61,14 @@ function PackageSection({ link, health }: { link: McpPackageLink; health: McpHea
           <p className="text-sm text-muted-foreground">
             {health === null ? "Scan roll-up is not available on this server. " : "No scan result yet. "}
             <Link href={repoHref(repo, "security")} className="text-primary hover:underline">
-              See {repo} security
+              {t("seeSecurity_bbw7", { repo })}
             </Link>
           </p>
         )
       ) : row ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground">
-            Scan: {row.scanned ? (row.grade ? `grade ${row.grade} (${row.score ?? "-"})` : "scanned") : "not scanned yet"}
+            {t("scan_vJJx")} {row.scanned ? (row.grade ? `grade ${row.grade} (${row.score ?? "-"})` : "scanned") : "not scanned yet"}
           </span>
           {COUNT_KEYS.filter((k) => row[k] > 0).map((k) => (
             <span key={k} className="inline-flex items-center gap-1 text-xs">
@@ -79,13 +82,14 @@ function PackageSection({ link, health }: { link: McpPackageLink; health: McpHea
           )}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">Loading scan state…</p>
+        <p className="text-sm text-muted-foreground">{t("loadingScanState_LDcH")}</p>
       )}
     </section>
   );
 }
 
 export function McpSecurityTab({ repoKey, name, version, server, pins, policy, status, source }: McpSecurityTabProps) {
+  const t = useTranslations("mcp");
   const { data: health } = useQuery({
     queryKey: mcpKeys.health(repoKey, name, version),
     queryFn: () => mcpApi.health(repoKey, name, version),
@@ -102,10 +106,9 @@ export function McpSecurityTab({ repoKey, name, version, server, pins, policy, s
       {policy === "open" && (server.packages?.length ?? 0) > 0 && (
         <Alert className="border-amber-300 dark:border-amber-800">
           <AlertTriangle aria-hidden="true" />
-          <AlertTitle>Open catalog</AlertTitle>
+          <AlertTitle>{t("openCatalog_5nRp")}</AlertTitle>
           <AlertDescription>
-            This repository serves package references as published. They are not resolved, scanned or held by
-            Artifact Keeper, so a vulnerable package does not hide this server.
+            {t("thisRepositoryServesPackage_mqwR")}
           </AlertDescription>
         </Alert>
       )}
@@ -113,13 +116,13 @@ export function McpSecurityTab({ repoKey, name, version, server, pins, policy, s
       <section aria-labelledby="mcp-risk-heading" className="space-y-2">
         <div className="flex items-center gap-2">
           <h3 id="mcp-risk-heading" className="text-sm font-medium">
-            Risk signals
+            {t("riskSignals_OenF")}
           </h3>
           <McpRiskLevelBadge level={risk.level} score={risk.score} />
         </div>
         {risk.signals.length === 0 ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CheckCircle2 className="size-4" aria-hidden="true" /> No risk signals apply.
+            <CheckCircle2 className="size-4" aria-hidden="true" /> {t("noRiskSignalsApply_Fg5O")}
           </p>
         ) : (
           <ul role="list" className="space-y-2">
@@ -135,16 +138,16 @@ export function McpSecurityTab({ repoKey, name, version, server, pins, policy, s
           </ul>
         )}
         <p className="text-xs text-muted-foreground">
-          Signals are a reading aid. No combination of them marks a server safe.
+          {t("signalsAreAReading_KnZb")}
         </p>
       </section>
 
       <section aria-labelledby="mcp-packages-heading" className="space-y-2">
         <h3 id="mcp-packages-heading" className="text-sm font-medium">
-          Pinned packages
+          {t("pinnedPackages_UnSe")}
         </h3>
         {pinned.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No package of this version is pinned in Artifact Keeper.</p>
+          <p className="text-sm text-muted-foreground">{t("noPackageOfThis_PwGa")}</p>
         ) : (
           pinned.map((l) => <PackageSection key={l.index} link={l} health={health} />)
         )}
@@ -163,18 +166,19 @@ const ACTION_CLASS: Record<string, string> = {
 
 /** The version's lint findings (offline `McpLintScanner`), unacknowledged ones first. */
 function LintSection({ lint }: { lint: McpLintSummary }) {
+  const t = useTranslations("mcp");
   const open = lint.findings.filter((f) => !f.acknowledged);
   const acked = lint.findings.length - open.length;
   return (
     <section aria-labelledby="mcp-lint-heading" className="space-y-2">
       <h3 id="mcp-lint-heading" className="text-sm font-medium">
-        Lint
+        {t("lint_13lj")}
       </h3>
       {!lint.ran ? (
-        <p className="text-sm text-muted-foreground">This version has not been linted.</p>
+        <p className="text-sm text-muted-foreground">{t("thisVersionHasNot_nkzK")}</p>
       ) : open.length === 0 ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CheckCircle2 className="size-4" aria-hidden="true" /> No open lint findings
+          <CheckCircle2 className="size-4" aria-hidden="true" /> {t("noOpenLintFindings_qake")}
           {acked > 0 ? ` (${acked} acknowledged)` : ""}.
         </p>
       ) : (

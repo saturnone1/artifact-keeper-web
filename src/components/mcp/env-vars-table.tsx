@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { KeyRound } from "lucide-react";
 import { SafeText } from "@/components/common/safe-text";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -14,16 +18,17 @@ function shownValue(i: McpInput): string {
  * rendered as plain text; a secret's value or default is masked.
  */
 export function McpInputsTable({ inputs, caption }: { inputs: McpInput[]; caption: string }) {
+  const t = useTranslations("mcp");
   if (inputs.length === 0) return null;
   return (
     <Table>
       <caption className="mb-1 text-left text-xs font-medium text-muted-foreground">{caption}</caption>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Required</TableHead>
-          <TableHead>Value</TableHead>
+          <TableHead>{t("name_cJoj")}</TableHead>
+          <TableHead>{t("description_Vfjr")}</TableHead>
+          <TableHead>{t("required_7tat")}</TableHead>
+          <TableHead>{t("value_jc4X")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -35,7 +40,7 @@ export function McpInputsTable({ inputs, caption }: { inputs: McpInput[]; captio
                 {i.isSecret && (
                   <span className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400">
                     <KeyRound className="size-3" aria-hidden="true" />
-                    secret
+                    {t("secret_5en6")}
                   </span>
                 )}
               </span>

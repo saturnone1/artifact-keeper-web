@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { tDyn } from "@/i18n/dynamic";
+
 import { useState, useMemo } from "react";
 import {
   Code,
@@ -205,6 +208,8 @@ const FORMAT_CATEGORIES: { key: string; label: string; formats: string[] }[] = [
 // -- page --
 
 export default function SetupPage() {
+  const t = useTranslations("setup");
+  const ts = useTranslations("setupSteps");
   const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<CICDPlatform | null>(null);
   const [search, setSearch] = useState("");
@@ -253,19 +258,19 @@ export default function SetupPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Setup Guide"
-        description="Configure your build tools and CI/CD pipelines to work with Artifact Keeper."
+        title={t("setupGuide_gRfc")}
+        description={t("configureYourBuildTools_pQOx")}
       />
 
       <Tabs defaultValue="repositories">
         <TabsList>
           <TabsTrigger value="repositories">
             <Package className="size-4" />
-            Repositories
+            {t("repositories_yR5u")}
           </TabsTrigger>
           <TabsTrigger value="cicd">
             <Rocket className="size-4" />
-            CI/CD Platforms
+            {t("ciCdPlatforms_WLQy")}
           </TabsTrigger>
         </TabsList>
 
@@ -276,7 +281,7 @@ export default function SetupPage() {
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search repositories..."
+                placeholder={t("searchRepositories_p9eN")}
                 className="pl-8"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -291,7 +296,7 @@ export default function SetupPage() {
               size="sm"
               onClick={() => setCategoryFilter("all")}
             >
-              All
+              {t("all_anII")}
             </Button>
             {FORMAT_CATEGORIES.map((cat) => (
               <Button
@@ -302,7 +307,7 @@ export default function SetupPage() {
                   setCategoryFilter(categoryFilter === cat.key ? "all" : cat.key)
                 }
               >
-                {cat.label}
+                {tDyn(ts, cat.label)}
               </Button>
             ))}
           </div>
@@ -380,10 +385,10 @@ export default function SetupPage() {
                   </div>
                   <p className="font-semibold text-sm">{platform.name}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {platform.description}
+                    {tDyn(ts, platform.description)}
                   </p>
                   <Button className="mt-3" size="sm" variant="outline">
-                    Get Started
+                    {t("getStarted_vSyw")}
                   </Button>
                 </CardContent>
               </Card>
@@ -402,7 +407,7 @@ export default function SetupPage() {
         <DialogContent className="sm:max-w-4xl max-h-[80vh]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              Set Up: {selectedRepo?.key}
+              {t("setUp_2hjj")} {selectedRepo?.key}
               <Badge variant="secondary" className="text-xs uppercase">
                 {selectedRepo?.format}
               </Badge>
@@ -429,9 +434,9 @@ export default function SetupPage() {
       >
         <DialogContent className="sm:max-w-4xl max-h-[80vh]">
           <DialogHeader>
-            <DialogTitle>{selectedPlatform?.name} Integration</DialogTitle>
+            <DialogTitle>{selectedPlatform?.name} {t("integration_iZ5Z")}</DialogTitle>
             <DialogDescription>
-              Configure {selectedPlatform?.name} to publish and consume
+              {t("configure_eSyB")} {selectedPlatform?.name} to publish and consume
               artifacts from Artifact Keeper.
             </DialogDescription>
           </DialogHeader>

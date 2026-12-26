@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   SearchIcon,
   User,
@@ -22,9 +23,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { QuickSearch } from "@/components/search/quick-search";
 import { InstanceSwitcher } from "./instance-switcher";
 import { ThemeMenu } from "./theme-menu";
+import { LanguageMenu } from "./language-menu";
 
 export function AppHeader() {
   const router = useRouter();
+  const t = useTranslations("common");
   const { user, isAuthenticated, logout } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -74,7 +77,7 @@ export function AppHeader() {
             onClick={() => setSearchOpen(true)}
           >
             <SearchIcon className="size-4" />
-            <span>Search...</span>
+            <span>{t("search")}</span>
             <kbd className="pointer-events-none ml-auto inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
               <span className="text-xs">&#8984;</span>K
             </kbd>
@@ -84,13 +87,15 @@ export function AppHeader() {
             size="icon"
             className="sm:hidden"
             onClick={() => setSearchOpen(true)}
-            aria-label="Search"
+            aria-label={t("searchLabel")}
           >
             <SearchIcon className="size-4" />
           </Button>
 
           {/* Instance switcher */}
           <InstanceSwitcher />
+
+          <LanguageMenu />
 
           {/* Theme picker */}
           <ThemeMenu />
@@ -99,7 +104,7 @@ export function AppHeader() {
           {isAuthenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full" aria-label="User menu">
+                <Button variant="ghost" size="icon" className="rounded-full" aria-label={t("userMenu")}>
                   <Avatar className="size-7">
                     <AvatarFallback className="text-xs">
                       {userInitials}
@@ -117,18 +122,18 @@ export function AppHeader() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => router.push("/profile")}>
                   <User className="mr-2 size-4" />
-                  Profile
+                  {t("profile")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                   <LogOut className="mr-2 size-4" />
-                  Logout
+                  {t("logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <Button size="sm" onClick={() => router.push("/login")}>
-              Sign In
+              {t("signIn")}
             </Button>
           )}
         </div>

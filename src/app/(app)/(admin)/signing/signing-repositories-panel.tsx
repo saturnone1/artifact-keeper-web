@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { FileSignature, Settings2 } from "lucide-react";
@@ -17,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ListTruncationNotice } from "@/components/common/list-truncation-notice";
 
 export function SigningRepositoriesPanel() {
+  const t = useTranslations("signing");
   const { data: repoList, isLoading: reposLoading } = useQuery({
     queryKey: ["repositories", "signing-overview"],
     queryFn: () => repositoriesApi.list({ per_page: 200 }),
@@ -50,9 +53,9 @@ export function SigningRepositoriesPanel() {
     return (
       <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center text-muted-foreground">
         <FileSignature className="size-8 mb-2 opacity-50" />
-        <p className="text-sm">No signable repositories found.</p>
+        <p className="text-sm">{t("noSignableRepositoriesFound_3HDY")}</p>
         <p className="text-xs">
-          Create a Debian, RPM, Alpine, or Conda repository (local, staging, or virtual) first.
+          {t("createADebianRpm_h23D")}
         </p>
       </div>
     );
@@ -86,28 +89,28 @@ export function SigningRepositoriesPanel() {
                     {repo.repo_type}
                   </Badge>
                   {enabled ? (
-                    <Badge variant="secondary">Signing enabled</Badge>
+                    <Badge variant="secondary">{t("signingEnabled_i2Re")}</Badge>
                   ) : (
-                    <Badge variant="outline">Not configured</Badge>
+                    <Badge variant="outline">{t("notConfigured_gRkx")}</Badge>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
                   {enabled && keyName ? (
                     <>
-                      Key: <span className="font-medium text-foreground">{keyName}</span>
+                      {t("key_Pd5K")} <span className="font-medium text-foreground">{keyName}</span>
                       {config?.sign_metadata && (
-                        <> · signs {metadataLabel(repo.format)}</>
+                        <> {t("signs_XlH7")} {metadataLabel(repo.format)}</>
                       )}
                     </>
                   ) : (
-                    <>No signing key bound to this repository yet.</>
+                    <>{t("noSigningKeyBound_6hSJ")}</>
                   )}
                 </p>
               </div>
               <Button variant="outline" size="sm" asChild>
                 <Link href={`/repositories/${encodeURIComponent(repo.key)}?tab=settings`}>
                   <Settings2 className="size-4" />
-                  Configure
+                  {t("configure_eSyB")}
                 </Link>
               </Button>
             </li>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, ChevronUp, ChevronDown, Loader2, ShieldCheck } from "lucide-react";
@@ -43,6 +45,7 @@ export function memberTypeLabel(repoType: string): string {
 }
 
 export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // Conda virtual channels exclude remote versions of a name any hosted member
   // publishes (backend 1.11.0, dependency-confusion guard); say so where the
@@ -93,9 +96,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["virtual-members", repository.key] });
       queryClient.invalidateQueries({ queryKey: ["repository", repository.key] });
-      toast.success("Member added");
+      toast.success(t("memberAdded_7YYS"));
     },
-    onError: mutationErrorToast("Failed to add member"),
+    onError: mutationErrorToast(t("failedToAddMember_cWiZ")),
   });
 
   const removeMemberMutation = useMutation({
@@ -106,9 +109,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
       queryClient.invalidateQueries({ queryKey: ["repository", repository.key] });
       setRemoveDialogOpen(false);
       setMemberToRemove(null);
-      toast.success("Member removed");
+      toast.success(t("memberRemoved_FmaX"));
     },
-    onError: mutationErrorToast("Failed to remove member"),
+    onError: mutationErrorToast(t("failedToRemoveMember_0C33")),
   });
 
   const reorderMutation = useMutation({
@@ -118,7 +121,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
       queryClient.invalidateQueries({ queryKey: ["virtual-members", repository.key] });
       queryClient.invalidateQueries({ queryKey: ["repository", repository.key] });
     },
-    onError: mutationErrorToast("Failed to reorder members"),
+    onError: mutationErrorToast(t("failedToReorderMembers_CbhC")),
   });
 
   const handleMoveUp = (index: number) => {
@@ -163,14 +166,14 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-medium">Member Repositories</h3>
+          <h3 className="text-sm font-medium">{t("memberRepositories_XtZO")}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Members are resolved in priority order (lower number = higher priority)
+            {t("membersAreResolvedIn_ozhE")}
           </p>
         </div>
         <Button size="sm" onClick={() => setAddDialogOpen(true)}>
           <Plus className="size-4" />
-          Add Member
+          {t("addMember_T5Ac")}
         </Button>
       </div>
 
@@ -182,7 +185,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
           <ShieldCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <p>
             <span className="font-medium text-foreground">
-              Hosted members own their package names.
+              {t("hostedMembersOwnTheir_ddGX")}
             </span>{" "}
             When a hosted member publishes a package name, versions of that
             name from remote members are left out of this channel&apos;s
@@ -196,9 +199,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
 
       {sortedMembers.length === 0 ? (
         <div className="border rounded-lg p-6 text-center text-muted-foreground">
-          <p className="text-sm">No member repositories configured.</p>
+          <p className="text-sm">{t("noMemberRepositoriesConfigured_9jm0")}</p>
           <p className="text-xs mt-1">
-            Add local or remote repositories to aggregate their artifacts.
+            {t("addLocalOrRemote_WRxL")}
           </p>
         </div>
       ) : (
@@ -220,7 +223,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
                       <ChevronUp className="size-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Move up (higher priority)</TooltipContent>
+                  <TooltipContent>{t("moveUpHigherPriority_NzO6")}</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -233,7 +236,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
                       <ChevronDown className="size-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Move down (lower priority)</TooltipContent>
+                  <TooltipContent>{t("moveDownLowerPriority_0J0N")}</TooltipContent>
                 </Tooltip>
               </div>
 
@@ -243,7 +246,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
                     {member.member_repo_key}
                   </span>
                   <Badge variant="outline" className="text-xs shrink-0">
-                    Priority {member.priority}
+                    {t("priority_2t18", { priority: member.priority })}
                   </Badge>
                   {member.member_repo_type && (
                     <span
@@ -276,7 +279,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
                     <Trash2 className="size-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Remove member</TooltipContent>
+                <TooltipContent>{t("removeMember_HDHR")}</TooltipContent>
               </Tooltip>
             </div>
           ))}
@@ -287,10 +290,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Member Repository</DialogTitle>
+            <DialogTitle>{t("addMemberRepository_pwFn")}</DialogTitle>
             <DialogDescription>
-              Select a {repository.format.toUpperCase()} repository to add as a member.
-              Only local and remote repositories are eligible.
+              Select a {repository.format.toUpperCase()} {t("repositoryToAddAs_zyd7")}
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -300,7 +302,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
               </div>
             ) : eligibleRepos.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
-                <p className="text-sm">No eligible repositories available.</p>
+                <p className="text-sm">{t("noEligibleRepositoriesAvailabl_H63s")}</p>
                 <p className="text-xs mt-1">
                   Create a local or remote {repository.format.toUpperCase()} repository first.
                 </p>
@@ -339,7 +341,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAddDialogOpen(false)}>
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -349,9 +351,9 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
       <ConfirmDialog
         open={removeDialogOpen}
         onOpenChange={setRemoveDialogOpen}
-        title="Remove Member"
+        title={t("removeMember_9pY8")}
         description={`Are you sure you want to remove "${memberToRemove?.member_repo_key}" from this virtual repository? Artifacts from this repository will no longer be resolved through the virtual repository.`}
-        confirmText="Remove"
+        confirmText={t("remove_6WOQ")}
         danger
         loading={removeMemberMutation.isPending}
         onConfirm={() => {

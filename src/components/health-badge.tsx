@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { GRADE_COLORS } from "@/types/quality-gates";
 import {
   Tooltip,
@@ -34,6 +36,7 @@ export function HealthBadge({
   size = "md",
   className,
 }: HealthBadgeProps) {
+  const t = useTranslations("healthBadge");
   const unrated = grade == null || grade === "";
   const badge = (
     <span
@@ -61,7 +64,7 @@ export function HealthBadge({
     return (
       <Tooltip>
         <TooltipTrigger asChild>{badge}</TooltipTrigger>
-        <TooltipContent>Score: {Math.round(score)}/100</TooltipContent>
+        <TooltipContent>{t("score_asl5")} {Math.round(score)}/100</TooltipContent>
       </Tooltip>
     );
   }

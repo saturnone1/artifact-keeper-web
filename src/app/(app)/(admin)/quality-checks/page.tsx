@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState } from "react";
@@ -39,6 +41,7 @@ function severityVariant(sev: string): "destructive" | "secondary" | "outline" {
 }
 
 export default function QualityChecksPage() {
+  const tk = useTranslations("qualityChecks");
   useDocumentTitle("Quality Checks");
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -68,7 +71,7 @@ export default function QualityChecksPage() {
       queryClient.invalidateQueries({ queryKey: CHECKS_KEY });
       toast.success(res.message || `Queued ${res.queued} artifact(s)`);
     },
-    onError: mutationErrorToast("Failed to trigger checks"),
+    onError: mutationErrorToast(tk("failedToTriggerChecks_zMaG")),
   });
 
   const suppressMutation = useMutation({
@@ -78,25 +81,25 @@ export default function QualityChecksPage() {
       invalidateIssues();
       setSuppressTarget(null);
       setReason("");
-      toast.success("Issue suppressed");
+      toast.success(tk("issueSuppressed_K52j"));
     },
-    onError: mutationErrorToast("Failed to suppress issue"),
+    onError: mutationErrorToast(tk("failedToSuppressIssue_jf6j")),
   });
 
   const unsuppressMutation = useMutation({
     mutationFn: (id: string) => qualityChecksApi.unsuppressIssue(id),
     onSuccess: () => {
       invalidateIssues();
-      toast.success("Issue un-suppressed");
+      toast.success(tk("issueUnSuppressed_74yU"));
     },
-    onError: mutationErrorToast("Failed to un-suppress issue"),
+    onError: mutationErrorToast(tk("failedToUnSuppress_4yic")),
   });
 
   if (!user?.is_admin) {
     return (
       <div className="p-8 text-center text-muted-foreground" role="alert">
         <ShieldCheck className="mx-auto mb-2 size-8 opacity-50" />
-        <p className="text-sm">Quality checks require administrator access.</p>
+        <p className="text-sm">{tk("qualityChecksRequireAdministra_bsYs")}</p>
       </div>
     );
   }
@@ -110,15 +113,15 @@ export default function QualityChecksPage() {
         <div className="flex items-center gap-2">
           <ListChecks className="size-6" />
           <div>
-            <h1 className="text-xl font-semibold">Quality Checks</h1>
+            <h1 className="text-xl font-semibold">{tk("qualityChecks_mUhr")}</h1>
             <p className="text-sm text-muted-foreground">
-              Artifact quality-check results and their findings.
+              {tk("artifactQualityCheckResults_68AK")}
             </p>
           </div>
         </div>
         <Button onClick={() => triggerMutation.mutate()} disabled={triggerMutation.isPending}>
           {triggerMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <PlayCircle className="size-4" />}
-          Run checks
+          {tk("runChecks_wDgh")}
         </Button>
       </div>
 
@@ -132,11 +135,11 @@ export default function QualityChecksPage() {
       {!isLoading && isError && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load quality checks</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, "Unknown error")}</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadQuality_BZ6K")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
             <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
@@ -144,8 +147,8 @@ export default function QualityChecksPage() {
       {!isLoading && !isError && rows.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center text-muted-foreground">
           <ListChecks className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">No quality-check results yet.</p>
-          <p className="text-xs">Run checks to evaluate your artifacts.</p>
+          <p className="text-sm">{tk("noQualityCheckResults_5Qvb")}</p>
+          <p className="text-xs">{tk("runChecksToEvaluate_QqBX")}</p>
         </div>
       )}
 
@@ -156,20 +159,20 @@ export default function QualityChecksPage() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate font-medium capitalize">{c.check_type}</span>
-                  {c.passed === true && <Badge variant="secondary">passed</Badge>}
-                  {c.passed === false && <Badge variant="destructive">failed</Badge>}
-                  {c.score != null && <span className="text-xs text-muted-foreground">score {c.score}</span>}
+                  {c.passed === true && <Badge variant="secondary">{tk("passed_ap9s")}</Badge>}
+                  {c.passed === false && <Badge variant="destructive">{tk("failed_X1HW")}</Badge>}
+                  {c.score != null && <span className="text-xs text-muted-foreground">{tk("score_ujFH", { score: c.score })}</span>}
                 </div>
                 <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span>{c.issues_count} issue{c.issues_count === 1 ? "" : "s"}</span>
-                  {c.critical_count > 0 && <Badge variant="destructive">{c.critical_count} critical</Badge>}
-                  {c.high_count > 0 && <Badge variant="destructive">{c.high_count} high</Badge>}
-                  {c.medium_count > 0 && <Badge variant="secondary">{c.medium_count} medium</Badge>}
+                  <span>{tk("issue_XJxf", { issues_count: c.issues_count })}{c.issues_count === 1 ? "" : "s"}</span>
+                  {c.critical_count > 0 && <Badge variant="destructive">{tk("critical_xkqy", { critical_count: c.critical_count })}</Badge>}
+                  {c.high_count > 0 && <Badge variant="destructive">{tk("high_Y0xo", { high_count: c.high_count })}</Badge>}
+                  {c.medium_count > 0 && <Badge variant="secondary">{tk("medium_kp9A", { medium_count: c.medium_count })}</Badge>}
                   {c.error_message && <span className="truncate max-w-[16rem] text-destructive">· {c.error_message}</span>}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" aria-label={`View issues for ${c.check_type}`} onClick={() => setSelected(c)} disabled={c.issues_count === 0}>
-                View issues
+              <Button variant="ghost" size="sm" aria-label={tk("viewIssuesFor_DxZQ", { check_type: c.check_type })} onClick={() => setSelected(c)} disabled={c.issues_count === 0}>
+                {tk("viewIssues_1OBP")}
               </Button>
             </li>
           ))}
@@ -181,12 +184,12 @@ export default function QualityChecksPage() {
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="capitalize">{selected?.check_type} issues</DialogTitle>
-            <DialogDescription>Suppress findings that are accepted or false positives.</DialogDescription>
+            <DialogDescription>{tk("suppressFindingsThatAre_nnuY")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2 py-2">
             {issuesLoading && <Skeleton className="h-16 w-full" />}
             {!issuesLoading && (issues?.length ?? 0) === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">No issues.</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">{tk("noIssues_KKxk")}</p>
             )}
             {!issuesLoading &&
               (issues ?? []).map((iss) => (
@@ -196,18 +199,18 @@ export default function QualityChecksPage() {
                       <div className="flex items-center gap-2">
                         <Badge variant={severityVariant(iss.severity)} className="capitalize">{iss.severity}</Badge>
                         <span className="truncate text-sm font-medium">{iss.title}</span>
-                        {iss.is_suppressed && <Badge variant="outline">suppressed</Badge>}
+                        {iss.is_suppressed && <Badge variant="outline">{tk("suppressed_FCPf")}</Badge>}
                       </div>
                       {iss.description && <p className="mt-1 text-xs text-muted-foreground">{iss.description}</p>}
                       {iss.location && <p className="mt-0.5 font-mono text-xs text-muted-foreground">{iss.location}</p>}
                     </div>
                     {iss.is_suppressed ? (
-                      <Button variant="ghost" size="sm" aria-label={`Un-suppress ${iss.title}`} onClick={() => unsuppressMutation.mutate(iss.id)}>
-                        <Eye className="size-4" /> Restore
+                      <Button variant="ghost" size="sm" aria-label={tk("unSuppress_2x4w", { title: iss.title })} onClick={() => unsuppressMutation.mutate(iss.id)}>
+                        <Eye className="size-4" /> {tk("restore_PL5t")}
                       </Button>
                     ) : (
-                      <Button variant="ghost" size="sm" aria-label={`Suppress ${iss.title}`} onClick={() => { setSuppressTarget(iss); setReason(""); }}>
-                        <EyeOff className="size-4" /> Suppress
+                      <Button variant="ghost" size="sm" aria-label={tk("suppress_Gnnh", { title: iss.title })} onClick={() => { setSuppressTarget(iss); setReason(""); }}>
+                        <EyeOff className="size-4" /> {tk("suppress_2BhV")}
                       </Button>
                     )}
                   </div>
@@ -221,18 +224,18 @@ export default function QualityChecksPage() {
       <Dialog open={suppressTarget !== null} onOpenChange={(o) => { if (!o) { setSuppressTarget(null); setReason(""); } }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Suppress issue</DialogTitle>
-            <DialogDescription>A reason is recorded for the audit trail.</DialogDescription>
+            <DialogTitle>{tk("suppressIssue_DFyF")}</DialogTitle>
+            <DialogDescription>{tk("aReasonIsRecorded_jhbc")}</DialogDescription>
           </DialogHeader>
           <div className="py-2">
-            <Label htmlFor="qc-reason" className="sr-only">Reason</Label>
-            <Input id="qc-reason" aria-label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Accepted risk / false positive" />
+            <Label htmlFor="qc-reason" className="sr-only">{tk("reason_8hnM")}</Label>
+            <Input id="qc-reason" aria-label={tk("reason_8hnM")} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={tk("acceptedRiskFalsePositive_bmTE")} />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => { setSuppressTarget(null); setReason(""); }}>Cancel</Button>
+            <Button variant="ghost" onClick={() => { setSuppressTarget(null); setReason(""); }}>{tk("cancel_d9SE")}</Button>
             <Button disabled={!canSuppress} onClick={() => suppressTarget && suppressMutation.mutate({ id: suppressTarget.id, reason: reason.trim() })}>
               {suppressMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-              Suppress
+              {tk("suppress_2BhV")}
             </Button>
           </DialogFooter>
         </DialogContent>

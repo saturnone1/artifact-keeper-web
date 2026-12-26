@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
@@ -56,6 +58,7 @@ function ReasonDialogBody({
   onConfirm,
   children,
 }: Omit<ReasonDialogProps, "open">) {
+  const t = useTranslations("curation");
   const [reason, setReason] = useState("");
   const trimmed = reason.trim();
   return (
@@ -69,19 +72,19 @@ function ReasonDialogBody({
           placeholder={placeholder}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          aria-label="Reason"
+          aria-label={t("reason_8hnM")}
         />
         {children}
       </div>
       <DialogFooter>
-        <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+        <Button variant="ghost" onClick={onCancel}>{t("cancel_d9SE")}</Button>
         <Button
           variant={destructive ? "destructive" : "default"}
           disabled={(requireReason && trimmed === "") || pending}
           onClick={() => onConfirm(trimmed)}
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-          Confirm
+          {t("confirm_BKIS")}
         </Button>
       </DialogFooter>
     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
@@ -43,6 +45,7 @@ export function RequireCapability({
   capability: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("auth");
   const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
   const allowed = hasCapability(user, capability);
@@ -60,7 +63,7 @@ export function RequireCapability({
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="text-muted-foreground">Loading...</div>
+        <div className="text-muted-foreground">{t("loading_sEuk")}</div>
       </div>
     );
   }

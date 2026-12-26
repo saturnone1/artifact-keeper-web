@@ -1,0 +1,7 @@
+{
+  "title": "Quick Search",
+  "desc": "Search for repositories, packages, and artifacts",
+  "placeholder": "Search repositories, packages, artifacts...",
+  "minChars": "Type at least 2 characters to search...",
+  "more": "Search for more results..."
+}

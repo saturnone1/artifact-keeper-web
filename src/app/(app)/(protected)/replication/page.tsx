@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -85,6 +87,7 @@ type ReplicationModeOption = "push" | "pull" | "mirror" | "none";
 // -- page --
 
 export default function ReplicationPage() {
+  const t = useTranslations("replication");
   const queryClient = useQueryClient();
   const [selectedPeerId, setSelectedPeerId] = useState<string>("__none__");
   const [topologyPeerId, setTopologyPeerId] = useState<string>("__none__");
@@ -155,16 +158,16 @@ export default function ReplicationPage() {
       queryClient.invalidateQueries({
         queryKey: ["peer-repos", selectedPeerId],
       });
-      toast.success("Replication settings updated");
+      toast.success(t("replicationSettingsUpdated_L04Z"));
     },
-    onError: mutationErrorToast("Failed to update replication settings"),
+    onError: mutationErrorToast(t("failedToUpdateReplication_snM7")),
   });
 
   // -- subscription repo columns --
   const repoColumns: DataTableColumn<Repository>[] = [
     {
       id: "key",
-      header: "Repository Key",
+      header: t("repositoryKey_zi0Z"),
       accessor: (r) => r.key,
       sortable: true,
       cell: (r) => (
@@ -173,7 +176,7 @@ export default function ReplicationPage() {
     },
     {
       id: "format",
-      header: "Format",
+      header: t("format_BBpd"),
       cell: (r) => (
         <Badge variant="secondary" className="text-xs">
           {r.format}
@@ -184,16 +187,13 @@ export default function ReplicationPage() {
       id: "mode",
       header: (
         <span className="inline-flex items-center gap-1">
-          Replication Mode
+          {t("replicationMode_stoM")}
           <Tooltip>
             <TooltipTrigger asChild>
               <Info className="h-3.5 w-3.5 text-muted-foreground" />
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              Direction is relative to this instance. Push and Mirror = this
-              instance sends each new artifact to the selected peer as it is
-              uploaded. None = assigned, not replicated. Pull is not
-              implemented.
+              {t("directionIsRelativeTo_QgOn")}
             </TooltipContent>
           </Tooltip>
         </span>
@@ -214,14 +214,14 @@ export default function ReplicationPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="push">Push</SelectItem>
+              <SelectItem value="push">{t("push_j39X")}</SelectItem>
               {/* artifact-keeper#5293: refused by the backend; shown only so a
                   subscription saved with it before then still renders. */}
               <SelectItem value="pull" disabled>
-                Pull (not implemented)
+                {t("pullNotImplemented_ZIFS")}
               </SelectItem>
-              <SelectItem value="mirror">Mirror</SelectItem>
-              <SelectItem value="none">None</SelectItem>
+              <SelectItem value="mirror">{t("mirror_dK3F")}</SelectItem>
+              <SelectItem value="none">{t("none_bu9m")}</SelectItem>
             </SelectContent>
           </Select>
         );
@@ -229,7 +229,7 @@ export default function ReplicationPage() {
     },
     {
       id: "assigned",
-      header: "Assigned",
+      header: t("assigned_4k6C"),
       cell: (r) => (
         <Badge
           variant="secondary"
@@ -263,7 +263,7 @@ export default function ReplicationPage() {
               })
             }
           >
-            Save
+            {t("save_78AH")}
           </Button>
         );
       },
@@ -274,7 +274,7 @@ export default function ReplicationPage() {
   const connectionColumns: DataTableColumn<PeerConnection>[] = [
     {
       id: "target",
-      header: "Target Peer",
+      header: t("targetPeer_VEaX"),
       cell: (c) => {
         const target = peerMap.get(c.target_peer_id);
         return (
@@ -286,7 +286,7 @@ export default function ReplicationPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       cell: (c) => (
         <StatusBadge
           status={c.status}
@@ -296,16 +296,16 @@ export default function ReplicationPage() {
     },
     {
       id: "latency",
-      header: "Latency",
+      header: t("latency_PjmX"),
       accessor: (c) => c.latency_ms,
       sortable: true,
       cell: (c) => (
-        <span className="text-sm text-muted-foreground">{c.latency_ms} ms</span>
+        <span className="text-sm text-muted-foreground">{t("ms_KiCF", { latency_ms: c.latency_ms })}</span>
       ),
     },
     {
       id: "bandwidth",
-      header: "Bandwidth",
+      header: t("bandwidth_HQbL"),
       cell: (c) => (
         <span className="text-sm text-muted-foreground">
           {formatBandwidth(c.bandwidth_estimate_bps)}
@@ -314,7 +314,7 @@ export default function ReplicationPage() {
     },
     {
       id: "shared",
-      header: "Shared Artifacts",
+      header: t("sharedArtifacts_mlCt"),
       cell: (c) => (
         <span className="text-sm text-muted-foreground">
           {c.shared_artifacts_count}
@@ -323,7 +323,7 @@ export default function ReplicationPage() {
     },
     {
       id: "transferred",
-      header: "Bytes Transferred",
+      header: t("bytesTransferred_5N71"),
       cell: (c) => (
         <span className="text-sm text-muted-foreground">
           {formatBytes(c.bytes_transferred_total)}
@@ -332,7 +332,7 @@ export default function ReplicationPage() {
     },
     {
       id: "success_failure",
-      header: "Success / Failure",
+      header: t("successFailure_4DNO"),
       cell: (c) => {
         const total = c.transfer_success_count + c.transfer_failure_count;
         if (total === 0)
@@ -360,15 +360,15 @@ export default function ReplicationPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Replication Dashboard"
-        description="Monitor peer replication status and topology."
+        title={t("replicationDashboard_2DDY")}
+        description={t("monitorPeerReplicationStatus_BRLr")}
         actions={
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Refresh"
+                aria-label={t("refresh_VuO6")}
                 onClick={() => {
                   // Drop unsaved mode picks so the refreshed server values
                   // show, then re-read every tab's data (#841).
@@ -385,7 +385,7 @@ export default function ReplicationPage() {
                 />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Refresh</TooltipContent>
+            <TooltipContent>{t("refresh_VuO6")}</TooltipContent>
           </Tooltip>
         }
       />
@@ -395,7 +395,7 @@ export default function ReplicationPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Peers</p>
+              <p className="text-sm text-muted-foreground">{t("totalPeers_O4Wx")}</p>
               <p className="text-2xl font-semibold">{peers.length}</p>
             </div>
             <Server className="size-8 text-muted-foreground/30" />
@@ -404,7 +404,7 @@ export default function ReplicationPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Online</p>
+              <p className="text-sm text-muted-foreground">{t("online_wg53")}</p>
               <p className="text-2xl font-semibold text-emerald-600">
                 {onlineCount}
               </p>
@@ -415,7 +415,7 @@ export default function ReplicationPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Syncing</p>
+              <p className="text-sm text-muted-foreground">{t("syncing_Sub6")}</p>
               <p className="text-2xl font-semibold text-blue-600">
                 {syncingCount}
               </p>
@@ -425,7 +425,7 @@ export default function ReplicationPage() {
         </Card>
         <Card className="py-4">
           <CardContent>
-            <p className="text-sm text-muted-foreground">Cache Usage</p>
+            <p className="text-sm text-muted-foreground">{t("cacheUsage_MxGK")}</p>
             <p className="text-2xl font-semibold">
               {totalCacheSize > 0
                 ? `${formatBytes(totalCacheUsed)} / ${formatBytes(totalCacheSize)}`
@@ -437,9 +437,9 @@ export default function ReplicationPage() {
 
       <Tabs defaultValue="overview">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="subscriptions">Subscriptions</TabsTrigger>
-          <TabsTrigger value="topology">Topology</TabsTrigger>
+          <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
+          <TabsTrigger value="subscriptions">{t("subscriptions_Vpf9")}</TabsTrigger>
+          <TabsTrigger value="topology">{t("topology_Ou3U")}</TabsTrigger>
         </TabsList>
 
         {/* -- Overview Tab -- */}
@@ -455,8 +455,8 @@ export default function ReplicationPage() {
           ) : peers.length === 0 ? (
             <EmptyState
               icon={Server}
-              title="No peers"
-              description="Register peers from the Peers page to see them here."
+              title={t("noPeers_EiKE")}
+              description={t("registerPeersFromThe_VWjP")}
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -476,7 +476,7 @@ export default function ReplicationPage() {
                     <CardContent className="space-y-3">
                       {peer.region && (
                         <p className="text-xs text-muted-foreground">
-                          Region: {peer.region}
+                          {t("region_PJJO", { region: peer.region })}
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground truncate">
@@ -484,7 +484,7 @@ export default function ReplicationPage() {
                       </p>
                       <div>
                         <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                          <span>Cache Usage</span>
+                          <span>{t("cacheUsage_MxGK")}</span>
                           <span>
                             {formatBytes(peer.cache_used_bytes)} /{" "}
                             {formatBytes(peer.cache_size_bytes)}
@@ -498,7 +498,7 @@ export default function ReplicationPage() {
                       <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                         <div>
                           <p className="font-medium text-foreground">
-                            Last Sync
+                            {t("lastSync_IHKo")}
                           </p>
                           <p>
                             {peer.last_sync_at
@@ -508,7 +508,7 @@ export default function ReplicationPage() {
                         </div>
                         <div>
                           <p className="font-medium text-foreground">
-                            Heartbeat
+                            {t("heartbeat_601B")}
                           </p>
                           <p>
                             {peer.last_heartbeat_at
@@ -543,10 +543,10 @@ export default function ReplicationPage() {
               }}
             >
               <SelectTrigger className="w-[300px]">
-                <SelectValue placeholder="Select a peer" />
+                <SelectValue placeholder={t("selectAPeer_zE88")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__none__">Select a peer...</SelectItem>
+                <SelectItem value="__none__">{t("selectAPeer_EES9")}</SelectItem>
                 {peers.map((peer) => (
                   <SelectItem key={peer.id} value={peer.id}>
                     {peer.name} ({peer.status})
@@ -559,8 +559,8 @@ export default function ReplicationPage() {
           {selectedPeerId === "__none__" ? (
             <EmptyState
               icon={Server}
-              title="Select a peer"
-              description="Choose a peer above to manage repository subscriptions."
+              title={t("selectAPeer_zE88")}
+              description={t("chooseAPeerAbove_0H2V")}
             />
           ) : (
             <DataTable
@@ -568,7 +568,7 @@ export default function ReplicationPage() {
               data={repositories}
               loading={isLoading}
               rowKey={(r) => r.id}
-              emptyMessage="No repositories found."
+              emptyMessage={t("noRepositoriesFound_wi3G")}
             />
           )}
           <ListTruncationNotice
@@ -585,11 +585,11 @@ export default function ReplicationPage() {
               onValueChange={setTopologyPeerId}
             >
               <SelectTrigger className="w-[300px]">
-                <SelectValue placeholder="Select a peer to view connections" />
+                <SelectValue placeholder={t("selectAPeerTo_UMiW")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">
-                  Select a peer...
+                  {t("selectAPeer_EES9")}
                 </SelectItem>
                 {peers.map((peer) => (
                   <SelectItem key={peer.id} value={peer.id}>
@@ -603,8 +603,8 @@ export default function ReplicationPage() {
           {topologyPeerId === "__none__" ? (
             <EmptyState
               icon={Globe}
-              title="Select a peer"
-              description="Choose a peer above to view its connections."
+              title={t("selectAPeer_zE88")}
+              description={t("chooseAPeerAbove_nxWe")}
             />
           ) : (
             <DataTable
@@ -612,7 +612,7 @@ export default function ReplicationPage() {
               data={connections}
               loading={connectionsLoading}
               rowKey={(c) => c.id}
-              emptyMessage="No connections found for this peer."
+              emptyMessage={t("noConnectionsFoundFor_gyjb")}
             />
           )}
         </TabsContent>

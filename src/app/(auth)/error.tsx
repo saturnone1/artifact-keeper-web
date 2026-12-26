@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,7 @@ export default function AuthError({
   error: Error & { digest?: string };
   reset: () => void;
 }>) {
+  const t = useTranslations("misc");
   useEffect(() => {
     console.error("Auth route error:", error);
   }, [error]);
@@ -27,20 +30,20 @@ export default function AuthError({
         <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-destructive/10 mb-4">
           <AlertTriangle className="size-7 text-destructive" />
         </div>
-        <CardTitle className="text-lg">Authentication Error</CardTitle>
+        <CardTitle className="text-lg">{t("authenticationError_NRWR")}</CardTitle>
       </CardHeader>
       <CardContent className="text-center space-y-4">
         <p className="text-sm text-muted-foreground">
-          Something went wrong during authentication. Please try again.
+          {t("somethingWentWrongDuring_Fqcc")}
         </p>
         {error.digest && (
           <p className="text-xs text-muted-foreground font-mono">
-            Error ID: {error.digest}
+            {t("errorId_iIpY", { digest: error.digest })}
           </p>
         )}
         <Button onClick={reset} variant="default" size="sm" className="w-full">
           <RefreshCw className="mr-2 size-4" />
-          Try again
+          {t("tryAgain_BCyG")}
         </Button>
       </CardContent>
     </Card>

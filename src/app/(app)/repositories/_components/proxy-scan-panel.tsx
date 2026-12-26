@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -133,6 +135,7 @@ export function ProxyScanAccessNotice({
 }: {
   failure: "unauthenticated" | "forbidden" | "error";
 }) {
+  const t = useTranslations("repositories");
   const copy =
     failure === "unauthenticated"
       ? PROXY_SCAN_SIGN_IN_COPY
@@ -149,8 +152,7 @@ export function ProxyScanAccessNotice({
       <div className="space-y-1">
         <p className="text-sm font-medium">{copy}</p>
         <p className="text-xs text-muted-foreground">
-          Scan verdicts for proxy-cached content are only shown to signed-in
-          users with access to this repository.
+          {t("scanVerdictsForProxy_Kg3I")}
         </p>
       </div>
     </div>
@@ -197,6 +199,7 @@ export function ProxyFindingDetail({
 }: {
   detail: ReturnType<typeof proxyFindingDetail>;
 }) {
+  const t = useTranslations("repositories");
   if (detail.kind === "absent") return null;
   if (detail.kind === "none-recorded") {
     return (
@@ -230,7 +233,7 @@ export function ProxyFindingDetail({
           )}
           {finding.fixed_version && (
             <span className="text-muted-foreground">
-              fixed in {finding.fixed_version}
+              {t("fixedIn_vxMF", { fixed_version: finding.fixed_version })}
             </span>
           )}
           {finding.title && (
@@ -252,6 +255,7 @@ export function ProxyScanPanel({
   /** Cache path within the repository. Lookup is by path, never by digest. */
   path: string;
 }) {
+  const t = useTranslations("repositories");
   const { data, isLoading, error } = useQuery({
     queryKey: ["proxy-scan", repositoryKey, path],
     queryFn: () => proxyScansApi.getByPath(repositoryKey, path),
@@ -275,7 +279,7 @@ export function ProxyScanPanel({
     <div className="space-y-3" data-testid="proxy-scan-panel">
       <div className="flex items-center gap-3">
         <ShieldQuestion className="size-5 text-muted-foreground" />
-        <h3 className="text-sm font-medium">Proxy Scan Status</h3>
+        <h3 className="text-sm font-medium">{t("proxyScanStatus_TJ8r")}</h3>
       </div>
 
       {view.kind === "loading" && <Skeleton className="h-24 w-full" />}

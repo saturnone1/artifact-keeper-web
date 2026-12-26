@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, AlertCircle, Loader2 } from "lucide-react";
@@ -27,6 +29,7 @@ import {
  * Environments tab and on Security > Blast radius.
  */
 export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }) {
+  const t = useTranslations("common");
   const [purlInput, setPurlInput] = useState(initialPurl);
   const [purl, setPurl] = useState(initialPurl);
 
@@ -44,11 +47,9 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
   return (
       <section className="space-y-3">
       <div>
-        <h3 className="text-sm font-medium">Find environments by package</h3>
+        <h3 className="text-sm font-medium">{t("findEnvironmentsByPackage_5mGR")}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Enter a package URL to list every registered environment that
-          contains it, across the repositories you can read, with what pulls
-          it in.
+          {t("enterAPackageUrl_eh19")}
         </p>
       </div>
       <form
@@ -59,7 +60,7 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
         }}
       >
         <Input
-          aria-label="Package URL"
+          aria-label={t("packageUrl_pMDw")}
           placeholder="pkg:conda/acme-core@0.1.0"
           value={purlInput}
           onChange={(e) => setPurlInput(e.target.value)}
@@ -67,13 +68,13 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
         />
         <Button type="submit" disabled={purlInput.trim() === "" || lookupLoading}>
           {lookupLoading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-          Look up
+          {t("lookUp_bXBJ")}
         </Button>
       </form>
       {lookupError && (
         <p className="flex items-center gap-1 text-xs text-destructive" role="alert">
           <AlertCircle className="size-3.5" />
-          {toUserMessage(lookupError, "Lookup failed")}
+          {toUserMessage(lookupError, t("lookupFailed_w3jA"))}
         </p>
       )}
       {lookup && !lookupLoading && (
@@ -88,10 +89,10 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Environment</TableHead>
-                  <TableHead>Scope</TableHead>
-                  <TableHead>Package</TableHead>
-                  <TableHead>Pulled in by</TableHead>
+                  <TableHead>{t("environment_1EOh")}</TableHead>
+                  <TableHead>{t("scope_RlGj")}</TableHead>
+                  <TableHead>{t("package_dDHj")}</TableHead>
+                  <TableHead>{t("pulledInBy_MGh7")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -120,7 +121,7 @@ export function EnvironmentLookup({ initialPurl = "" }: { initialPurl?: string }
                     </TableCell>
                     <TableCell className="text-xs whitespace-normal">
                       {h.paths.length === 0 ? (
-                        <span className="text-muted-foreground">direct</span>
+                        <span className="text-muted-foreground">{t("direct_JKFz")}</span>
                       ) : (
                         <ul className="space-y-0.5">
                           {h.paths.slice(0, 3).map((p, j) => (

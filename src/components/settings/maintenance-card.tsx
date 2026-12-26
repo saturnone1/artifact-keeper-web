@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -81,54 +83,54 @@ function ResultStat({ label, value }: { label: string; value: string }) {
 
 /** Ledger totals plus the per-repository rows the backfill actually changed. */
 function LedgerResultPanel({ result }: { result: LedgerBackfillResult }) {
+  const t = useTranslations("settings");
   const drifted = result.repositories.filter((r) => r.drift_bytes !== 0);
 
   return (
     <div className="space-y-3 rounded-md border p-3">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <ResultStat
-          label="Repositories checked"
+          label={t("repositoriesChecked_NtjU")}
           value={String(result.repositories_checked)}
         />
         <ResultStat
-          label="Repositories repaired"
+          label={t("repositoriesRepaired_ijLw")}
           value={String(result.repositories_repaired)}
         />
         <ResultStat
-          label="Repositories skipped"
+          label={t("repositoriesSkipped_kvRY")}
           value={String(result.repositories_skipped)}
         />
         <ResultStat
-          label="Total drift"
+          label={t("totalDrift_r92M")}
           value={formatBytes(result.total_drift_bytes)}
         />
         <ResultStat
-          label="Headline before"
+          label={t("headlineBefore_JELT")}
           value={formatBytes(result.before_total_storage_bytes)}
         />
         <ResultStat
-          label="Headline after"
+          label={t("headlineAfter_X3Mf")}
           value={formatBytes(result.after_total_storage_bytes)}
         />
       </div>
 
       {drifted.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          No drift detected — every ledger row already matched the artifact
-          tables, so the storage headline was already correct.
+          {t("noDriftDetectedEvery_QNHr")}
         </p>
       ) : (
         <div className="max-h-72 overflow-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Repository</TableHead>
-                <TableHead className="text-right">Before</TableHead>
-                <TableHead className="text-right">After</TableHead>
-                <TableHead className="text-right">Hosted</TableHead>
-                <TableHead className="text-right">Proxy</TableHead>
+                <TableHead>{t("repository_MSOG")}</TableHead>
+                <TableHead className="text-right">{t("before_dPOW")}</TableHead>
+                <TableHead className="text-right">{t("after_ebpe")}</TableHead>
+                <TableHead className="text-right">{t("hosted_h9Y1")}</TableHead>
+                <TableHead className="text-right">{t("proxy_0c6j")}</TableHead>
                 <TableHead className="text-right">OCI</TableHead>
-                <TableHead className="text-right">Drift</TableHead>
+                <TableHead className="text-right">{t("drift_SHb3")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -169,24 +171,25 @@ function LedgerResultPanel({ result }: { result: LedgerBackfillResult }) {
 
 /** Counts from a package-catalog backfill run. */
 function PackagesResultPanel({ result }: { result: PackagesBackfillResult }) {
+  const t = useTranslations("settings");
   return (
     <div className="space-y-3 rounded-md border p-3">
       <p className="text-sm">{result.message}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <ResultStat
-          label="Artifacts scanned"
+          label={t("artifactsScanned_hd19")}
           value={String(result.artifacts_scanned)}
         />
         <ResultStat
-          label="Packages registered"
+          label={t("packagesRegistered_lzE1")}
           value={String(result.packages_registered)}
         />
         <ResultStat
-          label="Artifacts skipped"
+          label={t("artifactsSkipped_h3Nj")}
           value={String(result.artifacts_skipped)}
         />
         <ResultStat
-          label="Artifacts failed"
+          label={t("artifactsFailed_AajM")}
           value={String(result.artifacts_failed)}
         />
       </div>
@@ -195,6 +198,7 @@ function PackagesResultPanel({ result }: { result: PackagesBackfillResult }) {
 }
 
 export function MaintenanceCard() {
+  const t = useTranslations("settings");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [ledgerConfirmOpen, setLedgerConfirmOpen] = useState(false);
@@ -220,7 +224,7 @@ export function MaintenanceCard() {
       // the dashboard reads from the admin-stats query.
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ADMIN_STATS });
     },
-    onError: mutationErrorToast("Failed to recompute the storage ledger"),
+    onError: mutationErrorToast(t("failedToRecomputeThe_pyik")),
   });
 
   const packagesMutation = useMutation({
@@ -228,11 +232,11 @@ export function MaintenanceCard() {
     onSuccess: (result) => {
       setPackagesConfirmOpen(false);
       toast.success(
-        `Registered ${result.packages_registered} package(s) from ${result.artifacts_scanned} artifact(s)`,
+        t("registeredPackageSFrom_hJ0R", { packages_registered: result.packages_registered, artifacts_scanned: result.artifacts_scanned }),
       );
       queryClient.invalidateQueries({ queryKey: ["packages"] });
     },
-    onError: mutationErrorToast("Failed to backfill the package catalog"),
+    onError: mutationErrorToast(t("failedToBackfillThe_q2O1")),
   });
 
   if (!isAdmin) return null;
@@ -245,18 +249,16 @@ export function MaintenanceCard() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <Wrench className="size-4 text-muted-foreground" />
-          <CardTitle className="text-base">Maintenance</CardTitle>
+          <CardTitle className="text-base">{t("maintenance_lN4w")}</CardTitle>
         </div>
         <CardDescription>
-          One-shot repair actions for an instance that was upgraded or restored
-          from a backup. Both are idempotent and safe to run more than once.
-          Requires backend 1.10.0+.
+          {t("oneShotRepairActions_pHwf")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
           <div className="space-y-1">
-            <p className="text-sm font-medium">Recompute storage ledger</p>
+            <p className="text-sm font-medium">{t("recomputeStorageLedger_oWHq")}</p>
             <p className="text-xs text-muted-foreground">
               Recomputes each repository&apos;s usage ledger from the artifact,
               proxy-cache, and OCI blob tables. A database restored from backup
@@ -280,7 +282,7 @@ export function MaintenanceCard() {
               <AlertDescription>
                 {toUserMessage(
                   ledgerMutation.error,
-                  "Failed to recompute the storage ledger",
+                  t("failedToRecomputeThe_pyik"),
                 )}
               </AlertDescription>
             </Alert>
@@ -294,17 +296,14 @@ export function MaintenanceCard() {
 
         <div className="space-y-3">
           <div className="space-y-1">
-            <p className="text-sm font-medium">Backfill package catalog</p>
+            <p className="text-sm font-medium">{t("backfillPackageCatalog_8Xlr")}</p>
             <p className="text-xs text-muted-foreground">
-              Replays existing artifacts through the package-catalog upsert so
-              packages published before catalog registration landed become
-              visible on the Packages page. Optionally scope the walk to one
-              repository.
+              {t("replaysExistingArtifactsThroug_pZe8")}
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="packages-backfill-repository" className="text-sm">
-              Repository
+              {t("repository_MSOG")}
             </Label>
             <Select value={repositoryKey} onValueChange={setRepositoryKey}>
               <SelectTrigger
@@ -315,7 +314,7 @@ export function MaintenanceCard() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL_REPOSITORIES}>
-                  All repositories
+                  {t("allRepositories_xx04")}
                 </SelectItem>
                 {(repositories?.items ?? []).map((repo) => (
                   <SelectItem key={repo.id} value={repo.key}>
@@ -342,7 +341,7 @@ export function MaintenanceCard() {
               <AlertDescription>
                 {toUserMessage(
                   packagesMutation.error,
-                  "Failed to backfill the package catalog",
+                  t("failedToBackfillThe_q2O1"),
                 )}
               </AlertDescription>
             </Alert>
@@ -356,9 +355,9 @@ export function MaintenanceCard() {
       <ConfirmDialog
         open={ledgerConfirmOpen}
         onOpenChange={setLedgerConfirmOpen}
-        title="Recompute storage ledger?"
-        description="Every repository's usage ledger is recomputed from the authoritative tables. No artifact data is touched and the action is idempotent, but it walks the whole catalogue and may take a while on a large instance."
-        confirmText="Recompute"
+        title={t("recomputeStorageLedger_FvFx")}
+        description={t("everyRepositorySUsage_80Ca")}
+        confirmText={t("recompute_1xCV")}
         loading={ledgerMutation.isPending}
         onConfirm={() => ledgerMutation.mutate()}
       />
@@ -366,13 +365,13 @@ export function MaintenanceCard() {
       <ConfirmDialog
         open={packagesConfirmOpen}
         onOpenChange={setPackagesConfirmOpen}
-        title="Backfill package catalog?"
+        title={t("backfillPackageCatalog_uzOP")}
         description={
           scopedKey
             ? `Existing artifacts in "${scopedKey}" are replayed through the package-catalog upsert. Nothing is deleted and the action is idempotent.`
             : "Existing artifacts in every catalog-eligible hosted repository are replayed through the package-catalog upsert. Nothing is deleted and the action is idempotent, but a full walk may take a while on a large instance."
         }
-        confirmText="Backfill"
+        confirmText={t("backfill_o7ta")}
         loading={packagesMutation.isPending}
         onConfirm={() => packagesMutation.mutate(scopedKey)}
       />

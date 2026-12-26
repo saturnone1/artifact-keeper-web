@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import React from "react";
 
 import {
@@ -134,13 +136,14 @@ export function PredicateFields({
   draft: PredicateDraft;
   onChange: (next: PredicateDraft) => void;
 }) {
+  const t = useTranslations("security");
   const set = <K extends keyof PredicateDraft>(key: K, value: PredicateDraft[K]) =>
     onChange({ ...draft, [key]: value });
 
   return (
     <div className="space-y-4 rounded-md border p-3" data-testid="policy-predicates">
       <div>
-        <p className="text-sm font-medium">Conda and origin predicates</p>
+        <p className="text-sm font-medium">{t("condaAndOriginPredicates_6TOh")}</p>
         <p className="text-xs text-muted-foreground">
           Checked when an artifact is promoted, as rule{" "}
           <code>policy-predicate</code> at high severity, for repository and
@@ -150,10 +153,10 @@ export function PredicateFields({
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-xs font-semibold uppercase text-muted-foreground">Conda</legend>
+        <legend className="text-xs font-semibold uppercase text-muted-foreground">{t("conda_7PLj")}</legend>
         <ListField
           id="pred-allowed-channels"
-          label="Allowed channels"
+          label={t("allowedChannels_yfc7")}
           help="If set, the package's channel of origin must be one of these. A package whose channel is unknown fails."
           placeholder="conda-forge, internal"
           value={draft.allowed_channels}
@@ -161,7 +164,7 @@ export function PredicateFields({
         />
         <ListField
           id="pred-denied-channels"
-          label="Denied channels"
+          label={t("deniedChannels_m5IL")}
           help="The package's channel of origin must not be one of these."
           placeholder="defaults"
           value={draft.denied_channels}
@@ -169,7 +172,7 @@ export function PredicateFields({
         />
         <ListField
           id="pred-denied-licenses"
-          label="Denied licenses"
+          label={t("deniedLicenses_Sa4c")}
           help="SPDX identifiers that must not be the package's declared license. An undeclared license is not denied."
           placeholder="GPL-3.0-only, AGPL-3.0-only"
           value={draft.denied_licenses}
@@ -177,7 +180,7 @@ export function PredicateFields({
         />
         <ListField
           id="pred-denied-license-families"
-          label="Denied license families"
+          label={t("deniedLicenseFamilies_oYtK")}
           help="Conda license_family values, for example GPL, AGPL, LGPL."
           placeholder="GPL, AGPL"
           value={draft.denied_license_families}
@@ -190,40 +193,40 @@ export function PredicateFields({
             onCheckedChange={(v) => set("block_install_scripts", v)}
           />
           <Label htmlFor="pred-block-install-scripts" className="text-xs">
-            Block packages with install scripts (pre-link, post-link, pre-unlink)
+            {t("blockPackagesWithInstall_21Gx")}
           </Label>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs">Max install-script finding</Label>
+            <Label className="text-xs">{t("maxInstallScriptFinding_u2qJ")}</Label>
             <Select
               value={draft.max_install_script_severity}
               onValueChange={(v) => set("max_install_script_severity", v)}
             >
-              <SelectTrigger className="h-8 w-full text-xs" aria-label="Max install-script finding">
+              <SelectTrigger className="h-8 w-full text-xs" aria-label={t("maxInstallScriptFinding_u2qJ")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NOT_SET}>Not checked</SelectItem>
+                <SelectItem value={NOT_SET}>{t("notChecked_InBe")}</SelectItem>
                 {INSTALL_SCRIPT_SEVERITIES.map((s) => (
                   <SelectItem key={s} value={s}>
-                    Block at {s} or above
+                    {t("blockAtOrAbove_wt0y", { s })}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs">Publish attestation</Label>
+            <Label className="text-xs">{t("publishAttestation_uR9S")}</Label>
             <Select
               value={draft.min_attestation_state}
               onValueChange={(v) => set("min_attestation_state", v)}
             >
-              <SelectTrigger className="h-8 w-full text-xs" aria-label="Publish attestation">
+              <SelectTrigger className="h-8 w-full text-xs" aria-label={t("publishAttestation_uR9S")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NOT_SET}>Not required</SelectItem>
+                <SelectItem value={NOT_SET}>{t("notRequired_RSQP")}</SelectItem>
                 {ATTESTATION_STATES.map((s) => (
                   <SelectItem key={s} value={s}>
                     {s === "present" ? "Present (any verification state)" : "Verified"}
@@ -234,16 +237,14 @@ export function PredicateFields({
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          &quot;Verified&quot; means the CEP-27 Sigstore bundle passed the
-          registry&apos;s verification on upload against its trust policy;
-          &quot;Present&quot; accepts any stored attestation, verified or not.
+          {t("verifiedMeansTheCep_hJXL")}
         </p>
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-xs font-semibold uppercase text-muted-foreground">Origin (all formats)</legend>
+        <legend className="text-xs font-semibold uppercase text-muted-foreground">{t("originAllFormats_qgDh")}</legend>
         <div className="space-y-1">
-          <p className="text-xs">Allowed origin kinds</p>
+          <p className="text-xs">{t("allowedOriginKinds_hYNU")}</p>
           <div className="grid grid-cols-2 gap-2">
             {ORIGIN_KINDS.map((k) => (
               <label key={k} className="flex items-start gap-2 text-xs">
@@ -263,9 +264,7 @@ export function PredicateFields({
                   {KIND_LABELS[k]}
                   {k === "proxy" && (
                     <span className="block text-[11px] text-amber-700 dark:text-amber-400">
-                      No production path records this kind yet
-                      (artifact-keeper#4161): a policy that allows only
-                      proxy matches nothing.
+                      {t("noProductionPathRecords_OUtT")}
                     </span>
                   )}
                 </span>
@@ -273,12 +272,12 @@ export function PredicateFields({
             ))}
           </div>
           <p className="text-[11px] text-muted-foreground">
-            None checked: any kind. Checked: the artifact&apos;s ingest kind must be one of these.
+            {t("noneCheckedAnyKind_0LO6")}
           </p>
         </div>
         <ListField
           id="pred-allowed-upstreams"
-          label="Allowed upstreams"
+          label={t("allowedUpstreams_c8mz")}
           help="If set, the upstream URL that supplied the bytes must be one of these. Hosted uploads have no upstream and fail."
           placeholder="https://conda.anaconda.org/conda-forge"
           value={draft.allowed_upstreams}
@@ -286,7 +285,7 @@ export function PredicateFields({
         />
         <ListField
           id="pred-denied-upstreams"
-          label="Denied upstreams"
+          label={t("deniedUpstreams_x4mg")}
           help="The upstream URL must not be one of these."
           placeholder=""
           value={draft.denied_upstreams}
@@ -294,7 +293,7 @@ export function PredicateFields({
         />
         <ListField
           id="pred-allowed-repositories"
-          label="Allowed origin repositories"
+          label={t("allowedOriginRepositories_652s")}
           help="If set, the repository the artifact entered through must be one of these keys."
           placeholder="conda-staging"
           value={draft.allowed_repositories}
@@ -302,7 +301,7 @@ export function PredicateFields({
         />
         <ListField
           id="pred-denied-repositories"
-          label="Denied origin repositories"
+          label={t("deniedOriginRepositories_FD6K")}
           help="The repository the artifact entered through must not be one of these keys."
           placeholder=""
           value={draft.denied_repositories}

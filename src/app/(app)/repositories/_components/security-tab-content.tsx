@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -144,6 +146,7 @@ export function SecurityTabContent({
   packageAnalysisSupported = false,
   onOpenAnalysis,
 }: SecurityTabContentProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   // Proxy-cached remote artifacts can't be scanned (artifact-keeper#2292);
   // used below to give honest guidance instead of "run a scan".
@@ -198,7 +201,7 @@ export function SecurityTabContent({
     onSuccess: (entry, { status }) => {
       queryClient.invalidateQueries({ queryKey: ["cve-history", artifact.id] });
       if (status !== "open") {
-        toast.success("CVE status updated");
+        toast.success(t("cveStatusUpdated_YinW"));
         return;
       }
       // Reopening revokes the decisions on this advisory, as far as this
@@ -208,12 +211,12 @@ export function SecurityTabContent({
         stillAcknowledged: entry.status === "acknowledged",
       });
       if (outcome.complete) {
-        toast.success("CVE status updated");
+        toast.success(t("cveStatusUpdated_YinW"));
       } else {
         reportRevokeOutcome(outcome);
       }
     },
-    onError: mutationErrorToast("Failed to update CVE status"),
+    onError: mutationErrorToast(t("failedToUpdateCve_fXxR")),
   });
 
   // -------------------------------------------------------------------------
@@ -268,9 +271,9 @@ export function SecurityTabContent({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dt-project-findings", dtProjectUuid] });
       queryClient.invalidateQueries({ queryKey: ["dt-project-metrics", dtProjectUuid] });
-      toast.success("Dependency-Track analysis updated");
+      toast.success(t("dependencyTrackAnalysisUpdated_4m9U"));
     },
-    onError: mutationErrorToast("Failed to update analysis"),
+    onError: mutationErrorToast(t("failedToUpdateAnalysis_FvhI")),
   });
 
   // -------------------------------------------------------------------------
@@ -327,14 +330,14 @@ export function SecurityTabContent({
   const columns: DataTableColumn<CveHistoryEntry>[] = [
     {
       id: "cve_id",
-      header: "Advisory",
+      header: t("advisory_dR3V"),
       accessor: (c) => c.cve_id,
       sortable: true,
       cell: (c) => <VulnIdLink id={c.cve_id} />,
     },
     {
       id: "severity",
-      header: "Severity",
+      header: t("severity_3jFP"),
       accessor: (c) => SEVERITY_ORDER[c.severity?.toLowerCase() ?? "low"] ?? 3,
       sortable: true,
       cell: (c) => (
@@ -345,7 +348,7 @@ export function SecurityTabContent({
     },
     {
       id: "component",
-      header: "Component",
+      header: t("component_ySxS"),
       accessor: (c) => c.affected_component ?? "",
       cell: (c) => (
         <div className="max-w-[180px]">
@@ -358,7 +361,7 @@ export function SecurityTabContent({
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       accessor: (c) => c.status,
       cell: (c) => {
         const config = STATUS_CONFIG[c.status] ?? STATUS_CONFIG.open;
@@ -385,7 +388,7 @@ export function SecurityTabContent({
     },
     {
       id: "detected",
-      header: "Detected",
+      header: t("detected_dPss"),
       accessor: (c) => c.first_detected_at,
       sortable: true,
       cell: (c) => (
@@ -411,28 +414,28 @@ export function SecurityTabContent({
               disabled={c.status === "acknowledged"}
             >
               <Eye className="size-4 mr-2 text-yellow-500" />
-              Acknowledge
+              {t("acknowledge_muW2")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "false_positive", reason: "Marked as false positive" })}
               disabled={c.status === "false_positive"}
             >
               <XCircle className="size-4 mr-2 text-muted-foreground" />
-              False Positive
+              {t("falsePositive_FvZN")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "fixed" })}
               disabled={c.status === "fixed"}
             >
               <CheckCircle2 className="size-4 mr-2 text-green-500" />
-              Mark Fixed
+              {t("markFixed_wm0a")}
             </DropdownMenuItem>
             {c.status !== "open" && (
               <DropdownMenuItem
                 onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "open" })}
               >
                 <ShieldAlert className="size-4 mr-2 text-red-500" />
-                Reopen
+                {t("reopen_YeBd")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -448,7 +451,7 @@ export function SecurityTabContent({
   const dtFindingsColumns: DataTableColumn<DtFinding>[] = [
     {
       id: "vulnId",
-      header: "Advisory",
+      header: t("advisory_dR3V"),
       accessor: (f) => f.vulnerability.vulnId,
       sortable: true,
       cell: (f) => (
@@ -460,7 +463,7 @@ export function SecurityTabContent({
     },
     {
       id: "severity",
-      header: "Severity",
+      header: t("severity_3jFP"),
       accessor: (f) => SEVERITY_ORDER[f.vulnerability.severity?.toLowerCase() ?? "low"] ?? 3,
       sortable: true,
       cell: (f) => {
@@ -474,7 +477,7 @@ export function SecurityTabContent({
     },
     {
       id: "component",
-      header: "Component",
+      header: t("component_ySxS"),
       accessor: (f) => f.component.name,
       cell: (f) => (
         <div className="max-w-[180px]">
@@ -499,7 +502,7 @@ export function SecurityTabContent({
     },
     {
       id: "analysisState",
-      header: "Analysis",
+      header: t("analysis_Ysf8"),
       accessor: (f) => f.analysis?.state ?? "NOT_SET",
       cell: (f) => {
         const state = f.analysis?.state ?? "NOT_SET";
@@ -643,10 +646,10 @@ export function SecurityTabContent({
       {/* ----------------------------------------------------------------- */}
       <div className="flex items-center gap-3">
         <ShieldAlert className="size-5 text-muted-foreground" />
-        <h3 className="text-sm font-medium">Security Vulnerabilities</h3>
+        <h3 className="text-sm font-medium">{t("securityVulnerabilities_vPP3")}</h3>
         {total > 0 && (
           <Badge variant="secondary" className="text-xs">
-            {total} total
+            {t("total_Xrg0", { total })}
           </Badge>
         )}
       </div>
@@ -690,7 +693,7 @@ export function SecurityTabContent({
         <>
           {/* Severity Breakdown Bar: open CVEs only (#4338) */}
           <div className="space-y-3" title={OPEN_SEVERITY_COUNTS_HINT}>
-            <p className="text-xs text-muted-foreground">Open CVEs by severity</p>
+            <p className="text-xs text-muted-foreground">{t("openCvesBySeverity_WyYo")}</p>
             <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
               {(["critical", "high", "medium", "low"] as const).map((sev) => {
                 const count = breakdown.severity[sev];
@@ -742,7 +745,7 @@ export function SecurityTabContent({
             pageSize={10}
             total={sortedCves.length}
             onPageChange={setPage}
-            emptyMessage="No CVEs found"
+            emptyMessage={t("noCvesFound_g40v")}
             rowKey={(c) => c.id}
           />
         </>
@@ -766,10 +769,10 @@ export function SecurityTabContent({
             {/* DT section header */}
             <div className="flex items-center gap-3">
               <Activity className="size-5 text-muted-foreground" />
-              <h3 className="text-sm font-medium">Dependency-Track Findings</h3>
+              <h3 className="text-sm font-medium">{t("dependencyTrackFindings_nfSg")}</h3>
               {dtEnabled && dtFindings && dtFindings.length > 0 && (
                 <Badge variant="secondary" className="text-xs">
-                  {dtFindings.length} findings
+                  {t("findings_KGPM", { length: dtFindings.length })}
                 </Badge>
               )}
             </div>
@@ -780,11 +783,10 @@ export function SecurityTabContent({
                 <AlertTriangle className="size-5 text-yellow-600 dark:text-yellow-500 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400">
-                    Dependency-Track is unavailable
+                    {t("dependencyTrackIsUnavailable_nUGH")}
                   </p>
                   <p className="text-xs text-yellow-700 dark:text-yellow-500 mt-1">
-                    Real-time vulnerability scanning, findings, and triage are temporarily offline.
-                    The service will reconnect automatically when the container recovers.
+                    {t("realTimeVulnerabilityScanning_u4Kh")}
                   </p>
                 </div>
               </div>
@@ -795,7 +797,7 @@ export function SecurityTabContent({
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <Activity className="size-10 text-muted-foreground/50 mb-3" />
                 <p className="text-sm text-muted-foreground">
-                  No Dependency-Track project linked to this artifact.
+                  {t("noDependencyTrackProject_ihxj")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   Set a <code className="text-xs">dt_project_uuid</code> in the artifact metadata or ensure a matching project exists in Dependency-Track.
@@ -827,14 +829,14 @@ export function SecurityTabContent({
                     pageSize={10}
                     total={sortedDtFindings.length}
                     onPageChange={setDtFindingsPage}
-                    emptyMessage="No Dependency-Track findings"
+                    emptyMessage={t("noDependencyTrackFindings_LVmD")}
                     rowKey={(f) => `${f.component.uuid}-${f.vulnerability.uuid}`}
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center py-8 text-center">
                     <ShieldCheck className="size-10 text-green-500/50 mb-3" />
                     <p className="text-sm text-muted-foreground">
-                      No findings reported by Dependency-Track for this project.
+                      {t("noFindingsReportedBy_X1ut")}
                     </p>
                   </div>
                 )}
@@ -871,6 +873,7 @@ function DtIntegrationStatusBar({
   url: string | null;
   projectLinked: boolean;
 }) {
+  const t = useTranslations("repositories");
   const connected = enabled && healthy;
 
   return (
@@ -882,7 +885,7 @@ function DtIntegrationStatusBar({
       )}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Dependency-Track</span>
+          <span className="text-sm font-medium">{t("dependencyTrack_ag4y")}</span>
           <Badge
             variant="outline"
             className={`text-xs ${connected ? "text-green-600 bg-green-100 dark:bg-green-950/40" : "text-red-600 bg-red-100 dark:bg-red-950/40"}`}
@@ -891,7 +894,7 @@ function DtIntegrationStatusBar({
           </Badge>
           {projectLinked && (
             <Badge variant="outline" className="text-xs text-blue-600 bg-blue-100 dark:bg-blue-950/40">
-              Project Linked
+              {t("projectLinked_auHM")}
             </Badge>
           )}
         </div>
@@ -907,6 +910,7 @@ function DtIntegrationStatusBar({
  * Metrics summary cards for a Dependency-Track project.
  */
 function DtMetricsSummary({ metrics }: { metrics: DtProjectMetrics }) {
+  const t = useTranslations("repositories");
   const severityCounts = [
     { label: "Critical", count: metrics.critical, color: SEVERITY_COLORS.critical, badgeColor: SEVERITY_BADGE.critical },
     { label: "High", count: metrics.high, color: SEVERITY_COLORS.high, badgeColor: SEVERITY_BADGE.high },
@@ -952,7 +956,7 @@ function DtMetricsSummary({ metrics }: { metrics: DtProjectMetrics }) {
         <div className="flex items-center gap-2 rounded-lg border bg-card p-3">
           <AlertTriangle className="size-4 text-yellow-500" />
           <div>
-            <p className="text-xs text-muted-foreground">Policy Violations</p>
+            <p className="text-xs text-muted-foreground">{t("policyViolations_EEQ1")}</p>
             <p className="text-lg font-semibold">{totalViolations}</p>
           </div>
         </div>
@@ -961,13 +965,13 @@ function DtMetricsSummary({ metrics }: { metrics: DtProjectMetrics }) {
       {/* Audit progress */}
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span>
-          Audited: {metrics.findingsAudited} / {metrics.findingsTotal}
+          {t("audited_vFr0", { findingsAudited: metrics.findingsAudited, findingsTotal: metrics.findingsTotal })}
         </span>
         <span>
-          Suppressed: {metrics.suppressions}
+          {t("suppressed_Xd7z", { suppressions: metrics.suppressions })}
         </span>
         <span>
-          Risk Score: {metrics.inheritedRiskScore.toFixed(0)}
+          {t("riskScore_jx3h")} {metrics.inheritedRiskScore.toFixed(0)}
         </span>
       </div>
     </div>

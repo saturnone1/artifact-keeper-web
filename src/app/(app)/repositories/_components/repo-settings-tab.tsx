@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useMemo, useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, AlertTriangle } from "lucide-react";
@@ -214,6 +216,7 @@ interface RepoSettingsTabProps {
 }
 
 export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
+  const tk = useTranslations("repositories");
   const { guestAccessEnabled } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -469,13 +472,13 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       setDebianOverrides({});
       setNpmOverrides({});
       resetMcp();
-      toast.success("Repository settings saved");
+      toast.success(tk("repositorySettingsSaved_v4xL"));
     },
     onError: (err: unknown) => {
       // A refused deny / auto-approve glob (422 bare namespace, 400 other
       // syntax) is also shown on its field.
       mcpForm.setSaveFailure(err);
-      mutationErrorToast("Failed to save repository settings")(err);
+      mutationErrorToast(tk("failedToSaveRepository_PlSS"))(err);
     },
   });
 
@@ -486,9 +489,9 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cache-ttl", repository.key] });
       setCacheTtlOverride(undefined);
-      toast.success("Cache TTL saved");
+      toast.success(tk("cacheTtlSaved_bRQh"));
     },
-    onError: mutationErrorToast("Failed to save cache TTL"),
+    onError: mutationErrorToast(tk("failedToSaveCache_ego9")),
   });
 
   const handleSave = useCallback(async () => {
@@ -666,7 +669,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     },
     // Surfaces the backend's own rejection text (artifact-keeper#3647) rather
     // than the generic label when a proxy repository is patched anyway.
-    onError: mutationErrorToast("Failed to save package age policy"),
+    onError: mutationErrorToast(tk("failedToSavePackage_6tiy")),
   });
 
   // -- Effective upload size limit (#189). Read-only here; configured by an
@@ -764,9 +767,9 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
         queryKey: ["repository-security", repository.key],
       });
       setScanOverrides({});
-      toast.success("Scanning & enforcement settings saved");
+      toast.success(tk("scanningEnforcementSettingsSav_OO3E"));
     },
-    onError: mutationErrorToast("Failed to save scanning settings"),
+    onError: mutationErrorToast(tk("failedToSaveScanning_cDfr")),
   });
 
   const handleSaveScanConfig = useCallback(() => {
@@ -858,7 +861,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
         updated.enabled ? "Age gate enabled" : "Age gate settings saved"
       );
     },
-    onError: mutationErrorToast("Failed to save age gate settings"),
+    onError: mutationErrorToast(tk("failedToSaveAge_hjKS")),
   });
 
   const handleSaveAgeGate = useCallback(() => {
@@ -899,7 +902,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       {ageMutation.isPending ? (
         <>
           <Loader2 className="size-4 animate-spin" />
-          Disabling...
+          {tk("disabling_zhLd")}
         </>
       ) : (
         "Disable Age Policy"
@@ -912,11 +915,11 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       {/* -- General Settings Section -- */}
       <section aria-labelledby="settings-general-heading">
         <h3 id="settings-general-heading" className="text-base font-semibold mb-4">
-          General
+          {tk("general_kjnu")}
         </h3>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="settings-key">Repository Key</Label>
+            <Label htmlFor="settings-key">{tk("repositoryKey_zi0Z")}</Label>
             <Input
               id="settings-key"
               value={form.key}
@@ -930,14 +933,13 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
             />
             {keyChanged && (
               <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                Changing the key will update all URLs for this repository. Existing
-                client configurations will need to be updated.
+                {tk("changingTheKeyWill_5Zdx")}
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-name">Name</Label>
+            <Label htmlFor="settings-name">{tk("name_cJoj")}</Label>
             <Input
               id="settings-name"
               value={form.name}
@@ -949,21 +951,21 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-description">Description</Label>
+            <Label htmlFor="settings-description">{tk("description_Vfjr")}</Label>
             <Textarea
               id="settings-description"
               value={form.description}
               onChange={(e) =>
                 setOverrides((o) => ({ ...o, description: e.target.value }))
               }
-              placeholder="Describe the purpose of this repository..."
+              placeholder={tk("describeThePurposeOf_V43B")}
               rows={3}
             />
           </div>
 
           {isRemote && (
             <div className="space-y-2">
-              <Label htmlFor="settings-upstream-url">Upstream URL</Label>
+              <Label htmlFor="settings-upstream-url">{tk("upstreamUrl_wrK8")}</Label>
               <Input
                 id="settings-upstream-url"
                 value={form.upstream_url}
@@ -983,9 +985,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 {repository.upstream_url_has_credentials
                   ? "This upstream URL carries credentials, which are never sent back to the browser, so the field starts empty and shows the redacted URL. Leave it blank to keep the stored URL; to change it, enter the full URL including the credentials."
                   : "Leave blank to keep the stored URL."}{" "}
-                Moving to a different host, scheme or port while separate
-                upstream credentials are configured is refused — clear those
-                first.
+                {tk("movingToADifferent_KMqm")}
               </p>
             </div>
           )}
@@ -1004,11 +1004,11 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       {/* -- Storage Section -- */}
       <section aria-labelledby="settings-storage-heading">
         <h3 id="settings-storage-heading" className="text-base font-semibold mb-4">
-          Storage
+          {tk("storage_ngkt")}
         </h3>
         <div className="space-y-4">
           <div className="text-sm text-muted-foreground">
-            Currently using{" "}
+            {tk("currentlyUsing_RFau")}{" "}
             <span className="font-medium text-foreground">
               {formatBytes(repository.storage_used_bytes)}
             </span>
@@ -1042,14 +1042,14 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-quota">Storage Quota</Label>
+            <Label htmlFor="settings-quota">{tk("storageQuota_58xn")}</Label>
             <div className="flex gap-2">
               <Input
                 id="settings-quota"
                 type="number"
                 min="0"
                 step="any"
-                placeholder="No limit"
+                placeholder={tk("noLimit_EIUL")}
                 value={quotaValue}
                 onChange={(e) =>
                   setQuotaOverrides((o) => ({ ...o, value: e.target.value }))
@@ -1072,12 +1072,12 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               </Select>
             </div>
             <p className="text-xs text-muted-foreground">
-              Maximum storage for this repository. Leave empty for no limit.
+              {tk("maximumStorageForThis_mMMF")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label>Upload Size Limit</Label>
+            <Label>{tk("uploadSizeLimit_0pko")}</Label>
             <Input
               value={
                 maxUploadBytes == null
@@ -1088,12 +1088,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               }
               disabled
               className="bg-muted/50"
-              aria-label="Upload size limit"
+              aria-label={tk("uploadSizeLimit_nsqQ")}
             />
             <p className="text-xs text-muted-foreground">
-              Maximum size for a single artifact upload. This limit is set
-              instance-wide by an administrator on the Settings page and applies
-              to every repository.
+              {tk("maximumSizeForA_6jX7")}
             </p>
           </div>
         </div>
@@ -1110,23 +1108,19 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 id="settings-versioning-heading"
                 className="text-base font-semibold"
               >
-                Artifact Versioning
+                {tk("artifactVersioning_E7xV")}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Keep an immutable revision history for artifacts in this
-                repository. Re-uploading a path with different content appends
-                a new revision instead of overwriting; prior revisions stay
-                downloadable from the artifact&apos;s Versions tab.
+                {tk("keepAnImmutableRevision_TRoe")}
               </p>
             </div>
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="settings-versioning-enabled">
-                  Enable versioning
+                  {tk("enableVersioning_SRZQ")}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Applies to future uploads. Turning this off stops recording
-                  new revisions; existing history remains addressable.
+                  {tk("appliesToFutureUploads_jRSU")}
                 </p>
               </div>
               <Switch
@@ -1145,7 +1139,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
 
       {hasRepodataDepth && (
         <>
-          <section aria-label="RPM metadata layout">
+          <section aria-label={tk("rpmMetadataLayout_6P7g")}>
             <RpmRepodataDepthField
               idPrefix="settings"
               value={depthValue}
@@ -1158,7 +1152,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               notice={repodataSupport.isLoading
                 ? "Checking backend Repodata Depth support..."
                 : repodataSupport.error
-                  ? toUserMessage(repodataSupport.error, "Cannot verify Repodata Depth support.")
+                  ? toUserMessage(repodataSupport.error, tk("cannotVerifyRepodataDepth_xjZF"))
                   : !repository.repodata_depth_editable
                     ? "Repodata Depth can only change on an eligible empty Local RPM repository, with no artifact history, curation, publications, or virtual membership. Other settings remain editable."
                     : undefined}
@@ -1174,7 +1168,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           <section aria-labelledby="settings-rpm-heading">
             <div className="mb-4">
               <h3 id="settings-rpm-heading" className="text-base font-semibold">
-                RPM Curation Trust
+                {tk("rpmCurationTrust_Fsdv")}
               </h3>
             </div>
             <RpmTrustedKeyField
@@ -1193,7 +1187,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
             {rpmClear && (
               <div className="mt-2 flex items-center justify-between rounded border border-destructive/40 bg-destructive/5 p-2">
                 <p className="text-xs text-destructive">
-                  Trusted key will be removed when you save.
+                  {tk("trustedKeyWillBe_0hkJ")}
                 </p>
                 <Button
                   type="button"
@@ -1201,7 +1195,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                   size="sm"
                   onClick={() => setRpmClear(false)}
                 >
-                  Undo
+                  {tk("undo_Ofxy")}
                 </Button>
               </div>
             )}
@@ -1219,11 +1213,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 id="settings-debian-heading"
                 className="text-base font-semibold"
               >
-                Debian / APT Configuration
+                {tk("debianAptConfiguration_M8iO")}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Proxy distro/component/architecture filters and Release-file
-                metadata.
+                {tk("proxyDistroComponentArchitectu_ymxm")}
               </p>
             </div>
             <DebianConfigFields
@@ -1242,11 +1235,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
           <section aria-labelledby="settings-npm-heading">
             <div className="mb-4">
               <h3 id="settings-npm-heading" className="text-base font-semibold">
-                npm Scope Policy
+                {tk("npmScopePolicy_Ze6F")}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Restrict which npm scopes and names resolve through this
-                repository.
+                {tk("restrictWhichNpmScopes_E0Aw")}
               </p>
             </div>
             <NpmScopePolicyFields
@@ -1276,18 +1268,15 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       <section aria-labelledby="settings-age-heading">
         <div className="mb-4">
           <h3 id="settings-age-heading" className="text-base font-semibold">
-            Package Age Policy
+            {tk("packageAgePolicy_RZ4D")}
           </h3>
           {ageConfigurable || ageVirtualLocked ? (
             <p className="text-xs text-muted-foreground mt-0.5">
-              Hold freshly published packages in quarantine for a cooldown
-              period after their release. New releases pulled from upstream are
-              not served until the window passes, giving time to flag a
-              compromised release before it reaches clients.
+              {tk("holdFreshlyPublishedPackages_TT3x")}
             </p>
           ) : (
             <p className="text-xs text-muted-foreground mt-0.5">
-              Not available on repositories that serve proxied content.
+              {tk("notAvailableOnRepositories_NhI8")}
             </p>
           )}
         </div>
@@ -1310,17 +1299,15 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
             {ageLegacyEnabled && (
               <>
                 <dl className="grid grid-cols-2 gap-y-2 text-sm">
-                  <dt className="text-muted-foreground">Current state</dt>
-                  <dd>Enabled</dd>
-                  <dt className="text-muted-foreground">Cooldown period</dt>
+                  <dt className="text-muted-foreground">{tk("currentState_jiCm")}</dt>
+                  <dd>{tk("enabled_3xdK")}</dd>
+                  <dt className="text-muted-foreground">{tk("cooldownPeriod_dTPK")}</dt>
                   <dd>
                     {ageValue} {ageUnit}
                   </dd>
                 </dl>
                 <p className="text-xs text-muted-foreground">
-                  This repository still carries a policy enabled before the
-                  restriction shipped. Turning it off is the only change the
-                  server accepts here, and it cannot be switched back on.
+                  {tk("thisRepositoryStillCarries_sgLl")}
                 </p>
                 <div className="flex justify-end">{ageDisableButton}</div>
               </>
@@ -1335,17 +1322,15 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               >
                 <AlertTriangle className="size-4 shrink-0 text-yellow-500 mt-0.5" />
                 <p className="text-xs text-muted-foreground">
-                  A virtual repository caches nothing itself; set the age
-                  policy on its member Remote repositories (listed on the
-                  Members tab).
+                  {tk("aVirtualRepositoryCaches_un1T")}
                 </p>
               </div>
             )}
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="settings-age-enabled">Enable age policy</Label>
+                <Label htmlFor="settings-age-enabled">{tk("enableAgePolicy_fUhw")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Quarantine packages released within the cooldown window.
+                  {tk("quarantinePackagesReleasedWith_gRrq")}
                 </p>
               </div>
               <Switch
@@ -1357,7 +1342,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="settings-age-duration">Cooldown period</Label>
+              <Label htmlFor="settings-age-duration">{tk("cooldownPeriod_dTPK")}</Label>
               <div className="flex gap-2">
                 <Input
                   id="settings-age-duration"
@@ -1380,8 +1365,8 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="hours">Hours</SelectItem>
-                    <SelectItem value="days">Days</SelectItem>
+                    <SelectItem value="hours">{tk("hours_niWj")}</SelectItem>
+                    <SelectItem value="days">{tk("days_9rsP")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1394,7 +1379,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               </p>
               {!ageInvalid && (
                 <p id="settings-age-hint" className="text-xs text-muted-foreground">
-                  Packages released less than this long ago are quarantined.
+                  {tk("packagesReleasedLessThan_IlYG")}
                 </p>
               )}
             </div>
@@ -1418,7 +1403,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 {ageMutation.isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Saving...
+                    {tk("saving_rn6I")}
                   </>
                 ) : (
                   "Save Age Policy"
@@ -1445,12 +1430,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 id="settings-age-gate-heading"
                 className="text-base font-semibold"
               >
-                Age Gate
+                {tk("ageGate_Ws5K")}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Withhold upstream releases younger than a minimum age until
-                they mature or an admin approves them from the age gate review
-                queue.
+                {tk("withholdUpstreamReleasesYounge_uWXt")}
               </p>
             </div>
 
@@ -1464,11 +1447,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="settings-age-gate-enabled">
-                      Enable age gate
+                      {tk("enableAgeGate_AUou")}
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Queue too-new releases for admin review instead of
-                      serving them to clients.
+                      {tk("queueTooNewReleases_hsfD")}
                     </p>
                   </div>
                   <Switch
@@ -1482,7 +1464,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                   <div className="flex items-center justify-between rounded-md border p-3">
                     <div className="space-y-0.5">
                       <Label htmlFor="settings-age-gate-locked">
-                        Lock this policy
+                        {tk("lockThisPolicy_njx0")}
                       </Label>
                       <p className="text-xs text-muted-foreground">
                         {ageGateLocked
@@ -1500,7 +1482,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
 
                 <div className="space-y-2">
                   <Label htmlFor="settings-age-gate-days">
-                    Minimum age (days)
+                    {tk("minimumAgeDays_0GjW")}
                   </Label>
                   <Input
                     id="settings-age-gate-days"
@@ -1529,9 +1511,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                   </p>
                   {ageGateDaysValid && (
                     <p className="text-xs text-muted-foreground">
-                      Releases published fewer than this many days ago are
-                      withheld. 0 disables the age delay but keeps admin
-                      rejections enforced.
+                      {tk("releasesPublishedFewerThan_kz55")}
                     </p>
                   )}
                 </div>
@@ -1548,7 +1528,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     {ageGateMutation.isPending ? (
                       <>
                         <Loader2 className="size-4 animate-spin" />
-                        Saving...
+                        {tk("saving_rn6I")}
                       </>
                     ) : (
                       "Save Age Gate Settings"
@@ -1601,18 +1581,15 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
 
           <section aria-labelledby="settings-cache-heading">
             <h3 id="settings-cache-heading" className="text-base font-semibold mb-4">
-              Proxy Cache
+              {tk("proxyCache_FkrF")}
             </h3>
             <div className="space-y-4">
               <p className="text-xs text-muted-foreground">
-                How long the proxy keeps cached upstream artifacts before
-                re-validating against upstream. Applies repository-wide; per-
-                artifact eviction is available from the artifact details
-                dialog.
+                {tk("howLongTheProxy_obSy")}
               </p>
 
               <div className="space-y-2">
-                <Label htmlFor="settings-cache-ttl">Cache TTL (seconds)</Label>
+                <Label htmlFor="settings-cache-ttl">{tk("cacheTtlSeconds_tGe1")}</Label>
                 {cacheTtlLoading ? (
                   <Skeleton className="h-9 w-full" />
                 ) : (
@@ -1672,11 +1649,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 id="settings-scan-heading"
                 className="text-base font-semibold"
               >
-                Scanning &amp; enforcement
+                {tk("scanningEnforcement_t618")}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Vulnerability scanning for this repository, and what the proxy
-                scan gate blocks when it scans a proxied download.
+                {tk("vulnerabilityScanningForThis_eMFl")}
               </p>
             </div>
 
@@ -1692,10 +1668,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="settings-scan-enabled">
-                      Enable scanning
+                      {tk("enableScanning_NmQo")}
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Turn vulnerability scanning on for this repository.
+                      {tk("turnVulnerabilityScanningOn_o6IU")}
                     </p>
                   </div>
                   <Switch
@@ -1709,10 +1685,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="settings-scan-on-upload">
-                      Scan on upload
+                      {tk("scanOnUpload_Zrbs")}
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Scan artifacts as they are published to this repository.
+                      {tk("scanArtifactsAsThey_i9SH")}
                     </p>
                   </div>
                   <Switch
@@ -1727,11 +1703,10 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="settings-scan-on-proxy">
-                      Scan on proxy download
+                      {tk("scanOnProxyDownload_eqlV")}
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Scan upstream artifacts inline as they are proxied
-                      through this repository.
+                      {tk("scanUpstreamArtifactsInline_Lvs8")}
                     </p>
                     {showScanOnProxyNote && (
                       <ScanOnProxyNote
@@ -1767,7 +1742,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="settings-scan-block">
-                      Block on policy violation
+                      {tk("blockOnPolicyViolation_EdX6")}
                     </Label>
                     <p
                       id="settings-scan-block-help"
@@ -1796,7 +1771,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 {/* Severity threshold */}
                 <div className="space-y-2">
                   <Label htmlFor="settings-scan-severity">
-                    Severity threshold
+                    {tk("severityThreshold_wBz2")}
                   </Label>
                   <Select
                     value={scanForm.severity_threshold}
@@ -1812,7 +1787,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     <SelectTrigger
                       id="settings-scan-severity"
                       className="w-40"
-                      aria-label="Severity threshold"
+                      aria-label={tk("severityThreshold_wBz2")}
                       aria-describedby="settings-scan-severity-help"
                     >
                       <SelectValue />
@@ -1847,7 +1822,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 {/* Proxy scan action: fail open, fail closed or record only */}
                 <div className="rounded-md border p-3 space-y-2">
                   <Label htmlFor="settings-scan-action">
-                    Proxy scan action
+                    {tk("proxyScanAction_CrzX")}
                   </Label>
                   <Select
                     value={scanForm.proxy_scan_action}
@@ -1857,7 +1832,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     <SelectTrigger
                       id="settings-scan-action"
                       className="w-56"
-                      aria-label="Proxy scan action"
+                      aria-label={tk("proxyScanAction_CrzX")}
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -1879,8 +1854,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                   </p>
                   {(!scanForm.scan_enabled || !scanForm.scan_on_proxy) && (
                     <p className="text-xs text-muted-foreground">
-                      Enable scanning and &ldquo;Scan on proxy download&rdquo;
-                      to choose what happens to proxied downloads.
+                      {tk("enableScanningAndScan_dSnn")}
                     </p>
                   )}
                 </div>
@@ -1889,7 +1863,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                   <div className="flex items-center justify-between rounded-md border p-3">
                     <div className="space-y-0.5">
                       <Label htmlFor="settings-scan-locked">
-                        Lock the proxy scan policy
+                        {tk("lockTheProxyScan_QtHX")}
                       </Label>
                       <p className="text-xs text-muted-foreground">
                         {scanForm.instance_locked
@@ -1915,10 +1889,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     ? backendAtLeast(health?.version, SCAN_POLICY_LOCK_MIN)
                     : !healthPending && !!health?.version) && (
                     <p className="text-xs text-muted-foreground">
-                      This repository has no scanning settings yet. Saving
-                      them for the first time locks the proxy scan policy;
-                      you can hand it back to the repository&apos;s
-                      administrators afterwards with the lock switch.
+                      {tk("thisRepositoryHasNo_bT5K")}
                     </p>
                   )}
 
@@ -1936,7 +1907,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     {scanConfigMutation.isPending ? (
                       <>
                         <Loader2 className="size-4 animate-spin" />
-                        Saving...
+                        {tk("saving_rn6I")}
                       </>
                     ) : (
                       "Save Scanning Settings"
@@ -1959,33 +1930,33 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       {/* -- Read-only Info Section -- */}
       <section aria-labelledby="settings-info-heading">
         <h3 id="settings-info-heading" className="text-base font-semibold mb-4">
-          Repository Info
+          {tk("repositoryInfo_4lLu")}
         </h3>
         <dl className="grid grid-cols-[140px_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Format</dt>
+          <dt className="text-muted-foreground">{tk("format_BBpd")}</dt>
           <dd className="flex items-center gap-2">
             <Badge variant="secondary" className="text-xs">
               {repoFormatLabel(repository, formatHandlers).toUpperCase()}
             </Badge>
             {isPluginBackedRepo(repository) && (
               <span className="text-xs text-muted-foreground">
-                Custom layout provided by a WASM plugin (generic family)
+                {tk("customLayoutProvidedBy_UA36")}
               </span>
             )}
           </dd>
-          <dt className="text-muted-foreground">Type</dt>
+          <dt className="text-muted-foreground">{tk("type_Pet0")}</dt>
           <dd className="capitalize">{repository.repo_type}</dd>
           {repository.storage_backend && (
             <>
-              <dt className="text-muted-foreground">Storage Backend</dt>
-              <dd title="Set when the repository was created; cannot be changed">
+              <dt className="text-muted-foreground">{tk("storageBackend_0e4D")}</dt>
+              <dd title={tk("setWhenTheRepository_u882")}>
                 {storageBackendLabel(repository.storage_backend)}
               </dd>
             </>
           )}
-          <dt className="text-muted-foreground">Created</dt>
+          <dt className="text-muted-foreground">{tk("created_rM9A")}</dt>
           <dd>{new Date(repository.created_at).toLocaleDateString()}</dd>
-          <dt className="text-muted-foreground">Last Updated</dt>
+          <dt className="text-muted-foreground">{tk("lastUpdated_ZvPh")}</dt>
           <dd>{new Date(repository.updated_at).toLocaleDateString()}</dd>
         </dl>
       </section>
@@ -1995,7 +1966,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
         <div className="sticky bottom-0 bg-background border-t pt-4 pb-2 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <AlertTriangle className="size-4 text-yellow-500" />
-            <span>You have unsaved changes</span>
+            <span>{tk("youHaveUnsavedChanges_XqOQ")}</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -2005,7 +1976,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 saveMutation.isPending || setCacheTtlMutation.isPending
               }
             >
-              Discard
+              {tk("discard_Nv2P")}
             </Button>
             <Button
               onClick={handleSave}
@@ -2021,7 +1992,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               {saveMutation.isPending || setCacheTtlMutation.isPending ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Saving...
+                  {tk("saving_rn6I")}
                 </>
               ) : (
                 "Save Changes"

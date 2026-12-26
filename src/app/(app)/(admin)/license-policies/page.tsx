@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -91,6 +93,7 @@ const ACTION_COLORS: Record<PolicyAction, string> = {
 };
 
 export default function LicensePoliciesPage() {
+  const t = useTranslations("licensePolicies");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -121,7 +124,7 @@ export default function LicensePoliciesPage() {
       setForm(EMPTY_FORM);
       toast.success(selectedPolicy ? "Policy updated" : "Policy created");
     },
-    onError: mutationErrorToast("Failed to save policy"),
+    onError: mutationErrorToast(t("failedToSavePolicy_ntqo")),
   });
 
   const deleteMutation = useMutation({
@@ -130,9 +133,9 @@ export default function LicensePoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["license-policies"] });
       setDeleteOpen(false);
       setSelectedPolicy(null);
-      toast.success("Policy deleted");
+      toast.success(t("policyDeleted_MEdN"));
     },
-    onError: mutationErrorToast("Failed to delete policy"),
+    onError: mutationErrorToast(t("failedToDeletePolicy_FdsQ")),
   });
 
   const toggleMutation = useMutation({
@@ -151,7 +154,7 @@ export default function LicensePoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["license-policies"] });
       toast.success(`Policy ${policy.is_enabled ? "disabled" : "enabled"}`);
     },
-    onError: mutationErrorToast("Failed to toggle policy"),
+    onError: mutationErrorToast(t("failedToTogglePolicy_qPeL")),
   });
 
   // -- handlers --
@@ -214,7 +217,7 @@ export default function LicensePoliciesPage() {
   const columns: DataTableColumn<LicensePolicy>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (p) => p.name,
       sortable: true,
       cell: (p) => (
@@ -226,7 +229,7 @@ export default function LicensePoliciesPage() {
     },
     {
       id: "action",
-      header: "Action",
+      header: t("action_l8ia"),
       accessor: (p) => p.action,
       cell: (p) => {
         const Icon = ACTION_ICONS[p.action as PolicyAction] ?? AlertTriangle;
@@ -241,7 +244,7 @@ export default function LicensePoliciesPage() {
     },
     {
       id: "allowed",
-      header: "Allowed",
+      header: t("allowed_d8e0"),
       accessor: (p) => p.allowed_licenses.length,
       cell: (p) => (
         <div className="flex flex-wrap gap-1">
@@ -259,14 +262,14 @@ export default function LicensePoliciesPage() {
               )}
             </>
           ) : (
-            <span className="text-xs text-muted-foreground">Any</span>
+            <span className="text-xs text-muted-foreground">{t("any_MiRE")}</span>
           )}
         </div>
       ),
     },
     {
       id: "denied",
-      header: "Denied",
+      header: t("denied_Y7Fr"),
       accessor: (p) => p.denied_licenses.length,
       cell: (p) => (
         <div className="flex flex-wrap gap-1">
@@ -284,14 +287,14 @@ export default function LicensePoliciesPage() {
               )}
             </>
           ) : (
-            <span className="text-xs text-muted-foreground">None</span>
+            <span className="text-xs text-muted-foreground">{t("none_bu9m")}</span>
           )}
         </div>
       ),
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       accessor: (p) => (p.is_enabled ? "Enabled" : "Disabled"),
       cell: (p) => (
         <StatusBadge
@@ -314,7 +317,7 @@ export default function LicensePoliciesPage() {
                 <Pencil className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
+            <TooltipContent>{t("edit_UwFk")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -339,7 +342,7 @@ export default function LicensePoliciesPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -350,11 +353,11 @@ export default function LicensePoliciesPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="License Policies" />
+        <PageHeader title={t("licensePolicies_DqTC")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view this page.
+            {t("youMustBeAn_OkPx")}
           </AlertDescription>
         </Alert>
       </div>
@@ -367,12 +370,12 @@ export default function LicensePoliciesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="License Policies"
-        description="Define allowed and denied software licenses for compliance."
+        title={t("licensePolicies_DqTC")}
+        description={t("defineAllowedAndDenied_tqdp")}
         actions={
           <Button onClick={handleCreate}>
             <Plus className="size-4" />
-            Create Policy
+            {t("createPolicy_B7Sz")}
           </Button>
         }
       />
@@ -380,12 +383,12 @@ export default function LicensePoliciesPage() {
       {!isLoading && (policies?.length ?? 0) === 0 ? (
         <EmptyState
           icon={Scale}
-          title="No license policies"
-          description="Create your first license policy to enforce compliance rules."
+          title={t("noLicensePolicies_5JRf")}
+          description={t("createYourFirstLicense_NADu")}
           action={
             <Button onClick={handleCreate}>
               <Plus className="size-4" />
-              Create Policy
+              {t("createPolicy_B7Sz")}
             </Button>
           }
         />
@@ -394,7 +397,7 @@ export default function LicensePoliciesPage() {
           columns={columns}
           data={policies ?? []}
           loading={isLoading}
-          emptyMessage="No policies found."
+          emptyMessage={t("noPoliciesFound_itXd")}
           rowKey={(p) => p.id}
           onRowClick={handleEdit}
         />
@@ -423,20 +426,20 @@ export default function LicensePoliciesPage() {
           </DialogHeader>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="policy-name">Name</Label>
+              <Label htmlFor="policy-name">{t("name_cJoj")}</Label>
               <Input
                 id="policy-name"
-                placeholder="e.g., Default Policy"
+                placeholder={t("eGDefaultPolicy_3EtF")}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="policy-desc">Description</Label>
+              <Label htmlFor="policy-desc">{t("description_Vfjr")}</Label>
               <Textarea
                 id="policy-desc"
-                placeholder="Optional description..."
+                placeholder={t("optionalDescription_yLTr")}
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 rows={2}
@@ -444,8 +447,8 @@ export default function LicensePoliciesPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="policy-allowed">
-                Allowed Licenses{" "}
-                <span className="text-muted-foreground font-normal">(comma-separated)</span>
+                {t("allowedLicenses_bcXQ")}{" "}
+                <span className="text-muted-foreground font-normal">{t("commaSeparated_YUJg")}</span>
               </Label>
               <Input
                 id="policy-allowed"
@@ -456,13 +459,13 @@ export default function LicensePoliciesPage() {
                 }
               />
               <p className="text-xs text-muted-foreground">
-                Leave empty to allow any license not in the denied list.
+                {t("leaveEmptyToAllow_YY0R")}
               </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="policy-denied">
-                Denied Licenses{" "}
-                <span className="text-muted-foreground font-normal">(comma-separated)</span>
+                {t("deniedLicenses_dat7")}{" "}
+                <span className="text-muted-foreground font-normal">{t("commaSeparated_YUJg")}</span>
               </Label>
               <Input
                 id="policy-denied"
@@ -474,7 +477,7 @@ export default function LicensePoliciesPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Action on Violation</Label>
+              <Label>{t("actionOnViolation_QvNL")}</Label>
               <Select
                 value={form.action}
                 onValueChange={(v) => setForm((f) => ({ ...f, action: v as PolicyAction }))}
@@ -486,26 +489,26 @@ export default function LicensePoliciesPage() {
                   <SelectItem value="allow">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="size-4 text-green-500" />
-                      Allow (log only)
+                      {t("allowLogOnly_oFPo")}
                     </div>
                   </SelectItem>
                   <SelectItem value="warn">
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="size-4 text-yellow-500" />
-                      Warn (show warning)
+                      {t("warnShowWarning_XuWx")}
                     </div>
                   </SelectItem>
                   <SelectItem value="block">
                     <div className="flex items-center gap-2">
                       <ShieldAlert className="size-4 text-red-500" />
-                      Block (prevent download)
+                      {t("blockPreventDownload_Zgky")}
                     </div>
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex items-center justify-between">
-              <Label htmlFor="policy-unknown">Allow Unknown Licenses</Label>
+              <Label htmlFor="policy-unknown">{t("allowUnknownLicenses_aR6m")}</Label>
               <Switch
                 id="policy-unknown"
                 checked={form.allow_unknown}
@@ -513,7 +516,7 @@ export default function LicensePoliciesPage() {
               />
             </div>
             <div className="flex items-center justify-between">
-              <Label htmlFor="policy-enabled">Enabled</Label>
+              <Label htmlFor="policy-enabled">{t("enabled_3xdK")}</Label>
               <Switch
                 id="policy-enabled"
                 checked={form.is_enabled}
@@ -531,7 +534,7 @@ export default function LicensePoliciesPage() {
                   setForm(EMPTY_FORM);
                 }}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={upsertMutation.isPending}>
                 {upsertMutation.isPending
@@ -552,9 +555,9 @@ export default function LicensePoliciesPage() {
           setDeleteOpen(o);
           if (!o) setSelectedPolicy(null);
         }}
-        title="Delete Policy"
+        title={t("deletePolicy_TZMH")}
         description={`Are you sure you want to delete "${selectedPolicy?.name}"? This action cannot be undone.`}
-        confirmText="Delete Policy"
+        confirmText={t("deletePolicy_TZMH")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {

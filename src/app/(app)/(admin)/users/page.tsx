@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -118,6 +120,7 @@ export default function UsersPage() {
   const [passwordUsername, setPasswordUsername] = useState<string | null>(null);
 
   // forms
+  const t = useTranslations("users");
   const [createForm, setCreateForm] = useState<CreateUserForm>(EMPTY_CREATE);
   const [editForm, setEditForm] = useState<EditUserForm>({
     email: "",
@@ -182,10 +185,10 @@ export default function UsersPage() {
         setPasswordUsername(data.user.username);
         setPasswordOpen(true);
       } else {
-        toast.success("User created successfully");
+        toast.success(t("created"));
       }
     },
-    onError: mutationErrorToast("Failed to create user"),
+    onError: mutationErrorToast(t("failedToCreateUser_IuF8")),
   });
 
   const updateMutation = useMutation({
@@ -202,12 +205,12 @@ export default function UsersPage() {
       return data;
     },
     onSuccess: () => {
-      toast.success("User updated successfully");
+      toast.success(t("updated"));
       invalidateGroup(queryClient, "users");
       setEditOpen(false);
       setSelectedUser(null);
     },
-    onError: mutationErrorToast("Failed to update user"),
+    onError: mutationErrorToast(t("failedToUpdateUser_h0Pp")),
   });
 
   const toggleStatusMutation = useMutation({
@@ -218,10 +221,10 @@ export default function UsersPage() {
       }));
     },
     onSuccess: (_, vars) => {
-      toast.success(`User ${vars.is_active ? "enabled" : "disabled"} successfully`);
+      toast.success(vars.is_active ? t("enabled") : t("disabled"));
       invalidateGroup(queryClient, "users");
     },
-    onError: mutationErrorToast("Failed to update user status"),
+    onError: mutationErrorToast(t("failedToUpdateUser_Ng3b")),
   });
 
   const resetPasswordMutation = useMutation({
@@ -238,7 +241,7 @@ export default function UsersPage() {
       setPasswordOpen(true);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: mutationErrorToast("Failed to reset password"),
+    onError: mutationErrorToast(t("failedToResetPassword_NKea")),
   });
 
   const deleteMutation = useMutation({
@@ -246,12 +249,12 @@ export default function UsersPage() {
       await unwrap(sdkDeleteUser({ path: { id } }));
     },
     onSuccess: () => {
-      toast.success("User deleted successfully");
+      toast.success(t("deleted"));
       invalidateGroup(queryClient, "users");
       setDeleteOpen(false);
       setSelectedUser(null);
     },
-    onError: mutationErrorToast("Failed to delete user"),
+    onError: mutationErrorToast(t("failedToDeleteUser_EhZW")),
   });
 
   // -- user tokens query (for the selected user) --
@@ -269,13 +272,13 @@ export default function UsersPage() {
       await adminApi.revokeUserToken(userId, tokenId);
     },
     onSuccess: () => {
-      toast.success("Token revoked");
+      toast.success(t("tokenRevoked"));
       queryClient.invalidateQueries({
         queryKey: ["admin-user-tokens", selectedUser?.id],
       });
       setRevokeTokenId(null);
     },
-    onError: mutationErrorToast("Failed to revoke token"),
+    onError: mutationErrorToast(t("failedToRevokeToken_HfLE")),
   });
 
   // -- handlers --
@@ -298,7 +301,7 @@ export default function UsersPage() {
   const handleDelete = useCallback(
     (u: User) => {
       if (isSelf(u)) {
-        toast.error("You cannot delete your own account");
+        toast.error(t("noSelfDelete"));
         return;
       }
       setSelectedUser(u);
@@ -310,7 +313,7 @@ export default function UsersPage() {
   const handleResetPassword = useCallback(
     (u: User) => {
       if (isSelf(u)) {
-        toast.error("You cannot reset your own password from here");
+        toast.error(t("noSelfReset"));
         return;
       }
       resetPasswordMutation.mutate(u.id);
@@ -326,7 +329,7 @@ export default function UsersPage() {
   const handleToggleStatus = useCallback(
     (u: User) => {
       if (isSelf(u)) {
-        toast.error("You cannot disable your own account");
+        toast.error(t("noSelfDisable"));
         return;
       }
       toggleStatusMutation.mutate({
@@ -340,7 +343,7 @@ export default function UsersPage() {
   const copyPassword = useCallback(() => {
     if (generatedPassword) {
       navigator.clipboard.writeText(generatedPassword);
-      toast.success("Password copied to clipboard");
+      toast.success(t("pwCopied"));
     }
   }, [generatedPassword]);
 
@@ -348,7 +351,7 @@ export default function UsersPage() {
   const columns: DataTableColumn<User>[] = [
     {
       id: "username",
-      header: "Username",
+      header: t("username"),
       accessor: (u) => u.username,
       sortable: true,
       cell: (u) => (
@@ -357,7 +360,7 @@ export default function UsersPage() {
           {u.is_admin && (
             <Badge variant="secondary" className="text-xs">
               <ShieldCheck className="size-3 mr-1" />
-              Admin
+              {t("admin")}
             </Badge>
           )}
         </div>
@@ -365,14 +368,14 @@ export default function UsersPage() {
     },
     {
       id: "email",
-      header: "Email",
+      header: t("email"),
       accessor: (u) => u.email,
       sortable: true,
       cell: (u) => <span className="text-sm text-muted-foreground">{u.email}</span>,
     },
     {
       id: "display_name",
-      header: "Display Name",
+      header: t("displayName"),
       accessor: (u) => u.display_name ?? "",
       sortable: true,
       cell: (u) => (
@@ -381,18 +384,18 @@ export default function UsersPage() {
     },
     {
       id: "status",
-      header: "Status",
-      accessor: (u) => (u.is_active !== false ? "Active" : "Inactive"),
+      header: t("status"),
+      accessor: (u) => (u.is_active !== false ? t("active") : "Inactive"),
       cell: (u) => (
         <StatusBadge
-          status={u.is_active !== false ? "Active" : "Inactive"}
+          status={u.is_active !== false ? t("active") : "Inactive"}
           color={u.is_active !== false ? "green" : "red"}
         />
       ),
     },
     {
       id: "auth_source",
-      header: "Auth Source",
+      header: t("authSource"),
       accessor: (u) => getAuthProviderLabel(u.auth_provider),
       sortable: true,
       cell: (u) => <AuthSourceBadge provider={u.auth_provider} />,
@@ -408,40 +411,40 @@ export default function UsersPage() {
         >
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon-xs" aria-label={`View tokens for ${u.username}`} onClick={() => handleViewTokens(u)}>
+              <Button variant="ghost" size="icon-xs" aria-label={t("viewTokensFor", { name: u.username })} onClick={() => handleViewTokens(u)}>
                 <Key className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>View Tokens</TooltipContent>
+            <TooltipContent>{t("viewTokens")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon-xs" aria-label={`Edit user ${u.username}`} onClick={() => handleEdit(u)}>
+              <Button variant="ghost" size="icon-xs" aria-label={t("editUser", { name: u.username })} onClick={() => handleEdit(u)}>
                 <Pencil className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Edit</TooltipContent>
+            <TooltipContent>{t("edit")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`Reset password for ${u.username}`}
+                aria-label={t("resetFor", { name: u.username })}
                 onClick={() => handleResetPassword(u)}
                 disabled={isSelf(u)}
               >
                 <KeyRound className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Reset Password</TooltipContent>
+            <TooltipContent>{t("resetPassword")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`${u.is_active !== false ? "Disable" : "Enable"} user ${u.username}`}
+                aria-label={t(u.is_active !== false ? "disableUser" : "enableUser", { name: u.username })}
                 onClick={() => handleToggleStatus(u)}
                 disabled={isSelf(u)}
               >
@@ -461,7 +464,7 @@ export default function UsersPage() {
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`Delete user ${u.username}`}
+                aria-label={t("deleteUserNamed", { name: u.username })}
                 className="text-destructive hover:text-destructive"
                 onClick={() => handleDelete(u)}
                 disabled={isSelf(u)}
@@ -469,7 +472,7 @@ export default function UsersPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -480,11 +483,11 @@ export default function UsersPage() {
   if (!currentUser?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Users" />
+        <PageHeader title={t("title")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view this page.
+            {t("adminOnly")}
           </AlertDescription>
         </Alert>
       </div>
@@ -494,12 +497,12 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Users"
-        description="Manage user accounts, roles, and access."
+        title={t("title")}
+        description={t("subtitle")}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
-            Create User
+            {t("createUser")}
           </Button>
         }
       />
@@ -507,12 +510,12 @@ export default function UsersPage() {
       {!isLoading && totalUsers === 0 ? (
         <EmptyState
           icon={Users}
-          title="No users yet"
-          description="Create your first user to get started."
+          title={t("noneYet")}
+          description={t("noneYetHint")}
           action={
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="size-4" />
-              Create User
+              {t("createUser")}
             </Button>
           }
         />
@@ -530,7 +533,7 @@ export default function UsersPage() {
           }}
           pageSizeOptions={[20, 50, 100]}
           loading={isLoading}
-          emptyMessage="No users found."
+          emptyMessage={t("none")}
           rowKey={(u) => u.id}
         />
       )}
@@ -545,10 +548,9 @@ export default function UsersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Create User</DialogTitle>
+            <DialogTitle>{t("createUser")}</DialogTitle>
             <DialogDescription>
-              Add a new user account. A temporary password will be generated if
-              auto-generate is enabled.
+              {t("createDesc")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -559,10 +561,10 @@ export default function UsersPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="create-username">Username</Label>
+              <Label htmlFor="create-username">{t("username")}</Label>
               <Input
                 id="create-username"
-                placeholder="jdoe"
+                placeholder={t("phUsername")}
                 value={createForm.username}
                 onChange={(e) =>
                   setCreateForm((f) => ({ ...f, username: e.target.value }))
@@ -571,11 +573,11 @@ export default function UsersPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="create-email">Email</Label>
+              <Label htmlFor="create-email">{t("email")}</Label>
               <Input
                 id="create-email"
                 type="email"
-                placeholder="jdoe@example.com"
+                placeholder={t("phEmail")}
                 value={createForm.email}
                 onChange={(e) =>
                   setCreateForm((f) => ({ ...f, email: e.target.value }))
@@ -584,10 +586,10 @@ export default function UsersPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="create-display">Display Name</Label>
+              <Label htmlFor="create-display">{t("displayName")}</Label>
               <Input
                 id="create-display"
-                placeholder="John Doe"
+                placeholder={t("phDisplay")}
                 value={createForm.display_name}
                 onChange={(e) =>
                   setCreateForm((f) => ({ ...f, display_name: e.target.value }))
@@ -596,13 +598,13 @@ export default function UsersPage() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="create-password">Password</Label>
+                <Label htmlFor="create-password">{t("password")}</Label>
                 <div className="flex items-center gap-2">
                   <Label
                     htmlFor="auto-generate"
                     className="text-xs text-muted-foreground"
                   >
-                    Auto-generate
+                    {t("autoGenerate")}
                   </Label>
                   <Switch
                     id="auto-generate"
@@ -623,7 +625,7 @@ export default function UsersPage() {
                     <Input
                       id="create-password"
                       type="text"
-                      placeholder="Enter password"
+                      placeholder={t("enterPassword")}
                       value={createForm.password}
                       onChange={(e) =>
                         setCreateForm((f) => ({ ...f, password: e.target.value }))
@@ -641,7 +643,7 @@ export default function UsersPage() {
                         }))
                       }
                     >
-                      Generate
+                      {t("generate")}
                     </Button>
                   </div>
                   <PasswordPolicyHint password={createForm.password} />
@@ -656,7 +658,7 @@ export default function UsersPage() {
                   setCreateForm((f) => ({ ...f, is_admin: v }))
                 }
               />
-              <Label htmlFor="create-admin">Administrator</Label>
+              <Label htmlFor="create-admin">{t("administrator")}</Label>
             </div>
             <DialogFooter>
               <Button
@@ -667,10 +669,10 @@ export default function UsersPage() {
                   setCreateForm(EMPTY_CREATE);
                 }}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
-                {createMutation.isPending ? "Creating..." : "Create User"}
+                {createMutation.isPending ? "Creating..." : t("createUser")}
               </Button>
             </DialogFooter>
           </form>
@@ -687,9 +689,9 @@ export default function UsersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit User: {selectedUser?.username}</DialogTitle>
+            <DialogTitle>{t("editUser_amWx")} {selectedUser?.username}</DialogTitle>
             <DialogDescription>
-              Update user details and access level.
+              {t("editDesc")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -702,13 +704,13 @@ export default function UsersPage() {
             }}
           >
             <div className="space-y-2">
-              <Label>Auth Source</Label>
+              <Label>{t("authSource")}</Label>
               <div data-testid="edit-auth-source">
                 <AuthSourceBadge provider={selectedUser?.auth_provider} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-email">Email</Label>
+              <Label htmlFor="edit-email">{t("email")}</Label>
               <Input
                 id="edit-email"
                 type="email"
@@ -720,7 +722,7 @@ export default function UsersPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-display">Display Name</Label>
+              <Label htmlFor="edit-display">{t("displayName")}</Label>
               <Input
                 id="edit-display"
                 value={editForm.display_name}
@@ -738,7 +740,7 @@ export default function UsersPage() {
                 }
                 disabled={selectedUser ? isSelf(selectedUser) : false}
               />
-              <Label htmlFor="edit-admin">Administrator</Label>
+              <Label htmlFor="edit-admin">{t("administrator")}</Label>
             </div>
             <div className="flex items-center gap-3">
               <Switch
@@ -749,7 +751,7 @@ export default function UsersPage() {
                 }
                 disabled={selectedUser ? isSelf(selectedUser) : false}
               />
-              <Label htmlFor="edit-active">Active</Label>
+              <Label htmlFor="edit-active">{t("active")}</Label>
             </div>
             <DialogFooter>
               <Button
@@ -760,7 +762,7 @@ export default function UsersPage() {
                   setSelectedUser(null);
                 }}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" disabled={updateMutation.isPending}>
                 {updateMutation.isPending ? "Saving..." : "Save Changes"}
@@ -783,33 +785,33 @@ export default function UsersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Temporary Password</DialogTitle>
+            <DialogTitle>{t("tempPassword")}</DialogTitle>
             <DialogDescription>
-              This password will only be shown once. Save it and share it securely.
+              {t("tempPasswordNote")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <Alert>
-              <AlertTitle>Save this password!</AlertTitle>
+              <AlertTitle>{t("savePassword")}</AlertTitle>
               <AlertDescription>
-                The user will be required to change this password on next login.
+                {t("mustChange")}
               </AlertDescription>
             </Alert>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Username</p>
+              <p className="text-sm text-muted-foreground">{t("username")}</p>
               <code className="block rounded bg-muted px-3 py-2 text-sm font-mono">
                 {passwordUsername}
               </code>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Temporary Password</p>
+              <p className="text-sm text-muted-foreground">{t("tempPassword")}</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 rounded bg-muted px-3 py-2 text-sm font-mono break-all">
                   {generatedPassword}
                 </code>
                 <Button variant="outline" size="sm" onClick={copyPassword}>
                   <Copy className="size-3.5 mr-1" />
-                  Copy
+                  {t("copy")}
                 </Button>
               </div>
             </div>
@@ -822,7 +824,7 @@ export default function UsersPage() {
                 setPasswordUsername(null);
               }}
             >
-              Done
+              {t("done")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -835,10 +837,10 @@ export default function UsersPage() {
           setDeleteOpen(o);
           if (!o) setSelectedUser(null);
         }}
-        title="Delete User"
-        description={`Deleting "${selectedUser?.username}" will permanently remove their account and revoke all access. This cannot be undone.`}
+        title={t("deleteUser")}
+        description={t("deleteConfirm", { name: selectedUser?.username ?? "" })}
         typeToConfirm={selectedUser?.username}
-        confirmText="Delete User"
+        confirmText={t("deleteUser")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => {
@@ -860,22 +862,22 @@ export default function UsersPage() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              API Tokens: {selectedUser?.username}
+              {t("apiTokens_hyz5")} {selectedUser?.username}
             </DialogTitle>
             <DialogDescription>
-              View and revoke API tokens for this user.
+              {t("tokensDesc")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {tokensLoading ? (
               <p className="text-sm text-muted-foreground py-4 text-center">
-                Loading tokens...
+                {t("loadingTokens")}
               </p>
             ) : (userTokens ?? []).length === 0 ? (
               <EmptyState
                 icon={Key}
-                title="No tokens"
-                description="This user has no API tokens."
+                title={t("noTokens")}
+                description={t("noTokensDesc")}
               />
             ) : (
               <div className="divide-y">
@@ -896,19 +898,19 @@ export default function UsersPage() {
                       <TokenScopeBadges scopes={token.scopes} />
                       <div className="flex gap-4 text-xs text-muted-foreground">
                         <span>
-                          Created{" "}
+                          {t("created_rM9A")}{" "}
                           {token.created_at
                             ? new Date(token.created_at).toLocaleDateString()
                             : "N/A"}
                         </span>
                         {token.expires_at && (
                           <span>
-                            Expires{" "}
+                            {t("expires_qZvj")}{" "}
                             {new Date(token.expires_at).toLocaleDateString()}
                           </span>
                         )}
                         <span>
-                          Last used{" "}
+                          {t("lastUsed_8RCd")}{" "}
                           {token.last_used_at
                             ? new Date(token.last_used_at).toLocaleDateString()
                             : "Never"}
@@ -922,7 +924,7 @@ export default function UsersPage() {
                       onClick={() => setRevokeTokenId(token.id)}
                     >
                       <Trash2 className="size-3.5 mr-1" />
-                      Revoke
+                      {t("revoke")}
                     </Button>
                   </div>
                 ))}
@@ -938,7 +940,7 @@ export default function UsersPage() {
                 setRevokeTokenId(null);
               }}
             >
-              Close
+              {t("close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -950,9 +952,9 @@ export default function UsersPage() {
         onOpenChange={(o) => {
           if (!o) setRevokeTokenId(null);
         }}
-        title="Revoke Token"
-        description="This will permanently invalidate this API token. Any applications using it will lose access immediately."
-        confirmText="Revoke Token"
+        title={t("revokeToken")}
+        description={t("revokeTokenDesc")}
+        confirmText={t("revokeToken")}
         danger
         loading={revokeTokenMutation.isPending}
         onConfirm={() => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Download } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 import { isSafeHttpUrl } from "@/lib/mcp/server-json";
@@ -31,13 +33,14 @@ const SIGNATURE: Record<string, { label: string; color: "green" | "yellow" | "de
 };
 
 export function McpBundlePanel({ bundle, downloadUrl }: { bundle?: McpBundle; downloadUrl?: string }) {
+  const t = useTranslations("mcp");
   const href = downloadUrl && isSafeHttpUrl(downloadUrl) ? downloadUrl : null;
   if (!bundle && !href) return null;
   const state = bundle?.signature?.state ?? "unsigned";
   const sig = SIGNATURE[state] ?? { label: `signature ${state}`, color: "default" as const, title: "" };
   const signer = bundle?.signature?.signer;
   return (
-    <section aria-label="MCP bundle" className="rounded-md border p-3 space-y-1 text-sm" data-testid="mcp-bundle">
+    <section aria-label={t("mcpBundle_0s46")} className="rounded-md border p-3 space-y-1 text-sm" data-testid="mcp-bundle">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{bundle?.file ?? "bundle.mcpb"}</span>
         {typeof bundle?.size === "number" && <span className="text-muted-foreground">{formatBytes(bundle.size)}</span>}
@@ -48,7 +51,7 @@ export function McpBundlePanel({ bundle, downloadUrl }: { bundle?: McpBundle; do
         )}
         {signer && (
           <span className="text-xs text-muted-foreground">
-            signed by {signer}
+            {t("signedBy_Fkga", { signer })}
             {bundle?.signature?.selfSigned ? " (self-signed)" : ""}
           </span>
         )}
@@ -56,14 +59,14 @@ export function McpBundlePanel({ bundle, downloadUrl }: { bundle?: McpBundle; do
       {bundle?.fileSha256 && (
         <div className="flex items-center gap-1">
           <code className="font-mono text-xs break-all">sha256:{bundle.fileSha256}</code>
-          <CopyButton value={bundle.fileSha256} label="Copy sha256" />
+          <CopyButton value={bundle.fileSha256} label={t("copySha_EEsP")} />
         </div>
       )}
       {href && (
         <Button variant="outline" size="sm" asChild className="gap-1.5">
           <a href={href} download>
             <Download className="size-3.5" aria-hidden="true" />
-            Download bundle
+            {t("downloadBundle_A2Hn")}
           </a>
         </Button>
       )}

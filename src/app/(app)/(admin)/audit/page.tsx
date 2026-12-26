@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -96,6 +98,7 @@ function detailsPreview(details: unknown): string {
 }
 
 export default function AuditLogPage() {
+  const t = useTranslations("audit");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -177,7 +180,7 @@ export default function AuditLogPage() {
     try {
       const result = await auditApi.export(appliedQuery);
       if (result.items.length === 0) {
-        toast.info("No audit events match the current filters.");
+        toast.info(t("noAuditEventsMatch_rJTy"));
         return;
       }
       const content =
@@ -209,7 +212,7 @@ export default function AuditLogPage() {
         );
       }
     } catch {
-      toast.error("Failed to export the audit log. Please try again.");
+      toast.error(t("failedToExportThe_BWjL"));
     } finally {
       setIsExporting(false);
     }
@@ -218,7 +221,7 @@ export default function AuditLogPage() {
   const columns: DataTableColumn<AuditLogItem>[] = [
     {
       id: "created_at",
-      header: "Time",
+      header: t("time_bILm"),
       accessor: (r) => r.created_at,
       cell: (r) => (
         <span className="whitespace-nowrap text-sm" title={r.created_at}>
@@ -229,10 +232,10 @@ export default function AuditLogPage() {
     },
     {
       id: "actor",
-      header: "Actor",
+      header: t("actor_y9Gb"),
       cell: (r) => {
         if (!r.user_id) {
-          return <span className="text-muted-foreground">system</span>;
+          return <span className="text-muted-foreground">{t("system_MX8e")}</span>;
         }
         const username = usernameById.get(r.user_id);
         return username ? (
@@ -246,14 +249,14 @@ export default function AuditLogPage() {
     },
     {
       id: "action",
-      header: "Action",
+      header: t("action_l8ia"),
       accessor: (r) => r.action,
       cell: (r) => <Badge variant="outline">{r.action}</Badge>,
       sortable: true,
     },
     {
       id: "resource",
-      header: "Resource",
+      header: t("resource_AhST"),
       cell: (r) => (
         <span className="flex items-center gap-1.5">
           <Badge variant="secondary">{r.resource_type}</Badge>
@@ -274,7 +277,7 @@ export default function AuditLogPage() {
     },
     {
       id: "details",
-      header: "Details",
+      header: t("details_3D3s"),
       className: "max-w-[280px]",
       cell: (r) => (
         <span
@@ -296,11 +299,11 @@ export default function AuditLogPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Audit Log" />
+        <PageHeader title={t("auditLog_KN11")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to view the audit log.
+            {t("youMustBeAn_S8wQ")}
           </AlertDescription>
         </Alert>
       </div>
@@ -310,8 +313,8 @@ export default function AuditLogPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Audit Log"
-        description="Browse recorded audit events: logins, user and repository changes, token lifecycle, and other administrative actions."
+        title={t("auditLog_KN11")}
+        description={t("browseRecordedAuditEvents_2fww")}
         actions={
           <div className="flex items-center gap-2">
             <ScrollText className="size-5 text-muted-foreground" />
@@ -321,14 +324,14 @@ export default function AuditLogPage() {
                   variant="outline"
                   size="sm"
                   disabled={isExporting || noEvents}
-                  aria-label="Export audit log"
+                  aria-label={t("exportAuditLog_muZn")}
                 >
                   {isExporting ? (
                     <Loader2 className="size-4 animate-spin" />
                   ) : (
                     <Download className="size-4" />
                   )}
-                  Export
+                  {t("export_8T62")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -336,26 +339,26 @@ export default function AuditLogPage() {
                   onSelect={() => handleExport("csv")}
                   disabled={isExporting}
                 >
-                  Export as CSV
+                  {t("exportAsCsv_Yp5P")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => handleExport("json")}
                   disabled={isExporting}
                 >
-                  Export as JSON
+                  {t("exportAsJson_SRxF")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => handleExport("ndjson")}
                   disabled={isExporting}
                 >
-                  Export as NDJSON (SIEM schema v1)
+                  {t("exportAsNdjsonSiem_QZA4")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="Refresh audit log"
+              aria-label={t("refreshAuditLog_vZ9Q")}
               onClick={() =>
                 queryClient.invalidateQueries({ queryKey: AUDIT_LOG_QUERY_KEY })
               }
@@ -372,22 +375,22 @@ export default function AuditLogPage() {
       <div className="space-y-2">
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
-            <Label htmlFor="audit-filter-action">Action</Label>
+            <Label htmlFor="audit-filter-action">{t("action_l8ia")}</Label>
             <Input
               id="audit-filter-action"
               className="w-[180px]"
-              placeholder="e.g. LOGIN"
+              placeholder={t("eGLogin_gmg8")}
               value={draft.action}
               onChange={(e) => setDraft({ ...draft, action: e.target.value })}
               onKeyDown={(e) => e.key === "Enter" && applyFilters()}
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="audit-filter-resource-type">Resource type</Label>
+            <Label htmlFor="audit-filter-resource-type">{t("resourceType_F4LD")}</Label>
             <Input
               id="audit-filter-resource-type"
               className="w-[160px]"
-              placeholder="e.g. user"
+              placeholder={t("eGUser_dWzC")}
               value={draft.resource_type}
               onChange={(e) =>
                 setDraft({ ...draft, resource_type: e.target.value })
@@ -396,11 +399,11 @@ export default function AuditLogPage() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="audit-filter-user-id">User ID</Label>
+            <Label htmlFor="audit-filter-user-id">{t("userId_I79J")}</Label>
             <Input
               id="audit-filter-user-id"
               className="w-[280px] font-mono"
-              placeholder="UUID of the acting user"
+              placeholder={t("uuidOfTheActing_Ryiz")}
               value={draft.user_id}
               onChange={(e) => {
                 setDraft({ ...draft, user_id: e.target.value });
@@ -412,7 +415,7 @@ export default function AuditLogPage() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="audit-filter-from">From</Label>
+            <Label htmlFor="audit-filter-from">{t("from_P2YF")}</Label>
             <Input
               id="audit-filter-from"
               type="date"
@@ -422,7 +425,7 @@ export default function AuditLogPage() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="audit-filter-to">To</Label>
+            <Label htmlFor="audit-filter-to">{t("to_rnnq")}</Label>
             <Input
               id="audit-filter-to"
               type="date"
@@ -431,10 +434,10 @@ export default function AuditLogPage() {
               onChange={(e) => setDraft({ ...draft, to: e.target.value })}
             />
           </div>
-          <Button onClick={applyFilters}>Apply Filters</Button>
+          <Button onClick={applyFilters}>{t("applyFilters_ayp4")}</Button>
           {hasAppliedFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Clear filters
+              {t("clearFilters_QSIm")}
             </Button>
           )}
         </div>
@@ -452,10 +455,9 @@ export default function AuditLogPage() {
       {/* Data table */}
       {isError ? (
         <Alert variant="destructive">
-          <AlertTitle>Audit log unavailable</AlertTitle>
+          <AlertTitle>{t("auditLogUnavailable_UYsK")}</AlertTitle>
           <AlertDescription>
-            Unable to load audit events. This server may not support the audit
-            query endpoint yet, or the request failed.
+            {t("unableToLoadAudit_MaQ6")}
           </AlertDescription>
         </Alert>
       ) : (
@@ -472,7 +474,7 @@ export default function AuditLogPage() {
           }}
           pageSizeOptions={[25, 50, 100, 200]}
           loading={isLoading}
-          emptyMessage="No audit events found."
+          emptyMessage={t("noAuditEventsFound_x260")}
           rowKey={(r) => r.id}
         />
       )}

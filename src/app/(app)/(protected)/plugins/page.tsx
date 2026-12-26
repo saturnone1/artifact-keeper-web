@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -134,6 +136,7 @@ const STATUS_COLORS: Record<string, "green" | "red" | "default"> = {
 // -- page --
 
 export default function PluginsPage() {
+  const tk = useTranslations("plugins");
   const queryClient = useQueryClient();
   const { user } = useAuth();
   // Plugin configuration read/write is admin-only on the backend
@@ -197,9 +200,9 @@ export default function PluginsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plugins"] });
-      toast.success("Plugin enabled");
+      toast.success(tk("pluginEnabled_MGNg"));
     },
-    onError: mutationErrorToast("Failed to enable plugin"),
+    onError: mutationErrorToast(tk("failedToEnablePlugin_cFZL")),
   });
 
   const disableMutation = useMutation({
@@ -208,9 +211,9 @@ export default function PluginsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plugins"] });
-      toast.success("Plugin disabled");
+      toast.success(tk("pluginDisabled_jpcM"));
     },
-    onError: mutationErrorToast("Failed to disable plugin"),
+    onError: mutationErrorToast(tk("failedToDisablePlugin_zmMH")),
   });
 
   const uninstallMutation = useMutation({
@@ -220,9 +223,9 @@ export default function PluginsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plugins"] });
       setUninstallId(null);
-      toast.success("Plugin uninstalled");
+      toast.success(tk("pluginUninstalled_cdis"));
     },
-    onError: mutationErrorToast("Failed to uninstall plugin"),
+    onError: mutationErrorToast(tk("failedToUninstallPlugin_AQTS")),
   });
 
   const [configValues, setConfigValues] = useState<Record<string, string>>({});
@@ -242,9 +245,9 @@ export default function PluginsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["plugin-config"] });
-      toast.success("Configuration saved");
+      toast.success(tk("configurationSaved_vaRO"));
     },
-    onError: mutationErrorToast("Failed to save configuration"),
+    onError: mutationErrorToast(tk("failedToSaveConfiguration_pqa8")),
   });
 
   const resetInstallForm = () => {
@@ -269,7 +272,7 @@ export default function PluginsPage() {
         `Plugin "${data?.name ?? "unknown"}" installed successfully`,
       );
     },
-    onError: mutationErrorToast("Failed to install plugin from Git"),
+    onError: mutationErrorToast(tk("failedToInstallPlugin_WM81")),
   });
 
   const installZipMutation = useMutation({
@@ -289,7 +292,7 @@ export default function PluginsPage() {
         `Plugin "${data?.name ?? "unknown"}" installed successfully`,
       );
     },
-    onError: mutationErrorToast("Failed to install plugin from ZIP"),
+    onError: mutationErrorToast(tk("failedToInstallPlugin_BRf4")),
   });
 
   const isInstalling =
@@ -299,7 +302,7 @@ export default function PluginsPage() {
   const columns: DataTableColumn<Plugin>[] = [
     {
       id: "name",
-      header: "Name",
+      header: tk("name_cJoj"),
       accessor: (p) => p.name,
       sortable: true,
       cell: (p) => (
@@ -314,7 +317,7 @@ export default function PluginsPage() {
     },
     {
       id: "type",
-      header: "Type",
+      header: tk("type_Pet0"),
       cell: (p) => (
         <span
           className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${TYPE_COLORS[p.plugin_type] ?? ""}`}
@@ -325,7 +328,7 @@ export default function PluginsPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: tk("status_uufV"),
       cell: (p) => (
         <StatusBadge
           status={p.status}
@@ -335,7 +338,7 @@ export default function PluginsPage() {
     },
     {
       id: "description",
-      header: "Description",
+      header: tk("description_Vfjr"),
       cell: (p) => (
         <span className="text-sm text-muted-foreground truncate block max-w-[200px]">
           {p.description || "-"}
@@ -344,7 +347,7 @@ export default function PluginsPage() {
     },
     {
       id: "author",
-      header: "Author",
+      header: tk("author_X9oj"),
       cell: (p) => (
         <span className="text-sm text-muted-foreground">
           {p.author || "-"}
@@ -353,7 +356,7 @@ export default function PluginsPage() {
     },
     {
       id: "installed",
-      header: "Installed",
+      header: tk("installed_e7RA"),
       accessor: (p) => p.installed_at,
       cell: (p) => (
         <span className="text-sm text-muted-foreground">
@@ -375,7 +378,7 @@ export default function PluginsPage() {
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`Configure ${p.name}`}
+                  aria-label={tk("configure_NkFU", { name: p.name })}
                   onClick={() => {
                     setConfigPlugin(p);
                     setConfigValues({});
@@ -384,7 +387,7 @@ export default function PluginsPage() {
                   <Settings className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Configure</TooltipContent>
+              <TooltipContent>{tk("configure_eSyB")}</TooltipContent>
             </Tooltip>
           )}
           {p.status === "disabled" ? (
@@ -398,7 +401,7 @@ export default function PluginsPage() {
                   <Play className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Enable</TooltipContent>
+              <TooltipContent>{tk("enable_IAY6")}</TooltipContent>
             </Tooltip>
           ) : (
             <Tooltip>
@@ -411,7 +414,7 @@ export default function PluginsPage() {
                   <Pause className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Disable</TooltipContent>
+              <TooltipContent>{tk("disable_mn1O")}</TooltipContent>
             </Tooltip>
           )}
           <Tooltip>
@@ -425,7 +428,7 @@ export default function PluginsPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Uninstall</TooltipContent>
+            <TooltipContent>{tk("uninstall_pzXa")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -435,8 +438,8 @@ export default function PluginsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Plugins"
-        description="Manage WASM format handler plugins."
+        title={tk("plugins_qy4m")}
+        description={tk("manageWasmFormatHandler_akA8")}
         actions={
           <div className="flex items-center gap-2">
             <Tooltip>
@@ -453,11 +456,11 @@ export default function PluginsPage() {
                   />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Refresh</TooltipContent>
+              <TooltipContent>{tk("refresh_VuO6")}</TooltipContent>
             </Tooltip>
             <Button onClick={() => setInstallOpen(true)}>
               <Plus className="size-4" />
-              Install Plugin
+              {tk("installPlugin_wYNN")}
             </Button>
           </div>
         }
@@ -468,7 +471,7 @@ export default function PluginsPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total</p>
+              <p className="text-sm text-muted-foreground">{tk("total_slko")}</p>
               <p className="text-2xl font-semibold">{plugins.length}</p>
             </div>
             <Puzzle className="size-8 text-muted-foreground/30" />
@@ -477,7 +480,7 @@ export default function PluginsPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Active</p>
+              <p className="text-sm text-muted-foreground">{tk("active_pzO4")}</p>
               <p className="text-2xl font-semibold text-emerald-600">
                 {activeCount}
               </p>
@@ -488,7 +491,7 @@ export default function PluginsPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Errors</p>
+              <p className="text-sm text-muted-foreground">{tk("errors_gF6G")}</p>
               <p
                 className={`text-2xl font-semibold ${errorCount > 0 ? "text-red-600" : ""}`}
               >
@@ -502,7 +505,7 @@ export default function PluginsPage() {
         </Card>
         <Card className="py-4">
           <CardContent>
-            <p className="text-sm text-muted-foreground">Disabled</p>
+            <p className="text-sm text-muted-foreground">{tk("disabled_9PRH")}</p>
             <p className="text-2xl font-semibold">
               {plugins.length - activeCount - errorCount}
             </p>
@@ -514,13 +517,13 @@ export default function PluginsPage() {
       <div className="flex items-center gap-3">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Filter by status" />
+            <SelectValue placeholder={tk("filterByStatus_9DZT")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All statuses</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="disabled">Disabled</SelectItem>
-            <SelectItem value="error">Error</SelectItem>
+            <SelectItem value="__all__">{tk("allStatuses_ZAUX")}</SelectItem>
+            <SelectItem value="active">{tk("active_pzO4")}</SelectItem>
+            <SelectItem value="disabled">{tk("disabled_9PRH")}</SelectItem>
+            <SelectItem value="error">{tk("error_fy9q")}</SelectItem>
           </SelectContent>
         </Select>
         {statusFilter !== "__all__" && (
@@ -529,7 +532,7 @@ export default function PluginsPage() {
             size="sm"
             onClick={() => setStatusFilter("__all__")}
           >
-            Clear filter
+            {tk("clearFilter_tmfW")}
           </Button>
         )}
       </div>
@@ -538,12 +541,12 @@ export default function PluginsPage() {
       {plugins.length === 0 && !isLoading ? (
         <EmptyState
           icon={Puzzle}
-          title="No plugins installed"
-          description="Install a plugin to extend Artifact Keeper with custom functionality."
+          title={tk("noPluginsInstalled_lp9s")}
+          description={tk("installAPluginTo_i9Zo")}
           action={
             <Button onClick={() => setInstallOpen(true)}>
               <Plus className="size-4" />
-              Install Plugin
+              {tk("installPlugin_wYNN")}
             </Button>
           }
         />
@@ -553,7 +556,7 @@ export default function PluginsPage() {
           data={plugins}
           loading={isLoading}
           rowKey={(p) => p.id}
-          emptyMessage="No plugins found."
+          emptyMessage={tk("noPluginsFound_9hrj")}
         />
       )}
 
@@ -567,9 +570,9 @@ export default function PluginsPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Install Plugin</DialogTitle>
+            <DialogTitle>{tk("installPlugin_wYNN")}</DialogTitle>
             <DialogDescription>
-              Install a format handler plugin from a Git repository or ZIP file.
+              {tk("installAFormatHandler_125m")}
             </DialogDescription>
           </DialogHeader>
           <Tabs
@@ -579,11 +582,11 @@ export default function PluginsPage() {
             <TabsList className="w-full">
               <TabsTrigger value="git" className="flex-1 gap-1.5">
                 <GitBranch className="size-3.5" />
-                Git Repository
+                {tk("gitRepository_5Rrw")}
               </TabsTrigger>
               <TabsTrigger value="zip" className="flex-1 gap-1.5">
                 <Upload className="size-3.5" />
-                ZIP Upload
+                {tk("zipUpload_pWDN")}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="git" className="mt-4">
@@ -599,7 +602,7 @@ export default function PluginsPage() {
                 }}
               >
                 <div className="space-y-2">
-                  <Label htmlFor="git-url">Repository URL</Label>
+                  <Label htmlFor="git-url">{tk("repositoryUrl_yjiF")}</Label>
                   <Input
                     id="git-url"
                     value={gitUrl}
@@ -611,16 +614,16 @@ export default function PluginsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="git-ref">
-                    Git Ref{" "}
+                    {tk("gitRef_WvNw")}{" "}
                     <span className="text-muted-foreground font-normal">
-                      (optional)
+                      {tk("optional_sWx6")}
                     </span>
                   </Label>
                   <Input
                     id="git-ref"
                     value={gitRef}
                     onChange={(e) => setGitRef(e.target.value)}
-                    placeholder="v1.0.0, main, or commit SHA"
+                    placeholder={tk("vMainOrCommit_M13W")}
                     disabled={isInstalling}
                   />
                 </div>
@@ -631,7 +634,7 @@ export default function PluginsPage() {
                     onClick={() => setInstallOpen(false)}
                     disabled={isInstalling}
                   >
-                    Cancel
+                    {tk("cancel_d9SE")}
                   </Button>
                   <Button type="submit" disabled={isInstalling || !gitUrl.trim()}>
                     {installGitMutation.isPending ? "Installing..." : "Install"}
@@ -649,7 +652,7 @@ export default function PluginsPage() {
                 }}
               >
                 <div className="space-y-2">
-                  <Label htmlFor="zip-file">Plugin ZIP File</Label>
+                  <Label htmlFor="zip-file">{tk("pluginZipFile_3EJM")}</Label>
                   <Input
                     id="zip-file"
                     type="file"
@@ -670,7 +673,7 @@ export default function PluginsPage() {
                     onClick={() => setInstallOpen(false)}
                     disabled={isInstalling}
                   >
-                    Cancel
+                    {tk("cancel_d9SE")}
                   </Button>
                   <Button type="submit" disabled={isInstalling || !zipFile}>
                     {installZipMutation.isPending ? "Uploading..." : "Upload & Install"}
@@ -696,28 +699,28 @@ export default function PluginsPage() {
           {configPlugin && (
             <>
               <DialogHeader>
-                <DialogTitle>Configure: {configPlugin.name}</DialogTitle>
+                <DialogTitle>{tk("configure_1tSC", { name: configPlugin.name })}</DialogTitle>
                 <DialogDescription>
-                  View plugin information and edit configuration.
+                  {tk("viewPluginInformationAnd_9fWG")}
                 </DialogDescription>
               </DialogHeader>
               <Tabs defaultValue="info">
                 <TabsList>
-                  <TabsTrigger value="info">Information</TabsTrigger>
-                  <TabsTrigger value="config">Configuration</TabsTrigger>
+                  <TabsTrigger value="info">{tk("information_DrXt")}</TabsTrigger>
+                  <TabsTrigger value="config">{tk("configuration_dUFk")}</TabsTrigger>
                 </TabsList>
                 <TabsContent value="info" className="mt-4 space-y-3">
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <p className="text-muted-foreground">Name</p>
+                      <p className="text-muted-foreground">{tk("name_cJoj")}</p>
                       <p className="font-medium">{configPlugin.name}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Version</p>
+                      <p className="text-muted-foreground">{tk("version_LaYA")}</p>
                       <p className="font-medium">{configPlugin.version}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Type</p>
+                      <p className="text-muted-foreground">{tk("type_Pet0")}</p>
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${TYPE_COLORS[configPlugin.plugin_type] ?? ""}`}
                       >
@@ -725,7 +728,7 @@ export default function PluginsPage() {
                       </span>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Status</p>
+                      <p className="text-muted-foreground">{tk("status_uufV")}</p>
                       <StatusBadge
                         status={configPlugin.status}
                         color={STATUS_COLORS[configPlugin.status] ?? "default"}
@@ -733,19 +736,19 @@ export default function PluginsPage() {
                     </div>
                     {configPlugin.description && (
                       <div className="col-span-2">
-                        <p className="text-muted-foreground">Description</p>
+                        <p className="text-muted-foreground">{tk("description_Vfjr")}</p>
                         <p>{configPlugin.description}</p>
                       </div>
                     )}
                     {configPlugin.author && (
                       <div>
-                        <p className="text-muted-foreground">Author</p>
+                        <p className="text-muted-foreground">{tk("author_X9oj")}</p>
                         <p>{configPlugin.author}</p>
                       </div>
                     )}
                     {configPlugin.homepage && (
                       <div>
-                        <p className="text-muted-foreground">Homepage</p>
+                        <p className="text-muted-foreground">{tk("homepage_rAZl")}</p>
                         {isSafeUrl(configPlugin.homepage) ? (
                           <a
                             href={configPlugin.homepage}
@@ -765,7 +768,7 @@ export default function PluginsPage() {
                     )}
                     {configPlugin.error_message && (
                       <div className="col-span-2">
-                        <p className="text-muted-foreground">Error</p>
+                        <p className="text-muted-foreground">{tk("error_fy9q")}</p>
                         <p className="text-red-500">
                           {configPlugin.error_message}
                         </p>
@@ -779,16 +782,14 @@ export default function PluginsPage() {
                       className="text-sm text-muted-foreground py-8 text-center"
                       role="alert"
                     >
-                      You don&apos;t have permission to view or edit this
-                      plugin&apos;s configuration. Plugin configuration is
-                      restricted to administrators.
+                      {tk("youDonTHave_iva4")}
                     </p>
                   ) : configIsError ? (
                     <p
                       className="text-sm text-red-500 py-8 text-center"
                       role="alert"
                     >
-                      {toUserMessage(configError, "Failed to load configuration.")}
+                      {toUserMessage(configError, tk("failedToLoadConfiguration_CmXX"))}
                     </p>
                   ) : pluginConfig && pluginConfig.length > 0 ? (
                     <form
@@ -844,7 +845,7 @@ export default function PluginsPage() {
                     </form>
                   ) : (
                     <p className="text-sm text-muted-foreground py-8 text-center">
-                      No configuration options available for this plugin.
+                      {tk("noConfigurationOptionsAvailabl_Lpn5")}
                     </p>
                   )}
                 </TabsContent>
@@ -860,9 +861,9 @@ export default function PluginsPage() {
         onOpenChange={(o) => {
           if (!o) setUninstallId(null);
         }}
-        title="Uninstall Plugin"
-        description="This will permanently remove this plugin and its configuration. Any features provided by this plugin will stop working."
-        confirmText="Uninstall"
+        title={tk("uninstallPlugin_628m")}
+        description={tk("thisWillPermanentlyRemove_Sz43")}
+        confirmText={tk("uninstall_pzXa")}
         danger
         loading={uninstallMutation.isPending}
         onConfirm={() => {

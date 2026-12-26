@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CloudOff, Info, Loader2 } from "lucide-react";
@@ -51,6 +53,7 @@ interface UpstreamModeSettingsProps {
  * show the wrong state.
  */
 export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useUpstreamMode(repository);
   // The mode the confirmation dialog would switch to; `null` while closed.
@@ -69,7 +72,7 @@ export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettin
     },
     onError: (error) => {
       setPending(null);
-      mutationErrorToast("Failed to change the upstream mode")(error);
+      mutationErrorToast(t("failedToChangeThe_rCQp"))(error);
     },
   });
 
@@ -88,13 +91,11 @@ export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettin
         <div className="flex items-center gap-2 mb-2">
           <CloudOff className="size-4 text-muted-foreground" />
           <h3 id="settings-upstream-mode-heading" className="text-base font-semibold">
-            Upstream Mode
+            {t("upstreamMode_pMwV")}
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
-          A cache-only Remote never contacts its upstream. It serves what it has
-          already cached, fresh or stale, and answers a cache miss with 404. Use
-          it on a disconnected or air-gapped instance.
+          {t("aCacheOnlyRemote_yGPb")}
         </p>
 
         {isLoading || !data ? (
@@ -103,9 +104,9 @@ export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettin
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <Label htmlFor="settings-upstream-mode">Cache-only</Label>
+                <Label htmlFor="settings-upstream-mode">{t("cacheOnly_IbF5")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Effective mode:{" "}
+                  {t("effectiveMode_lbyQ")}{" "}
                   <span className="font-medium" data-testid="effective-upstream-mode">
                     {upstreamModeLabel(data.effective_upstream_mode)}
                   </span>
@@ -136,7 +137,7 @@ export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettin
 
             {!canEdit && (
               <p className="text-xs text-muted-foreground">
-                Only a repository administrator can change the upstream mode.
+                {t("onlyARepositoryAdministrator_7zbk")}
               </p>
             )}
           </div>
@@ -162,7 +163,7 @@ export function UpstreamModeSettings({ repository, canEdit }: UpstreamModeSettin
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={mutation.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={mutation.isPending}>{t("cancel_d9SE")}</AlertDialogCancel>
               <AlertDialogAction
                 disabled={mutation.isPending}
                 onClick={(e) => {

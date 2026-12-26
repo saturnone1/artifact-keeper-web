@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -35,13 +36,14 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmText = "Confirm",
-  cancelText = "Cancel",
+  confirmText,
+  cancelText,
   typeToConfirm,
   danger = false,
   loading = false,
   onConfirm,
 }: ConfirmDialogProps) {
+  const t = useTranslations("common");
   const [typed, setTyped] = useState("");
 
   // Callers keep this dialog mounted and close it themselves after a
@@ -74,7 +76,7 @@ export function ConfirmDialog({
         {typeToConfirm && (
           <div className="space-y-2">
             <Label className="text-sm text-muted-foreground">
-              Type <code className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-foreground">{typeToConfirm}</code> to confirm
+              {t("type_Pet0")} <code className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-foreground">{typeToConfirm}</code> {t("toConfirm_g25B")}
             </Label>
             <Input
               value={typed}
@@ -86,13 +88,13 @@ export function ConfirmDialog({
         )}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>{cancelText}</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>{cancelText ?? t("cancel")}</AlertDialogCancel>
           <Button
             variant={danger ? "destructive" : "default"}
             disabled={!canConfirm || loading}
             onClick={onConfirm}
           >
-            {loading ? "Processing..." : confirmText}
+            {loading ? t("processing") : (confirmText ?? t("confirm"))}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

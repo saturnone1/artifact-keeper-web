@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { FileQuestion, Terminal } from "lucide-react";
 
@@ -56,6 +58,7 @@ export function InstallScriptFindingsSummary({
   enabled,
   onOpenAnalysis,
 }: InstallScriptFindingsSummaryProps) {
+  const t = useTranslations("repositories");
   const { data } = useQuery({
     queryKey: packageAnalysisKey(artifact.id),
     queryFn: () => packageAnalysisApi.get(artifact.id),
@@ -88,7 +91,7 @@ export function InstallScriptFindingsSummary({
         <Terminal className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h4 className="text-sm font-medium">Install scripts</h4>
+            <h4 className="text-sm font-medium">{t("installScripts_aArA")}</h4>
             {findings.length > 0 && worst && <SeverityBadge severity={worst} />}
           </div>
 
@@ -96,9 +99,7 @@ export function InstallScriptFindingsSummary({
             <p className="text-sm text-muted-foreground">
               {findings.length} static-analysis{" "}
               {findings.length === 1 ? "finding" : "findings"} across{" "}
-              {scripts.length} install {scripts.length === 1 ? "script" : "scripts"}.
-              These run on the installing machine and are not covered by the
-              vulnerability scans below.
+              {scripts.length} install {scripts.length === 1 ? "script" : "scripts"}{t("theseRunOnThe_4zVB")}
             </p>
           )}
 
@@ -111,7 +112,7 @@ export function InstallScriptFindingsSummary({
               <span>
                 {uninspected} install {uninspected === 1 ? "script" : "scripts"}{" "}
                 could not be read, so {uninspected === 1 ? "it was" : "they were"}{" "}
-                not inspected. This is not the same as finding nothing.
+                {t("notInspectedThisIs_qgIs")}
               </span>
             </p>
           )}
@@ -123,7 +124,7 @@ export function InstallScriptFindingsSummary({
               className="h-auto p-0 text-sm"
               onClick={onOpenAnalysis}
             >
-              View in Analysis
+              {t("viewInAnalysis_U4dO")}
             </Button>
           )}
         </div>

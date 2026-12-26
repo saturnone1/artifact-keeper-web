@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { ReactNode } from "react";
 import { Loader2, ServerOff } from "lucide-react";
 
@@ -12,6 +14,7 @@ import { EXCEPTIONS_MIN } from "@/lib/backend-version";
  * queries they would fire) are never mounted.
  */
 export function RequireExceptionsBackend({ children }: { children: ReactNode }) {
+  const t = useTranslations("exceptions");
   const { supported, isLoading } = useExceptionsSupported();
   if (isLoading) {
     return (
@@ -27,10 +30,9 @@ export function RequireExceptionsBackend({ children }: { children: ReactNode }) 
         className="mx-auto mt-10 flex max-w-md flex-col items-center gap-2 text-center"
       >
         <ServerOff className="size-8 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">Package exceptions are not available</h1>
+        <h1 className="text-lg font-semibold">{t("packageExceptionsAreNot_l4S2")}</h1>
         <p className="text-sm text-muted-foreground">
-          The exception queue requires backend {EXCEPTIONS_MIN} or later. Ask an
-          administrator to upgrade the server.
+          {t("theExceptionQueueRequires_bFK8", { EXCEPTIONS_MIN })}
         </p>
       </div>
     );

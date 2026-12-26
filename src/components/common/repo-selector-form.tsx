@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Search, Plus, X } from "lucide-react";
@@ -48,6 +50,7 @@ interface RepoSelectorFormProps {
 }
 
 export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
+  const t = useTranslations("common");
   const [labelKey, setLabelKey] = useState("");
   const [labelValue, setLabelValue] = useState("");
   const [previewResults, setPreviewResults] = useState<MatchedRepository[] | null>(null);
@@ -58,7 +61,7 @@ export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
     onSuccess: (data) => {
       setPreviewResults(data.matched_repositories);
     },
-    onError: mutationErrorToast("Failed to preview repository selector"),
+    onError: mutationErrorToast(t("failedToPreviewRepository_yuM4")),
   });
 
   const toggleFormat = useCallback(
@@ -115,9 +118,9 @@ export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
     <div className="space-y-4">
       {/* Formats */}
       <div className="space-y-2">
-        <Label>Formats</Label>
+        <Label>{t("formats_KATZ")}</Label>
         <p className="text-xs text-muted-foreground">
-          Restrict access to repositories of specific types.
+          {t("restrictAccessToRepositories_A67u")}
         </p>
         <div className="grid grid-cols-3 gap-2">
           {COMMON_FORMATS.map((fmt) => (
@@ -134,7 +137,7 @@ export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
 
       {/* Name pattern */}
       <div className="space-y-2">
-        <Label htmlFor="repo-pattern">Name Pattern</Label>
+        <Label htmlFor="repo-pattern">{t("namePattern_ZuDK")}</Label>
         <Input
           id="repo-pattern"
           value={value.match_pattern ?? ""}
@@ -142,16 +145,15 @@ export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
           placeholder="libs-*"
         />
         <p className="text-xs text-muted-foreground">
-          Use * as a wildcard. For example, &quot;prod-*&quot; matches all repos
-          starting with &quot;prod-&quot;.
+          {t("useAsAWildcard_j7BD")}
         </p>
       </div>
 
       {/* Labels */}
       <div className="space-y-2">
-        <Label>Labels</Label>
+        <Label>{t("labels_IiiY")}</Label>
         <p className="text-xs text-muted-foreground">
-          Match repositories that have all specified label key-value pairs.
+          {t("matchRepositoriesThatHave_q8dR")}
         </p>
         {Object.entries(value.match_labels ?? {}).length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -173,13 +175,13 @@ export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
           <Input
             value={labelKey}
             onChange={(e) => setLabelKey(e.target.value)}
-            placeholder="key (e.g., env)"
+            placeholder={t("keyEGEnv_Aj3G")}
             className="flex-1"
           />
           <Input
             value={labelValue}
             onChange={(e) => setLabelValue(e.target.value)}
-            placeholder="value (e.g., production)"
+            placeholder={t("valueEGProduction_RPZd")}
             className="flex-1"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -215,7 +217,7 @@ export function RepoSelectorForm({ value, onChange }: RepoSelectorFormProps) {
         {previewResults !== null && (
           <div className="rounded-md border p-3 text-sm">
             <p className="font-medium mb-1">
-              {previewResults.length} {previewResults.length === 1 ? "repository" : "repositories"} matched
+              {previewResults.length} {previewResults.length === 1 ? "repository" : "repositories"} {t("matched_0BBo")}
             </p>
             {previewResults.length > 0 && (
               <div className="max-h-32 overflow-y-auto space-y-0.5">

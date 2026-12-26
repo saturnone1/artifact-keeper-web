@@ -1,5 +1,7 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
+import { useTranslations } from "next-intl";
 import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -228,6 +230,9 @@ interface RepoDetailContentProps {
 type QuarantineAction = "release" | "reject";
 
 export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailContentProps) {
+  const tk = useTranslations("repositories");
+  const t = useTranslations("repoDetail");
+  const td = useDyn();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -477,7 +482,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     selectedWithdrawn && selectedArtifact
       ? noticeForPackage(channelNotices, condaFilename(selectedArtifact.path))
       : undefined;
-  // Download stats for the detail dialog's "Last downloaded" row (#472).
+  // Download stats for the detail dialog's t("lastDownloaded") row (#472).
   // Best-effort: if the stats fetch fails (older backend, transient error)
   // the row is simply hidden — the dialog itself is unaffected.
   const { data: artifactStats } = useQuery({
@@ -609,19 +614,19 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       queryClient.invalidateQueries({ queryKey: ["repository", repoKey] });
       setDetailOpen(false);
       setSelectedArtifact(null);
-      toast.success("Artifact deleted");
+      toast.success(t("artifactDeleted"));
       setActionAnnounce("Artifact deleted.");
     },
-    onError: mutationErrorToast("Failed to delete artifact"),
+    onError: mutationErrorToast(tk("failedToDeleteArtifact_pH49")),
   });
 
   const scanArtifactMutation = useMutation({
     mutationFn: (artifactId: string) =>
       securityApi.triggerScan({ artifact_id: artifactId }),
     onSuccess: (res) => {
-      toast.success(`Scan queued for ${res.artifacts_queued} artifact(s).`);
+      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
     },
-    onError: mutationErrorToast("Failed to trigger scan"),
+    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
 
   // Invalidate a single cached entry on a Remote (proxy) repository
@@ -649,7 +654,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       toast.success(message);
       setActionAnnounce(message);
     },
-    onError: mutationErrorToast("Failed to invalidate cache"),
+    onError: mutationErrorToast(tk("failedToInvalidateCache_PPzh")),
   });
 
   // Release or reject a held artifact (#650). Both endpoints are admin-only on
@@ -717,16 +722,16 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       toast.success(message);
       setActionAnnounce(message);
     },
-    onError: mutationErrorToast("Quarantine action failed"),
+    onError: mutationErrorToast(tk("quarantineActionFailed_IoVg")),
   });
 
   const scanRepoMutation = useMutation({
     mutationFn: () =>
       securityApi.triggerScan({ repository_id: repository?.id }),
     onSuccess: (res) => {
-      toast.success(`Scan queued for ${res.artifacts_queued} artifact(s).`);
+      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
     },
-    onError: mutationErrorToast("Failed to trigger scan"),
+    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
 
   const updateSecurityMutation = useMutation({
@@ -747,9 +752,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       // The Settings tab caches the same row under its own key.
       queryClient.invalidateQueries({ queryKey: ["scan-config", repoKey] });
       setSecEdits({}); // reset to refetched defaults
-      toast.success("Security settings saved");
+      toast.success(t("securitySaved"));
     },
-    onError: mutationErrorToast("Failed to save security settings"),
+    onError: mutationErrorToast(tk("failedToSaveSecurity_2OZi")),
   });
 
   // --- handlers ---
@@ -834,7 +839,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         setArtifactTab("details");
         setDetailOpen(true);
       } catch {
-        toast.error(`Could not load details for ${filename}`);
+        toast.error(tk("couldNotLoadDetails_wLH6", { filename }));
       }
     },
     [repoKey],
@@ -884,7 +889,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   const artifactColumns: DataTableColumn<Artifact>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name"),
       accessor: (a) => a.name,
       sortable: true,
       // The name is width-capped and middle-elided (#768). Uncapped, a long
@@ -940,7 +945,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     },
     {
       id: "path",
-      header: "Path",
+      header: t("path"),
       accessor: (a) => a.path,
       // Middle-elided with the full path on hover (#957): an end-truncated
       // path hid exactly the part that differs between rows (version, build,
@@ -953,7 +958,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     },
     {
       id: "version",
-      header: "Version",
+      header: t("version"),
       accessor: (a) => artifactVersion(a) ?? "",
       cell: (a) => {
         const version = artifactVersion(a);
@@ -973,7 +978,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       ? [
           {
             id: "subdir",
-            header: "Subdir",
+            header: t("subdir"),
             accessor: (a: Artifact) => condaPackageFields(a.path, a.metadata).subdir ?? "",
             sortable: true,
             cell: (a: Artifact) => {
@@ -989,7 +994,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           } satisfies DataTableColumn<Artifact>,
           {
             id: "build",
-            header: "Build",
+            header: t("build"),
             accessor: (a: Artifact) => condaPackageFields(a.path, a.metadata).build ?? "",
             cell: (a: Artifact) => {
               const build = condaPackageFields(a.path, a.metadata).build;
@@ -1006,7 +1011,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       ? [
           {
             id: "classifier",
-            header: "Classifier",
+            header: t("classifier"),
             accessor: (a: Artifact) => artifactGavc(a)?.classifier ?? "",
             cell: (a: Artifact) => {
               const gavc = artifactGavc(a);
@@ -1033,7 +1038,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       : []),
     {
       id: "size",
-      header: "Size",
+      header: t("size"),
       accessor: (a) => a.size_bytes,
       sortable: true,
       cell: (a) => (
@@ -1044,7 +1049,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     },
     {
       id: "downloads",
-      header: "Downloads",
+      header: t("downloads"),
       accessor: (a) => a.download_count,
       sortable: true,
       // Proxy-cached rows carry a real `download_count` since backend
@@ -1074,7 +1079,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     },
     {
       id: "created",
-      header: "Created",
+      header: t("created"),
       accessor: (a) => a.created_at,
       sortable: true,
       cell: (a) => (
@@ -1101,7 +1106,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 <Info className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Details</TooltipContent>
+            <TooltipContent>{t("details")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -1160,7 +1165,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label="Delete through the MCP registry (open the server page)"
+                  aria-label={t("deleteMcp")}
                   onClick={() => openMcpServer(a.path)}
                 >
                   <Trash2 className="size-3.5" />
@@ -1183,7 +1188,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   <Trash2 className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
+              <TooltipContent>{t("delete")}</TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -1210,13 +1215,13 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   if (!repository) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
-        <p className="text-lg font-medium">Repository not found</p>
+        <p className="text-lg font-medium">{t("notFound")}</p>
         <Button
           variant="outline"
           className="mt-4"
           onClick={() => router.push("/repositories")}
         >
-          Back to Repositories
+          {t("back")}
         </Button>
       </div>
     );
@@ -1231,7 +1236,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/repositories">Repositories</BreadcrumbLink>
+                <BreadcrumbLink href="/repositories">{t("repositories")}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -1261,7 +1266,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               </Badge>
               {isPluginBackedRepo(repository) && (
                 <Badge variant="outline" className="text-xs font-normal">
-                  WASM plugin
+                  {tk("wasmPlugin_rGMm")}
                 </Badge>
               )}
               <span
@@ -1302,7 +1307,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   </a>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Open in new tab</TooltipContent>
+              <TooltipContent>{t("openNewTab")}</TooltipContent>
             </Tooltip>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1311,7 +1316,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
             </Badge>
             {isPluginBackedRepo(repository) && (
               <Badge variant="outline" className="text-xs font-normal">
-                WASM plugin
+                {tk("wasmPlugin_rGMm")}
               </Badge>
             )}
             <span
@@ -1404,81 +1409,81 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         >
           <TabsTrigger value="artifacts">
             <FileArchive className="size-3.5 mr-1" />
-            Artifacts
+            {t("tabArtifacts")}
           </TabsTrigger>
           <TabsTrigger value="packages">
             <PackageIcon className="size-3.5 mr-1" />
-            {isMcpFormat(repository.format) ? "Servers" : "Packages"}
+            {isMcpFormat(repository.format) ? td("Servers") : td("Packages")}
           </TabsTrigger>
           <TabsTrigger value="setup">
             <Rocket className="size-3.5 mr-1" />
-            Setup
+            {t("tabSetup")}
           </TabsTrigger>
           {isAuthenticated && (
             <TabsTrigger value="upload">
               <Upload className="size-3.5 mr-1" />
-              Upload
+              {t("tabUpload")}
             </TabsTrigger>
           )}
           {showBuildTab && (
             <TabsTrigger value="build">
               <Hammer className="size-3.5 mr-1" />
-              Build
+              {t("build")}
             </TabsTrigger>
           )}
           {repository.repo_type === "virtual" && (
             <TabsTrigger value="members">
               <Layers className="size-3.5 mr-1" />
-              Members
+              {t("tabMembers")}
             </TabsTrigger>
           )}
           {user?.is_admin && isPypiTracksRepo && (
             <TabsTrigger value="pypi-tracks">
               <Link2 className="size-3.5 mr-1" />
-              Tracks
+              {t("tabTracks")}
             </TabsTrigger>
           )}
           {isConda &&
             (repository.repo_type === "local" || repository.repo_type === "staging") && (
               <TabsTrigger value="notices">
                 <Megaphone className="size-3.5 mr-1" />
-                Notices
+                {t("tabNotices")}
               </TabsTrigger>
             )}
           {canCurateMcp && (
             <TabsTrigger value="curation">
               <PackageCheck className="size-3.5 mr-1" />
-              Curation
+              {t("tabCuration")}
             </TabsTrigger>
           )}
           {showEnvironments && (
             <TabsTrigger value="environments">
               <Boxes className="size-3.5 mr-1" />
-              Environments
+              {t("tabEnvironments")}
             </TabsTrigger>
           )}
           {showSecurityTab && (
             <TabsTrigger value="security">
               <Shield className="size-3.5 mr-1" />
-              Security
+              {t("tabSecurity")}
             </TabsTrigger>
           )}
           {user?.is_admin && (
             <TabsTrigger value="notifications">
               <Bell className="size-3.5 mr-1" />
-              Notifications
+              {t("tabNotifications")}
             </TabsTrigger>
           )}
           {user?.is_admin && (
             <TabsTrigger value="settings">
               <Settings className="size-3.5 mr-1" />
-              Settings
+              {t("tabSettings")}
             </TabsTrigger>
           )}
           {user?.is_admin && (
             <TabsTrigger value="labels">
               <Tag className="size-3.5 mr-1" />
-              Labels
+              {t("tabLabels")}
             </TabsTrigger>
           )}
         </TabsList>
@@ -1489,7 +1494,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
             <div className="relative max-w-sm flex-1">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search artifacts..."
+                placeholder={t("searchArtifacts")}
                 className="pl-8"
                 value={searchQuery}
                 onChange={(e) => {
@@ -1557,7 +1562,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 setPage(1);
               }}
               onFileSelect={showDetailByPath}
-              emptyMessage="No Maven components could be grouped — switch to flat view to see raw files."
+              emptyMessage={t("noMaven")}
             />
           ) : isTreeView ? (
             searchQuery.trim().length > 0 ? (
@@ -1573,7 +1578,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   setPage(1);
                 }}
                 loading={artifactsLoading}
-                emptyMessage="No artifacts match your search."
+                emptyMessage={t("noMatch")}
                 rowKey={(a) => a.id}
                 onRowClick={showDetail}
               />
@@ -1582,7 +1587,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 repositoryKey={repoKey}
                 onFileSelect={showDetailByPath}
                 selectedPath={selectedArtifact?.path ?? null}
-                emptyMessage="No artifacts in this repository."
+                emptyMessage={t("noArtifacts")}
               />
             )
           ) : isDockerGrouped ? (
@@ -1627,7 +1632,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 setPage(1);
               }}
               loading={artifactsLoading}
-              emptyMessage="No artifacts in this repository."
+              emptyMessage={t("noArtifacts")}
               rowKey={(a) => a.id}
               onRowClick={showDetail}
             />
@@ -1669,7 +1674,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           <TabsContent value="upload" className="mt-4">
             <div className="max-w-lg">
               <h3 className="text-sm font-medium mb-4">
-                Upload an artifact to {repository.key}
+                {tk("uploadAnArtifactTo_sqfO", { key: repository.key })}
               </h3>
               <FileUpload
                 onUpload={handleUpload}
@@ -1755,7 +1760,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="sec-enabled">Enable Scanning</Label>
+                  <Label htmlFor="sec-enabled">{t("enableScanning")}</Label>
                   <Switch
                     id="sec-enabled"
                     checked={currentSecForm.scan_enabled}
@@ -1765,7 +1770,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   />
                 </div>
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="sec-upload">Scan on Upload</Label>
+                  <Label htmlFor="sec-upload">{t("scanUpload")}</Label>
                   <Switch
                     id="sec-upload"
                     checked={currentSecForm.scan_on_upload}
@@ -1776,7 +1781,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="sec-proxy">Scan on Proxy</Label>
+                    <Label htmlFor="sec-proxy">{t("scanProxy")}</Label>
                     <Switch
                       id="sec-proxy"
                       checked={currentSecForm.scan_on_proxy}
@@ -1808,7 +1813,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="sec-block">Block on Violation</Label>
+                    <Label htmlFor="sec-block">{t("blockViolation")}</Label>
                     <Switch
                       id="sec-block"
                       aria-describedby="sec-block-help"
@@ -1832,7 +1837,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="sec-severity">Severity Threshold</Label>
+                  <Label htmlFor="sec-severity">{t("severityThreshold")}</Label>
                   <Select
                     value={currentSecForm.severity_threshold}
                     onValueChange={(v) =>
@@ -1850,10 +1855,10 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="critical">Critical</SelectItem>
-                      <SelectItem value="high">High</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="critical">{t("critical")}</SelectItem>
+                      <SelectItem value="high">{t("high")}</SelectItem>
+                      <SelectItem value="medium">{t("medium")}</SelectItem>
+                      <SelectItem value="low">{t("low")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <p
@@ -1862,7 +1867,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   >
                     {describeSeverityThreshold(
                       secSeverityState,
-                      "Block on Violation",
+                      t("blockViolation"),
                     )}
                   </p>
                 </div>
@@ -1879,10 +1884,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     instance administrator's first save (#1213, #1229). */}
                 {secFirstSaveLocks && (
                   <p className="text-xs text-muted-foreground">
-                    This repository has no scanning settings yet. Saving them
-                    for the first time locks the proxy scan policy; you can
-                    hand it back to the repository&apos;s administrators
-                    afterwards in Settings, under Scanning &amp; enforcement.
+                    {tk("thisRepositoryHasNo_t5u3")}
                   </p>
                 )}
                 {/* A save sends the stored lock back, so wait for a refetch
@@ -1958,36 +1960,36 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               <TabsList variant="line" className="shrink-0">
                 <TabsTrigger value="details">
                   <Info className="size-3.5 mr-1" />
-                  Details
+                  {t("details")}
                 </TabsTrigger>
                 {versioningActive && (
                   <TabsTrigger value="versions">
                     <History className="size-3.5 mr-1" />
-                    Versions
+                    {t("tabVersions")}
                   </TabsTrigger>
                 )}
                 <TabsTrigger value="sbom">
                   <FileIcon className="size-3.5 mr-1" />
-                  SBOM
+                  {t("tabSbom")}
                 </TabsTrigger>
                 <TabsTrigger value="security">
                   <Shield className="size-3.5 mr-1" />
-                  Security
+                  {t("tabSecurity")}
                 </TabsTrigger>
                 {packageAnalysisActive && (
                   <TabsTrigger value="analysis">
                     <PackageSearch className="size-3.5 mr-1" />
-                    Analysis
+                    {t("tabAnalysis")}
                   </TabsTrigger>
                 )}
                 <TabsTrigger value="health">
                   <HeartPulse className="size-3.5 mr-1" />
-                  Health
+                  {t("tabHealth")}
                 </TabsTrigger>
                 {isContainerRepo && manifestPathParts(selectedArtifact.path) && (
                   <TabsTrigger value="image">
                     <FileCode2 className="size-3.5 mr-1" />
-                    Image
+                    {t("tabImage")}
                   </TabsTrigger>
                 )}
               </TabsList>
@@ -2004,24 +2006,24 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
 
               <TabsContent value="details" className="flex-1 overflow-y-auto mt-4">
                 <div className="space-y-3 text-sm">
-                  <DetailRow label="Name" value={selectedArtifact.name} />
-                  <DetailRow label="Path" value={selectedArtifact.path} copy />
+                  <DetailRow label={t("name")} value={selectedArtifact.name} />
+                  <DetailRow label={t("path")} value={selectedArtifact.path} copy />
                   {selectedArtifact.version && (
-                    <DetailRow label="Version" value={selectedArtifact.version} />
+                    <DetailRow label={t("version")} value={selectedArtifact.version} />
                   )}
                   <DetailRow
-                    label="Size"
+                    label={t("size")}
                     value={`${formatBytes(selectedArtifact.size_bytes)} (${selectedArtifact.size_bytes.toLocaleString()} bytes)`}
                   />
                   <DetailRow
-                    label="Content Type"
+                    label={t("contentType")}
                     value={selectedArtifact.content_type}
                   />
                   {/* Same measured-zero vs not-measured distinction as the
                       Downloads column (#808); the dialog has room for words,
                       so it says so rather than showing a dash. */}
                   <DetailRow
-                    label="Downloads"
+                    label={t("downloads")}
                     value={
                       downloadsKind(selectedArtifact) === "untracked"
                         ? PROXY_DOWNLOADS_UNTRACKED_LABEL
@@ -2035,7 +2037,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   />
                   {artifactStats?.last_downloaded && (
                     <DetailRow
-                      label="Last downloaded"
+                      label={t("lastDownloaded")}
                       value={new Date(
                         artifactStats.last_downloaded
                       ).toLocaleString()}
@@ -2046,20 +2048,20 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   {user?.is_admin && selectedArtifact.analyzable !== false && (
                     <div className="grid grid-cols-[100px_1fr] gap-2 items-start">
                       <span className="text-muted-foreground text-xs font-medium pt-0.5">
-                        Download audit
+                        {t("downloadAudit")}
                       </span>
                       <Link
                         href={`/downloads?artifact_id=${encodeURIComponent(selectedArtifact.id)}`}
                         className="text-sm underline underline-offset-2"
                       >
-                        View who downloaded this artifact
+                        {t("downloadAuditHint")}
                       </Link>
                     </div>
                   )}
                   {quarantineBlocked && (
                     <>
                       <DetailRow
-                        label="Quarantine"
+                        label={t("quarantine")}
                         value={
                           // The reason is redacted for callers who cannot
                           // access the repository, so fall back to the status
@@ -2072,20 +2074,20 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       />
                       {quarantine?.quarantine_until && (
                         <DetailRow
-                          label="Quarantine Until"
+                          label={t("quarantineUntil")}
                           value={new Date(quarantine.quarantine_until).toLocaleString()}
                         />
                       )}
                     </>
                   )}
                   <DetailRow
-                    label="Created"
+                    label={t("created")}
                     value={new Date(selectedArtifact.created_at).toLocaleString()}
                   />
                   {repository.repo_type === "remote" &&
                     selectedArtifact.cache_cached_at && (
                       <DetailRow
-                        label="Cached"
+                        label={t("cached")}
                         value={formatRelativeTimestamp(
                           selectedArtifact.cache_cached_at
                         )}
@@ -2097,7 +2099,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   {repository.repo_type === "remote" &&
                     selectedArtifact.cache_expires_at && (
                       <DetailRow
-                        label="Cache expires"
+                        label={t("cacheExpires")}
                         value={formatCacheExpiry(
                           selectedArtifact.cache_expires_at
                         )}
@@ -2113,7 +2115,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     mono
                   />
                   <DetailRow
-                    label="Download URL"
+                    label={t("downloadUrl")}
                     value={artifactsApi.getAbsoluteDownloadUrl(repoKey, selectedArtifact.path)}
                     copy
                     mono
@@ -2145,7 +2147,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     Object.keys(selectedArtifact.metadata).length > 0 && (
                       <div>
                         <p className="text-xs font-medium text-muted-foreground mb-1">
-                          Metadata
+                          {t("metadata")}
                         </p>
                         <pre className="rounded-md bg-muted p-3 text-xs overflow-auto max-h-40">
                           {JSON.stringify(
@@ -2206,7 +2208,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               variant="outline"
               onClick={() => setDetailOpen(false)}
             >
-              Close
+              {t("close")}
             </Button>
             {selectedArtifact && (
               <>
@@ -2236,7 +2238,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       onClick={() => setQuarantineAction("release")}
                     >
                       <Check className="size-4 text-emerald-600" />
-                      Release
+                      {t("release")}
                     </Button>
                     <Button
                       variant="outline"
@@ -2244,7 +2246,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       onClick={() => setQuarantineAction("reject")}
                     >
                       <X className="size-4 text-destructive" />
-                      Reject
+                      {t("reject")}
                     </Button>
                   </>
                 )}
@@ -2264,7 +2266,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       }}
                     >
                       <Trash2 className="size-4" />
-                      Delete in the MCP registry
+                      {t("deleteInMcp")}
                     </Button>
                   )
                 ) : (
@@ -2276,7 +2278,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     disabled={deleteMutation.isPending}
                   >
                     <Trash2 className="size-4" />
-                    Delete
+                    {t("delete")}
                   </Button>
                 )}
                 {repository.repo_type === "remote" && (
@@ -2285,7 +2287,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       <Button
                         variant="outline"
                         disabled={invalidateCacheMutation.isPending}
-                        title="Evict this artifact from the proxy cache; next download re-fetches from upstream"
+                        title={t("evictHint")}
                       >
                         <RotateCcw className="size-4" />
                         {invalidateCacheMutation.isPending
@@ -2295,7 +2297,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Invalidate cache entry?</AlertDialogTitle>
+                        <AlertDialogTitle>{t("invalidateTitle")}</AlertDialogTitle>
                         <AlertDialogDescription>
                           This evicts{" "}
                           <span className="font-medium">
@@ -2307,7 +2309,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() => {
                             if (selectedArtifact) {
@@ -2317,7 +2319,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                             }
                           }}
                         >
-                          Invalidate
+                          {t("invalidate")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -2358,7 +2360,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {quarantineAction === "reject" ? "Reject" : "Release"}{" "}
+              {quarantineAction === "reject" ? t("reject") : t("release")}{" "}
               {selectedArtifact?.name}
             </DialogTitle>
             <DialogDescription>
@@ -2370,16 +2372,16 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           {quarantineAction === "reject" && (
             <div className="py-2">
               <Input
-                placeholder="Reason (optional)"
+                placeholder={t("reasonOptional")}
                 value={quarantineReason}
                 onChange={(e) => setQuarantineReason(e.target.value)}
-                aria-label="Rejection reason"
+                aria-label={t("rejectionReason")}
               />
             </div>
           )}
           <DialogFooter>
             <Button variant="ghost" onClick={closeQuarantineDialog}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               variant={quarantineAction === "reject" ? "destructive" : "default"}
@@ -2397,7 +2399,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               {quarantineMutation.isPending ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : null}
-              Confirm
+              {t("confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2425,24 +2427,26 @@ function MavenGavSection({
   path: string;
   metadata?: Record<string, unknown>;
 }) {
+  const tk = useTranslations("repositories");
+  const t = useTranslations("repoDetail");
   const gav = mavenGavcFromMetadata(metadata) ?? parseMavenGav(path);
   if (!gav) return null;
   const snippet = buildPomDependencySnippet(gav);
   return (
     <div data-testid="maven-gav-section" className="space-y-3">
-      <DetailRow label="Group ID" value={gav.groupId} copy mono />
-      <DetailRow label="Artifact ID" value={gav.artifactId} copy mono />
-      <DetailRow label="Version" value={gav.version} copy mono />
+      <DetailRow label={t("groupId")} value={gav.groupId} copy mono />
+      <DetailRow label={t("artifactId")} value={gav.artifactId} copy mono />
+      <DetailRow label={t("version")} value={gav.version} copy mono />
       {gav.classifier && (
-        <DetailRow label="Classifier" value={gav.classifier} copy mono />
+        <DetailRow label={t("classifier")} value={gav.classifier} copy mono />
       )}
       {gav.extension && (
-        <DetailRow label="Extension" value={gav.extension} copy mono />
+        <DetailRow label={t("extension")} value={gav.extension} copy mono />
       )}
       <div>
         <div className="mb-1 flex items-center justify-between">
           <p className="text-xs font-medium text-muted-foreground">
-            pom.xml dependency
+            {tk("pomXmlDependency_ljtW")}
           </p>
           <CopyButton value={snippet} />
         </div>

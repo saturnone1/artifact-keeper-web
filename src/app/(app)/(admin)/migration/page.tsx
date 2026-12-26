@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -324,6 +326,7 @@ const INITIAL_CONN_FORM: {
 };
 
 export default function MigrationPage() {
+  const t = useTranslations("migration");
   const queryClient = useQueryClient();
 
   // -- Connection state --
@@ -528,9 +531,9 @@ export default function MigrationPage() {
       });
       setCreateConnOpen(false);
       setConnForm(INITIAL_CONN_FORM);
-      toast.success("Connection created");
+      toast.success(t("Connection created"));
     },
-    onError: mutationErrorToast("Failed to create connection"),
+    onError: mutationErrorToast(t("Failed to create connection")),
   });
 
   const deleteConnMutation = useMutation({
@@ -540,9 +543,9 @@ export default function MigrationPage() {
         queryKey: ["migration", "connections"],
       });
       setDeleteConnId(null);
-      toast.success("Connection deleted");
+      toast.success(t("Connection deleted"));
     },
-    onError: mutationErrorToast("Failed to delete connection"),
+    onError: mutationErrorToast(t("Failed to delete connection")),
   });
 
   const testConnMutation = useMutation({
@@ -552,13 +555,16 @@ export default function MigrationPage() {
         const label =
           c.source_type.charAt(0).toUpperCase() + c.source_type.slice(1);
         toast.success(
-          `Connection verified. ${label} version ${result.artifactory_version || "unknown"}`
+          t("Connection verified {label} version {version}", {
+            label,
+            version: result.artifactory_version || "unknown",
+          })
         );
       } else {
-        toast.error(`Connection failed: ${result.message}`);
+        toast.error(t("Connection failed: {message}", { message: result.message }));
       }
     },
-    onError: mutationErrorToast("Failed to test connection"),
+    onError: mutationErrorToast(t("Failed to test connection")),
   });
 
   // -- Migration mutations --
@@ -569,9 +575,9 @@ export default function MigrationPage() {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       setCreateMigOpen(false);
       resetMigForm();
-      toast.success("Migration job created");
+      toast.success(t("Migration job created"));
     },
-    onError: mutationErrorToast("Failed to create migration"),
+    onError: mutationErrorToast(t("Failed to create migration")),
   });
 
   const runAssessmentMutation = useMutation({
@@ -581,9 +587,9 @@ export default function MigrationPage() {
       queryClient.invalidateQueries({
         queryKey: ["migration", "assessment", job.id],
       });
-      toast.success("Assessment started");
+      toast.success(t("Assessment started"));
     },
-    onError: mutationErrorToast("Failed to run assessment"),
+    onError: mutationErrorToast(t("Failed to run assessment")),
   });
 
   const startMigMutation = useMutation({
@@ -592,9 +598,9 @@ export default function MigrationPage() {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       watchedRef.current.push([job.id]);
       startStream(job.id);
-      toast.success("Migration started");
+      toast.success(t("Migration started"));
     },
-    onError: mutationErrorToast("Failed to start migration"),
+    onError: mutationErrorToast(t("Failed to start migration")),
   });
 
   const startableJobs = migrations.filter(isStartable);
@@ -611,8 +617,8 @@ export default function MigrationPage() {
       const started = startedIds.length;
       const failed = ids.length - started;
       const noun = started === 1 ? "migration" : "migrations";
-      if (failed === 0) toast.success(`Started ${started} ${noun}`);
-      else toast.error(`Started ${started} ${noun}, ${failed} failed`);
+      if (failed === 0) toast.success(t("Started {started} {noun}", { started, noun }));
+      else toast.error(t("Started {started} {noun}, {failed} failed", { started, noun, failed }));
     },
   });
 
@@ -620,9 +626,9 @@ export default function MigrationPage() {
     mutationFn: (id: string) => migrationApi.pauseMigration(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
-      toast.success("Migration paused");
+      toast.success(t("Migration paused"));
     },
-    onError: mutationErrorToast("Failed to pause migration"),
+    onError: mutationErrorToast(t("Failed to pause migration")),
   });
 
   const resumeMigMutation = useMutation({
@@ -630,18 +636,18 @@ export default function MigrationPage() {
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       startStream(job.id);
-      toast.success("Migration resumed");
+      toast.success(t("Migration resumed"));
     },
-    onError: mutationErrorToast("Failed to resume migration"),
+    onError: mutationErrorToast(t("Failed to resume migration")),
   });
 
   const cancelMigMutation = useMutation({
     mutationFn: (id: string) => migrationApi.cancelMigration(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
-      toast.success("Migration cancelled");
+      toast.success(t("Migration cancelled"));
     },
-    onError: mutationErrorToast("Failed to cancel migration"),
+    onError: mutationErrorToast(t("Failed to cancel migration")),
   });
 
   const deleteMigMutation = useMutation({
@@ -649,9 +655,9 @@ export default function MigrationPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       setDeleteMigId(null);
-      toast.success("Migration deleted");
+      toast.success(t("Migration deleted"));
     },
-    onError: mutationErrorToast("Failed to delete migration"),
+    onError: mutationErrorToast(t("Failed to delete migration")),
   });
 
   // Copy a connection's UUID to the clipboard. Previously the only way to get
@@ -659,12 +665,12 @@ export default function MigrationPage() {
   // surfacing it here lets operators grab it for API / SDK use.
   const copyConnectionId = (id: string) => {
     void navigator.clipboard?.writeText(id);
-    toast.success("Connection ID copied");
+    toast.success(t("Connection ID copied"));
   };
 
   const copyPath = (label: string, path: string) => {
     void navigator.clipboard?.writeText(path);
-    toast.success(`${label} path copied`);
+    toast.success(t("{label} path copied", { label }));
   };
 
   // Fetch the reconciliation report as HTML and trigger a file download so
@@ -681,7 +687,7 @@ export default function MigrationPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("Failed to download report");
+      toast.error(t("Failed to download report"));
     }
   };
 
@@ -689,7 +695,7 @@ export default function MigrationPage() {
   const connColumns: DataTableColumn<SourceConnection>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("name_cJoj"),
       accessor: (c) => c.name,
       sortable: true,
       cell: (c) => (
@@ -701,7 +707,7 @@ export default function MigrationPage() {
     },
     {
       id: "id",
-      header: "Connection ID",
+      header: t("connectionId_RuPe"),
       accessor: (c) => c.id,
       cell: (c) => (
         <div className="flex items-center gap-1.5">
@@ -713,7 +719,7 @@ export default function MigrationPage() {
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Copy connection ID"
+                aria-label={t("copyConnectionId_itY0")}
                 onClick={(e) => {
                   e.stopPropagation();
                   copyConnectionId(c.id);
@@ -722,14 +728,14 @@ export default function MigrationPage() {
                 <Copy className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Copy connection ID</TooltipContent>
+            <TooltipContent>{t("copyConnectionId_itY0")}</TooltipContent>
           </Tooltip>
         </div>
       ),
     },
     {
       id: "url",
-      header: "Endpoint",
+      header: t("endpoint_kuxj"),
       accessor: (c) => c.url,
       cell: (c) => (
         <span className="text-sm text-muted-foreground truncate block max-w-[300px]">
@@ -739,7 +745,7 @@ export default function MigrationPage() {
     },
     {
       id: "auth_type",
-      header: "Auth Type",
+      header: t("authType_ctxT"),
       cell: (c) => (
         <Badge variant="secondary" className="text-xs">
           {c.auth_type === "api_token" ? "API Token" : "Basic Auth"}
@@ -748,7 +754,7 @@ export default function MigrationPage() {
     },
     {
       id: "verified",
-      header: "Verified",
+      header: t("verified_rtO4"),
       cell: (c) => (
         <StatusBadge
           status={c.verified_at ? "Verified" : "Unverified"}
@@ -758,7 +764,7 @@ export default function MigrationPage() {
     },
     {
       id: "created",
-      header: "Created",
+      header: t("created_rM9A"),
       accessor: (c) => c.created_at,
       cell: (c) => (
         <span className="text-sm text-muted-foreground">
@@ -785,7 +791,7 @@ export default function MigrationPage() {
                 <Unplug className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Test connection</TooltipContent>
+            <TooltipContent>{t("testConnection_zPZv")}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -798,7 +804,7 @@ export default function MigrationPage() {
                 <Trash2 className="size-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Delete</TooltipContent>
+            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
           </Tooltip>
         </div>
       ),
@@ -809,7 +815,7 @@ export default function MigrationPage() {
   const migColumns: DataTableColumn<MigrationJob>[] = [
     {
       id: "id",
-      header: "Job",
+      header: t("job_MMjL"),
       cell: (j) => {
         return (
           <button
@@ -831,7 +837,7 @@ export default function MigrationPage() {
     },
     {
       id: "connection",
-      header: "Source",
+      header: t("source_baE6"),
       cell: (j) => {
         const conn = connections.find(
           (c) => c.id === j.source_connection_id
@@ -845,7 +851,7 @@ export default function MigrationPage() {
     },
     {
       id: "type",
-      header: "Type",
+      header: t("type_Pet0"),
       cell: (j) => (
         <Badge variant="secondary" className="text-xs capitalize">
           {j.job_type}
@@ -854,14 +860,14 @@ export default function MigrationPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       cell: (j) => (
         <StatusBadge status={statusLabel(j.status)} color={statusColor(j.status)} />
       ),
     },
     {
       id: "progress",
-      header: "Progress",
+      header: t("progress_G5An"),
       cell: (j) => (
         <div className="flex items-center gap-2 min-w-[120px]">
           <Progress
@@ -879,13 +885,13 @@ export default function MigrationPage() {
     },
     {
       id: "items",
-      header: "Items",
+      header: t("items_RNJb"),
       cell: (j) => (
         <span className="text-sm text-muted-foreground">
           {j.completed_items}/{effectiveTotal(j)}
           {j.failed_items > 0 && (
             <span className="text-red-500 ml-1">
-              ({j.failed_items} failed)
+              {t("failed_eaRC", { failed_items: j.failed_items })}
             </span>
           )}
         </span>
@@ -893,7 +899,7 @@ export default function MigrationPage() {
     },
     {
       id: "started",
-      header: "Started",
+      header: t("started_qnn5"),
       accessor: (j) => j.started_at ?? "",
       cell: (j) => (
         <span className="text-sm text-muted-foreground">
@@ -922,7 +928,7 @@ export default function MigrationPage() {
                   <Play className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Start</TooltipContent>
+              <TooltipContent>{t("start_lS83")}</TooltipContent>
             </Tooltip>
           )}
           {j.status === "running" && (
@@ -936,7 +942,7 @@ export default function MigrationPage() {
                   <Pause className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Pause</TooltipContent>
+              <TooltipContent>{t("pause_eBlh")}</TooltipContent>
             </Tooltip>
           )}
           {j.status === "paused" && (
@@ -950,7 +956,7 @@ export default function MigrationPage() {
                   <RotateCcw className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Resume</TooltipContent>
+              <TooltipContent>{t("resume_s70L")}</TooltipContent>
             </Tooltip>
           )}
           {(j.status === "running" || j.status === "paused") && (
@@ -965,7 +971,7 @@ export default function MigrationPage() {
                   <Square className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Cancel</TooltipContent>
+              <TooltipContent>{t("cancel_d9SE")}</TooltipContent>
             </Tooltip>
           )}
           {(TERMINAL_STATUSES.has(j.status) || j.status === "pending") && (
@@ -980,7 +986,7 @@ export default function MigrationPage() {
                   <Trash2 className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Delete</TooltipContent>
+              <TooltipContent>{t("delete_9v2S")}</TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -992,7 +998,7 @@ export default function MigrationPage() {
   const itemColumns: DataTableColumn<MigrationItem>[] = [
     {
       id: "path",
-      header: "Path",
+      header: t("path_UZ45"),
       accessor: (i) => i.source_path,
       // Source over target in one column; (S)/(T) markers explain which is which
       // on hover. Keeps the dialog from blowing out horizontally.
@@ -1017,7 +1023,7 @@ export default function MigrationPage() {
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-[min(90vw,720px)]">
-                <p>Source path (click to copy)</p>
+                <p>{t("sourcePathClickTo_ychn")}</p>
                 <p className="font-mono text-[10px] break-all opacity-80">
                   {i.source_path}
                 </p>
@@ -1041,7 +1047,7 @@ export default function MigrationPage() {
                   </button>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-[min(90vw,720px)]">
-                  <p>Target path (click to copy)</p>
+                  <p>{t("targetPathClickTo_99Kz")}</p>
                   <p className="font-mono text-[10px] break-all opacity-80">
                     {target}
                   </p>
@@ -1059,7 +1065,7 @@ export default function MigrationPage() {
     },
     {
       id: "type",
-      header: "Type",
+      header: t("type_Pet0"),
       cell: (i) => (
         <Badge variant="secondary" className="text-xs capitalize">
           {i.item_type}
@@ -1068,7 +1074,7 @@ export default function MigrationPage() {
     },
     {
       id: "status",
-      header: "Status",
+      header: t("status_uufV"),
       cell: (i) => {
         const colors: Record<string, "green" | "blue" | "red" | "default"> = {
           completed: "green",
@@ -1087,7 +1093,7 @@ export default function MigrationPage() {
     },
     {
       id: "size",
-      header: "Size",
+      header: t("size_txUj"),
       accessor: (i) => i.size_bytes,
       cell: (i) => (
         <span className="text-sm text-muted-foreground">
@@ -1097,7 +1103,7 @@ export default function MigrationPage() {
     },
     {
       id: "error",
-      header: "Error",
+      header: t("error_fy9q"),
       cell: (i) =>
         i.error_message ? (
           <span className="text-xs text-red-500 truncate block max-w-[200px]">
@@ -1110,15 +1116,15 @@ export default function MigrationPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Migration"
-        description="Migrate artifacts from Artifactory or Nexus to Artifact Keeper."
+        title={t("migration_bkWB")}
+        description={t("migrateArtifactsFromArtifactor_AIBK")}
         actions={
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Refresh migration data"
+                aria-label={t("refreshMigrationData_Vkhl")}
                 onClick={() => {
                   queryClient.invalidateQueries({
                     queryKey: ["migration"],
@@ -1128,7 +1134,7 @@ export default function MigrationPage() {
                 <RefreshCw className="size-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Refresh</TooltipContent>
+            <TooltipContent>{t("refresh_VuO6")}</TooltipContent>
           </Tooltip>
         }
       />
@@ -1137,11 +1143,11 @@ export default function MigrationPage() {
         <TabsList>
           <TabsTrigger value="connections">
             <Database className="size-4" />
-            Source Connections
+            {t("sourceConnections_tJzu")}
           </TabsTrigger>
           <TabsTrigger value="jobs">
             <ArrowRight className="size-4" />
-            Migration Jobs
+            {t("migrationJobs_dPPC")}
           </TabsTrigger>
         </TabsList>
 
@@ -1149,26 +1155,26 @@ export default function MigrationPage() {
         <TabsContent value="connections" className="mt-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Source Connections</h2>
+              <h2 className="text-lg font-semibold">{t("sourceConnections_tJzu")}</h2>
               <p className="text-sm text-muted-foreground">
-                Configure connections to source artifact registries.
+                {t("configureConnectionsToSource_zMWi")}
               </p>
             </div>
             <Button onClick={() => setCreateConnOpen(true)}>
               <Plus className="size-4" />
-              Add Connection
+              {t("addConnection_GNLP")}
             </Button>
           </div>
 
           {connections.length === 0 && !connectionsLoading ? (
             <EmptyState
               icon={Database}
-              title="No connections"
-              description="Add a connection to an Artifactory or Nexus instance to begin migration."
+              title={t("noConnections_FBoC")}
+              description={t("addAConnectionTo_GIdi")}
               action={
                 <Button onClick={() => setCreateConnOpen(true)}>
                   <Plus className="size-4" />
-                  Add Connection
+                  {t("addConnection_GNLP")}
                 </Button>
               }
             />
@@ -1178,7 +1184,7 @@ export default function MigrationPage() {
               data={connections}
               loading={connectionsLoading}
               rowKey={(c) => c.id}
-              emptyMessage="No connections found."
+              emptyMessage={t("noConnectionsFound_Dfs5")}
             />
           )}
         </TabsContent>
@@ -1187,9 +1193,9 @@ export default function MigrationPage() {
         <TabsContent value="jobs" className="mt-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Migration Jobs</h2>
+              <h2 className="text-lg font-semibold">{t("migrationJobs_dPPC")}</h2>
               <p className="text-sm text-muted-foreground">
-                Create and manage migration jobs.
+                {t("createAndManageMigration_iIS0")}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1203,14 +1209,14 @@ export default function MigrationPage() {
                 }
               >
                 <Play className="size-4" />
-                Start All ({startableJobs.length})
+                {t("startAll_N0AY", { length: startableJobs.length })}
               </Button>
               <Button
                 onClick={() => setCreateMigOpen(true)}
                 disabled={connections.length === 0}
               >
                 <Plus className="size-4" />
-                Create Migration
+                {t("createMigration_FseJ")}
               </Button>
             </div>
           </div>
@@ -1218,15 +1224,15 @@ export default function MigrationPage() {
           {migrations.length === 0 && !migrationsLoading ? (
             <EmptyState
               icon={ArrowRight}
-              title="No migration jobs"
-              description="Create a migration job to transfer artifacts from a source registry."
+              title={t("noMigrationJobs_oAEi")}
+              description={t("createAMigrationJob_0QMz")}
               action={
                 <Button
                   onClick={() => setCreateMigOpen(true)}
                   disabled={connections.length === 0}
                 >
                   <Plus className="size-4" />
-                  Create Migration
+                  {t("createMigration_FseJ")}
                 </Button>
               }
             />
@@ -1236,7 +1242,7 @@ export default function MigrationPage() {
               data={migrations}
               loading={migrationsLoading}
               rowKey={(j) => j.id}
-              emptyMessage="No migration jobs found."
+              emptyMessage={t("noMigrationJobsFound_ZoUe")}
             />
           )}
           <ListTruncationNotice
@@ -1256,9 +1262,9 @@ export default function MigrationPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Source Connection</DialogTitle>
+            <DialogTitle>{t("addSourceConnection_1d1T")}</DialogTitle>
             <DialogDescription>
-              Connect to an Artifactory or Nexus instance for migration.
+              {t("connectToAnArtifactory_gqJM")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -1281,19 +1287,19 @@ export default function MigrationPage() {
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="conn-name">Name</Label>
+              <Label htmlFor="conn-name">{t("name_cJoj")}</Label>
               <Input
                 id="conn-name"
                 value={connForm.name}
                 onChange={(e) =>
                   setConnForm((f) => ({ ...f, name: e.target.value }))
                 }
-                placeholder="e.g., Production Artifactory"
+                placeholder={t("eGProductionArtifactory_wVaD")}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="conn-url">Endpoint URL</Label>
+              <Label htmlFor="conn-url">{t("endpointUrl_Zaqq")}</Label>
               <Input
                 id="conn-url"
                 type="url"
@@ -1306,7 +1312,7 @@ export default function MigrationPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="conn-source-type">Source Type</Label>
+              <Label htmlFor="conn-source-type">{t("sourceType_99jJ")}</Label>
               <Select
                 value={connForm.source_type}
                 onValueChange={(v) =>
@@ -1328,7 +1334,7 @@ export default function MigrationPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="conn-auth-type">Authentication Type</Label>
+              <Label htmlFor="conn-auth-type">{t("authenticationType_EhGT")}</Label>
               <Select
                 value={connForm.auth_type}
                 onValueChange={(v) =>
@@ -1346,21 +1352,20 @@ export default function MigrationPage() {
                 </SelectTrigger>
                 <SelectContent>
                   {connForm.source_type !== "nexus" && (
-                    <SelectItem value="api_token">API Token</SelectItem>
+                    <SelectItem value="api_token">{t("apiToken_cxxF")}</SelectItem>
                   )}
-                  <SelectItem value="basic_auth">Basic Auth</SelectItem>
+                  <SelectItem value="basic_auth">{t("basicAuth_dnZB")}</SelectItem>
                 </SelectContent>
               </Select>
               {connForm.source_type === "nexus" && (
                 <p id="conn-auth-type-hint" className="text-xs text-muted-foreground">
-                  Nexus signs in with a username and password. A Nexus user
-                  token goes in as its name code and pass code.
+                  {t("nexusSignsInWith_f2ck")}
                 </p>
               )}
             </div>
             {connForm.auth_type === "basic_auth" && (
               <div className="space-y-2">
-                <Label htmlFor="conn-username">Username</Label>
+                <Label htmlFor="conn-username">{t("username_hMKQ")}</Label>
                 <Input
                   id="conn-username"
                   value={connForm.username}
@@ -1397,7 +1402,7 @@ export default function MigrationPage() {
                 type="button"
                 onClick={() => setCreateConnOpen(false)}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button type="submit" disabled={createConnMutation.isPending}>
                 {createConnMutation.isPending
@@ -1419,9 +1424,9 @@ export default function MigrationPage() {
       >
         <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Create Migration Job</DialogTitle>
+            <DialogTitle>{t("createMigrationJob_OWYc")}</DialogTitle>
             <DialogDescription>
-              Configure a new migration from a source connection.
+              {t("configureANewMigration_hvVv")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -1456,7 +1461,7 @@ export default function MigrationPage() {
             }}
           >
             <div className="space-y-2">
-              <Label>Source Connection</Label>
+              <Label>{t("sourceConnection_v47j")}</Label>
               <Select
                 value={migForm.source_connection_id}
                 onValueChange={(v) =>
@@ -1464,7 +1469,7 @@ export default function MigrationPage() {
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a connection" />
+                  <SelectValue placeholder={t("selectAConnection_KejM")} />
                 </SelectTrigger>
                 <SelectContent>
                   {connections.map((c) => (
@@ -1476,7 +1481,7 @@ export default function MigrationPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Job Type</Label>
+              <Label>{t("jobType_gx9u")}</Label>
               <Select
                 value={migForm.job_type}
                 onValueChange={(v) =>
@@ -1490,9 +1495,9 @@ export default function MigrationPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="full">Full Migration</SelectItem>
-                  <SelectItem value="incremental">Incremental</SelectItem>
-                  <SelectItem value="assessment">Assessment Only</SelectItem>
+                  <SelectItem value="full">{t("fullMigration_vIld")}</SelectItem>
+                  <SelectItem value="incremental">{t("incremental_KBP2")}</SelectItem>
+                  <SelectItem value="assessment">{t("assessmentOnly_qNqf")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1501,11 +1506,9 @@ export default function MigrationPage() {
 
             {/* Repository selection */}
             <div className="space-y-2">
-              <Label>Include Repositories</Label>
+              <Label>{t("includeRepositories_Drqs")}</Label>
               <p className="text-xs text-muted-foreground">
-                Leave all unchecked to migrate every repository. Select a
-                connection to load its repositories. Optionally rename a
-                repository as it migrates.
+                {t("leaveAllUncheckedTo_P0WC")}
               </p>
               {migForm.source_connection_id && sourceRepos.length > 0 ? (
                 <div className="max-h-40 overflow-y-auto rounded-md border p-2 space-y-1">
@@ -1526,7 +1529,7 @@ export default function MigrationPage() {
                           {included && (
                             <div className="ml-6 flex items-center gap-2">
                               <span className="text-xs text-muted-foreground shrink-0">
-                                rename to
+                                {t("renameTo_oaO6")}
                               </span>
                               <Input
                                 id={`rename-repo-${repo.key}`}
@@ -1553,7 +1556,7 @@ export default function MigrationPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="mig-exclude-repos">Exclude Repositories</Label>
+              <Label htmlFor="mig-exclude-repos">{t("excludeRepositories_DvQt")}</Label>
               <Textarea
                 id="mig-exclude-repos"
                 value={excludeReposText}
@@ -1562,12 +1565,12 @@ export default function MigrationPage() {
                 rows={2}
               />
               <p className="text-xs text-muted-foreground">
-                Comma- or newline-separated repository keys to skip.
+                {t("commaOrNewlineSeparated_7mh9")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="mig-exclude-paths">Exclude Paths</Label>
+              <Label htmlFor="mig-exclude-paths">{t("excludePaths_bq9h")}</Label>
               <Textarea
                 id="mig-exclude-paths"
                 value={excludePathsText}
@@ -1576,7 +1579,7 @@ export default function MigrationPage() {
                 rows={2}
               />
               <p className="text-xs text-muted-foreground">
-                Comma- or newline-separated path globs to skip.
+                {t("commaOrNewlineSeparated_32AU")}
               </p>
             </div>
 
@@ -1584,11 +1587,11 @@ export default function MigrationPage() {
 
             {/* Content options */}
             <div className="space-y-2">
-              <Label>Content to Migrate</Label>
+              <Label>{t("contentToMigrate_OMJV")}</Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <BoolField
                   id="mig-include-users"
-                  label="Users"
+                  label={t("users_VKxg")}
                   checked={migConfig.include_users ?? true}
                   onChange={(v) =>
                     setMigConfig((c) => ({ ...c, include_users: v }))
@@ -1596,7 +1599,7 @@ export default function MigrationPage() {
                 />
                 <BoolField
                   id="mig-include-groups"
-                  label="Groups"
+                  label={t("groups_rpYp")}
                   checked={migConfig.include_groups ?? true}
                   onChange={(v) =>
                     setMigConfig((c) => ({ ...c, include_groups: v }))
@@ -1604,7 +1607,7 @@ export default function MigrationPage() {
                 />
                 <BoolField
                   id="mig-include-permissions"
-                  label="Permissions"
+                  label={t("permissions_0G1V")}
                   checked={migConfig.include_permissions ?? true}
                   onChange={(v) =>
                     setMigConfig((c) => ({ ...c, include_permissions: v }))
@@ -1612,7 +1615,7 @@ export default function MigrationPage() {
                 />
                 <BoolField
                   id="mig-include-cached-remote"
-                  label="Cached remote artifacts"
+                  label={t("cachedRemoteArtifacts_aF0L")}
                   checked={migConfig.include_cached_remote ?? false}
                   onChange={(v) =>
                     setMigConfig((c) => ({ ...c, include_cached_remote: v }))
@@ -1620,7 +1623,7 @@ export default function MigrationPage() {
                 />
                 <BoolField
                   id="mig-verify-checksums"
-                  label="Verify checksums"
+                  label={t("verifyChecksums_GLe4")}
                   checked={migConfig.verify_checksums ?? true}
                   onChange={(v) =>
                     setMigConfig((c) => ({ ...c, verify_checksums: v }))
@@ -1628,7 +1631,7 @@ export default function MigrationPage() {
                 />
                 <BoolField
                   id="mig-dry-run"
-                  label="Dry run (simulate without transferring)"
+                  label={t("dryRunSimulateWithout_wL0E")}
                   checked={migConfig.dry_run ?? false}
                   onChange={(v) =>
                     setMigConfig((c) => ({ ...c, dry_run: v }))
@@ -1641,7 +1644,7 @@ export default function MigrationPage() {
 
             {/* Transfer tuning */}
             <div className="space-y-2">
-              <Label htmlFor="mig-conflict-resolution">Conflict Resolution</Label>
+              <Label htmlFor="mig-conflict-resolution">{t("conflictResolution_GPXp")}</Label>
               <Select
                 value={migConfig.conflict_resolution ?? "skip"}
                 onValueChange={(v) =>
@@ -1655,9 +1658,9 @@ export default function MigrationPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="skip">Skip existing</SelectItem>
-                  <SelectItem value="overwrite">Overwrite</SelectItem>
-                  <SelectItem value="rename">Rename</SelectItem>
+                  <SelectItem value="skip">{t("skipExisting_NiGC")}</SelectItem>
+                  <SelectItem value="overwrite">{t("overwrite_BiXF")}</SelectItem>
+                  <SelectItem value="rename">{t("rename_0TLi")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1665,7 +1668,7 @@ export default function MigrationPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="mig-concurrent-transfers">
-                  Concurrent Transfers
+                  {t("concurrentTransfers_Bl13")}
                 </Label>
                 <Input
                   id="mig-concurrent-transfers"
@@ -1681,7 +1684,7 @@ export default function MigrationPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="mig-throttle-delay">Throttle Delay (ms)</Label>
+                <Label htmlFor="mig-throttle-delay">{t("throttleDelayMs_so8x")}</Label>
                 <Input
                   id="mig-throttle-delay"
                   type="number"
@@ -1700,7 +1703,7 @@ export default function MigrationPage() {
             {migForm.job_type === "incremental" && (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label htmlFor="mig-date-from">Date From</Label>
+                  <Label htmlFor="mig-date-from">{t("dateFrom_PPRb")}</Label>
                   <Input
                     id="mig-date-from"
                     type="datetime-local"
@@ -1709,7 +1712,7 @@ export default function MigrationPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mig-date-to">Date To</Label>
+                  <Label htmlFor="mig-date-to">{t("dateTo_iiNA")}</Label>
                   <Input
                     id="mig-date-to"
                     type="datetime-local"
@@ -1726,7 +1729,7 @@ export default function MigrationPage() {
                 type="button"
                 onClick={() => setCreateMigOpen(false)}
               >
-                Cancel
+                {t("cancel_d9SE")}
               </Button>
               <Button
                 type="submit"
@@ -1754,36 +1757,36 @@ export default function MigrationPage() {
         <DialogContent className="sm:max-w-4xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              Migration Job: {detailJob?.id.slice(0, 8)}
+              {t("migrationJob_6VfM")} {detailJob?.id.slice(0, 8)}
             </DialogTitle>
             <DialogDescription>
-              View detailed progress and individual item status.
+              {t("viewDetailedProgressAnd_qYEl")}
             </DialogDescription>
           </DialogHeader>
           {detailJob && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-xs text-muted-foreground">Status</p>
+                  <p className="text-xs text-muted-foreground">{t("status_uufV")}</p>
                   <StatusBadge
                     status={statusLabel(detailJob.status)}
                     color={statusColor(detailJob.status)}
                   />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Progress</p>
+                  <p className="text-xs text-muted-foreground">{t("progress_G5An")}</p>
                   <p className="font-semibold" title={jobProgressHint(detailJob)}>
                     {jobProgressLabel(detailJob)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Items</p>
+                  <p className="text-xs text-muted-foreground">{t("items_RNJb")}</p>
                   <p className="font-semibold">
                     {detailJob.completed_items}/{effectiveTotal(detailJob)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Transferred</p>
+                  <p className="text-xs text-muted-foreground">{t("transferred_920e")}</p>
                   <p className="font-semibold">
                     {formatBytes(detailJob.transferred_bytes)}/{formatBytes(effectiveTotalBytes(detailJob))}
                   </p>
@@ -1796,10 +1799,10 @@ export default function MigrationPage() {
               {/* Repositories this job handles (empty = whole connection). */}
               <div>
                 <p className="text-xs text-muted-foreground mb-1.5">
-                  Repositories
+                  {t("repositories_yR5u")}
                 </p>
                 {(detailJob.config.include_repos?.length ?? 0) === 0 ? (
-                  <p className="text-sm">All repositories on the connection</p>
+                  <p className="text-sm">{t("allRepositoriesOnThe_47B7")}</p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {[...detailJob.config.include_repos!]
@@ -1827,7 +1830,7 @@ export default function MigrationPage() {
                               </code>
                             </TooltipTrigger>
                             <TooltipContent>
-                              Renamed to {renamedTo}
+                              {t("renamedTo_5txe", { renamedTo })}
                             </TooltipContent>
                           </Tooltip>
                         );
@@ -1846,7 +1849,7 @@ export default function MigrationPage() {
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium flex items-center gap-1.5">
                       <ClipboardCheck className="size-4" />
-                      Assessment
+                      {t("assessment_7xNv")}
                     </p>
                     <Button
                       variant="outline"
@@ -1856,7 +1859,7 @@ export default function MigrationPage() {
                         runAssessmentMutation.mutate(detailJob.id)
                       }
                     >
-                      Run Assessment
+                      {t("runAssessment_ctjd")}
                     </Button>
                   </div>
                   {assessment ? (
@@ -1864,21 +1867,21 @@ export default function MigrationPage() {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
                           <p className="text-xs text-muted-foreground">
-                            Repositories
+                            {t("repositories_yR5u")}
                           </p>
                           <p className="font-semibold">
                             {assessment.repositories.length}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-muted-foreground">Users</p>
+                          <p className="text-xs text-muted-foreground">{t("users_VKxg")}</p>
                           <p className="font-semibold">
                             {assessment.users_count}
                           </p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">
-                            Artifacts
+                            {t("artifacts_pbef")}
                           </p>
                           <p className="font-semibold">
                             {assessment.total_artifacts}
@@ -1886,7 +1889,7 @@ export default function MigrationPage() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">
-                            Est. Duration
+                            {t("estDuration_whOa")}
                           </p>
                           <p className="font-semibold">
                             {formatDuration(
@@ -1897,13 +1900,13 @@ export default function MigrationPage() {
                       </div>
                       {assessment.blockers.length > 0 && (
                         <div className="text-xs text-red-500">
-                          Blockers: {assessment.blockers.join(", ")}
+                          {t("blockers_2FKS")} {assessment.blockers.join(", ")}
                         </div>
                       )}
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      No assessment yet. Run an assessment to estimate scope.
+                      {t("noAssessmentYetRun_2TwV")}
                     </p>
                   )}
                 </div>
@@ -1915,7 +1918,7 @@ export default function MigrationPage() {
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium flex items-center gap-1.5">
                       <FileText className="size-4" />
-                      Reconciliation Report
+                      {t("reconciliationReport_Htxr")}
                     </p>
                     <Button
                       variant="outline"
@@ -1928,32 +1931,32 @@ export default function MigrationPage() {
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                     <div>
-                      <p className="text-xs text-muted-foreground">Artifacts</p>
+                      <p className="text-xs text-muted-foreground">{t("artifacts_pbef")}</p>
                       <p className="font-semibold">
                         {formatItemCount(report.summary?.artifacts)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Repos</p>
+                      <p className="text-xs text-muted-foreground">{t("repos_2Ewe")}</p>
                       <p className="font-semibold">
                         {formatItemCount(report.summary?.repositories)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Warnings</p>
+                      <p className="text-xs text-muted-foreground">{t("warnings_FDD5")}</p>
                       <p className="font-semibold">
                         {report.warnings?.length ?? 0}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Errors</p>
+                      <p className="text-xs text-muted-foreground">{t("errors_gF6G")}</p>
                       <p className="font-semibold">{report.errors?.length ?? 0}</p>
                     </div>
                   </div>
                   {(report.errors?.length ?? 0) > 0 && (
                     <div className="space-y-1" data-testid="report-failed-items">
                       <p className="text-xs font-medium">
-                        Failed items
+                        {t("failedItems_dg0H")}
                         {report.errors.length >= REPORT_ERROR_CAP &&
                           ` (first ${REPORT_ERROR_CAP})`}
                       </p>
@@ -1987,7 +1990,7 @@ export default function MigrationPage() {
                 data={detailItems?.items ?? []}
                 loading={!detailItems}
                 rowKey={(i) => i.id}
-                emptyMessage="No items."
+                emptyMessage={t("noItems_g9fl")}
               />
               <ListTruncationNotice
                 shown={detailItems?.items.length ?? 0}
@@ -2005,9 +2008,9 @@ export default function MigrationPage() {
         onOpenChange={(o) => {
           if (!o) setDeleteConnId(null);
         }}
-        title="Delete Connection"
-        description="This will permanently remove this source connection. Existing migration jobs referencing it will remain."
-        confirmText="Delete"
+        title={t("deleteConnection_uxLw")}
+        description={t("thisWillPermanentlyRemove_qVk9")}
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteConnMutation.isPending}
         onConfirm={() => {
@@ -2021,9 +2024,9 @@ export default function MigrationPage() {
         onOpenChange={(o) => {
           if (!o) setDeleteMigId(null);
         }}
-        title="Delete Migration Job"
-        description="This will permanently remove this migration job and its history."
-        confirmText="Delete"
+        title={t("deleteMigrationJob_q1o2")}
+        description={t("thisWillPermanentlyRemove_EL6q")}
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteMigMutation.isPending}
         onConfirm={() => {

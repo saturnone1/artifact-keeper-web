@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { Suspense, useState } from "react";
@@ -77,6 +79,7 @@ function requestErrorMessage(err: unknown): string {
  * message can drop someone straight in with the coordinate already filled.
  */
 function RequestExceptionForm() {
+  const t = useTranslations("exceptions");
   useDocumentTitle("Request a package exception");
   const params = useSearchParams();
 
@@ -105,7 +108,7 @@ function RequestExceptionForm() {
       }),
     onSuccess: () => {
       setDone(true);
-      toast.success("Request sent to the security team");
+      toast.success(t("requestSentToThe_okSP"));
     },
     onError: (err: unknown) => toast.error(requestErrorMessage(err)),
   });
@@ -119,14 +122,12 @@ function RequestExceptionForm() {
     return (
       <div className="mx-auto max-w-xl space-y-4 p-6 text-center">
         <CheckCircle2 className="mx-auto size-10 text-emerald-600 dark:text-emerald-500" />
-        <h1 className="text-xl font-semibold">Request sent</h1>
+        <h1 className="text-xl font-semibold">{t("requestSent_FomW")}</h1>
         <p className="text-sm text-muted-foreground">
-          The security team can see it now. You will still be blocked until
-          someone grants the exception, so if the build is urgent, say so
-          wherever your team tracks that.
+          {t("theSecurityTeamCan_82VF")}
         </p>
         <Button variant="outline" onClick={() => setDone(false)}>
-          Request another
+          {t("requestAnother_BBkB")}
         </Button>
         <div className="text-left">
           <MyExceptionRequests />
@@ -140,17 +141,16 @@ function RequestExceptionForm() {
       <div className="flex items-center gap-2">
         <HelpCircle className="size-6" />
         <div>
-          <h1 className="text-xl font-semibold">Request a package exception</h1>
+          <h1 className="text-xl font-semibold">{t("requestAPackageException_fibJ")}</h1>
           <p className="text-sm text-muted-foreground">
-            Ask the security team to unblock a package they are currently
-            withholding. You can ask before you are blocked.
+            {t("askTheSecurityTeam_kGiv")}
           </p>
         </div>
       </div>
 
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="req-repo">Repository</Label>
+          <Label htmlFor="req-repo">{t("repository_MSOG")}</Label>
           <Input
             id="req-repo"
             value={repositoryKey}
@@ -160,7 +160,7 @@ function RequestExceptionForm() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="req-pkg">Package</Label>
+          <Label htmlFor="req-pkg">{t("package_dDHj")}</Label>
           <Input
             id="req-pkg"
             value={packageName}
@@ -170,19 +170,19 @@ function RequestExceptionForm() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="req-ver">Version</Label>
+          <Label htmlFor="req-ver">{t("version_LaYA")}</Label>
           <Input
             id="req-ver"
             value={packageVersion}
             onChange={(e) => setPackageVersion(e.target.value)}
-            placeholder="Leave blank for the whole package"
+            placeholder={t("leaveBlankForThe_LJLx")}
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="req-gate">Why do you think it is blocked?</Label>
+          <Label htmlFor="req-gate">{t("whyDoYouThink_G3sI")}</Label>
           <Select value={gate} onValueChange={(v) => setGate(v as ExceptionGate)}>
-            <SelectTrigger id="req-gate" aria-label="Reason it is blocked">
+            <SelectTrigger id="req-gate" aria-label={t("reasonItIsBlocked_Ma4h")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -194,27 +194,24 @@ function RequestExceptionForm() {
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            If you are not sure, check the error your package manager printed.
-            Each reason is excepted separately, so a grant for the wrong one
-            does not unblock the package.
+            {t("ifYouAreNot_Ikse")}
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="req-why">Why do you need it?</Label>
+          <Label htmlFor="req-why">{t("whyDoYouNeed_SE5v")}</Label>
           <Textarea
             id="req-why"
             value={justification}
             onChange={(e) => setJustification(e.target.value)}
-            placeholder="What breaks without it, and anything you know about the risk"
+            placeholder={t("whatBreaksWithoutIt_x5Ii")}
             rows={4}
           />
         </div>
 
         {incomplete && (
           <p id="req-incomplete" className="text-xs text-muted-foreground">
-            Fill in the repository, the package and why you need it before
-            sending.
+            {t("fillInTheRepository_lbyk")}
           </p>
         )}
         <Button
@@ -224,7 +221,7 @@ function RequestExceptionForm() {
           onClick={() => submit.mutate()}
         >
           {submit.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-          Send request
+          {t("sendRequest_qJ1k")}
         </Button>
       </div>
 

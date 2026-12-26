@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { repositoriesApi } from "@/lib/api/repositories";
@@ -47,6 +49,7 @@ export function ArtifactOriginSection({
   origin: ArtifactOrigin | null | undefined;
   currentRepositoryKey: string;
 }) {
+  const t = useTranslations("repositories");
   const originKey = origin?.repository_key;
   const fromElsewhere = !!originKey && originKey !== currentRepositoryKey;
   // Same key and fetcher as the repository page, so a visit there is cached.
@@ -61,14 +64,14 @@ export function ArtifactOriginSection({
 
   return (
     <div className="space-y-3" data-testid="artifact-origin">
-      <p className="text-xs font-medium text-muted-foreground">Origin</p>
-      <OriginRow label="Entered as">
+      <p className="text-xs font-medium text-muted-foreground">{t("origin_RKuF")}</p>
+      <OriginRow label={t("enteredAs_DhZG")}>
         <span title={origin.raw_kind}>{originKindLabel(origin)}</span>
       </OriginRow>
-      <OriginRow label="Repository">
+      <OriginRow label={t("repository_MSOG")}>
         {fromElsewhere ? (
           <span>
-            Originally from{" "}
+            {t("originallyFrom_6XoV")}{" "}
             {originRepo ? (
               <Link
                 href={`/repositories/${encodeURIComponent(origin.repository_key)}`}
@@ -81,11 +84,11 @@ export function ArtifactOriginSection({
             )}
           </span>
         ) : (
-          <span>{origin.repository_key} (this repository)</span>
+          <span>{t("thisRepository_uyKY", { repository_key: origin.repository_key })}</span>
         )}
       </OriginRow>
       {origin.upstream_url && (
-        <OriginRow label="Upstream">
+        <OriginRow label={t("upstream_Y7AI")}>
           {/* Printed, not linked: the value is recorded data, not a URL we vouch for. */}
           <span className="font-mono text-xs" title={origin.upstream_url}>
             {origin.upstream_url}

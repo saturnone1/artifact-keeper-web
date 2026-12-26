@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 
 import { adminApi } from "@/lib/api/admin";
@@ -90,6 +92,7 @@ export function OidcLogoutFields({
   value: OidcLogoutSettings;
   onChange: (value: OidcLogoutSettings) => void;
 }) {
+  const t = useTranslations("settings");
   return (
     <>
       <Separator />
@@ -97,12 +100,10 @@ export function OidcLogoutFields({
         <div className="flex items-center justify-between">
           <div className="space-y-0.5 pr-4">
             <Label htmlFor="oidc-rp-initiated-logout">
-              Sign out of the identity provider
+              {t("signOutOfThe_cmZo")}
             </Label>
             <p className="text-xs text-muted-foreground">
-              When a user who signed in with this provider signs out, end their
-              session at the provider too, so they are not signed straight back
-              in. The provider must publish an end_session_endpoint.
+              {t("whenAUserWho_390u")}
             </p>
           </div>
           <Switch
@@ -115,7 +116,7 @@ export function OidcLogoutFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor="oidc-post-logout-redirect-uri">
-            Post-logout redirect URI
+            {t("postLogoutRedirectUri_jalm")}
           </Label>
           <Input
             id="oidc-post-logout-redirect-uri"
@@ -128,10 +129,7 @@ export function OidcLogoutFields({
             placeholder="https://artifacts.example.com/login"
           />
           <p className="text-xs text-muted-foreground">
-            Where the provider sends the browser after signing out. Register it
-            with the provider; it must be on this instance&apos;s address or an
-            allowed CORS origin. Leave empty for the provider&apos;s own
-            signed-out page.
+            {t("whereTheProviderSends_He3r")}
           </p>
         </div>
       </div>

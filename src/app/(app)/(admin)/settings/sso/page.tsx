@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -91,6 +93,7 @@ import {
 // ---------------------------------------------------------------------------
 
 function OidcTab() {
+  const t = useTranslations("settings");
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<OidcConfig | null>(null);
@@ -121,10 +124,10 @@ function OidcTab() {
     mutationFn: ssoApi.createOidc,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("OIDC provider created successfully");
+      toast.success(t("oidcProviderCreatedSuccessfull_PjDF"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to create OIDC provider"),
+    onError: mutationErrorToast(t("failedToCreateOidc_sN2N")),
   });
 
   const updateMutation = useMutation({
@@ -132,20 +135,20 @@ function OidcTab() {
       ssoApi.updateOidc(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("OIDC provider updated successfully");
+      toast.success(t("oidcProviderUpdatedSuccessfull_hcaX"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to update OIDC provider"),
+    onError: mutationErrorToast(t("failedToUpdateOidc_KNVp")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: ssoApi.deleteOidc,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("OIDC provider deleted");
+      toast.success(t("oidcProviderDeleted_HZ0C"));
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete OIDC provider"),
+    onError: mutationErrorToast(t("failedToDeleteOidc_T0iQ")),
   });
 
   const toggleMutation = useMutation({
@@ -153,9 +156,9 @@ function OidcTab() {
       enabled ? ssoApi.disableOidc(id) : ssoApi.enableOidc(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("OIDC provider status updated");
+      toast.success(t("oidcProviderStatusUpdated_l5bN"));
     },
-    onError: mutationErrorToast("Failed to toggle OIDC provider"),
+    onError: mutationErrorToast(t("failedToToggleOidc_QmqX")),
   });
 
   function resetForm() {
@@ -315,14 +318,14 @@ function OidcTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle className="text-base">OIDC Providers</CardTitle>
+            <CardTitle className="text-base">{t("oidcProviders_X0jy")}</CardTitle>
             <CardDescription>
-              OpenID Connect providers for federated authentication.
+              {t("openidConnectProvidersFor_BWmM")}
             </CardDescription>
           </div>
           <Button size="sm" onClick={openCreate}>
             <Plus className="size-4 mr-1.5" />
-            Add Provider
+            {t("addProvider_6zhR")}
           </Button>
         </CardHeader>
         <CardContent>
@@ -330,11 +333,11 @@ function OidcTab() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Issuer URL</TableHead>
-                  <TableHead>Client ID</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("name_cJoj")}</TableHead>
+                  <TableHead>{t("issuerUrl_BAwG")}</TableHead>
+                  <TableHead>{t("clientId_p2bN")}</TableHead>
+                  <TableHead>{t("status_uufV")}</TableHead>
+                  <TableHead className="text-right">{t("actions_w81j")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -377,7 +380,7 @@ function OidcTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          aria-label={`Edit OIDC provider ${config.name}`}
+                          aria-label={t("editOidcProvider_iVQZ", { name: config.name })}
                           onClick={() => openEdit(config)}
                         >
                           <Pencil className="size-4" />
@@ -386,7 +389,7 @@ function OidcTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8 text-destructive hover:text-destructive"
-                          aria-label={`Delete OIDC provider ${config.name}`}
+                          aria-label={t("deleteOidcProvider_VRZG", { name: config.name })}
                           onClick={() => setDeleteTarget(config)}
                         >
                           <Trash2 className="size-4" />
@@ -401,11 +404,11 @@ function OidcTab() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Globe className="size-10 text-muted-foreground/50 mb-3" />
               <p className="text-sm text-muted-foreground">
-                No OIDC providers configured.
+                {t("noOidcProvidersConfigured_LbQG")}
               </p>
               <Button variant="outline" size="sm" className="mt-4" onClick={openCreate}>
                 <Plus className="size-4 mr-1.5" />
-                Add OIDC Provider
+                {t("addOidcProvider_wWPc")}
               </Button>
             </div>
           )}
@@ -428,7 +431,7 @@ function OidcTab() {
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="oidc-name">Name</Label>
+              <Label htmlFor="oidc-name">{t("name_cJoj")}</Label>
               <Input
                 id="oidc-name"
                 value={name}
@@ -439,7 +442,7 @@ function OidcTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="oidc-issuer">Issuer URL</Label>
+              <Label htmlFor="oidc-issuer">{t("issuerUrl_BAwG")}</Label>
               <Input
                 id="oidc-issuer"
                 value={issuerUrl}
@@ -450,7 +453,7 @@ function OidcTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="oidc-client-id">Client ID</Label>
+              <Label htmlFor="oidc-client-id">{t("clientId_p2bN")}</Label>
               <Input
                 id="oidc-client-id"
                 value={clientId}
@@ -461,7 +464,7 @@ function OidcTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="oidc-client-secret">Client Secret</Label>
+              <Label htmlFor="oidc-client-secret">{t("clientSecret_LE4b")}</Label>
               <Input
                 id="oidc-client-secret"
                 type="password"
@@ -475,7 +478,7 @@ function OidcTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="oidc-scopes">Scopes</Label>
+              <Label htmlFor="oidc-scopes">{t("scopes_wjVA")}</Label>
               <Input
                 id="oidc-scopes"
                 value={scopes}
@@ -483,15 +486,15 @@ function OidcTab() {
                 placeholder="openid profile email"
               />
               <p className="text-xs text-muted-foreground">
-                Space-separated list of OAuth scopes to request.
+                {t("spaceSeparatedListOf_S0WD")}
               </p>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="oidc-auto-create-users">Auto Create Users</Label>
+                <Label htmlFor="oidc-auto-create-users">{t("autoCreateUsers_dlw2")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Automatically create user accounts on first login.
+                  {t("automaticallyCreateUserAccount_d5sf")}
                 </p>
               </div>
               <Switch
@@ -504,13 +507,10 @@ function OidcTab() {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5 pr-4">
                 <Label htmlFor="oidc-map-groups-to-groups">
-                  Map OIDC groups to local groups
+                  {t("mapOidcGroupsTo_eAnO")}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Reflect values from the OIDC groups claim into Artifact Keeper
-                  group memberships on login. Matching groups are auto-created
-                  for this provider; operator-managed groups are left unchanged.
-                  Off keeps the legacy role-mapping behavior.
+                  {t("reflectValuesFromThe_pqBL")}
                 </p>
               </div>
               <Switch
@@ -526,11 +526,9 @@ function OidcTab() {
                   Allow legacy RSA keys (&lt; 2048-bit)
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Accept ID tokens signed with RSA keys shorter than 2048 bits via a
-                  restricted RS256/384/512 PKCS#1 v1.5 fallback. Only enable for legacy
-                  IdPs such as Lark AnyCross.{" "}
+                  {t("acceptIdTokensSigned_AJSQ")}{" "}
                   <span className="text-amber-600 dark:text-amber-400 font-medium">
-                    Below the OWASP ASVS 4.0 baseline.
+                    {t("belowTheOwaspAsvs_Hc2r")}
                   </span>
                 </p>
               </div>
@@ -544,10 +542,10 @@ function OidcTab() {
             <Separator />
 
             <div>
-              <p className="text-sm font-medium mb-3">Attribute Mapping</p>
+              <p className="text-sm font-medium mb-3">{t("attributeMapping_PDbi")}</p>
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="oidc-claim-username">Username Claim</Label>
+                  <Label htmlFor="oidc-claim-username">{t("usernameClaim_QjZL")}</Label>
                   <Input
                     id="oidc-claim-username"
                     value={usernameClaim}
@@ -556,7 +554,7 @@ function OidcTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="oidc-claim-email">Email Claim</Label>
+                  <Label htmlFor="oidc-claim-email">{t("emailClaim_V7j4")}</Label>
                   <Input
                     id="oidc-claim-email"
                     value={emailClaim}
@@ -565,7 +563,7 @@ function OidcTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="oidc-claim-display">Display Name Claim</Label>
+                  <Label htmlFor="oidc-claim-display">{t("displayNameClaim_6cGO")}</Label>
                   <Input
                     id="oidc-claim-display"
                     value={displayNameClaim}
@@ -574,7 +572,7 @@ function OidcTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="oidc-claim-groups">Groups Claim</Label>
+                  <Label htmlFor="oidc-claim-groups">{t("groupsClaim_jEwD")}</Label>
                   <Input
                     id="oidc-claim-groups"
                     value={groupsClaim}
@@ -583,7 +581,7 @@ function OidcTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="oidc-admin-group">Admin Group</Label>
+                  <Label htmlFor="oidc-admin-group">{t("adminGroup_oQ32")}</Label>
                   <Input
                     id="oidc-admin-group"
                     value={adminGroup}
@@ -591,7 +589,7 @@ function OidcTab() {
                     placeholder="artifact-keeper-admins"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Users in this group will be granted admin privileges.
+                    {t("usersInThisGroup_tIn1")}
                   </p>
                 </div>
               </div>
@@ -604,7 +602,7 @@ function OidcTab() {
 
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog} disabled={isSaving}>
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleSubmit}
@@ -621,9 +619,9 @@ function OidcTab() {
       <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete OIDC Provider"
+        title={t("deleteOidcProvider_GyuA")}
         description={`Are you sure you want to delete "${deleteTarget?.name}"? Users will no longer be able to sign in with this provider.`}
-        confirmText="Delete"
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
@@ -637,6 +635,7 @@ function OidcTab() {
 // ---------------------------------------------------------------------------
 
 function LdapTab() {
+  const t = useTranslations("settings");
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<LdapConfig | null>(null);
@@ -668,10 +667,10 @@ function LdapTab() {
     mutationFn: ssoApi.createLdap,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("LDAP provider created successfully");
+      toast.success(t("ldapProviderCreatedSuccessfull_vBmd"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to create LDAP provider"),
+    onError: mutationErrorToast(t("failedToCreateLdap_sFyE")),
   });
 
   const updateMutation = useMutation({
@@ -679,20 +678,20 @@ function LdapTab() {
       ssoApi.updateLdap(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("LDAP provider updated successfully");
+      toast.success(t("ldapProviderUpdatedSuccessfull_mVd8"));
       closeDialog();
     },
-    onError: mutationErrorToast("Failed to update LDAP provider"),
+    onError: mutationErrorToast(t("failedToUpdateLdap_bZUU")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: ssoApi.deleteLdap,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("LDAP provider deleted");
+      toast.success(t("ldapProviderDeleted_xTh7"));
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete LDAP provider"),
+    onError: mutationErrorToast(t("failedToDeleteLdap_bj6O")),
   });
 
   const toggleMutation = useMutation({
@@ -700,9 +699,9 @@ function LdapTab() {
       enabled ? ssoApi.disableLdap(id) : ssoApi.enableLdap(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("LDAP provider status updated");
+      toast.success(t("ldapProviderStatusUpdated_yHTG"));
     },
-    onError: mutationErrorToast("Failed to toggle LDAP provider"),
+    onError: mutationErrorToast(t("failedToToggleLdap_Kxlk")),
   });
 
   const testMutation = useMutation({
@@ -714,12 +713,12 @@ function LdapTab() {
           `Connection successful${result.response_time_ms ? ` (${result.response_time_ms}ms)` : ""}`
         );
       } else {
-        toast.error(`Connection failed: ${result.message}`);
+        toast.error(t("connectionFailed_fcV8", { message: result.message }));
       }
       setTestingId(null);
     },
     onError: (err: unknown) => {
-      toast.error(toUserMessage(err, "Failed to test LDAP connection"));
+      toast.error(toUserMessage(err, t("failedToTestLdap_jace")));
       setTestingId(null);
     },
   });
@@ -836,14 +835,14 @@ function LdapTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle className="text-base">LDAP Providers</CardTitle>
+            <CardTitle className="text-base">{t("ldapProviders_BoFh")}</CardTitle>
             <CardDescription>
-              LDAP / Active Directory servers for directory-based authentication.
+              {t("ldapActiveDirectoryServers_TbcF")}
             </CardDescription>
           </div>
           <Button size="sm" onClick={openCreate}>
             <Plus className="size-4 mr-1.5" />
-            Add Provider
+            {t("addProvider_6zhR")}
           </Button>
         </CardHeader>
         <CardContent>
@@ -851,11 +850,11 @@ function LdapTab() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Server URL</TableHead>
-                  <TableHead>User Base DN</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("name_cJoj")}</TableHead>
+                  <TableHead>{t("serverUrl_HV0e")}</TableHead>
+                  <TableHead>{t("userBaseDn_7eTb")}</TableHead>
+                  <TableHead>{t("status_uufV")}</TableHead>
+                  <TableHead className="text-right">{t("actions_w81j")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -880,7 +879,7 @@ function LdapTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          aria-label={`Test LDAP connection ${config.name}`}
+                          aria-label={t("testLdapConnection_P4Jf", { name: config.name })}
                           disabled={testingId === config.id}
                           onClick={() => testMutation.mutate(config.id)}
                         >
@@ -912,7 +911,7 @@ function LdapTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          aria-label={`Edit LDAP provider ${config.name}`}
+                          aria-label={t("editLdapProvider_KFQd", { name: config.name })}
                           onClick={() => openEdit(config)}
                         >
                           <Pencil className="size-4" />
@@ -921,7 +920,7 @@ function LdapTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8 text-destructive hover:text-destructive"
-                          aria-label={`Delete LDAP provider ${config.name}`}
+                          aria-label={t("deleteLdapProvider_zdMe", { name: config.name })}
                           onClick={() => setDeleteTarget(config)}
                         >
                           <Trash2 className="size-4" />
@@ -936,11 +935,11 @@ function LdapTab() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Server className="size-10 text-muted-foreground/50 mb-3" />
               <p className="text-sm text-muted-foreground">
-                No LDAP providers configured.
+                {t("noLdapProvidersConfigured_IdWw")}
               </p>
               <Button variant="outline" size="sm" className="mt-4" onClick={openCreate}>
                 <Plus className="size-4 mr-1.5" />
-                Add LDAP Provider
+                {t("addLdapProvider_msiV")}
               </Button>
             </div>
           )}
@@ -963,18 +962,18 @@ function LdapTab() {
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="ldap-name">Name</Label>
+              <Label htmlFor="ldap-name">{t("name_cJoj")}</Label>
               <Input
                 id="ldap-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Corporate LDAP"
+                placeholder={t("corporateLdap_4wom")}
                 aria-required="true"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ldap-server">Server URL</Label>
+              <Label htmlFor="ldap-server">{t("serverUrl_HV0e")}</Label>
               <Input
                 id="ldap-server"
                 value={serverUrl}
@@ -985,7 +984,7 @@ function LdapTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ldap-bind-dn">Bind DN</Label>
+              <Label htmlFor="ldap-bind-dn">{t("bindDn_ZacN")}</Label>
               <Input
                 id="ldap-bind-dn"
                 value={bindDn}
@@ -995,7 +994,7 @@ function LdapTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ldap-bind-password">Bind Password</Label>
+              <Label htmlFor="ldap-bind-password">{t("bindPassword_gZV6")}</Label>
               <Input
                 id="ldap-bind-password"
                 type="password"
@@ -1008,7 +1007,7 @@ function LdapTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ldap-user-base-dn">User Base DN</Label>
+              <Label htmlFor="ldap-user-base-dn">{t("userBaseDn_7eTb")}</Label>
               <Input
                 id="ldap-user-base-dn"
                 value={userBaseDn}
@@ -1019,7 +1018,7 @@ function LdapTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ldap-user-filter">User Filter</Label>
+              <Label htmlFor="ldap-user-filter">{t("userFilter_K9b0")}</Label>
               <Input
                 id="ldap-user-filter"
                 value={userFilter}
@@ -1033,9 +1032,9 @@ function LdapTab() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="ldap-use-starttls">Use STARTTLS</Label>
+                <Label htmlFor="ldap-use-starttls">{t("useStarttls_yBrE")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Upgrade the connection to TLS after connecting.
+                  {t("upgradeTheConnectionTo_mNv2")}
                 </p>
               </div>
               <Switch id="ldap-use-starttls" checked={useStarttls} onCheckedChange={setUseStarttls} />
@@ -1044,10 +1043,10 @@ function LdapTab() {
             <Separator />
 
             <div>
-              <p className="text-sm font-medium mb-3">Attribute Mapping</p>
+              <p className="text-sm font-medium mb-3">{t("attributeMapping_PDbi")}</p>
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-attr-username">Username Attribute</Label>
+                  <Label htmlFor="ldap-attr-username">{t("usernameAttribute_ISWx")}</Label>
                   <Input
                     id="ldap-attr-username"
                     value={usernameAttribute}
@@ -1056,7 +1055,7 @@ function LdapTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-attr-email">Email Attribute</Label>
+                  <Label htmlFor="ldap-attr-email">{t("emailAttribute_C4J9")}</Label>
                   <Input
                     id="ldap-attr-email"
                     value={emailAttribute}
@@ -1065,7 +1064,7 @@ function LdapTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-attr-display">Display Name Attribute</Label>
+                  <Label htmlFor="ldap-attr-display">{t("displayNameAttribute_HHe3")}</Label>
                   <Input
                     id="ldap-attr-display"
                     value={displayNameAttribute}
@@ -1074,7 +1073,7 @@ function LdapTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-attr-groups">Groups Attribute</Label>
+                  <Label htmlFor="ldap-attr-groups">{t("groupsAttribute_HVUc")}</Label>
                   <Input
                     id="ldap-attr-groups"
                     value={groupsAttribute}
@@ -1088,10 +1087,10 @@ function LdapTab() {
             <Separator />
 
             <div>
-              <p className="text-sm font-medium mb-3">Group Settings</p>
+              <p className="text-sm font-medium mb-3">{t("groupSettings_lmFE")}</p>
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-group-base-dn">Group Base DN</Label>
+                  <Label htmlFor="ldap-group-base-dn">{t("groupBaseDn_AiDn")}</Label>
                   <Input
                     id="ldap-group-base-dn"
                     value={groupBaseDn}
@@ -1100,7 +1099,7 @@ function LdapTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-group-filter">Group Filter</Label>
+                  <Label htmlFor="ldap-group-filter">{t("groupFilter_4feO")}</Label>
                   <Input
                     id="ldap-group-filter"
                     value={groupFilter}
@@ -1109,7 +1108,7 @@ function LdapTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ldap-admin-group-dn">Admin Group DN</Label>
+                  <Label htmlFor="ldap-admin-group-dn">{t("adminGroupDn_ANdm")}</Label>
                   <Input
                     id="ldap-admin-group-dn"
                     value={adminGroupDn}
@@ -1117,7 +1116,7 @@ function LdapTab() {
                     placeholder="cn=admins,ou=groups,dc=example,dc=com"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Users in this group will be granted admin privileges.
+                    {t("usersInThisGroup_tIn1")}
                   </p>
                 </div>
               </div>
@@ -1126,7 +1125,7 @@ function LdapTab() {
             <Separator />
 
             <div className="space-y-2">
-              <Label htmlFor="ldap-priority">Priority</Label>
+              <Label htmlFor="ldap-priority">{t("priority_iGyd")}</Label>
               <Input
                 id="ldap-priority"
                 type="number"
@@ -1135,14 +1134,14 @@ function LdapTab() {
                 placeholder="0"
               />
               <p className="text-xs text-muted-foreground">
-                Lower values are tried first when multiple LDAP servers are configured.
+                {t("lowerValuesAreTried_HlEu")}
               </p>
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog} disabled={isSaving}>
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleSubmit}
@@ -1159,9 +1158,9 @@ function LdapTab() {
       <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete LDAP Provider"
+        title={t("deleteLdapProvider_JcJo")}
         description={`Are you sure you want to delete "${deleteTarget?.name}"? Users will no longer be able to sign in with this provider.`}
-        confirmText="Delete"
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
@@ -1179,16 +1178,18 @@ function LdapTab() {
  * which differ only in label and value, don't repeat the markup.
  */
 function SamlUrlRow({ label, url }: { label: string; url: string }) {
+  const t = useTranslations("settings");
   return (
     <div className="flex items-center gap-2">
       <span className="w-20 shrink-0 text-xs text-muted-foreground">{label}</span>
       <code className="min-w-0 flex-1 truncate font-mono text-xs">{url}</code>
-      <CopyButton value={url} label={`Copy ${label}`} />
+      <CopyButton value={url} label={t("copy_NxYl", { label })} />
     </div>
   );
 }
 
 function SamlTab() {
+  const t = useTranslations("settings");
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<SamlConfig | null>(null);
@@ -1227,7 +1228,7 @@ function SamlTab() {
     mutationFn: ssoApi.createSaml,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("SAML provider created successfully");
+      toast.success(t("samlProviderCreatedSuccessfull_vDMh"));
       closeDialog();
     },
     onError: samlWriteError("Failed to create SAML provider"),
@@ -1238,7 +1239,7 @@ function SamlTab() {
       ssoApi.updateSaml(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("SAML provider updated successfully");
+      toast.success(t("samlProviderUpdatedSuccessfull_z2Xi"));
       closeDialog();
     },
     onError: samlWriteError("Failed to update SAML provider"),
@@ -1248,10 +1249,10 @@ function SamlTab() {
     mutationFn: ssoApi.deleteSaml,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("SAML provider deleted");
+      toast.success(t("samlProviderDeleted_vbcI"));
       setDeleteTarget(null);
     },
-    onError: mutationErrorToast("Failed to delete SAML provider"),
+    onError: mutationErrorToast(t("failedToDeleteSaml_3Vpt")),
   });
 
   const toggleMutation = useMutation({
@@ -1259,9 +1260,9 @@ function SamlTab() {
       enabled ? ssoApi.disableSaml(id) : ssoApi.enableSaml(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso"] });
-      toast.success("SAML provider status updated");
+      toast.success(t("samlProviderStatusUpdated_YYxG"));
     },
-    onError: mutationErrorToast("Failed to toggle SAML provider"),
+    onError: mutationErrorToast(t("failedToToggleSaml_rBlv")),
   });
 
   /**
@@ -1424,14 +1425,14 @@ function SamlTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle className="text-base">SAML Providers</CardTitle>
+            <CardTitle className="text-base">{t("samlProviders_1O9t")}</CardTitle>
             <CardDescription>
-              SAML 2.0 identity providers for enterprise single sign-on.
+              {t("samlIdentityProvidersFor_AjFp")}
             </CardDescription>
           </div>
           <Button size="sm" onClick={openCreate}>
             <Plus className="size-4 mr-1.5" />
-            Add Provider
+            {t("addProvider_6zhR")}
           </Button>
         </CardHeader>
         <CardContent>
@@ -1439,12 +1440,12 @@ function SamlTab() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Slug</TableHead>
-                  <TableHead>Entity ID</TableHead>
-                  <TableHead>SSO URL</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("name_cJoj")}</TableHead>
+                  <TableHead>{t("slug_CU2p")}</TableHead>
+                  <TableHead>{t("entityId_BNaU")}</TableHead>
+                  <TableHead>{t("ssoUrl_Awoj")}</TableHead>
+                  <TableHead>{t("status_uufV")}</TableHead>
+                  <TableHead className="text-right">{t("actions_w81j")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1494,7 +1495,7 @@ function SamlTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          aria-label={`Edit SAML provider ${config.name}`}
+                          aria-label={t("editSamlProvider_kjJY", { name: config.name })}
                           onClick={() => openEdit(config)}
                         >
                           <Pencil className="size-4" />
@@ -1503,7 +1504,7 @@ function SamlTab() {
                           variant="ghost"
                           size="icon"
                           className="size-8 text-destructive hover:text-destructive"
-                          aria-label={`Delete SAML provider ${config.name}`}
+                          aria-label={t("deleteSamlProvider_BlMx", { name: config.name })}
                           onClick={() => setDeleteTarget(config)}
                         >
                           <Trash2 className="size-4" />
@@ -1518,11 +1519,11 @@ function SamlTab() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <FileKey className="size-10 text-muted-foreground/50 mb-3" />
               <p className="text-sm text-muted-foreground">
-                No SAML providers configured.
+                {t("noSamlProvidersConfigured_iU8k")}
               </p>
               <Button variant="outline" size="sm" className="mt-4" onClick={openCreate}>
                 <Plus className="size-4 mr-1.5" />
-                Add SAML Provider
+                {t("addSamlProvider_9NP2")}
               </Button>
             </div>
           )}
@@ -1545,7 +1546,7 @@ function SamlTab() {
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="saml-name">Name</Label>
+              <Label htmlFor="saml-name">{t("name_cJoj")}</Label>
               <Input
                 id="saml-name"
                 value={name}
@@ -1565,7 +1566,7 @@ function SamlTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="saml-slug">Slug (optional)</Label>
+              <Label htmlFor="saml-slug">{t("slugOptional_0Nas")}</Label>
               <Input
                 id="saml-slug"
                 value={slug}
@@ -1583,12 +1584,7 @@ function SamlTab() {
                 }
               />
               <p id="saml-slug-help" className="text-xs text-muted-foreground">
-                A stable alias the login and ACS URLs accept in place of the
-                provider id, so the URLs registered at the IdP survive this
-                deployment being rebuilt. Lowercase letters, digits, hyphens
-                and underscores, starting with a letter or digit; at most{" "}
-                {SAML_SLUG_MAX_LENGTH} characters. Matching is exact, so
-                &quot;Okta&quot; is not a second spelling of &quot;okta&quot;.
+                {t("aStableAliasThe_4F43", { SAML_SLUG_MAX_LENGTH })}
                 {editTarget
                   ? " Leaving it blank keeps the stored slug — a slug can be changed but not removed."
                   : " Leave blank to address this provider by its id only."}
@@ -1607,17 +1603,16 @@ function SamlTab() {
                   {slug.trim() ? "addressed by slug" : "addressed by provider id"}
                   )
                 </p>
-                <SamlUrlRow label="Login URL" url={authUrls.loginUrl} />
-                <SamlUrlRow label="ACS URL" url={authUrls.acsUrl} />
+                <SamlUrlRow label={t("loginUrl_qlDj")} url={authUrls.loginUrl} />
+                <SamlUrlRow label={t("acsUrl_Oj1y")} url={authUrls.acsUrl} />
                 <p className="text-xs text-muted-foreground">
-                  Register the ACS URL with the IdP. These reflect the slug in
-                  the field above and are live once the provider is saved.
+                  {t("registerTheAcsUrl_V9c8")}
                 </p>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="saml-entity-id">Entity ID</Label>
+              <Label htmlFor="saml-entity-id">{t("entityId_BNaU")}</Label>
               <Input
                 id="saml-entity-id"
                 value={entityId}
@@ -1628,7 +1623,7 @@ function SamlTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="saml-sso-url">SSO URL</Label>
+              <Label htmlFor="saml-sso-url">{t("ssoUrl_Awoj")}</Label>
               <Input
                 id="saml-sso-url"
                 value={ssoUrl}
@@ -1639,7 +1634,7 @@ function SamlTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="saml-slo-url">SLO URL (optional)</Label>
+              <Label htmlFor="saml-slo-url">{t("sloUrlOptional_g06b")}</Label>
               <Input
                 id="saml-slo-url"
                 value={sloUrl}
@@ -1649,7 +1644,7 @@ function SamlTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="saml-certificate">Certificate</Label>
+              <Label htmlFor="saml-certificate">{t("certificate_EN5G")}</Label>
               <Textarea
                 id="saml-certificate"
                 value={certificate}
@@ -1666,7 +1661,7 @@ function SamlTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="saml-sp-entity-id">SP Entity ID</Label>
+              <Label htmlFor="saml-sp-entity-id">{t("spEntityId_0QMo")}</Label>
               <Input
                 id="saml-sp-entity-id"
                 value={spEntityId}
@@ -1676,23 +1671,23 @@ function SamlTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="saml-name-id-format">NameID Format</Label>
+              <Label htmlFor="saml-name-id-format">{t("nameidFormat_ZQxf")}</Label>
               <Select value={nameIdFormat} onValueChange={setNameIdFormat}>
                 <SelectTrigger id="saml-name-id-format">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress">
-                    Email Address
+                    {t("emailAddress_CbpV")}
                   </SelectItem>
                   <SelectItem value="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">
-                    Unspecified
+                    {t("unspecified_pufr")}
                   </SelectItem>
                   <SelectItem value="urn:oasis:names:tc:SAML:2.0:nameid-format:persistent">
-                    Persistent
+                    {t("persistent_kmDy")}
                   </SelectItem>
                   <SelectItem value="urn:oasis:names:tc:SAML:2.0:nameid-format:transient">
-                    Transient
+                    {t("transient_RdW8")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -1700,9 +1695,9 @@ function SamlTab() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="saml-sign-requests">Sign Requests</Label>
+                <Label htmlFor="saml-sign-requests">{t("signRequests_vtFC")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Sign authentication requests sent to the IdP.
+                  {t("signAuthenticationRequestsSent_9U1b")}
                 </p>
               </div>
               <Switch id="saml-sign-requests" checked={signRequests} onCheckedChange={setSignRequests} />
@@ -1710,9 +1705,9 @@ function SamlTab() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="saml-require-signed-assertions">Require Signed Assertions</Label>
+                <Label htmlFor="saml-require-signed-assertions">{t("requireSignedAssertions_nVYI")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Require the IdP to sign SAML assertions.
+                  {t("requireTheIdpTo_gn5s")}
                 </p>
               </div>
               <Switch
@@ -1724,12 +1719,9 @@ function SamlTab() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5 pr-4">
-                <Label htmlFor="saml-use-absolute-acs-url">Use absolute ACS URL</Label>
+                <Label htmlFor="saml-use-absolute-acs-url">{t("useAbsoluteAcsUrl_a8dS")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Send an absolute AssertionConsumerServiceURL in the AuthnRequest
-                  instead of the historical relative path. Enable for stricter SAML
-                  2.0 IdPs that reject relative AssertionConsumerServiceURLs (e.g.
-                  Lark AnyCross). Off keeps the pre-existing wire format.
+                  {t("sendAnAbsoluteAssertionconsume_GErR")}
                 </p>
               </div>
               <Switch
@@ -1742,20 +1734,10 @@ function SamlTab() {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5 pr-4">
                 <Label htmlFor="saml-map-groups-to-groups">
-                  Map IdP groups to Artifact Keeper groups
+                  {t("mapIdpGroupsTo_OE5l")}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Reflect the values of the assertion&apos;s groups attribute
-                  into Artifact Keeper group memberships on login. Groups are
-                  matched by name and auto-created for this provider; the
-                  attribute read is the one configured under Groups Attribute
-                  below (attribute_mapping.groups). A group this provider did
-                  not create, including any operator-managed group of the same
-                  name, is never reused: that membership is refused instead.
-                  Membership is reconciled on every login, so removing a group
-                  at the IdP removes the membership here; only groups this
-                  provider created are touched. Off keeps the legacy
-                  role-mapping behavior.
+                  {t("reflectTheValuesOf_B7d7")}
                 </p>
               </div>
               <Switch
@@ -1768,10 +1750,10 @@ function SamlTab() {
             <Separator />
 
             <div>
-              <p className="text-sm font-medium mb-3">Attribute Mapping</p>
+              <p className="text-sm font-medium mb-3">{t("attributeMapping_PDbi")}</p>
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="saml-attr-username">Username Attribute</Label>
+                  <Label htmlFor="saml-attr-username">{t("usernameAttribute_ISWx")}</Label>
                   <Input
                     id="saml-attr-username"
                     value={usernameClaim}
@@ -1780,7 +1762,7 @@ function SamlTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="saml-attr-email">Email Attribute</Label>
+                  <Label htmlFor="saml-attr-email">{t("emailAttribute_C4J9")}</Label>
                   <Input
                     id="saml-attr-email"
                     value={emailClaim}
@@ -1789,7 +1771,7 @@ function SamlTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="saml-attr-display">Display Name Attribute</Label>
+                  <Label htmlFor="saml-attr-display">{t("displayNameAttribute_HHe3")}</Label>
                   <Input
                     id="saml-attr-display"
                     value={displayNameClaim}
@@ -1798,7 +1780,7 @@ function SamlTab() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="saml-attr-groups">Groups Attribute</Label>
+                  <Label htmlFor="saml-attr-groups">{t("groupsAttribute_HVUc")}</Label>
                   <Input
                     id="saml-attr-groups"
                     value={groupsClaim}
@@ -1812,7 +1794,7 @@ function SamlTab() {
             <Separator />
 
             <div className="space-y-2">
-              <Label htmlFor="saml-admin-group">Admin Group</Label>
+              <Label htmlFor="saml-admin-group">{t("adminGroup_oQ32")}</Label>
               <Input
                 id="saml-admin-group"
                 value={adminGroup}
@@ -1820,14 +1802,14 @@ function SamlTab() {
                 placeholder="artifact-keeper-admins"
               />
               <p className="text-xs text-muted-foreground">
-                Users in this group will be granted admin privileges.
+                {t("usersInThisGroup_tIn1")}
               </p>
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={closeDialog} disabled={isSaving}>
-              Cancel
+              {t("cancel_d9SE")}
             </Button>
             <Button
               onClick={handleSubmit}
@@ -1851,9 +1833,9 @@ function SamlTab() {
       <ConfirmDialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete SAML Provider"
+        title={t("deleteSamlProvider_jzGt")}
         description={`Are you sure you want to delete "${deleteTarget?.name}"? Users will no longer be able to sign in with this provider.`}
-        confirmText="Delete"
+        confirmText={t("delete_9v2S")}
         danger
         loading={deleteMutation.isPending}
         onConfirm={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
@@ -1867,6 +1849,7 @@ function SamlTab() {
 // ---------------------------------------------------------------------------
 
 export default function SsoSettingsPage() {
+  const t = useTranslations("settings");
   const { user } = useAuth();
 
   const { data: oidcConfigs } = useQuery({
@@ -1887,11 +1870,11 @@ export default function SsoSettingsPage() {
   if (!user?.is_admin) {
     return (
       <div className="space-y-6">
-        <PageHeader title="SSO Providers" />
+        <PageHeader title={t("ssoProviders_AoSa")} />
         <Alert variant="destructive">
-          <AlertTitle>Access Denied</AlertTitle>
+          <AlertTitle>{t("accessDenied_Fke5")}</AlertTitle>
           <AlertDescription>
-            You must be an administrator to manage SSO providers.
+            {t("youMustBeAn_J5MN")}
           </AlertDescription>
         </Alert>
       </div>
@@ -1911,13 +1894,13 @@ export default function SsoSettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="SSO Providers"
-        description="Configure single sign-on authentication providers."
+        title={t("ssoProviders_AoSa")}
+        description={t("configureSingleSignOn_2QOQ")}
         actions={
           <Button asChild variant="outline" size="sm">
             <Link href="/settings/sso/ci">
               <Plug className="size-4 mr-1.5" />
-              CI/CD OIDC Providers
+              {t("ciCdOidcProviders_l7nB")}
             </Link>
           </Button>
         }
@@ -1926,13 +1909,13 @@ export default function SsoSettingsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           icon={Shield}
-          label="Total Providers"
+          label={t("totalProviders_wj22")}
           value={totalCount}
           color="blue"
         />
         <StatCard
           icon={CheckCircle}
-          label="Enabled"
+          label={t("enabled_3xdK")}
           value={enabledCount}
           color="green"
         />

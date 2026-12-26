@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,6 +32,7 @@ import { MCP_PRINCIPAL_LABELS, McpNamespaceGrantDialog } from "./mcp-namespace-g
  * Admin-only, like the page that hosts it.
  */
 export function McpNamespaceGrants({ repositories }: { repositories: Repository[] }) {
+  const tk = useTranslations("permissions");
   const deepLinkKey = useSearchParams()?.get("mcp") ?? "";
   // A backend without namespace conditions would store the rule unconditioned,
   // so the section needs the setting the same backend echoes.
@@ -48,7 +51,7 @@ export function McpNamespaceGrants({ repositories }: { repositories: Repository[
   if (!repo) {
     // Only say so when someone came here for it; otherwise stay out of the way.
     return deepLinkKey ? (
-      <p className="text-sm text-muted-foreground">MCP namespace grants are not available on this server.</p>
+      <p className="text-sm text-muted-foreground">{tk("mcpNamespaceGrantsAre_peLJ")}</p>
     ) : null;
   }
 
@@ -60,7 +63,7 @@ export function McpNamespaceGrants({ repositories }: { repositories: Repository[
           <Skeleton className="h-10 w-full" />
         </div>
       ) : grants.isError ? (
-        <p role="alert" className="text-sm text-destructive">Couldn&apos;t load the namespace grants.</p>
+        <p role="alert" className="text-sm text-destructive">{tk("couldnTLoadThe_KY34")}</p>
       ) : (
         <GrantsTable repoKey={repo.key} grants={grants.data ?? []} />
       )}
@@ -77,14 +80,15 @@ function GrantsHeader({
   repo: Repository;
   onPick: (key: string) => void;
 }) {
+  const t = useTranslations("permissions");
   const [createOpen, setCreateOpen] = useState(false);
   const required = repo.mcp_require_namespace_grant === true;
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="mcp-namespace-grants-title" className="text-base font-semibold">MCP namespace grants</h2>
+        <h2 id="mcp-namespace-grants-title" className="text-base font-semibold">{t("mcpNamespaceGrants_xvbq")}</h2>
         <Select value={repo.key} onValueChange={onPick}>
-          <SelectTrigger className="w-56" aria-label="MCP repository">
+          <SelectTrigger className="w-56" aria-label={t("mcpRepository_LqIP")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -97,13 +101,11 @@ function GrantsHeader({
           {required ? "Required on this repository" : "Not required on this repository"}
         </Badge>
         <Button size="sm" className="ml-auto" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" /> Create grant
+          <Plus className="size-4" /> {t("createGrant_7oNI")}
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">
-        A grant limits who may publish under a namespace. It only matters when
-        the repository requires namespace grants (mcp_require_namespace_grant);
-        otherwise repository write access is enough to publish any allowed name.
+        {t("aGrantLimitsWho_eYGx")}
       </p>
       <McpNamespaceGrantDialog repoKey={repo.key} repositoryId={repo.id} open={createOpen} onOpenChange={setCreateOpen} />
     </div>
@@ -111,22 +113,23 @@ function GrantsHeader({
 }
 
 function GrantsTable({ repoKey, grants }: { repoKey: string; grants: McpNamespaceGrant[] }) {
+  const t = useTranslations("permissions");
   const queryClient = useQueryClient();
   const [pendingDelete, setPendingDelete] = useState<McpNamespaceGrant | null>(null);
   const remove = useMutation({
     mutationFn: (id: string) => mcpApi.deleteNamespaceGrant(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: mcpKeys.all });
-      toast.success("Namespace grant deleted");
+      toast.success(t("namespaceGrantDeleted_VClx"));
       setPendingDelete(null);
     },
-    onError: mutationErrorToast("Failed to delete namespace grant"),
+    onError: mutationErrorToast(t("failedToDeleteNamespace_Junn")),
   });
 
   if (grants.length === 0) {
     return (
       <p className="rounded-md border border-dashed py-6 text-center text-sm text-muted-foreground">
-        No namespace grants on {repoKey}.
+        {t("noNamespaceGrantsOn_mwvP", { repoKey })}
       </p>
     );
   }
@@ -136,9 +139,9 @@ function GrantsTable({ repoKey, grants }: { repoKey: string; grants: McpNamespac
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/50 text-left">
             <tr>
-              <th className="px-3 py-2 font-medium">Principal</th>
-              <th className="px-3 py-2 font-medium">Actions</th>
-              <th className="px-3 py-2 font-medium">Namespaces</th>
+              <th className="px-3 py-2 font-medium">{t("principal_87hr")}</th>
+              <th className="px-3 py-2 font-medium">{t("actions_w81j")}</th>
+              <th className="px-3 py-2 font-medium">{t("namespaces_vgmm")}</th>
               <th className="px-3 py-2" />
             </tr>
           </thead>
@@ -162,7 +165,7 @@ function GrantsTable({ repoKey, grants }: { repoKey: string; grants: McpNamespac
                     </div>
                     {g.issuer && (
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Claims from <span className="font-mono">{g.issuer}</span>
+                        {t("claimsFrom_ZCIJ")} <span className="font-mono">{g.issuer}</span>
                       </p>
                     )}
                   </td>
@@ -171,7 +174,7 @@ function GrantsTable({ repoKey, grants }: { repoKey: string; grants: McpNamespac
                       variant="ghost"
                       size="icon-xs"
                       className="text-destructive hover:text-destructive"
-                      aria-label={`Delete grant for ${who}`}
+                      aria-label={t("deleteGrantFor_T9nx", { who })}
                       onClick={() => setPendingDelete(g)}
                     >
                       <Trash2 className="size-3.5" />
@@ -186,9 +189,9 @@ function GrantsTable({ repoKey, grants }: { repoKey: string; grants: McpNamespac
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(o) => { if (!o) setPendingDelete(null); }}
-        title="Delete namespace grant"
-        description="The principal loses the right to publish under these namespaces when the repository requires namespace grants."
-        confirmText="Delete grant"
+        title={t("deleteNamespaceGrant_6k38")}
+        description={t("thePrincipalLosesThe_XWW0")}
+        confirmText={t("deleteGrant_Boha")}
         danger
         loading={remove.isPending}
         onConfirm={() => pendingDelete && remove.mutate(pendingDelete.id)}

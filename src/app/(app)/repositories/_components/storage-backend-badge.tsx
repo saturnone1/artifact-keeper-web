@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { Badge } from "@/components/ui/badge";
 import { storageBackendLabel } from "@/lib/storage-backend";
 import type { RepositoryStorageBackend } from "@/types";
@@ -12,14 +16,15 @@ export function StorageBackendBadge({
 }: {
   storageBackend?: RepositoryStorageBackend;
 }) {
+  const t = useTranslations("repositories");
   if (!storageBackend) return null;
   return (
     <Badge
       variant="outline"
       className="text-xs font-normal"
-      title="Storage backend (set at creation, cannot be changed)"
+      title={t("storageBackendSetAt_KDhI")}
     >
-      Storage: {storageBackendLabel(storageBackend)}
+      {t("storage_fpUp")} {storageBackendLabel(storageBackend)}
     </Badge>
   );
 }

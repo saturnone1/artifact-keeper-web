@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -56,6 +58,7 @@ const STATUS_OPTIONS: Array<{
 ];
 
 export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
+  const t = useTranslations("staging");
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("__all__");
   const pageSize = 20;
@@ -101,7 +104,7 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
           }}
         >
           <SelectTrigger className="h-8 w-[180px] text-xs">
-            <SelectValue placeholder="Filter by status" />
+            <SelectValue placeholder={t("filterByStatus_9DZT")} />
           </SelectTrigger>
           <SelectContent>
             {STATUS_OPTIONS.map((o) => (
@@ -116,9 +119,9 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
       {entries.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
           <ArrowRight className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">No promotion history yet.</p>
+          <p className="text-sm">{t("noPromotionHistoryYet_8Uvi")}</p>
           <p className="text-xs mt-1">
-            Promotions from this staging repository will appear here.
+            {t("promotionsFromThisStaging_EJdq")}
           </p>
         </div>
       ) : (
@@ -135,7 +138,7 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2 border-t">
           <span className="text-xs text-muted-foreground">
-            Page {page} of {totalPages}
+            {t("pageOf_GZ97", { page, totalPages })}
           </span>
           <div className="flex gap-1">
             <Button
@@ -144,7 +147,7 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
-              Previous
+              {t("previous_UPlC")}
             </Button>
             <Button
               variant="outline"
@@ -152,7 +155,7 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
               disabled={page >= totalPages}
               onClick={() => setPage(page + 1)}
             >
-              Next
+              {t("next_vJgZ")}
             </Button>
           </div>
         </div>
@@ -189,6 +192,7 @@ const STATUS_LABEL: Record<PromotionHistoryStatus, string> = {
 };
 
 function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
+  const t = useTranslations("staging");
   const [expanded, setExpanded] = useState(false);
   const hasViolations = (entry.policy_result?.violations?.length ?? 0) > 0;
 
@@ -252,7 +256,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
                   )}
                   <span className="flex items-center gap-1">
                     <Calendar className="size-3" />
-                    {new Date(entry.created_at).toLocaleDateString("en-US", {
+                    {new Date(entry.created_at).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
                       year: "numeric",
@@ -272,7 +276,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {status === "rejected" && entry.rejection_reason && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-red-600 dark:text-red-400 mb-1">
-                  Rejection Reason
+                  {t("rejectionReason_JFYf")}
                 </p>
                 <p className="text-sm">{entry.rejection_reason}</p>
               </div>
@@ -282,7 +286,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {entry.notes && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1">
-                  Notes
+                  {t("notes_cEQA")}
                 </p>
                 <p className="text-sm">{entry.notes}</p>
               </div>
@@ -292,7 +296,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {hasViolations && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-muted-foreground mb-2">
-                  Policy Violations
+                  {t("policyViolations_EEQ1")}
                 </p>
                 <div className="space-y-1">
                   {entry.policy_result?.violations.map(
@@ -318,28 +322,28 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {entry.policy_result?.cve_summary && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1">
-                  CVE Summary
+                  {t("cveSummary_wkmp")}
                 </p>
                 <div className="flex items-center gap-3 text-xs">
                   {entry.policy_result.cve_summary.critical_count > 0 && (
                     <span className="text-red-600 dark:text-red-400">
                       <XCircle className="size-3 inline mr-0.5" />
-                      {entry.policy_result.cve_summary.critical_count} critical
+                      {t("critical_xkqy", { critical_count: entry.policy_result.cve_summary.critical_count })}
                     </span>
                   )}
                   {entry.policy_result.cve_summary.high_count > 0 && (
                     <span className="text-orange-600 dark:text-orange-400">
-                      {entry.policy_result.cve_summary.high_count} high
+                      {t("high_Y0xo", { high_count: entry.policy_result.cve_summary.high_count })}
                     </span>
                   )}
                   {entry.policy_result.cve_summary.medium_count > 0 && (
                     <span className="text-yellow-600 dark:text-yellow-400">
-                      {entry.policy_result.cve_summary.medium_count} medium
+                      {t("medium_kp9A", { medium_count: entry.policy_result.cve_summary.medium_count })}
                     </span>
                   )}
                   {entry.policy_result.cve_summary.low_count > 0 && (
                     <span className="text-blue-600 dark:text-blue-400">
-                      {entry.policy_result.cve_summary.low_count} low
+                      {t("low_sAt2", { low_count: entry.policy_result.cve_summary.low_count })}
                     </span>
                   )}
                 </div>
@@ -349,17 +353,17 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {entry.policy_result?.license_summary && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1">
-                  License Summary
+                  {t("licenseSummary_MfJj")}
                 </p>
                 <div className="text-xs">
                   {entry.policy_result.license_summary.denied_licenses.length > 0 && (
                     <p className="text-red-600 dark:text-red-400">
-                      Denied: {entry.policy_result.license_summary.denied_licenses.join(", ")}
+                      {t("denied_vcX6")} {entry.policy_result.license_summary.denied_licenses.join(", ")}
                     </p>
                   )}
                   {entry.policy_result.license_summary.licenses_found.length > 0 && (
                     <p className="text-muted-foreground">
-                      Found: {entry.policy_result.license_summary.licenses_found.slice(0, 5).join(", ")}
+                      {t("found_zlUN")} {entry.policy_result.license_summary.licenses_found.slice(0, 5).join(", ")}
                       {entry.policy_result.license_summary.licenses_found.length > 5 && " ..."}
                     </p>
                   )}

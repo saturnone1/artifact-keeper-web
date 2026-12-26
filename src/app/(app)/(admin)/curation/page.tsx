@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { Suspense, useState, useMemo } from "react";
@@ -54,6 +56,7 @@ export default function CurationPage() {
 }
 
 function CurationPageContent() {
+  const tk = useTranslations("curation");
   useDocumentTitle("Package Curation");
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -96,18 +99,18 @@ function CurationPageContent() {
     mutationFn: (id: string) => curationApi.approve(id),
     onSuccess: () => {
       invalidate();
-      toast.success("Package approved");
+      toast.success(tk("packageApproved_bvyp"));
     },
-    onError: mutationErrorToast("Failed to approve package"),
+    onError: mutationErrorToast(tk("failedToApprovePackage_IyO8")),
   });
 
   const blockMutation = useMutation({
     mutationFn: (id: string) => curationApi.block(id),
     onSuccess: () => {
       invalidate();
-      toast.success("Package blocked");
+      toast.success(tk("packageBlocked_85Ih"));
     },
-    onError: mutationErrorToast("Failed to block package"),
+    onError: mutationErrorToast(tk("failedToBlockPackage_oeLy")),
   });
 
   const bulkMutation = useMutation({
@@ -118,7 +121,7 @@ function CurationPageContent() {
       setBulkAction(null);
       toast.success(`${count} package${count === 1 ? "" : "s"} ${action === "approve" ? "approved" : "blocked"}`);
     },
-    onError: mutationErrorToast("Bulk action failed"),
+    onError: mutationErrorToast(tk("bulkActionFailed_HlLN")),
   });
 
   const reEvaluateMutation = useMutation({
@@ -127,14 +130,14 @@ function CurationPageContent() {
       invalidate();
       toast.success(`Re-evaluated ${count} package${count === 1 ? "" : "s"}`);
     },
-    onError: mutationErrorToast("Re-evaluation failed"),
+    onError: mutationErrorToast(tk("reEvaluationFailed_pfuE")),
   });
 
   if (!user?.is_admin) {
     return (
       <div className="p-8 text-center text-muted-foreground" role="alert">
         <PackageCheck className="mx-auto mb-2 size-8 opacity-50" />
-        <p className="text-sm">Package curation requires administrator access.</p>
+        <p className="text-sm">{tk("packageCurationRequiresAdminis_r6sS")}</p>
       </div>
     );
   }
@@ -165,26 +168,24 @@ function CurationPageContent() {
       <div className="flex items-center gap-2">
         <PackageCheck className="size-6" />
         <div>
-          <h1 className="text-xl font-semibold">Package Curation</h1>
+          <h1 className="text-xl font-semibold">{tk("packageCuration_kfbV")}</h1>
           <p className="text-sm text-muted-foreground">
-            Review packages staged from upstream repositories and servers
-            requested from Remote MCP registries, and author the rules that
-            gate them.
+            {tk("reviewPackagesStagedFrom_Dg4v")}
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="queue" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="queue">Review Queue</TabsTrigger>
-          <TabsTrigger value="rules">Rules</TabsTrigger>
+          <TabsTrigger value="queue">{tk("reviewQueue_Q3oN")}</TabsTrigger>
+          <TabsTrigger value="rules">{tk("rules_uxGo")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="queue" className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <Select value={repoId} onValueChange={(v) => { setRepoId(v); setSelected(new Set()); }}>
-          <SelectTrigger className="w-64" aria-label="Curation repository">
-            <SelectValue placeholder="Select a repository" />
+          <SelectTrigger className="w-64" aria-label={tk("curationRepository_QVbZ")}>
+            <SelectValue placeholder={tk("selectARepository_Oke7")} />
           </SelectTrigger>
           <SelectContent>
             {curatedRepos.map((r) => (
@@ -199,7 +200,7 @@ function CurationPageContent() {
           <>
 
         <Select value={status} onValueChange={(v) => { setStatus(v); setSelected(new Set()); }}>
-          <SelectTrigger className="w-40" aria-label="Status filter">
+          <SelectTrigger className="w-40" aria-label={tk("statusFilter_TO9a")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -214,25 +215,25 @@ function CurationPageContent() {
           size="sm"
           disabled={!repoId || reEvaluateMutation.isPending}
           onClick={() => reEvaluateMutation.mutate()}
-          title="Re-run curation rules. Packages not matched by any rule are blocked by default."
+          title={tk("reRunCurationRules_yMD6")}
         >
           <RefreshCw className={`size-4 ${reEvaluateMutation.isPending ? "animate-spin" : ""}`} />
-          Re-evaluate
+          {tk("reEvaluate_PpoU")}
         </Button>
           </>
         )}
 
         {!mcpRepo && selected.size > 0 && (
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+            <span className="text-sm text-muted-foreground">{tk("selected_WFu1", { size: selected.size })}</span>
             {canApprove && (
               <Button size="sm" onClick={() => setBulkAction("approve")}>
-                <Check className="size-4" /> Approve
+                <Check className="size-4" /> {tk("approve_eyxF")}
               </Button>
             )}
             {canBlock && (
               <Button size="sm" variant="destructive" onClick={() => setBulkAction("block")}>
-                <Ban className="size-4" /> Block
+                <Ban className="size-4" /> {tk("block_gt0s")}
               </Button>
             )}
           </div>
@@ -246,7 +247,7 @@ function CurationPageContent() {
 
       {!repoId && (
         <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
-          Select a staging repository or an MCP remote to review its curation queue.
+          {tk("selectAStagingRepository_XlOM")}
         </div>
       )}
 
@@ -265,18 +266,18 @@ function CurationPageContent() {
       {!isLoading && isError && (
         <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
           <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">Couldn&apos;t load the curation queue</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, "Unknown error")}</p>
+          <p className="text-sm font-medium">{tk("couldnTLoadThe_yJCg")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            Retry
+            {tk("retry_n1zY")}
           </Button>
         </div>
       )}
 
       {!isLoading && !isError && rows.length === 0 && (
         <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
-          No {status} packages in this queue.
+          {tk("noPackagesInThis_qlZR", { status })}
         </div>
       )}
 
@@ -286,12 +287,12 @@ function CurationPageContent() {
             <thead className="border-b bg-muted/50 text-left">
               <tr>
                 <th className="w-10 px-3 py-2">
-                  <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="Select all" />
+                  <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label={tk("selectAll_kTr8")} />
                 </th>
-                <th className="px-3 py-2 font-medium">Package</th>
-                <th className="px-3 py-2 font-medium">Version</th>
-                <th className="px-3 py-2 font-medium">Format</th>
-                <th className="px-3 py-2 font-medium">Status</th>
+                <th className="px-3 py-2 font-medium">{tk("package_dDHj")}</th>
+                <th className="px-3 py-2 font-medium">{tk("version_LaYA")}</th>
+                <th className="px-3 py-2 font-medium">{tk("format_BBpd")}</th>
+                <th className="px-3 py-2 font-medium">{tk("status_uufV")}</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
@@ -302,7 +303,7 @@ function CurationPageContent() {
                     <Checkbox
                       checked={selected.has(p.id)}
                       onCheckedChange={() => toggle(p.id)}
-                      aria-label={`Select ${p.name}`}
+                      aria-label={tk("select_kyCv", { name: p.name })}
                     />
                   </td>
                   <td className="px-3 py-2 font-medium">{p.name}</td>
@@ -319,12 +320,12 @@ function CurationPageContent() {
                   <td className="px-3 py-2">
                     <div className="flex justify-end gap-1">
                       {canApprove && (
-                        <Button variant="ghost" size="icon-sm" aria-label={`Approve ${p.name}`} onClick={() => approveMutation.mutate(p.id)}>
+                        <Button variant="ghost" size="icon-sm" aria-label={tk("approve_M7kv", { name: p.name })} onClick={() => approveMutation.mutate(p.id)}>
                           <Check className="size-4 text-emerald-600" />
                         </Button>
                       )}
                       {canBlock && (
-                        <Button variant="ghost" size="icon-sm" aria-label={`Block ${p.name}`} onClick={() => blockMutation.mutate(p.id)}>
+                        <Button variant="ghost" size="icon-sm" aria-label={tk("block_gePu", { name: p.name })} onClick={() => blockMutation.mutate(p.id)}>
                           <Ban className="size-4 text-destructive" />
                         </Button>
                       )}
@@ -343,7 +344,7 @@ function CurationPageContent() {
       <ReasonDialog
         open={bulkAction !== null}
         title={`${bulkAction === "approve" ? "Approve" : "Block"} ${selected.size} package${selected.size === 1 ? "" : "s"}`}
-        description="A reason is recorded in the audit log for this bulk action."
+        description={tk("aReasonIsRecorded_R0OE")}
         destructive={bulkAction === "block"}
         pending={bulkMutation.isPending}
         onCancel={() => setBulkAction(null)}

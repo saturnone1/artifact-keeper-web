@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -58,6 +60,7 @@ export function StatCard({
   className,
   tooltip,
 }: StatCardProps) {
+  const t = useTranslations("common");
   const interactive = !!onClick || !!href;
   const card = (
     <Card
@@ -93,7 +96,7 @@ export function StatCard({
   const target = href ? (
     <Link
       href={href}
-      aria-label={`${label}: ${value}`}
+      aria-label={t("msg_Ro3e", { label, value })}
       className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {card}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 /**
  * Repository visibility control, shared verbatim by the create dialog
  * (`repo-dialogs.tsx`) and the settings tab (`repo-settings-tab.tsx`) so the
@@ -61,6 +63,7 @@ export function VisibilitySelect({
   guestAccessEnabled,
   disabled,
 }: VisibilitySelectProps) {
+  const t = useTranslations("repositories");
   const options = guestAccessEnabled
     ? VISIBILITY_OPTIONS
     : VISIBILITY_OPTIONS.filter((o) => o.value !== "public");
@@ -74,14 +77,14 @@ export function VisibilitySelect({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={`${idPrefix}-visibility`}>Visibility</Label>
+      <Label htmlFor={`${idPrefix}-visibility`}>{t("visibility_fZ08")}</Label>
       <Select
         value={value}
         onValueChange={(v) => onChange(v as RepositoryVisibility)}
         disabled={disabled}
       >
         <SelectTrigger id={`${idPrefix}-visibility`}>
-          <SelectValue placeholder="Select visibility" />
+          <SelectValue placeholder={t("selectVisibility_VgqZ")} />
         </SelectTrigger>
         <SelectContent>
           {visible.map((o) => (
@@ -96,8 +99,7 @@ export function VisibilitySelect({
       ) : null}
       {!guestAccessEnabled ? (
         <p className="text-xs text-muted-foreground">
-          Public repositories are disabled by the operator. Internal
-          repositories are still readable by every signed-in user.
+          {t("publicRepositoriesAreDisabled_KoQg")}
         </p>
       ) : null}
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Target, Info } from "lucide-react";
@@ -41,6 +43,7 @@ interface ReleaseTargetSettingsProps {
  * targets are local repositories sharing the staging repo's format.
  */
 export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
 
   // Only staging repositories support release-target linking.
@@ -102,7 +105,7 @@ export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps
           : "Release target saved"
       );
     },
-    onError: mutationErrorToast("Failed to save release target"),
+    onError: mutationErrorToast(t("failedToSaveRelease_DGiW")),
   });
 
   if (!isStaging) {
@@ -114,12 +117,11 @@ export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps
             id="settings-release-target-heading"
             className="text-base font-semibold"
           >
-            Release Target
+            {t("releaseTarget_5CVS")}
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          Release-target promotion links artifacts from a staging repository to a
-          release repository.
+          {t("releaseTargetPromotionLinks_Umem")}
         </p>
         <Alert>
           <Info className="size-4" />
@@ -146,10 +148,10 @@ export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps
           id="settings-release-target-heading"
           className="text-base font-semibold"
         >
-          Release Target
+          {t("releaseTarget_5CVS")}
         </h3>
         <Badge variant="secondary" className="text-xs">
-          Staging
+          {t("staging_yftl")}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground mb-4">
@@ -161,16 +163,16 @@ export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="release-target-select">Release repository</Label>
+          <Label htmlFor="release-target-select">{t("releaseRepository_Zqh0")}</Label>
           {candidatesLoading || targetLoading ? (
             <Skeleton className="h-10 w-full" />
           ) : (
             <Select value={selected} onValueChange={handleSelect}>
               <SelectTrigger id="release-target-select" className="w-full">
-                <SelectValue placeholder="Select a release repository" />
+                <SelectValue placeholder={t("selectAReleaseRepository_EHHY")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NONE_VALUE}>No release target (unlink)</SelectItem>
+                <SelectItem value={NONE_VALUE}>{t("noReleaseTargetUnlink_JfZy")}</SelectItem>
                 {candidates.map((repo) => (
                   <SelectItem key={repo.id} value={repo.key}>
                     {repo.name} ({repo.key})
@@ -196,7 +198,7 @@ export function ReleaseTargetSettings({ repository }: ReleaseTargetSettingsProps
           {saveMutation.isPending ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Saving...
+              {t("saving_rn6I")}
             </>
           ) : (
             "Save release target"

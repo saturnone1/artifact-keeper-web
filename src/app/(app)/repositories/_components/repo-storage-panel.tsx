@@ -1,5 +1,8 @@
 "use client";
 
+import { useDyn } from "@/i18n/dynamic";
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Database, HardDrive, Layers, RefreshCcw, Info } from "lucide-react";
@@ -77,6 +80,8 @@ function AdminStorageExtras({
   /** False for a virtual repository: it stores nothing, so nothing to reclaim. */
   showReclaimable?: boolean;
 }) {
+  const tk = useTranslations("repositories");
+  const td = useDyn();
   // The reclaimable estimate is a dedup-aware GC dry-run, which can be an
   // expensive full scan — so it is admin-only and computed on demand rather
   // than automatically on page load.
@@ -101,7 +106,7 @@ function AdminStorageExtras({
           data-testid="storage-instance-total"
         >
           <Metric
-            label="Instance unique (all repositories)"
+            label={tk("instanceUniqueAllRepositories_FHBh")}
             value={formatBytes(instanceUniqueBytes)}
             icon={<HardDrive className="size-3.5" />}
           />
@@ -113,7 +118,7 @@ function AdminStorageExtras({
         <div className="border-t pt-3" data-testid="storage-reclaimable">
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs font-medium text-muted-foreground">
-              Reclaimable now
+              {tk("reclaimableNow_CKmr")}
             </div>
             <Button
               variant="outline"
@@ -125,15 +130,15 @@ function AdminStorageExtras({
                 className={`size-3.5 ${gcFetching ? "animate-spin" : ""}`}
               />
               {gcFetching
-                ? "Estimating…"
+                ? td("Estimating…")
                 : reclaimRequested
-                  ? "Re-estimate"
-                  : "Estimate"}
+                  ? td("Re-estimate")
+                  : td("Estimate")}
             </Button>
           </div>
           {gcError && (
             <p className="mt-2 text-xs text-destructive">
-              Could not estimate reclaimable space.
+              {tk("couldNotEstimateReclaimable_IVH8")}
             </p>
           )}
           {gcPreview && !gcFetching && (
@@ -171,6 +176,8 @@ function AdminStorageExtras({
  * panel falls back to the repository's coarse `storage_used_bytes`.
  */
 export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps) {
+  const t = useTranslations("repositories");
+  const td = useDyn();
   const repoKey = repository.key;
 
   const {
@@ -187,7 +194,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
     return (
       <Card data-testid="storage-panel-loading">
         <CardHeader>
-          <CardTitle className="text-base">Storage</CardTitle>
+          <CardTitle className="text-base">{t("storage_ngkt")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -224,7 +231,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
     return (
       <Card data-testid="storage-panel-fallback">
         <CardHeader>
-          <CardTitle className="text-base">Storage</CardTitle>
+          <CardTitle className="text-base">{t("storage_ngkt")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Metric
@@ -287,26 +294,26 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
   return (
     <Card data-testid="storage-panel">
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="text-base">Storage</CardTitle>
+        <CardTitle className="text-base">{t("storage_ngkt")}</CardTitle>
         <Badge
           variant="outline"
           className="text-xs font-normal"
           data-testid="storage-scope-badge"
         >
-          {isInstanceScope ? "Instance-wide dedup" : "Per-repository dedup"}
+          {isInstanceScope ? td("Instance-wide dedup") : td("Per-repository dedup")}
         </Badge>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Metric
-            label="Logical size"
+            label={t("logicalSize_dbDx")}
             value={formatBytes(usage.logical_bytes)}
             icon={<Database className="size-3.5" />}
             testId="storage-logical"
           />
           {hasBreakdown && usage.physical_bytes != null && (
             <Metric
-              label="Physical (stored)"
+              label={t("physicalStored_bV9T")}
               value={formatBytes(usage.physical_bytes)}
               icon={<HardDrive className="size-3.5" />}
               testId="storage-physical"
@@ -314,14 +321,14 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
           )}
           {hasBreakdown && usage.dedup_ratio != null && (
             <Metric
-              label="Dedup ratio"
+              label={t("dedupRatio_BGr3")}
               value={`${usage.dedup_ratio.toFixed(2)}×`}
               icon={<Layers className="size-3.5" />}
               testId="storage-ratio"
             />
           )}
           <Metric
-            label="Blobs"
+            label={t("blobs_siks")}
             value={usage.blob_count.toLocaleString()}
             testId="storage-blobs"
           />
@@ -329,11 +336,11 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
 
         {savingsBytes != null && savingsPct != null && (
           <p className="text-sm text-muted-foreground" data-testid="storage-savings">
-            Deduplication saves{" "}
+            {t("deduplicationSaves_GVu3")}{" "}
             <span className="font-medium text-foreground">
               {formatBytes(savingsBytes)}
             </span>{" "}
-            ({savingsPct}%) versus the logical footprint.
+            {t("dedupVsLogical", { pct: savingsPct })}
           </p>
         )}
 
@@ -359,18 +366,16 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block size-2 rounded-full bg-primary" />
-                Unique {formatBytes(unique)}
+                {t("unique_h8b0")} {formatBytes(unique)}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block size-2 rounded-full bg-amber-400 dark:bg-amber-500" />
-                Shared {formatBytes(shared)}
+                {t("shared_UNDY")} {formatBytes(shared)}
               </span>
             </div>
             {isAdmin && (
               <p className="text-xs text-muted-foreground">
-                &ldquo;Shared&rdquo; bytes are blobs this repository has in
-                common with other repositories; reclaiming them requires the
-                last referencing repository to release them.
+                {t("sharedBytesAreBlobs_t8jm")}
               </p>
             )}
           </div>
@@ -385,9 +390,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
             data-testid="storage-instance-caveat"
           >
             <Info className="mt-0.5 size-3.5 shrink-0" />
-            Deduplication is pooled across the whole instance. Physical, unique,
-            and shared figures reflect blobs that may be shared with other
-            repositories and are not attributable to this repository alone.
+            {t("deduplicationIsPooledAcross_VaRB")}
           </p>
         )}
         {isInstanceScope && !hasBreakdown && (
@@ -396,8 +399,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
             data-testid="storage-instance-note"
           >
             <Info className="mt-0.5 size-3.5 shrink-0" />
-            Deduplicated storage is pooled across the instance; the detailed
-            breakdown is available to administrators.
+            {t("deduplicatedStorageIsPooled_7qvL")}
           </p>
         )}
 
@@ -413,7 +415,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
             <Tooltip>
               <TooltipTrigger asChild>
                 <span data-testid="storage-computed-at">
-                  Computed {formatRelativeTimestamp(usage.computed_at)}
+                  {t("computed_SYmC")} {formatRelativeTimestamp(usage.computed_at)}
                 </span>
               </TooltipTrigger>
               <TooltipContent>

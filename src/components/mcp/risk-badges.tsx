@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -23,11 +27,12 @@ const LEVEL_TONE: Record<McpRiskLevel, string> = {
  * on hover or on colour.
  */
 export function McpRiskBadges({ signals, max }: { signals: McpRiskSignal[]; max?: number }) {
+  const t = useTranslations("mcp");
   if (signals.length === 0) return null;
   const shown = max !== undefined ? signals.slice(0, max) : signals;
   const hidden = signals.length - shown.length;
   return (
-    <ul aria-label="Risk signals" className="flex flex-wrap gap-1">
+    <ul aria-label={t("riskSignals_OenF")} className="flex flex-wrap gap-1">
       {shown.map((s) => (
         <li key={s.id}>
           <Tooltip>
@@ -35,7 +40,7 @@ export function McpRiskBadges({ signals, max }: { signals: McpRiskSignal[]; max?
               <Badge
                 variant="outline"
                 tabIndex={0}
-                aria-label={`${s.label}: ${s.reason}`}
+                aria-label={t("msg_EPH4", { label: s.label, reason: s.reason })}
                 className={cn("border font-normal", TONE[s.tone])}
               >
                 {s.label}
@@ -48,7 +53,7 @@ export function McpRiskBadges({ signals, max }: { signals: McpRiskSignal[]; max?
       {hidden > 0 && (
         <li>
           <Badge variant="outline" className="font-normal text-muted-foreground">
-            +{hidden} more
+            {t("more_9HMB", { hidden })}
           </Badge>
         </li>
       )}

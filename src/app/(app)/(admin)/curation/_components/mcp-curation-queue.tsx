@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { SafeText } from "@/components/common/safe-text";
 import { NAME_MAX_LENGTH, safeText } from "@/lib/untrusted-text";
 import { useState } from "react";
@@ -68,6 +70,7 @@ type Target = { item: McpCatalogItem; pin?: McpCatalogPin };
  * after approval comes back as its own row and is decided on its own.
  */
 export function McpCurationQueue({ repoKey }: { repoKey: string }) {
+  const tk = useTranslations("curation");
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("queue");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -104,9 +107,9 @@ export function McpCurationQueue({ repoKey }: { repoKey: string }) {
       done();
       const what = pin ? `version ${pin} only` : target.pin ? `version ${target.pin.version}` : "server";
       toast.success(`${action === "approve" ? "Approved" : "Blocked"} ${what}`);
-      if (result.ingestError) toast.warning(`Approved, but not ingested yet: ${result.ingestError}`);
+      if (result.ingestError) toast.warning(tk("approvedButNotIngested_F8Vt", { ingestError: result.ingestError }));
     },
-    onError: mutationErrorToast("Decision failed"),
+    onError: mutationErrorToast(tk("decisionFailed_oYhZ")),
   });
 
   // `POST /catalog/bulk-decide` (repository admins included), one call for the selection.
@@ -122,7 +125,7 @@ export function McpCurationQueue({ repoKey }: { repoKey: string }) {
       if (r.notFound.length > 0) left.push(`${r.notFound.length} no longer in the catalog`);
       if (left.length > 0) toast.warning(`Left alone: ${left.join("; ")}`);
     },
-    onError: mutationErrorToast("Bulk action failed"),
+    onError: mutationErrorToast(tk("bulkActionFailed_HlLN")),
   });
 
   if (byTab.queue.data === null) return <McpNotAvailable what="The MCP approval queue" />;
@@ -152,31 +155,31 @@ export function McpCurationQueue({ repoKey }: { repoKey: string }) {
                 </TabsTrigger>
               );
             })}
-            <TabsTrigger value="catalog">Catalog</TabsTrigger>
+            <TabsTrigger value="catalog">{tk("catalog_SojS")}</TabsTrigger>
           </TabsList>
 
           {reviewTab && (
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {selected.size > 0 && (
                 <>
-                  <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+                  <span className="text-sm text-muted-foreground">{tk("selected_WFu1", { size: selected.size })}</span>
                   {reviewTab !== "approved" && (
                     <Button size="sm" onClick={() => setBulkAction("approve")}>
-                      <Check className="size-4" /> Approve selected
+                      <Check className="size-4" /> {tk("approveSelected_3jic")}
                     </Button>
                   )}
                   {reviewTab !== "blocked" && (
                     <Button size="sm" variant="destructive" onClick={() => setBulkAction("block")}>
-                      <Ban className="size-4" /> Block selected
+                      <Ban className="size-4" /> {tk("blockSelected_1If7")}
                     </Button>
                   )}
                 </>
               )}
               <Button size="sm" variant="outline" onClick={() => setPatternAction("approve")}>
-                <FolderCheck className="size-4" /> Approve namespace
+                <FolderCheck className="size-4" /> {tk("approveNamespace_rbfY")}
               </Button>
               <Button size="sm" variant="outline" onClick={() => setPatternAction("block")}>
-                <FolderX className="size-4" /> Block namespace
+                <FolderX className="size-4" /> {tk("blockNamespace_Lhmp")}
               </Button>
             </div>
           )}
@@ -205,7 +208,7 @@ export function McpCurationQueue({ repoKey }: { repoKey: string }) {
       <ReasonDialog
         open={bulkAction !== null}
         title={`${bulkAction === "block" ? "Block" : "Approve"} ${plural(selected.size, "server")}`}
-        description="A reason is recorded in the audit log for this bulk action."
+        description={tk("aReasonIsRecorded_R0OE")}
         destructive={bulkAction === "block"}
         pending={bulkMutation.isPending}
         onCancel={() => setBulkAction(null)}
@@ -242,7 +245,7 @@ export function McpCurationQueue({ repoKey }: { repoKey: string }) {
           <div className="flex items-center gap-2">
             <Checkbox id="mcp-pin-version" checked={pinVersion} onCheckedChange={(v) => setPinVersion(v === true)} />
             <Label htmlFor="mcp-pin-version" className="text-sm">
-              Pin this version only ({rowPinVersion})
+              {tk("pinThisVersionOnly_aO6s", { rowPinVersion })}
             </Label>
           </div>
         )}
@@ -277,6 +280,7 @@ interface ReviewListProps {
 }
 
 function ReviewList({ repoKey, tab, result, selected, onSelect, onAction }: ReviewListProps) {
+  const tk = useTranslations("curation");
   if (result.isLoading) {
     return (
       <div className="space-y-2" role="status" aria-busy="true">
@@ -289,10 +293,10 @@ function ReviewList({ repoKey, tab, result, selected, onSelect, onAction }: Revi
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
         <AlertCircle className="mb-2 size-8 text-destructive opacity-80" />
-        <p className="text-sm font-medium">Couldn&apos;t load the approval queue</p>
-        <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(result.error, "Unknown error")}</p>
+        <p className="text-sm font-medium">{tk("couldnTLoadThe_soWv")}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(result.error, tk("unknownError_5f2a"))}</p>
         <Button variant="outline" size="sm" className="mt-4" onClick={() => result.refetch()} disabled={result.isFetching}>
-          <RefreshCw className="size-4" /> Retry
+          <RefreshCw className="size-4" /> {tk("retry_n1zY")}
         </Button>
       </div>
     );
@@ -325,13 +329,13 @@ function ReviewList({ repoKey, tab, result, selected, onSelect, onAction }: Revi
                 <Checkbox
                   checked={allSelected}
                   onCheckedChange={() => onSelect(allSelected ? new Set() : new Set(selectable.map((r) => r.id)))}
-                  aria-label="Select all"
+                  aria-label={tk("selectAll_kTr8")}
                 />
               </th>
-              <th className="px-3 py-2 font-medium">Server</th>
-              <th className="px-3 py-2 font-medium">Risk</th>
-              <th className="px-3 py-2 font-medium">Findings</th>
-              <th className="px-3 py-2 font-medium">First seen</th>
+              <th className="px-3 py-2 font-medium">{tk("server_ywyx")}</th>
+              <th className="px-3 py-2 font-medium">{tk("risk_Wo8j")}</th>
+              <th className="px-3 py-2 font-medium">{tk("findings_yptf")}</th>
+              <th className="px-3 py-2 font-medium">{tk("firstSeen_IZP6")}</th>
               <th className="px-3 py-2" />
             </tr>
           </thead>
@@ -353,7 +357,7 @@ function ReviewList({ repoKey, tab, result, selected, onSelect, onAction }: Revi
       </div>
       {result.data?.nextCursor && (
         <p className="text-xs text-muted-foreground">
-          Showing the first {rows.length}. Narrow the list with the Catalog tab&apos;s search.
+          {tk("showingTheFirstNarrow_SBzq", { length: rows.length })}
         </p>
       )}
     </div>
@@ -373,15 +377,16 @@ function ActionButtons({
   onApprove: () => void;
   onBlock: () => void;
 }) {
+  const t = useTranslations("curation");
   return (
     <div className="flex justify-end gap-1">
       {showApprove && (
-        <Button variant="ghost" size="icon-sm" aria-label={`Approve ${label}`} onClick={onApprove}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("approve_Thg0", { label })} onClick={onApprove}>
           <Check className="size-4 text-emerald-600" />
         </Button>
       )}
       {showBlock && (
-        <Button variant="ghost" size="icon-sm" aria-label={`Block ${label}`} onClick={onBlock}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("block_3l4p", { label })} onClick={onBlock}>
           <Ban className="size-4 text-destructive" />
         </Button>
       )}
@@ -406,6 +411,7 @@ function ReviewRow({
   onToggle: () => void;
   onAction: (action: Action, target: Target) => void;
 }) {
+  const t = useTranslations("curation");
   const drifted = tab === "queue" ? driftedPins(item) : [];
   const risk = catalogRisk(item);
   const lint = lintSummary(item.summary?.lint);
@@ -419,10 +425,10 @@ function ReviewRow({
         <td className="px-3 py-2 align-top">
           <div className="flex flex-wrap items-center gap-2">
             <SafeText max={NAME_MAX_LENGTH} className="font-medium break-all" value={item.name} />
-            {item.latestVersion && <span className="font-mono text-xs text-muted-foreground">latest {item.latestVersion}</span>}
+            {item.latestVersion && <span className="font-mono text-xs text-muted-foreground">{t("latest_y1Hm", { latestVersion: item.latestVersion })}</span>}
             {(tab === "queue" || item.status !== tab) && <McpReviewStatusBadge status={item.status} />}
             {item.upstreamStatus && item.upstreamStatus !== "active" && (
-              <Badge variant="outline" className="text-[11px]">upstream {item.upstreamStatus}</Badge>
+              <Badge variant="outline" className="text-[11px]">{t("upstream_gxMi", { upstreamStatus: item.upstreamStatus })}</Badge>
             )}
           </div>
           {item.title && <SafeText as="p" max={NAME_MAX_LENGTH} className="mt-0.5 text-xs font-medium" value={item.title} />}
@@ -437,7 +443,7 @@ function ReviewRow({
           </div>
         </td>
         <td className="px-3 py-2 align-top">
-          {risk ? <McpRiskText level={risk.level} score={risk.score} /> : <span className="text-xs text-muted-foreground">unknown</span>}
+          {risk ? <McpRiskText level={risk.level} score={risk.score} /> : <span className="text-xs text-muted-foreground">{t("unknown_UNi0")}</span>}
         </td>
         <td className="px-3 py-2 align-top text-xs">
           {lint && (
@@ -472,7 +478,7 @@ function ReviewRow({
               {item.name} {pin.version}
             </span>
             <span className="ml-2 text-amber-700 dark:text-amber-400">
-              Upstream content changed after approval; held until decided again.
+              {t("upstreamContentChangedAfter_tkGk")}
             </span>
           </td>
           <td className="px-3 py-2 align-top">

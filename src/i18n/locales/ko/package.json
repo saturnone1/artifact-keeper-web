@@ -1,0 +1,18 @@
+{
+  "download_pHnJ": "다운로드",
+  "empty_MVnQ": "비어 있음",
+  "noFilesFound_En3p": "파일이 없습니다",
+  "thisFormatStoresPackage_y58k": "이 포맷은 패키지마다 폴더를 두지 않고 공유 폴더 구조에 패키지 파일을 저장합니다. 저장소의 아티팩트 탭에서 둘러보세요.",
+  "downloadFullFile_FzMd": "전체 파일 다운로드",
+  "previewIsNotAvailable_li9x": "이 브라우저에서는 미리보기를 사용할 수 없습니다.",
+  "downloadTheFile_qJxB": "파일 다운로드",
+  "loadingPreview_69hi": "미리보기를 불러오는 중...",
+  "download_LzXz": "{fileName} 다운로드",
+  "closeFileViewer_y2x7": "파일 뷰어 닫기",
+  "loadingFile_4qYm": "파일을 불러오는 중...",
+  "failedToLoadFile_1DUs": "파일 내용을 불러오지 못했습니다",
+  "boundToAPublish_vf77": "레지스트리가 검증한 게시 증명에 연결됨",
+  "verifiedPublisher_6trr": "검증된 게시자: {name}",
+  "declaredInThePackage_56GV": "패키지 자체 메타데이터(about.json)에 선언됨, 검증되지 않음",
+  "declaredMaintainerNotVerified_XHJn": "선언된 관리자: {name} (검증되지 않음)"
+}
