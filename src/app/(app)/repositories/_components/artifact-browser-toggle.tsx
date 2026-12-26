@@ -123,7 +123,7 @@ export function ArtifactBrowserToggle({
         onClick={() => onChange("flat")}
       >
         <List className="size-3.5" aria-hidden="true" />
-        Flat
+        {t("flat_ecnh")}
       </Button>
       <Button
         type="button"

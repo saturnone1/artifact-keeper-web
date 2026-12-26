@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Select,
   SelectContent,
@@ -44,6 +46,7 @@ export function FilterSelect<T extends string>({
   disabledReason?: string;
   className?: string;
 }>) {
+  const t = useTranslations("common");
   return (
     <Select
       value={active ?? FILTER_ALL}
@@ -52,7 +55,7 @@ export function FilterSelect<T extends string>({
     >
       <SelectTrigger
         className={className}
-        aria-label={`${label} filter`}
+        aria-label={t("filter_DEEz", { label })}
         title={disabled ? disabledReason : undefined}
       >
         <SelectValue placeholder={label} />

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
@@ -15,6 +17,7 @@ function daysUntil(dateString: string): number {
 }
 
 export function PasswordExpiryBanner() {
+  const t = useTranslations("layoutMisc");
   const { passwordExpiresAt, isAuthenticated } = useAuth();
 
   if (!isAuthenticated || !passwordExpiresAt) {
@@ -52,7 +55,7 @@ export function PasswordExpiryBanner() {
           href="/change-password"
           className="font-semibold underline underline-offset-2"
         >
-          Change it now
+          {t("changeItNow_30xF")}
         </Link>
       </span>
     </div>

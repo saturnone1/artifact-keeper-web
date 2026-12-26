@@ -372,5 +372,15 @@
   "everyRepository_6PkQ": "모든 저장소",
   "acceptsThisFindingFor_qElL": "이 바이트를 가진, 또는 나중에 받게 될 모든 저장소에서 추가 결정 없이 이 발견 항목을 수용합니다.",
   "revokeAcknowledgment_depl": "확인 처리 폐기",
-  "theFindingOpensAgain_86uH": "발견 항목이 다시 열리고 저장소 보안 점수에 반영되며, 스캔 정책이 아티팩트를 거부할 수 있습니다. 이 결정으로 이루어진 프로모션 사본도 권한이 있는 범위에서 폐기됩니다. 계속할까요?"
+  "theFindingOpensAgain_86uH": "발견 항목이 다시 열리고 저장소 보안 점수에 반영되며, 스캔 정책이 아티팩트를 거부할 수 있습니다. 이 결정으로 이루어진 프로모션 사본도 권한이 있는 범위에서 폐기됩니다. 계속할까요?",
+  "vulnerabilityDatabaseOutOf_lWGZ": "취약점 데이터베이스가 오래되었습니다",
+  "vulnerabilityDatabases_VXFy": "취약점 데이터베이스",
+  "couldnTLoadThe_MXsG": "취약점 데이터베이스 상태를 불러오지 못했습니다. 불러올 때까지 경과 기간과 오래됨 경고를 볼 수 없으니 새로고침 버튼을 눌러 보세요.",
+  "checked_srwM": "확인 시각",
+  "engine_wfZd": "엔진",
+  "database_YQdP": "데이터베이스",
+  "built_pq0g": "빌드 시각",
+  "age_58f8": "경과 기간",
+  "offline_0faX": "오프라인",
+  "ageIsMeasuredFrom_e1m6": "경과 기간은 업스트림에서 데이터베이스를 빌드한 시점부터 지금까지로 계산합니다."
 }

@@ -294,7 +294,7 @@ export function AppSidebar() {
         <NavGroup label={tk("artifacts_pbef")} items={visibleArtifactItems} pathname={pathname} />
         {isAuthenticated && (
           <NavGroup
-            label="Integration"
+            label={tk("integration_iZ5Z")}
             items={visibleIntegrationItems}
             pathname={pathname}
           />
@@ -314,12 +314,12 @@ export function AppSidebar() {
               pathname={pathname}
             />
             <NavGroup
-              label="Operations"
+              label={tk("operations_of2q")}
               items={operationsItems}
               pathname={pathname}
             />
             <NavGroup
-              label="Administration"
+              label={tk("administration_uL49")}
               items={adminItems}
               pathname={pathname}
             />

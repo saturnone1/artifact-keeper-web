@@ -207,11 +207,12 @@ interface RpmRepodataDepthFieldProps {
 export function RpmRepodataDepthField({
   value, onChange, idPrefix, repoKey, depth, capability, disabled, notice, error,
 }: RpmRepodataDepthFieldProps) {
+  const t = useTranslations("repositories");
   const id = `${idPrefix}-repodata-depth`;
   const root = depth !== null ? repodataRootExample(depth) : "";
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>Repodata Depth</Label>
+      <Label htmlFor={id}>{t("repodataDepth_8n0p")}</Label>
       <Input
         id={id}
         inputMode="numeric"
@@ -223,11 +224,9 @@ export function RpmRepodataDepthField({
       />
       <div id={`${id}-help`} className="space-y-1 text-xs text-muted-foreground">
         <p>
-          Directory levels before each independent YUM metadata root. Zero keeps
-          metadata at the repository root. Deeper packages belong to that root;
-          sibling roots stay separate, with the same repository permissions.
+          {t("directoryLevelsBeforeEach_N66f")}
         </p>
-        {capability && <p>Enter a whole number from {capability.min} to {capability.max}.</p>}
+        {capability && <p>{t("enterAWholeNumber_Mp0c", { min: capability.min, max: capability.max })}</p>}
         {depth !== null && (
           <p>
             {depth > 2 ? "Illustrative metadata path: " : "Metadata path: "}
@@ -235,7 +234,7 @@ export function RpmRepodataDepthField({
           </p>
         )}
         {depth !== null && depth > 0 && (
-          <p>Uploads require at least {depth} directories before the filename. The server also enforces its artifact-path length limit.</p>
+          <p>{t("uploadsRequireAtLeast_3yTM", { depth })}</p>
         )}
       </div>
       {notice && <p id={`${id}-notice`} role="status" className="text-xs text-muted-foreground">{notice}</p>}
@@ -270,12 +269,13 @@ export function RpmTrustedKeyField({
   onRemove,
   removePending = false,
 }: RpmTrustedKeyFieldProps) {
+  const t = useTranslations("repositories");
   const id = `${idPrefix}-rpm-gpg-key`;
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>Trusted GPG Public Key</Label>
+      <Label htmlFor={id}>{t("trustedGpgPublicKey_Kdsc")}</Label>
       <p className="text-xs text-muted-foreground">
-        ASCII-armored OpenPGP <strong>public</strong> key trusted to sign this
+        {t("asciiArmoredOpenpgp_Zo0q")} <strong>public</strong> key trusted to sign this
         RPM remote&apos;s repository metadata (<code>repomd.xml</code>). When
         set, curation sync verifies the upstream signature before ingesting.
         This is the proxy-verification trusted key, not a server-side signing
@@ -287,7 +287,7 @@ export function RpmTrustedKeyField({
           data-testid={`${idPrefix}-rpm-gpg-status`}
         >
           <p className="text-xs text-muted-foreground">
-            A trusted key is configured. Entering a new key below replaces it.
+            {t("aTrustedKeyIs_nrsV")}
           </p>
           {onRemove && (
             <Button
@@ -341,7 +341,7 @@ export function DebianConfigFields({
     <div className="space-y-4">
       <div className="space-y-3">
         <p className="text-xs font-medium text-muted-foreground">
-          Proxy filters
+          {t("proxyFilters_9prd")}
         </p>
         <p className="text-xs text-muted-foreground">
           Comma-separated allowlists for a Debian proxy. Leave empty (or use{" "}
@@ -350,7 +350,7 @@ export function DebianConfigFields({
         </p>
         <div className="space-y-2">
           <Label htmlFor={fid("distributions")}>
-            Distributions (suites / codenames)
+            {t("distributionsSuitesCodenames_n7OV")}
           </Label>
           <Input
             id={fid("distributions")}
@@ -369,7 +369,7 @@ export function DebianConfigFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={fid("architectures")}>Architectures</Label>
+          <Label htmlFor={fid("architectures")}>{t("architectures_oQ87")}</Label>
           <Input
             id={fid("architectures")}
             placeholder="amd64, arm64"
@@ -381,13 +381,13 @@ export function DebianConfigFields({
 
       <div className="space-y-3">
         <p className="text-xs font-medium text-muted-foreground">
-          Release metadata
+          {t("releaseMetadata_pe8S")}
         </p>
         <p className="text-xs text-muted-foreground">
           Optional fields written into generated <code>Release</code> files.
         </p>
         <div className="space-y-2">
-          <Label htmlFor={fid("origin")}>Origin</Label>
+          <Label htmlFor={fid("origin")}>{t("origin_RKuF")}</Label>
           <Input
             id={fid("origin")}
             placeholder="artifact-keeper"
@@ -396,7 +396,7 @@ export function DebianConfigFields({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={fid("label")}>Label</Label>
+          <Label htmlFor={fid("label")}>{t("label_dDQe")}</Label>
           <Input
             id={fid("label")}
             placeholder="artifact-keeper"
@@ -417,7 +417,7 @@ export function DebianConfigFields({
           <Label htmlFor={fid("description")}>{t("description_Vfjr")}</Label>
           <Input
             id={fid("description")}
-            placeholder="Internal Debian mirror"
+            placeholder={t("internalDebianMirror_Lazn")}
             value={value.apt_description}
             onChange={(e) => set({ apt_description: e.target.value })}
           />
@@ -444,6 +444,7 @@ export function NpmScopePolicyFields({
   onChange,
   idPrefix,
 }: NpmScopePolicyFieldsProps) {
+  const t = useTranslations("repositories");
   const set = (patch: Partial<NpmScopePolicyValue>) =>
     onChange({ ...value, ...patch });
   const scopesId = `${idPrefix}-npm-scopes`;
@@ -453,7 +454,7 @@ export function NpmScopePolicyFields({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor={scopesId}>Allowed scopes</Label>
+        <Label htmlFor={scopesId}>{t("allowedScopes_2UUV")}</Label>
         <Textarea
           id={scopesId}
           placeholder="@acme, @internal"
@@ -462,12 +463,12 @@ export function NpmScopePolicyFields({
           rows={2}
         />
         <p className="text-xs text-muted-foreground">
-          Comma or newline-separated <code>@scope</code> literals. Empty leaves
+          {t("commaOrNewlineSeparated_GWRn")} <code>@scope</code> literals. Empty leaves
           the repository unrestricted by scope.
         </p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={patternsId}>Allowed name patterns</Label>
+        <Label htmlFor={patternsId}>{t("allowedNamePatterns_H3Wp")}</Label>
         <Textarea
           id={patternsId}
           placeholder="@acme*, internal-*"
@@ -482,7 +483,7 @@ export function NpmScopePolicyFields({
       </div>
       <div className="flex items-center justify-between">
         <div className="space-y-0.5">
-          <Label htmlFor={unscopedId}>Allow unscoped names</Label>
+          <Label htmlFor={unscopedId}>{t("allowUnscopedNames_L4hh")}</Label>
           <p className="text-xs text-muted-foreground">
             Permit bare (non-<code>@scope</code>) package names to resolve.
           </p>

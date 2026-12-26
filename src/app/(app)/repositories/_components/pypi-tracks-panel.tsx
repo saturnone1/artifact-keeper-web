@@ -52,9 +52,9 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
       invalidate();
       setProject("");
       setTracksUrl("");
-      toast.success(`Tracking declared for "${proj}"`);
+      toast.success(tk("trackingDeclaredFor_zI9b", { proj }));
     },
-    onError: mutationErrorToast("Failed to declare tracks relationship"),
+    onError: mutationErrorToast(tk("failedToDeclareTracks_TOdk")),
   });
 
   const removeMutation = useMutation({
@@ -62,9 +62,9 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
     onSuccess: () => {
       invalidate();
       setTrackToRemove(null);
-      toast.success("Tracks declaration removed");
+      toast.success(tk("tracksDeclarationRemoved_wSZ7"));
     },
-    onError: mutationErrorToast("Failed to remove tracks relationship"),
+    onError: mutationErrorToast(tk("failedToRemoveTracks_KBaq")),
   });
 
   const trimmedProject = project.trim();
@@ -94,20 +94,20 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
       <form
         onSubmit={handleSubmit}
         className="flex flex-col gap-2 sm:flex-row sm:items-center"
-        aria-label="Declare a tracks relationship"
+        aria-label={tk("declareATracksRelationship_IhZb")}
       >
         <Input
-          placeholder="Project name (e.g. acme-sdk)"
+          placeholder={tk("projectNameEG_8IvF")}
           value={project}
           onChange={(e) => setProject(e.target.value)}
-          aria-label="Project name"
+          aria-label={tk("projectName_q5dz")}
           className="sm:max-w-xs"
         />
         <Input
           placeholder="https://pypi.org/simple/acme-sdk/"
           value={tracksUrl}
           onChange={(e) => setTracksUrl(e.target.value)}
-          aria-label="Upstream Simple index URL"
+          aria-label={tk("upstreamSimpleIndexUrl_GbZ4")}
           inputMode="url"
         />
         <Button type="submit" disabled={!canSubmit}>
@@ -131,8 +131,8 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
       {!isLoading && (tracks?.length ?? 0) === 0 && (
         <div className="flex flex-col items-center justify-center rounded-md border border-dashed py-10 text-center text-muted-foreground">
           <Link2 className="size-7 mb-2 opacity-50" />
-          <p className="text-sm">No tracks declarations.</p>
-          <p className="text-xs">Locally-owned project names are fully isolated from upstream.</p>
+          <p className="text-sm">{tk("noTracksDeclarations_7DfJ")}</p>
+          <p className="text-xs">{tk("locallyOwnedProjectNames_XLHT")}</p>
         </div>
       )}
 
@@ -150,7 +150,7 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove tracks declaration for ${t.normalized_name}`}
+                aria-label={tk("removeTracksDeclarationFor_LDLp", { normalized_name: t.normalized_name })}
                 onClick={() => setTrackToRemove(t)}
               >
                 <Trash2 className="size-4 text-destructive" />
@@ -163,7 +163,7 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
       <ConfirmDialog
         open={trackToRemove !== null}
         onOpenChange={(open) => !open && setTrackToRemove(null)}
-        title="Remove tracks declaration?"
+        title={tk("removeTracksDeclaration_Q3TX")}
         description={
           trackToRemove
             ? `"${trackToRemove.normalized_name}" will be isolated from upstream again. Unpinned installs will resolve only the local project's versions.`

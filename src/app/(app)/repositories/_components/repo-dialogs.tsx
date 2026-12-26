@@ -429,9 +429,9 @@ export function RepoDialogs({
       <Dialog open={createOpen} onOpenChange={handleCreateClose}>
         <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Create Repository</DialogTitle>
+            <DialogTitle>{tk("createRepository_R7Ar")}</DialogTitle>
             <DialogDescription>
-              Add a new artifact repository to your registry.
+              {tk("addANewArtifact_4Xor")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -506,7 +506,7 @@ export function RepoDialogs({
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="create-key">Key</Label>
+              <Label htmlFor="create-key">{tk("key_xn3S")}</Label>
               <Input
                 id="create-key"
                 placeholder="my-repo"
@@ -522,7 +522,7 @@ export function RepoDialogs({
               />
               {keyTaken && (
                 <p id="create-key-error" role="alert" className="text-sm text-red-500">
-                  Repository key &quot;{createForm.key}&quot; is already taken. Please choose a different key.
+                  {tk("repositoryKeyIsAlready_dxeo", { key: createForm.key })}
                 </p>
               )}
             </div>
@@ -530,7 +530,7 @@ export function RepoDialogs({
               <Label htmlFor="create-name">{tk("name_cJoj")}</Label>
               <Input
                 id="create-name"
-                placeholder="My Repository"
+                placeholder={tk("myRepository_fotU")}
                 value={createForm.name}
                 onChange={(e) =>
                   setCreateForm((f) => ({ ...f, name: e.target.value }))
@@ -632,14 +632,13 @@ export function RepoDialogs({
             {/* Staging repository: inline hint */}
             {createForm.repo_type === "staging" && (
               <p className="text-xs text-muted-foreground">
-                Staging repos hold artifacts for review before promotion to a release repository.
-                Configure promotion rules after creation.
+                {tk("stagingReposHoldArtifacts_lCRe")}
               </p>
             )}
             {/* Remote repository: upstream URL */}
             {createForm.repo_type === "remote" && (
               <div className="space-y-2">
-                <Label htmlFor="create-upstream">Upstream URL</Label>
+                <Label htmlFor="create-upstream">{tk("upstreamUrl_wrK8")}</Label>
                 <Input
                   id="create-upstream"
                   placeholder={DEFAULT_UPSTREAM_URLS[createForm.format] ?? "https://upstream-registry.example.com"}
@@ -650,7 +649,7 @@ export function RepoDialogs({
                   required
                 />
                 <p className="text-xs text-muted-foreground">
-                  The upstream registry URL to proxy requests to.
+                  {tk("theUpstreamRegistryUrl_QSLJ")}
                 </p>
               </div>
             )}
@@ -658,19 +657,19 @@ export function RepoDialogs({
             {/* Remote repository: upstream authentication */}
             {createForm.repo_type === "remote" && (
               <div className="space-y-3">
-                <Label htmlFor="create-upstream-auth-type">Upstream Authentication</Label>
+                <Label htmlFor="create-upstream-auth-type">{tk("upstreamAuthentication_HjKU")}</Label>
                 <Select value={upstreamAuthType} onValueChange={setUpstreamAuthType}>
                   <SelectTrigger className="w-full" id="create-upstream-auth-type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">{tk("none_bu9m")}</SelectItem>
-                    <SelectItem value="basic">Basic (username + password)</SelectItem>
-                    <SelectItem value="bearer">Bearer token</SelectItem>
+                    <SelectItem value="basic">{tk("basicUsernamePassword_ufdy")}</SelectItem>
+                    <SelectItem value="bearer">{tk("bearerToken_6ZLz")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  Credentials are stored encrypted and used when fetching artifacts from the upstream registry.
+                  {tk("credentialsAreStoredEncrypted_ATCw")}
                 </p>
 
                 {upstreamAuthType === "basic" && (
@@ -688,7 +687,7 @@ export function RepoDialogs({
                     <Input
                       id="create-upstream-password"
                       type="password"
-                      placeholder="Password or access token"
+                      placeholder={tk("passwordOrAccessToken_QYZR")}
                       required
                       value={upstreamPassword}
                       onChange={(e) => setUpstreamPassword(e.target.value)}
@@ -699,11 +698,11 @@ export function RepoDialogs({
 
                 {upstreamAuthType === "bearer" && (
                   <>
-                    <Label htmlFor="create-upstream-token">Token</Label>
+                    <Label htmlFor="create-upstream-token">{tk("token_oRQe")}</Label>
                     <Input
                       id="create-upstream-token"
                       type="password"
-                      placeholder="Bearer token"
+                      placeholder={tk("bearerToken_6ZLz")}
                       required
                       value={upstreamPassword}
                       onChange={(e) => setUpstreamPassword(e.target.value)}
@@ -717,7 +716,7 @@ export function RepoDialogs({
             {/* Remote repository: upstream mode (#1094) */}
             {createForm.repo_type === "remote" && (
               <div className="space-y-2">
-                <Label htmlFor="create-upstream-mode">Upstream Mode</Label>
+                <Label htmlFor="create-upstream-mode">{tk("upstreamMode_pMwV")}</Label>
                 <Select
                   value={createUpstreamMode}
                   onValueChange={(v) => setCreateUpstreamMode(v as UpstreamMode)}
@@ -726,8 +725,8 @@ export function RepoDialogs({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="online">Online (proxy the upstream)</SelectItem>
-                    <SelectItem value="cache_only">Cache-only (never contact the upstream)</SelectItem>
+                    <SelectItem value="online">{tk("onlineProxyTheUpstream_ow1S")}</SelectItem>
+                    <SelectItem value="cache_only">{tk("cacheOnlyNeverContact_Ts1y")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
@@ -741,10 +740,10 @@ export function RepoDialogs({
             {/* Virtual repository: member selection */}
             {createForm.repo_type === "virtual" && (
               <div className="space-y-2">
-                <Label>Member Repositories</Label>
+                <Label>{tk("memberRepositories_XtZO")}</Label>
                 {eligibleMembers.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No {createForm.format} local or remote repositories available. Create some first.
+                    {tk("noLocalOrRemote_0uP9", { format: createForm.format })}
                   </p>
                 ) : (
                   <div className="border rounded-md p-2 max-h-40 overflow-y-auto space-y-1">
@@ -772,7 +771,7 @@ export function RepoDialogs({
                   </div>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Select repositories to aggregate. Order determines priority.
+                  {tk("selectRepositoriesToAggregate_lOPU")}
                 </p>
               </div>
             )}
@@ -791,7 +790,7 @@ export function RepoDialogs({
                   notice={repodataSupport.isLoading
                     ? "Checking backend Repodata Depth support..."
                     : repodataSupport.error
-                      ? toUserMessage(repodataSupport.error, "Cannot verify Repodata Depth support.")
+                      ? toUserMessage(repodataSupport.error, tk("cannotVerifyRepodataDepth_xjZF"))
                       : undefined}
                 />
               </div>
@@ -811,7 +810,7 @@ export function RepoDialogs({
             {/* Advanced Debian/APT config (#2407/#2460/#2489/#2459) */}
             {hasDebianConfig(createForm.format) && (
               <div className="space-y-3 border-t pt-4">
-                <Label>Debian / APT Configuration</Label>
+                <Label>{tk("debianAptConfiguration_M8iO")}</Label>
                 <DebianConfigFields
                   idPrefix="create"
                   value={debianConfig}
@@ -823,7 +822,7 @@ export function RepoDialogs({
             {/* npm scope policy (#2424) */}
             {hasNpmScopePolicy(createForm.format, createForm.repo_type) && (
               <div className="space-y-3 border-t pt-4">
-                <Label>npm Scope Policy</Label>
+                <Label>{tk("npmScopePolicy_Ze6F")}</Label>
                 <NpmScopePolicyFields
                   idPrefix="create"
                   value={npmScopePolicy}
@@ -835,7 +834,7 @@ export function RepoDialogs({
             {/* MCP registry options (artifact-keeper#5253) */}
             {hasMcpConfig(createForm.format) && (
               <div className="space-y-3 border-t pt-4">
-                <Label>MCP Options</Label>
+                <Label>{tk("mcpOptions_Y5pf")}</Label>
                 <McpConfigFields
                   idPrefix="create"
                   repoType={createForm.repo_type}
@@ -859,14 +858,14 @@ export function RepoDialogs({
               guestAccessEnabled={guestAccessEnabled}
             />
             <div className="space-y-2">
-              <Label htmlFor="create-quota">Storage Quota</Label>
+              <Label htmlFor="create-quota">{tk("storageQuota_58xn")}</Label>
               <div className="flex gap-2">
                 <Input
                   id="create-quota"
                   type="number"
                   min="0"
                   step="any"
-                  placeholder="No limit"
+                  placeholder={tk("noLimit_EIUL")}
                   value={createQuotaValue}
                   onChange={(e) => setCreateQuotaValue(e.target.value)}
                   className="flex-1"
@@ -885,7 +884,7 @@ export function RepoDialogs({
                 </Select>
               </div>
               <p className="text-xs text-muted-foreground">
-                Maximum storage for this repository. Leave empty for no limit.
+                {tk("maximumStorageForThis_mMMF")}
               </p>
             </div>
             <DialogFooter>
@@ -921,7 +920,7 @@ export function RepoDialogs({
           <DialogHeader>
             <DialogTitle>Edit Repository: {editRepo?.key}</DialogTitle>
             <DialogDescription>
-              Update the repository name, description, or visibility.
+              {tk("updateTheRepositoryName_PkmN")}
             </DialogDescription>
           </DialogHeader>
           <form
@@ -943,7 +942,7 @@ export function RepoDialogs({
             }}
           >
             <div className="space-y-2">
-              <Label htmlFor="edit-key">Key (URL slug)</Label>
+              <Label htmlFor="edit-key">{tk("keyUrlSlug_uH6e")}</Label>
               <Input
                 id="edit-key"
                 value={editForm.key}
@@ -960,7 +959,7 @@ export function RepoDialogs({
                   role="status"
                   className="text-sm text-yellow-600 dark:text-yellow-500"
                 >
-                  Changing the key will update all URLs for this repository.
+                  {tk("changingTheKeyWill_7FRe")}
                 </p>
               )}
             </div>
@@ -996,14 +995,14 @@ export function RepoDialogs({
               guestAccessEnabled={guestAccessEnabled}
             />
             <div className="space-y-2">
-              <Label htmlFor="edit-quota">Storage Quota</Label>
+              <Label htmlFor="edit-quota">{tk("storageQuota_58xn")}</Label>
               <div className="flex gap-2">
                 <Input
                   id="edit-quota"
                   type="number"
                   min="0"
                   step="any"
-                  placeholder="No limit"
+                  placeholder={tk("noLimit_EIUL")}
                   value={editQuotaValue}
                   onChange={(e) => setEditQuotaOverrides((o) => ({ ...o, value: e.target.value }))}
                   className="flex-1"
@@ -1022,16 +1021,16 @@ export function RepoDialogs({
                 </Select>
               </div>
               <p className="text-xs text-muted-foreground">
-                Maximum storage for this repository. Leave empty for no limit.
+                {tk("maximumStorageForThis_mMMF")}
               </p>
             </div>
 
             {/* Upstream authentication for remote repos (saved separately from main form) */}
             {editRepo?.repo_type === "remote" && (
               <div className="space-y-3 border-t pt-4">
-                <Label>Upstream Authentication</Label>
+                <Label>{tk("upstreamAuthentication_HjKU")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Credentials are stored encrypted and saved separately from other repository settings.
+                  {tk("credentialsAreStoredEncrypted_6Rmw")}
                 </p>
 
                 {/*
@@ -1092,7 +1091,7 @@ export function RepoDialogs({
                     ) : (
                       <div className="flex items-center justify-between">
                         <p className="text-sm text-muted-foreground">
-                          No authentication configured
+                          {tk("noAuthenticationConfigured_gkVt")}
                         </p>
                         <Button
                           id="edit-upstream-auth-toggle"
@@ -1108,7 +1107,7 @@ export function RepoDialogs({
                     {removeAuthConfirm && (
                       <div className="flex items-center gap-2 rounded border border-destructive/50 bg-destructive/5 p-2">
                         <p className="text-xs text-destructive flex-1">
-                          Removing credentials will cause upstream requests to fail if the registry requires authentication.
+                          {tk("removingCredentialsWillCause_56et")}
                         </p>
                         <Button
                           type="button"
@@ -1116,7 +1115,7 @@ export function RepoDialogs({
                           size="sm"
                           onClick={() => setRemoveAuthConfirm(false)}
                         >
-                          Keep
+                          {tk("keep_RmEk")}
                         </Button>
                         <Button
                           type="button"
@@ -1130,14 +1129,14 @@ export function RepoDialogs({
                             setRemoveAuthConfirm(false);
                           }}
                         >
-                          Confirm Remove
+                          {tk("confirmRemove_0W2P")}
                         </Button>
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <Label htmlFor="edit-upstream-auth-type">Authentication type</Label>
+                    <Label htmlFor="edit-upstream-auth-type">{tk("authenticationType_xGxr")}</Label>
                     <Select value={editAuthType} onValueChange={setEditAuthType}>
                       <SelectTrigger
                         className="w-full"
@@ -1169,7 +1168,7 @@ export function RepoDialogs({
                         <Input
                           id="edit-upstream-password"
                           type="password"
-                          placeholder="Password or access token"
+                          placeholder={tk("passwordOrAccessToken_QYZR")}
                           required
                           value={editAuthPassword}
                           onChange={(e) => setEditAuthPassword(e.target.value)}
@@ -1180,11 +1179,11 @@ export function RepoDialogs({
 
                     {editAuthType === "bearer" && (
                       <>
-                        <Label htmlFor="edit-upstream-token">Token</Label>
+                        <Label htmlFor="edit-upstream-token">{tk("token_oRQe")}</Label>
                         <Input
                           id="edit-upstream-token"
                           type="password"
-                          placeholder="Bearer token"
+                          placeholder={tk("bearerToken_6ZLz")}
                           required
                           value={editAuthPassword}
                           onChange={(e) => setEditAuthPassword(e.target.value)}
@@ -1259,10 +1258,10 @@ export function RepoDialogs({
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={onDeleteOpenChange}
-        title="Delete Repository"
+        title={tk("deleteRepository_Vi4k")}
         description={`Deleting "${deleteRepo?.key}" will permanently remove all artifacts and metadata. This action cannot be undone.`}
         typeToConfirm={deleteRepo?.key}
-        confirmText="Delete Repository"
+        confirmText={tk("deleteRepository_Vi4k")}
         danger
         loading={deletePending}
         onConfirm={() => {

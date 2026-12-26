@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ExternalLink, Rss } from "lucide-react";
 
 import {
@@ -55,18 +57,17 @@ export const NPM_UPSTREAM_FEED_ENV_VARS: EnvVarDoc[] = [
 ];
 
 export function NpmUpstreamFeedCard() {
+  const t = useTranslations("settings");
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
           <Rss className="size-4 text-muted-foreground" />
-          <CardTitle className="text-base">npm Upstream Change-Feed</CardTitle>
-          <Badge variant="secondary">Configured via environment</Badge>
+          <CardTitle className="text-base">{t("npmUpstreamChangeFeed_ul9Y")}</CardTitle>
+          <Badge variant="secondary">{t("configuredViaEnvironment_E52w")}</Badge>
         </div>
         <CardDescription>
-          Subscribes to npm&apos;s replication feed and proactively evicts stale
-          cached packuments in remote and virtual npm repositories, instead of
-          waiting for the packument cache TTL. Requires backend 1.7.0+.
+          {t("subscribesToNpmS_7Xka")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -78,7 +79,7 @@ export function NpmUpstreamFeedCard() {
                 <code>{envVar.name}</code>
               </p>
               <p className="text-xs text-muted-foreground">
-                Default: <code>{envVar.defaultValue}</code>
+                {t("default_MXu9")} <code>{envVar.defaultValue}</code>
               </p>
               <p className="text-xs text-muted-foreground">
                 {envVar.description}
@@ -88,7 +89,7 @@ export function NpmUpstreamFeedCard() {
         ))}
         <Separator />
         <div className="space-y-2">
-          <p className="text-sm font-medium">Runtime status</p>
+          <p className="text-sm font-medium">{t("runtimeStatus_5xL2")}</p>
           <p className="text-xs text-muted-foreground">
             Consumption status (feed cursor, last poll, cluster leadership) and
             in-UI enable/URL configuration require a backend admin API that is

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, FileQuestion, ShieldAlert } from "lucide-react";
 
@@ -48,6 +50,7 @@ export function VendoredAdvisoriesSummary({
   enabled,
   onOpenAnalysis,
 }: VendoredAdvisoriesSummaryProps) {
+  const t = useTranslations("repositories");
   const { data } = useQuery({
     queryKey: packageAnalysisKey(artifact.id),
     queryFn: () => packageAnalysisApi.get(artifact.id),
@@ -124,7 +127,7 @@ export function VendoredAdvisoriesSummary({
               onClick={onOpenAnalysis}
               className="font-medium underline underline-offset-2"
             >
-              See the Analysis tab
+              {t("seeTheAnalysisTab_dtbp")}
             </button>
           )}
         </p>
@@ -148,8 +151,7 @@ export function VendoredAdvisoriesSummary({
           {summary.affectedComponents === 1 ? "library" : "libraries"}
         </p>
         <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-500">
-          Found by unpacking the package, not from its declared dependencies —
-          the scan results below do not cover these.
+          {t("foundByUnpackingThe_j0XK")}
           {outages > 0 &&
             ` The advisory feed did not answer for ${outages} further component${
               outages === 1 ? "" : "s"
@@ -177,7 +179,7 @@ export function VendoredAdvisoriesSummary({
           className="ml-auto h-7 text-xs"
           onClick={onOpenAnalysis}
         >
-          View in Analysis
+          {t("viewInAnalysis_U4dO")}
         </Button>
       )}
     </div>

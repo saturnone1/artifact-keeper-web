@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 
 import { exceptionsApi, type PackageException } from "@/lib/api/exceptions";
@@ -30,6 +32,7 @@ function outcome(r: PackageException): { label: string; detail: string | null } 
  * asked), or while there is nothing to show
  */
 export function MyExceptionRequests() {
+  const t = useTranslations("exceptions");
   const { supported } = useExceptionsSupported();
   const { data, error } = useQuery({
     queryKey: ["exceptions", "mine"],
@@ -48,7 +51,7 @@ export function MyExceptionRequests() {
   return (
     <section aria-labelledby="my-requests-title" className="space-y-2">
       <h2 id="my-requests-title" className="text-sm font-semibold">
-        Your requests
+        {t("yourRequests_kdZy")}
       </h2>
       <ul className="divide-y rounded-md border text-sm">
         {data.items.map((r) => {

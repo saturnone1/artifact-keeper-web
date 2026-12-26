@@ -186,13 +186,13 @@ export function StagingDetailContent({
   if (!repository) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
-        <p className="text-lg font-medium">Staging repository not found</p>
+        <p className="text-lg font-medium">{t("stagingRepositoryNotFound_9cKO")}</p>
         <Button
           variant="outline"
           className="mt-4"
           onClick={() => router.push("/staging")}
         >
-          Back to Staging
+          {t("backToStaging_3w12")}
         </Button>
       </div>
     );
@@ -211,10 +211,10 @@ export function StagingDetailContent({
           variant="outline"
           className="text-xs font-normal bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 border-purple-200 dark:border-purple-800"
         >
-          staging
+          {t("staging_2TkL")}
         </Badge>
         <span className="text-sm text-muted-foreground ml-2">
-          {formatBytes(repository.storage_used_bytes)} used
+          {formatBytes(repository.storage_used_bytes)} {t("used_GSpW")}
         </span>
       </div>
       {repository.description && (
@@ -235,7 +235,7 @@ export function StagingDetailContent({
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/staging">Staging</BreadcrumbLink>
+                <BreadcrumbLink href="/staging">{t("staging_yftl")}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -276,7 +276,7 @@ export function StagingDetailContent({
                   </a>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Open in new tab</TooltipContent>
+              <TooltipContent>{t("openInNewTab_cb9H")}</TooltipContent>
             </Tooltip>
           </div>
           {repoMetaBadges}
@@ -287,7 +287,7 @@ export function StagingDetailContent({
       <Tabs defaultValue="artifacts">
         <TabsList variant="line">
           <TabsTrigger value="artifacts">{t("artifacts_pbef")}</TabsTrigger>
-          <TabsTrigger value="history">Promotion History</TabsTrigger>
+          <TabsTrigger value="history">{t("promotionHistory_4zuf")}</TabsTrigger>
         </TabsList>
 
         {/* --- Artifacts Tab --- */}
@@ -297,7 +297,7 @@ export function StagingDetailContent({
             <div className="relative max-w-sm flex-1">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search artifacts..."
+                placeholder={t("searchArtifacts_Fcjl")}
                 className="pl-8"
                 value={searchQuery}
                 onChange={(e) => {
@@ -314,14 +314,14 @@ export function StagingDetailContent({
                   disabled={selectedIds.size === 0}
                 >
                   <XCircle className="size-4" />
-                  Reject ({selectedIds.size})
+                  {t("reject_csAR", { size: selectedIds.size })}
                 </Button>
                 <Button
                   onClick={() => setPromotionOpen(true)}
                   disabled={selectedIds.size === 0}
                 >
                   <ArrowUpRight className="size-4" />
-                  Promote ({selectedIds.size})
+                  {t("promote_mYZD", { size: selectedIds.size })}
                 </Button>
               </div>
             )}
@@ -338,7 +338,7 @@ export function StagingDetailContent({
           ) : artifacts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-muted-foreground border rounded-md">
               <Package className="size-8 mb-2 opacity-50" />
-              <p className="text-sm">No artifacts in this staging repository.</p>
+              <p className="text-sm">{t("noArtifactsInThis_2LGr")}</p>
             </div>
           ) : (
             <div className="rounded-md border">
@@ -361,7 +361,7 @@ export function StagingDetailContent({
                     <TableHead>{t("name_cJoj")}</TableHead>
                     <TableHead>{t("version_LaYA")}</TableHead>
                     <TableHead>{t("size_txUj")}</TableHead>
-                    <TableHead>Policy Status</TableHead>
+                    <TableHead>{t("policyStatus_EinV")}</TableHead>
                     <TableHead>{t("created_rM9A")}</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -385,8 +385,8 @@ export function StagingDetailContent({
           {totalPages > 1 && (
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">
-                Showing {(page - 1) * pageSize + 1}-
-                {Math.min(page * pageSize, total)} of {total}
+                {t("showing_Fj2B")} {(page - 1) * pageSize + 1}-
+                {Math.min(page * pageSize, total)} {t("of_Vstp", { total })}
               </span>
               <div className="flex gap-1">
                 <Button

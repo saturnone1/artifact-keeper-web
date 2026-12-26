@@ -130,10 +130,10 @@ export function PromotionDialog({
     mutationFn: (req: BulkPromoteRequest) => promotionApi.promoteBulk(sourceRepoKey, req),
     onSuccess: (result) => {
       if (result.promoted === result.total) {
-        toast.success(`Successfully promoted ${result.promoted} artifact(s)`);
+        toast.success(t("successfullyPromotedArtifactS_2o9H", { promoted: result.promoted }));
       } else {
         toast.warning(
-          `Promoted ${result.promoted} of ${result.total} artifacts. ${result.failed} failed.`
+          t("promotedOfArtifactsFailed_uU2K", { promoted: result.promoted, total: result.total, failed: result.failed })
         );
       }
       queryClient.invalidateQueries({ queryKey: ["staging-artifacts", sourceRepoKey] });
@@ -146,13 +146,13 @@ export function PromotionDialog({
         onOpenChange(false);
       }
     },
-    onError: mutationErrorToast("Promotion failed"),
+    onError: mutationErrorToast(t("promotionFailed_WFZd")),
   });
 
   const handlePromote = () => {
     const target = lockedKey ?? targetRepo;
     if (!target) {
-      toast.error("Please select a target repository");
+      toast.error(t("pleaseSelectATarget_QkVU"));
       return;
     }
     promoteMutation.mutate({
@@ -170,9 +170,9 @@ export function PromotionDialog({
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Promotion result</DialogTitle>
+            <DialogTitle>{t("promotionResult_Kt1S")}</DialogTitle>
             <DialogDescription>
-              Each artifact&apos;s gate decisions, as the server evaluated them.
+              {t("eachArtifactSGate_Us50")}
             </DialogDescription>
           </DialogHeader>
           <PromotionResult result={outcome} />
@@ -189,9 +189,9 @@ export function PromotionDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Promote Artifacts
+            {t("promoteArtifacts_IE5i")}
             <ArrowRight className="size-4 text-muted-foreground" />
-            <span className="text-muted-foreground font-normal">Release</span>
+            <span className="text-muted-foreground font-normal">{t("release_1B9W")}</span>
           </DialogTitle>
           <DialogDescription>
             Promote {selectedArtifacts.length} artifact
@@ -210,12 +210,11 @@ export function PromotionDialog({
                 <div className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm">
                   <span className="font-medium">{lockedKey}</span>
                   <Badge variant="secondary" className="text-xs">
-                    Linked release target
+                    {t("linkedReleaseTarget_77Ei")}
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  This staging repository is linked to a release target, so
-                  promotions always go here.
+                  {t("thisStagingRepositoryIs_vMhL")}
                 </p>
               </>
             ) : (
@@ -226,7 +225,7 @@ export function PromotionDialog({
                 <SelectContent>
                   {targetRepoList.length === 0 ? (
                     <div className="p-2 text-sm text-muted-foreground">
-                      No release repositories found for {sourceRepoFormat}
+                      {t("noReleaseRepositoriesFound_KdeA", { sourceRepoFormat })}
                     </div>
                   ) : (
                     targetRepoList.map((repo: Repository) => (
@@ -258,7 +257,7 @@ export function PromotionDialog({
             <div className="space-y-2">
               <Label className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400">
                 <AlertTriangle className="size-4" />
-                Policy Violations ({allViolations.length})
+                {t("policyViolations_N1Gn", { length: allViolations.length })}
               </Label>
               <ScrollArea className="h-24 rounded-md border border-yellow-200 dark:border-yellow-900 bg-yellow-50/50 dark:bg-yellow-950/20">
                 <div className="p-2 space-y-1">
@@ -289,7 +288,7 @@ export function PromotionDialog({
             <Label htmlFor="promo-notes">{t("notesOptional_TVbK")}</Label>
             <Textarea
               id="promo-notes"
-              placeholder="Add notes about this promotion..."
+              placeholder={t("addNotesAboutThis_eyoQ")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
@@ -309,10 +308,10 @@ export function PromotionDialog({
                   htmlFor="skip-policy"
                   className="text-sm font-medium cursor-pointer"
                 >
-                  Skip policy check (Admin override)
+                  {t("skipPolicyCheckAdmin_E1Cu")}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  This will promote artifacts with policy violations.
+                  {t("thisWillPromoteArtifacts_bHlO")}
                 </p>
               </div>
             </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link2 } from "lucide-react";
@@ -45,6 +47,7 @@ function saveErrorMessage(err: unknown): string {
  * instead. Hidden on a backend that does not report the setting.
  */
 export function ExceptionRequestLinkCard() {
+  const t = useTranslations("settings");
   const { data } = useAdminSettings();
   const current = data?.exceptionRequestUrl;
   const queryClient = useQueryClient();
@@ -78,7 +81,7 @@ export function ExceptionRequestLinkCard() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <Link2 className="size-4 text-muted-foreground" />
-          <CardTitle className="text-base">Exception request link</CardTitle>
+          <CardTitle className="text-base">{t("exceptionRequestLink_nUoV")}</CardTitle>
         </div>
         <CardDescription>
           Every refusal from the age, scan or curation gate carries a link for

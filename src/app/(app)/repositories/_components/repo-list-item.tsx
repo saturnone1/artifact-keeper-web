@@ -27,13 +27,14 @@ import {
  * is the single most consequential difference a list row can show.
  */
 function VisibilityIcon({ visibility }: { visibility: RepositoryVisibility }) {
+  const t = useTranslations("repositories");
   if (visibility === "public") return null;
   if (visibility === "internal") {
     return (
       <Users
         className="size-3 shrink-0 text-muted-foreground"
         role="img"
-        aria-label="Internal — readable by any signed-in user"
+        aria-label={t("internalReadableByAny_rIaP")}
       />
     );
   }
@@ -41,7 +42,7 @@ function VisibilityIcon({ visibility }: { visibility: RepositoryVisibility }) {
     <Lock
       className="size-3 shrink-0 text-muted-foreground"
       role="img"
-      aria-label="Private — readable only by users granted access"
+      aria-label={t("privateReadableOnlyBy_bbzr")}
     />
   );
 }
@@ -124,7 +125,7 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
               <div className="flex items-center gap-1 mt-0.5">
                 <Search className="size-2.5 text-blue-500" />
                 <span className="text-[11px] text-blue-500">
-                  {artifactMatchCount} artifact{artifactMatchCount > 1 ? "s" : ""} match
+                  {t("artifact_prYr", { artifactMatchCount })}{artifactMatchCount > 1 ? "s" : ""} {t("match_71yE")}
                 </span>
               </div>
             )}
@@ -138,7 +139,7 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
               variant="ghost"
               size="icon-xs"
               className="shrink-0 mt-2.5 mr-3 text-muted-foreground hover:text-foreground"
-              aria-label={`Repository actions for ${repo.name}`}
+              aria-label={t("repositoryActionsFor_cApg", { name: repo.name })}
             >
               <Settings className="size-3.5" />
             </Button>

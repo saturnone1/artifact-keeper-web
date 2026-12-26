@@ -29,8 +29,7 @@ export default function RootError({
           {t("somethingWentWrong_jYhs")}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          An unexpected error occurred. You can try again, or go back to the
-          dashboard.
+          {t("anUnexpectedErrorOccurred_jcaC")}
         </p>
         {error.digest && (
           <p className="mt-2 text-xs text-muted-foreground font-mono">

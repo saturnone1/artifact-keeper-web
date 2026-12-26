@@ -256,8 +256,8 @@ export default function SetupPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Setup Guide"
-        description="Configure your build tools and CI/CD pipelines to work with Artifact Keeper."
+        title={t("setupGuide_gRfc")}
+        description={t("configureYourBuildTools_pQOx")}
       />
 
       <Tabs defaultValue="repositories">
@@ -268,7 +268,7 @@ export default function SetupPage() {
           </TabsTrigger>
           <TabsTrigger value="cicd">
             <Rocket className="size-4" />
-            CI/CD Platforms
+            {t("ciCdPlatforms_WLQy")}
           </TabsTrigger>
         </TabsList>
 
@@ -386,7 +386,7 @@ export default function SetupPage() {
                     {platform.description}
                   </p>
                   <Button className="mt-3" size="sm" variant="outline">
-                    Get Started
+                    {t("getStarted_vSyw")}
                   </Button>
                 </CardContent>
               </Card>
@@ -432,7 +432,7 @@ export default function SetupPage() {
       >
         <DialogContent className="sm:max-w-4xl max-h-[80vh]">
           <DialogHeader>
-            <DialogTitle>{selectedPlatform?.name} Integration</DialogTitle>
+            <DialogTitle>{selectedPlatform?.name} {t("integration_iZ5Z")}</DialogTitle>
             <DialogDescription>
               {t("configure_eSyB")} {selectedPlatform?.name} to publish and consume
               artifacts from Artifact Keeper.

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -73,6 +75,7 @@ export function PasswordPolicyHint({
   password = "",
   className,
 }: PasswordPolicyHintProps) {
+  const t = useTranslations("common");
   const { data: policy } = useQuery({
     queryKey: ["password-policy"],
     queryFn: () => settingsApi.getPasswordPolicy(),
@@ -88,10 +91,10 @@ export function PasswordPolicyHint({
     <div
       className={cn("space-y-1.5", className)}
       role="list"
-      aria-label="Password requirements"
+      aria-label={t("passwordRequirements_obAt")}
     >
       <p className="text-xs font-medium text-muted-foreground">
-        Password requirements
+        {t("passwordRequirements_obAt")}
       </p>
       {rules.map((rule) => {
         // For history rules, never show a check since we can't validate client-side

@@ -34,9 +34,9 @@ export function CondaPackageSection({
   const publisher = readPublisher(metadata);
   return (
     <div className="space-y-3" data-testid="conda-package">
-      <p className="text-xs font-medium text-muted-foreground">Conda package</p>
+      <p className="text-xs font-medium text-muted-foreground">{t("condaPackage_B6xz")}</p>
       {f.subdir && (
-        <Row label="Subdir">
+        <Row label={t("subdir_zojB")}>
           <span className="font-mono text-xs">{f.subdir}</span>
         </Row>
       )}
@@ -45,7 +45,7 @@ export function CondaPackageSection({
           <span className="font-mono text-xs">
             {f.build}
             {f.buildNumber !== undefined && (
-              <span className="text-muted-foreground"> (number {f.buildNumber})</span>
+              <span className="text-muted-foreground"> {t("number_D7sR", { buildNumber: f.buildNumber })}</span>
             )}
           </span>
         </Row>
@@ -54,15 +54,15 @@ export function CondaPackageSection({
         {publisher ? (
           <PublisherBadge publisher={publisher} />
         ) : (
-          <span className="text-muted-foreground">not declared</span>
+          <span className="text-muted-foreground">{t("notDeclared_Spaz")}</span>
         )}
       </Row>
       <Row label={t("license_Milg")}>
-        {f.license ?? <span className="text-muted-foreground">not declared</span>}
+        {f.license ?? <span className="text-muted-foreground">{t("notDeclared_Spaz")}</span>}
       </Row>
-      <Row label="Depends">
+      <Row label={t("depends_LC2T")}>
         {f.depends.length === 0 ? (
-          <span className="text-muted-foreground">none</span>
+          <span className="text-muted-foreground">{t("none_cfjn")}</span>
         ) : (
           <ul className="flex flex-wrap gap-1">
             {f.depends.map((d) => (
@@ -73,7 +73,7 @@ export function CondaPackageSection({
           </ul>
         )}
       </Row>
-      {uploadedBy && <Row label="Uploaded by">{uploadedBy}</Row>}
+      {uploadedBy && <Row label={t("uploadedBy_T9xY")}>{uploadedBy}</Row>}
     </div>
   );
 }

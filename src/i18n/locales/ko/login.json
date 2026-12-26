@@ -1,1 +1,4 @@
-{}
+{
+  "loginFailedPleaseCheck_HzEd": "로그인에 실패했습니다. 자격 증명을 확인하세요.",
+  "invalidTotpCode_waq8": "올바르지 않은 TOTP 코드입니다"
+}

@@ -46,5 +46,7 @@
   "noResults": "No results found. Try adjusting your search criteria.",
   "previous": "Previous",
   "next": "Next",
-  "pageOf_GZ97": "Page {page} of {totalPages}"
+  "pageOf_GZ97": "Page {page} of {totalPages}",
+  "download_xRjm": "Download {name}",
+  "noResultsFoundFor_56L6": "No results found for “{query}”"
 }

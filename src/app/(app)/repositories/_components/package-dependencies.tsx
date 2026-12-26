@@ -187,10 +187,10 @@ export function PackageDependencies({ format, metadata }: PackageDependenciesPro
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <AlertCircle className="size-8 text-muted-foreground/40 mb-2" />
         <p className="text-sm text-muted-foreground">
-          No dependency information available
+          {t("noDependencyInformationAvailab_SrW9")}
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          Dependencies are extracted from package metadata when available.
+          {t("dependenciesAreExtractedFrom_5kQR")}
         </p>
       </div>
     );

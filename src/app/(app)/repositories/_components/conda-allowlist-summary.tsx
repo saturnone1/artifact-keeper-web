@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { ListChecks } from "lucide-react";
 
@@ -44,6 +46,7 @@ interface CondaAllowlistSummaryProps {
  * does not show the list to (it answers 403 to non-admins).
  */
 export function CondaAllowlistSummary({ repository, enabled, onOpen }: CondaAllowlistSummaryProps) {
+  const t = useTranslations("repositories");
   const supported = supportsCondaAllowlist(repository);
   const { data } = useQuery({
     queryKey: allowlistQueryKey(repository.key),
@@ -60,7 +63,7 @@ export function CondaAllowlistSummary({ repository, enabled, onOpen }: CondaAllo
         onClick={onOpen}
         className={`underline-offset-4 hover:underline ${data.error ? "text-destructive" : ""}`}
       >
-        Allowlist: {allowlistSummaryText(data)}
+        {t("allowlist_Z9Xi")} {allowlistSummaryText(data)}
       </button>
     </p>
   );

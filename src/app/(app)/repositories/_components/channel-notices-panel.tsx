@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 import { Megaphone } from "lucide-react";
 
@@ -13,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  * first (#913). Withdrawals append here; clients show them on install.
  */
 export function ChannelNoticesPanel({ repoKey }: { repoKey: string }) {
+  const t = useTranslations("repositories");
   const { data, isLoading, error } = useQuery({
     queryKey: ["conda-notices", repoKey],
     queryFn: () => condaApi.getNotices(repoKey),
@@ -23,7 +26,7 @@ export function ChannelNoticesPanel({ repoKey }: { repoKey: string }) {
   return (
     <div className="space-y-3" data-testid="channel-notices">
       <div>
-        <h3 className="text-sm font-medium">Channel notices</h3>
+        <h3 className="text-sm font-medium">{t("channelNotices_kSUy")}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">
           CEP-6 notices served at <code>/conda/{repoKey}/notices.json</code>. conda
           and pixi show them to users of this channel.
@@ -33,12 +36,12 @@ export function ChannelNoticesPanel({ repoKey }: { repoKey: string }) {
         <Skeleton className="h-12 w-full" />
       ) : error ? (
         <p className="text-xs text-destructive" role="alert">
-          {toUserMessage(error, "Could not load channel notices")}
+          {toUserMessage(error, t("couldNotLoadChannel_VDiG"))}
         </p>
       ) : notices.length === 0 ? (
         <div className="flex flex-col items-center rounded-md border border-dashed py-8 text-center text-muted-foreground">
           <Megaphone className="size-6 mb-2 opacity-50" />
-          <p className="text-sm">No notices on this channel.</p>
+          <p className="text-sm">{t("noNoticesOnThis_cSQr")}</p>
         </div>
       ) : (
         <ul className="divide-y rounded-md border">

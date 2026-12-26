@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, ShieldQuestion } from "lucide-react";
@@ -91,21 +93,22 @@ function SummaryTile({
 }
 
 export function ProxyScanSummaryTiles({ summary }: { summary: ProxyScanSummary }) {
+  const t = useTranslations("repositories");
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
       <SummaryTile
         testId="proxy-summary-clean"
-        label="Clean digests"
+        label={t("cleanDigests_lzto")}
         count={summary.clean}
       />
       <SummaryTile
         testId="proxy-summary-vulnerable"
-        label="Vulnerable digests"
+        label={t("vulnerableDigests_jb8n")}
         count={summary.vulnerable}
       />
       <SummaryTile
         testId="proxy-summary-not-scanned"
-        label="Not scanned"
+        label={t("notScanned_V1Wo")}
         count={summary.not_scanned}
       />
       {/* Placeholder rows are excluded from the state counts because they have
@@ -113,13 +116,13 @@ export function ProxyScanSummaryTiles({ summary }: { summary: ProxyScanSummary }
           with the artifact listing instead of silently undercounting. */}
       <SummaryTile
         testId="proxy-summary-pending-ingest"
-        label="Pending ingest"
+        label={t("pendingIngest_8LaG")}
         count={summary.pending_ingest}
         hint={PROXY_SCAN_PENDING_INGEST_COPY}
       />
       <SummaryTile
         testId="proxy-summary-total-digests"
-        label="Distinct digests"
+        label={t("distinctDigests_ZPjR")}
         count={summary.total_digests}
         hint={PROXY_SCAN_DISTINCT_DIGESTS_COPY}
       />
@@ -199,6 +202,7 @@ export function ProxyScanSummarySection({
 }: {
   repositoryKey: string;
 }) {
+  const t = useTranslations("repositories");
   const [page, setPage] = useState(1);
 
   const { data, isLoading, error } = useQuery({
@@ -236,7 +240,7 @@ export function ProxyScanSummarySection({
     <div className="space-y-4" data-testid="proxy-scan-summary">
       <div className="flex items-center gap-3">
         <ShieldQuestion className="size-5 text-muted-foreground" />
-        <h3 className="text-sm font-medium">Proxy Cache Scan Status</h3>
+        <h3 className="text-sm font-medium">{t("proxyCacheScanStatus_KOiR")}</h3>
       </div>
 
       {view.kind === "loading" ? (
@@ -260,7 +264,7 @@ export function ProxyScanSummarySection({
             pageSize={PAGE_SIZE}
             total={data?.total ?? items.length}
             onPageChange={setPage}
-            emptyMessage="No proxy-cached content in this repository yet."
+            emptyMessage={t("noProxyCachedContent_b2nE")}
             rowKey={(e) => e.path}
           />
 

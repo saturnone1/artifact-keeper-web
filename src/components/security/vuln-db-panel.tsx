@@ -84,6 +84,7 @@ function staleSentence(e: VulnDbEngineStatus): string {
  * only: the backend never changes a verdict or grade for it.
  */
 export function VulnDbStaleBanner({ report }: { report: VulnDbStatusReport }) {
+  const t = useTranslations("security");
   const stale = report.engines.filter((e) => e.state === "stale");
   if (!report.any_stale || stale.length === 0) return null;
   const limit = hasDbLimit(report.max_age_seconds)
@@ -99,7 +100,7 @@ export function VulnDbStaleBanner({ report }: { report: VulnDbStatusReport }) {
       <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
       <div>
         <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-          Vulnerability database out of date
+          {t("vulnerabilityDatabaseOutOf_lWGZ")}
         </p>
         <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
           {stale.map(staleSentence).join(", ")}{" "}
@@ -147,7 +148,7 @@ export function VulnDbPanel() {
       <Card data-testid="vuln-db-skeleton" aria-busy="true">
         <CardHeader className="pb-2">
           <CardTitle className="text-lg font-semibold tracking-tight">
-            Vulnerability Databases
+            {tk("vulnerabilityDatabases_VXFy")}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -164,14 +165,12 @@ export function VulnDbPanel() {
       <Card data-testid="vuln-db-error">
         <CardHeader className="pb-2">
           <CardTitle className="text-lg font-semibold tracking-tight">
-            Vulnerability Databases
+            {tk("vulnerabilityDatabases_VXFy")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Couldn&apos;t load the vulnerability database status. The ages
-            and the stale warning are unavailable until it loads; try the
-            refresh button.
+            {tk("couldnTLoadThe_MXsG")}
           </p>
         </CardContent>
       </Card>
@@ -188,7 +187,7 @@ export function VulnDbPanel() {
       <Card data-testid="vuln-db-panel">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-lg font-semibold tracking-tight">
-            Vulnerability Databases
+            {tk("vulnerabilityDatabases_VXFy")}
           </CardTitle>
           <div className="flex flex-col items-end gap-0.5">
             <span className="flex items-center gap-2">
@@ -203,7 +202,7 @@ export function VulnDbPanel() {
               </span>
             </span>
             <span className="text-xs text-muted-foreground">
-              Checked{" "}
+              {tk("checked_srwM")}{" "}
               <time dateTime={report.checked_at} data-testid="vuln-db-checked-date">
                 {new Date(report.checked_at).toLocaleString()}
               </time>
@@ -215,10 +214,10 @@ export function VulnDbPanel() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Engine</th>
-                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Database</th>
-                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Built</th>
-                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">Age</th>
+                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("engine_wfZd")}</th>
+                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("database_YQdP")}</th>
+                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("built_pq0g")}</th>
+                  <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("age_58f8")}</th>
                   <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("source_baE6")}</th>
                   <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">{tk("state_pyUC")}</th>
                 </tr>
@@ -235,7 +234,7 @@ export function VulnDbPanel() {
                         {engineLabel(e.engine)}
                         {e.offline && (
                           <Badge variant="outline" className="text-[11px] font-normal">
-                            offline
+                            {tk("offline_0faX")}
                           </Badge>
                         )}
                       </span>
@@ -287,7 +286,7 @@ export function VulnDbPanel() {
             </p>
           )}
           <p className="text-xs text-muted-foreground">
-            Age is measured from when the database was built upstream to now.
+            {tk("ageIsMeasuredFrom_e1m6")}
             {limitSet
               ? " A database past the limit is reported only: verdicts and grades are unchanged."
               : " Set SCAN_VULN_DB_MAX_AGE_HOURS on the backend to warn when a database gets too old."}

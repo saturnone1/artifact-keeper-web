@@ -108,6 +108,7 @@ function PairTable({
  * produced.
  */
 export function DockerfileView({ doc }: { doc: ImageInspect }) {
+  const t = useTranslations("repositories");
   const real = doc.provenance?.dockerfile;
   if (real) {
     return (
@@ -130,16 +131,14 @@ export function DockerfileView({ doc }: { doc: ImageInspect }) {
   if (lines.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        This image records no build history; only its layers are known.
+        {t("thisImageRecordsNo_X8vc")}
       </p>
     );
   }
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
-        Reconstructed from the recorded build history — the closest an image without a
-        provenance attestation gets to its Dockerfile. Sizes are the compressed layer each
-        step produced.
+        {t("reconstructedFromTheRecorded_cQOu")}
       </p>
       <ol data-testid="dockerfile-history" className="min-w-0 divide-y overflow-hidden rounded-md border bg-muted/40 font-mono text-xs">
         {lines.map((line, i) => (
@@ -177,23 +176,23 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
         <TabsTrigger value="overview">{t("overview_Dvwu")}</TabsTrigger>
         <TabsTrigger value="dockerfile">
           <FileCode2 className="size-3.5 mr-1" />
-          Dockerfile
+          {t("dockerfile_ZlHd")}
         </TabsTrigger>
         <TabsTrigger value="layers">
           <Layers3 className="size-3.5 mr-1" />
-          Layers ({doc.layers.length})
+          {t("layers_ignV", { length: doc.layers.length })}
         </TabsTrigger>
         <TabsTrigger value="env">Environment ({Object.keys(doc.config.env).length})</TabsTrigger>
         <TabsTrigger value="labels">Labels ({Object.keys(doc.config.labels).length})</TabsTrigger>
       </TabsList>
       <TabsContent value="overview">
         <dl>
-          <Row label="Reference"><code className="font-mono text-xs">{doc.reference}</code></Row>
+          <Row label={t("reference_2xx4")}><code className="font-mono text-xs">{doc.reference}</code></Row>
           <Row label={t("digest_R3Vi")}><code className="font-mono text-xs">{doc.digest}</code></Row>
           {doc.index_digest ? (
-            <Row label="Index"><code className="font-mono text-xs">{doc.index_digest}</code></Row>
+            <Row label={t("index_wtbk")}><code className="font-mono text-xs">{doc.index_digest}</code></Row>
           ) : null}
-          <Row label="Platforms">
+          <Row label={t("platforms_rBpC")}>
             <span className="flex flex-wrap gap-1">
               {doc.platforms.length === 0 ? (
                 <span className="text-muted-foreground">{t("unknown_UNi0")}</span>
@@ -206,35 +205,35 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
               )}
             </span>
           </Row>
-          <Row label="Compressed size">
+          <Row label={t("compressedSize_5r3R")}>
             {formatBytes(doc.size_bytes)}{" "}
             <span className="text-muted-foreground">across {doc.layers.length} layer{doc.layers.length === 1 ? "" : "s"}</span>
           </Row>
-          <Row label={t("user_n4oj")}>{doc.config.user || <span className="text-muted-foreground">root (unset)</span>}</Row>
-          <Row label="Working dir">{doc.config.working_dir || <span className="text-muted-foreground">/ (unset)</span>}</Row>
-          <Row label="Entrypoint"><Argv argv={doc.config.entrypoint} /></Row>
-          <Row label="Command"><Argv argv={doc.config.cmd} /></Row>
-          <Row label="Exposed ports">
+          <Row label={t("user_n4oj")}>{doc.config.user || <span className="text-muted-foreground">{t("rootUnset_Zlh2")}</span>}</Row>
+          <Row label={t("workingDir_ZEs2")}>{doc.config.working_dir || <span className="text-muted-foreground">/ (unset)</span>}</Row>
+          <Row label={t("entrypoint_pa49")}><Argv argv={doc.config.entrypoint} /></Row>
+          <Row label={t("command_iQGJ")}><Argv argv={doc.config.cmd} /></Row>
+          <Row label={t("exposedPorts_RlD3")}>
             {doc.config.exposed_ports.length === 0 ? (
-              <span className="text-muted-foreground">none declared</span>
+              <span className="text-muted-foreground">{t("noneDeclared_VpJ1")}</span>
             ) : (
               <span className="flex flex-wrap gap-1">
                 {doc.config.exposed_ports.map((p) => <Badge key={p} variant="secondary">{p}</Badge>)}
               </span>
             )}
           </Row>
-          <Row label="Provenance">
+          <Row label={t("provenance_3TWo")}>
             {doc.provenance ? (
               <span className="flex flex-wrap items-center gap-1">
                 <Badge variant="outline" className="border-emerald-500/50 text-emerald-700 dark:text-emerald-400">
-                  attested
+                  {t("attested_SXBc")}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
                   {doc.provenance.builder_id ?? doc.provenance.build_type ?? doc.provenance.predicate_type ?? ""}
                 </span>
               </span>
             ) : (
-              <span className="text-muted-foreground">none</span>
+              <span className="text-muted-foreground">{t("none_cfjn")}</span>
             )}
           </Row>
         </dl>
@@ -247,9 +246,9 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
               <TableRow>
                 <TableHead className="w-8">#</TableHead>
                 <TableHead>{t("digest_R3Vi")}</TableHead>
-                <TableHead>Media type</TableHead>
+                <TableHead>{t("mediaType_dTDy")}</TableHead>
                 <TableHead className="text-right">{t("size_txUj")}</TableHead>
-                <TableHead className="w-32">Share</TableHead>
+                <TableHead className="w-32">{t("share_CcpV")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

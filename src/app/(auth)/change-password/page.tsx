@@ -69,14 +69,14 @@ export default function ChangePasswordPage() {
     setIsLoading(true);
     try {
       await changePassword(values.currentPassword, values.newPassword);
-      toast.success("Password changed successfully!");
+      toast.success(t("passwordChangedSuccessfully_i2X3"));
       router.push("/");
     } catch (err) {
       if (isPasswordReuseError(err)) {
         form.setError("newPassword", { message: PASSWORD_REUSE_MESSAGE });
         toast.error(PASSWORD_REUSE_MESSAGE);
       } else {
-        toast.error(toUserMessage(err, "Failed to change password."));
+        toast.error(toUserMessage(err, t("failedToChangePassword_6LGH")));
       }
     } finally {
       setIsLoading(false);
@@ -108,7 +108,7 @@ export default function ChangePasswordPage() {
         {setupRequired && (
           <div className="mt-3 flex items-start gap-2 rounded-lg bg-blue-50 px-3 py-2 text-left text-xs text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
             <Info className="mt-0.5 size-3.5 shrink-0" />
-            <span>All API endpoints are locked until this step is completed.</span>
+            <span>{t("allApiEndpointsAre_Uely")}</span>
           </div>
         )}
       </CardHeader>
@@ -182,7 +182,7 @@ export default function ChangePasswordPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Changing password...
+                  {t("changingPassword_q8KX")}
                 </>
               ) : (
                 "Change Password"
@@ -195,7 +195,7 @@ export default function ChangePasswordPage() {
               onClick={handleLogout}
               disabled={isLoading}
             >
-              Logout instead
+              {t("logoutInstead_oLgx")}
             </Button>
           </form>
         </Form>

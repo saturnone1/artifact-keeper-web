@@ -17,8 +17,8 @@ export default function ForbiddenPage() {
       iconClassName="text-red-500 dark:text-red-400"
       code="403"
       title={t("accessDenied_Fke5")}
-      description="You don't have permission to access this resource. If you believe this is an error, contact your administrator."
-      actionLabel="Go Back"
+      description={t("youDonTHave_P24E")}
+      actionLabel={t("goBack_8D4t")}
       actionIcon={ArrowLeft}
       onAction={() => {
         if (typeof window !== "undefined") window.history.back();

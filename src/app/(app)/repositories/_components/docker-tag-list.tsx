@@ -98,7 +98,7 @@ export function DockerTagList({
         className="space-y-2"
         data-testid="docker-tag-list-loading"
       >
-        <span className="sr-only">Loading image tags…</span>
+        <span className="sr-only">{tk("loadingImageTags_mmBl")}</span>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-12 w-full" />
         ))}
@@ -130,14 +130,14 @@ export function DockerTagList({
           so SR users hear "Image tags table" instead of "table with 6
           columns" with no name.
         */}
-        <table className="w-full text-sm" aria-label="Image tags">
+        <table className="w-full text-sm" aria-label={tk("imageTags_5Aas")}>
           <caption className="sr-only">
-            Docker image tags in this repository
+            {tk("dockerImageTagsIn_hnt4")}
           </caption>
           <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="px-3 py-2 font-medium">
-                Tag
+                {tk("tag_mClj")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
                 {tk("digest_R3Vi")}
@@ -146,10 +146,10 @@ export function DockerTagList({
                 {tk("size_txUj")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium whitespace-nowrap">
-                Last pushed
+                {tk("lastPushed_aEKM")}
               </th>
               <th scope="col" className="px-3 py-2 font-medium">
-                Scan
+                {tk("scan_KMul")}
               </th>
               <th scope="col" className="px-3 py-2">
                 <span className="sr-only">{tk("actions_w81j")}</span>
@@ -174,7 +174,7 @@ export function DockerTagList({
                   <button
                     type="button"
                     className="flex items-center gap-2 text-left text-primary hover:underline"
-                    aria-label={`View ${t.image}:${t.tag} manifest`}
+                    aria-label={tk("viewManifest_Dyjc", { image: t.image, tag: t.tag })}
                     onClick={() => onTagClick?.(t)}
                   >
                     <Container className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -194,7 +194,7 @@ export function DockerTagList({
                         </span>
                         {t.is_index && (
                           <Badge variant="outline" className="shrink-0 font-normal">
-                            multi-arch
+                            {tk("multiArch_R4i1")}
                           </Badge>
                         )}
                       </span>
@@ -213,7 +213,7 @@ export function DockerTagList({
                     */}
                     <code
                       className="font-mono text-xs text-muted-foreground"
-                      aria-label={`Digest ${t.manifest_digest}`}
+                      aria-label={tk("digest_XGyM", { manifest_digest: t.manifest_digest })}
                       title={t.manifest_digest}
                     >
                       {truncateDigest(t.manifest_digest)}
@@ -245,12 +245,12 @@ export function DockerTagList({
                             size="icon-xs"
                             onClick={() => onScan(t)}
                             disabled={scanPending}
-                            aria-label={`Scan ${t.image}:${t.tag}`}
+                            aria-label={tk("scan_cc52", { image: t.image, tag: t.tag })}
                           >
                             <Shield className="size-3.5" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>Scan</TooltipContent>
+                        <TooltipContent>{tk("scan_KMul")}</TooltipContent>
                       </Tooltip>
                     )}
                   </div>

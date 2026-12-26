@@ -84,7 +84,7 @@ export function VisibilitySelect({
         disabled={disabled}
       >
         <SelectTrigger id={`${idPrefix}-visibility`}>
-          <SelectValue placeholder="Select visibility" />
+          <SelectValue placeholder={t("selectVisibility_VgqZ")} />
         </SelectTrigger>
         <SelectContent>
           {visible.map((o) => (
@@ -99,8 +99,7 @@ export function VisibilitySelect({
       ) : null}
       {!guestAccessEnabled ? (
         <p className="text-xs text-muted-foreground">
-          Public repositories are disabled by the operator. Internal
-          repositories are still readable by every signed-in user.
+          {t("publicRepositoriesAreDisabled_KoQg")}
         </p>
       ) : null}
     </div>

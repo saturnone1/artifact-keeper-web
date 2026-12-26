@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useState } from "react";
 import { AlertTriangle, OctagonAlert, X } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
@@ -52,6 +54,7 @@ const TONE_CLASSES: Record<QuotaNotice["tone"], string> = {
  * configured or the backend does not report quotas.
  */
 export function QuotaBanner() {
+  const t = useTranslations("layoutMisc");
   const { user } = useAuth();
   const quota = useInstanceQuota();
   const notices = quotaNotices(quota, !!user?.is_admin);
@@ -109,7 +112,7 @@ export function QuotaBanner() {
                     rel="noopener noreferrer"
                     className="font-semibold underline underline-offset-2"
                   >
-                    Learn more<span className="sr-only"> (opens in a new tab)</span>
+                    {t("learnMore_gk12")}<span className="sr-only"> {t("opensInANew_v1uZ")}</span>
                   </a>
                 </>
               )}

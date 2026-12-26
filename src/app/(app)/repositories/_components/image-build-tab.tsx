@@ -64,6 +64,7 @@ function BuildDetail({
   build: ImageBuild;
   onRebuild: (b: ImageBuild) => void;
 }) {
+  const t = useTranslations("repositories");
   const live = useQuery({
     queryKey: ["image-build", repoKey, build.id],
     queryFn: () => imageBuildsApi.get(repoKey, build.id),
@@ -85,7 +86,7 @@ function BuildDetail({
         <span className="text-xs text-muted-foreground">by {current.requested_by} · {duration(current)}</span>
         <Button size="sm" variant="outline" className="ml-auto" onClick={() => onRebuild(current)}>
           <RefreshCw className="size-3.5 mr-1" aria-hidden />
-          Rebuild with changes
+          {t("rebuildWithChanges_Fj39")}
         </Button>
       </div>
       {current.error ? (
@@ -93,9 +94,9 @@ function BuildDetail({
       ) : null}
       <Tabs defaultValue={current.status === "succeeded" ? "image" : "log"}>
         <TabsList variant="line">
-          <TabsTrigger value="log"><ScrollText className="size-3.5 mr-1" />Log</TabsTrigger>
-          <TabsTrigger value="containerfile">Containerfile</TabsTrigger>
-          {current.status === "succeeded" ? <TabsTrigger value="image">Image</TabsTrigger> : null}
+          <TabsTrigger value="log"><ScrollText className="size-3.5 mr-1" />{t("log_ileo")}</TabsTrigger>
+          <TabsTrigger value="containerfile">{t("containerfile_pv83")}</TabsTrigger>
+          {current.status === "succeeded" ? <TabsTrigger value="image">{t("image_UOGf")}</TabsTrigger> : null}
         </TabsList>
         <TabsContent value="log">
           <pre className="max-h-[50vh] overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-5 whitespace-pre-wrap" data-testid="build-log">
@@ -159,17 +160,15 @@ export function ImageBuildTab({ repoKey, canBuild }: { repoKey: string; canBuild
           <div>
             <CardTitle className="flex items-center gap-2">
               <Hammer className="size-4" aria-hidden />
-              Image builder
+              {t("imageBuilder_3vtg")}
             </CardTitle>
             <CardDescription className="mt-1">
-              Compose an image from an approved base plus packages, env and labels; the server
-              renders the Containerfile, BuildKit builds and pushes it here with a provenance
-              attestation. Every pushed image is scanned like any other.
+              {t("composeAnImageFrom_kKzZ")}
             </CardDescription>
           </div>
           <Button size="sm" onClick={() => openWizard(null)} disabled={!buildable}>
             <Hammer className="size-4 mr-1" aria-hidden />
-            New image
+            {t("newImage_g3NC")}
           </Button>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
@@ -187,7 +186,7 @@ export function ImageBuildTab({ repoKey, canBuild }: { repoKey: string; canBuild
               : "You need write access to this repository to build into it."
           ) : (
             <span>
-              Base images{s.base_allowlist.length ? ` under ${s.base_allowlist.join(", ")}` : ": any"} ·
+              {t("baseImages_k4xK")}{s.base_allowlist.length ? ` under ${s.base_allowlist.join(", ")}` : ": any"} ·
               {s.allow_run ? " raw RUN lines allowed" : " no raw RUN lines"} ·
               {s.admin_only ? " administrators only" : " repository writers"} · up to {s.max_concurrent} concurrent ·
               {" "}{Math.round(s.timeout_secs / 60)} min timeout · pushes via {s.push_registry ?? "?"}
@@ -201,22 +200,22 @@ export function ImageBuildTab({ repoKey, canBuild }: { repoKey: string; canBuild
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Image</TableHead>
+              <TableHead>{t("image_UOGf")}</TableHead>
               <TableHead>{t("status_uufV")}</TableHead>
-              <TableHead>Base</TableHead>
+              <TableHead>{t("base_B3px")}</TableHead>
               <TableHead>{t("digest_R3Vi")}</TableHead>
-              <TableHead>By</TableHead>
+              <TableHead>{t("by_z629")}</TableHead>
               <TableHead>{t("started_qnn5")}</TableHead>
               <TableHead>{t("duration_E3AA")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {builds.isLoading ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Loading builds…</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t("loadingBuilds_OIr9")}</TableCell></TableRow>
             ) : builds.isError ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Builds are not available on this backend.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">{t("buildsAreNotAvailable_ANBc")}</TableCell></TableRow>
             ) : (builds.data?.items.length ?? 0) === 0 ? (
-              <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">No builds yet.{buildable ? " Start with New image." : ""}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">{t("noBuildsYet_oK9P")}{buildable ? " Start with New image." : ""}</TableCell></TableRow>
             ) : (
               builds.data!.items.map((b) => (
                 <TableRow key={b.id} className="cursor-pointer" onClick={() => setSelected(b)}>

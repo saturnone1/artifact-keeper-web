@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { RefreshCw } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -8,6 +10,7 @@ import { useAuth } from "@/providers/auth-provider";
  * server shedding load on page load made the shell look signed out.
  */
 export function SessionUnavailableBanner() {
+  const t = useTranslations("layoutMisc");
   const { sessionUnavailable, retrySessionCheck } = useAuth();
 
   if (!sessionUnavailable) return null;
@@ -27,7 +30,7 @@ export function SessionUnavailableBanner() {
           onClick={retrySessionCheck}
           className="font-semibold underline underline-offset-2"
         >
-          Retry now
+          {t("retryNow_hM6G")}
         </button>
       </span>
     </div>

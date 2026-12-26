@@ -51,7 +51,7 @@ export function EnvironmentLockfileTools({
   const generate = useMutation({
     mutationFn: async () => environmentsApi.generateSbom(file!.name, await file!.text(), format),
     onSuccess: (r) => setSbom(r),
-    onError: mutationErrorToast("Could not generate the SBOM"),
+    onError: mutationErrorToast(t("couldNotGenerateThe_JuyA")),
   });
 
   const register = useMutation({
@@ -61,17 +61,15 @@ export function EnvironmentLockfileTools({
       toast.success(r.replaced ? "Environment replaced" : "Environment registered");
       queryClient.invalidateQueries({ queryKey: ["environments", repoKey] });
     },
-    onError: mutationErrorToast("Could not register the environment"),
+    onError: mutationErrorToast(t("couldNotRegisterThe_xjPc")),
   });
 
   return (
     <section className="space-y-3" data-testid="environment-lockfile-tools">
       <div>
-        <h3 className="text-sm font-medium">Lockfile</h3>
+        <h3 className="text-sm font-medium">{t("lockfile_5LpM")}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          pixi.lock, conda-lock.yml, package-lock.json, Cargo.lock, poetry.lock or
-          uv.lock. Generate SBOMs from it (nothing is stored), or register it as an
-          environment of {repoKey}.
+          {t("pixiLockCondaLock_o7pc", { repoKey })}
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-2">
@@ -88,7 +86,7 @@ export function EnvironmentLockfileTools({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="env-sbom-format">SBOM format</Label>
+          <Label htmlFor="env-sbom-format">{t("sbomFormat_z4xm")}</Label>
           <Select value={format} onValueChange={(v) => setFormat(v as "cyclonedx" | "spdx")}>
             <SelectTrigger id="env-sbom-format" className="w-36">
               <SelectValue />
@@ -101,15 +99,15 @@ export function EnvironmentLockfileTools({
         </div>
         <Button variant="outline" disabled={!file || generate.isPending} onClick={() => generate.mutate()}>
           {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-          Generate SBOM
+          {t("generateSbom_0Nx5")}
         </Button>
         {canRegister && (
           <>
             <div className="space-y-1">
-              <Label htmlFor="env-name">Environment name</Label>
+              <Label htmlFor="env-name">{t("environmentName_X04Y")}</Label>
               <Input
                 id="env-name"
-                placeholder="defaults to the file name"
+                placeholder={t("defaultsToTheFile_sqsz")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-56"
@@ -117,7 +115,7 @@ export function EnvironmentLockfileTools({
             </div>
             <Button disabled={!file || register.isPending} onClick={() => register.mutate()}>
               {register.isPending ? <Loader2 className="size-4 animate-spin" /> : <FileUp className="size-4" />}
-              Register environment
+              {t("registerEnvironment_tw2w")}
             </Button>
           </>
         )}
@@ -126,7 +124,7 @@ export function EnvironmentLockfileTools({
         <div className="rounded-md border p-3 space-y-2" data-testid="environment-sbom-result">
           <p className="text-xs text-muted-foreground">
             {sbom.graphs.length} {sbom.sbomFormat === "spdx" ? "SPDX" : "CycloneDX"} document
-            {sbom.graphs.length === 1 ? "" : "s"} from {sbom.lockfile}
+            {sbom.graphs.length === 1 ? "" : "s"} {t("from_Yrki", { lockfile: sbom.lockfile })}
             {sbom.distinctPackages !== undefined && `, ${sbom.distinctPackages} distinct packages`}
           </p>
           <ul className="flex flex-wrap gap-2">

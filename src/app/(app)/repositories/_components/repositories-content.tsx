@@ -231,7 +231,7 @@ export function RepositoriesContent() {
         signal: deletionPollSignal(),
       });
     },
-    onError: mutationErrorToast("Failed to delete repository"),
+    onError: mutationErrorToast(t("failedToDeleteRepository_JOC0")),
   });
 
   const upstreamAuthMutation = useMutation({
@@ -249,7 +249,7 @@ export function RepositoriesContent() {
       setUpstreamAuthStatus({ state: "success", message });
     },
     onError: (err: unknown) => {
-      const message = toUserMessage(err, "Failed to update upstream authentication");
+      const message = toUserMessage(err, t("failedToUpdateUpstream_s5fN"));
       toast.error(message);
       setUpstreamAuthStatus({ state: "error", message });
     },

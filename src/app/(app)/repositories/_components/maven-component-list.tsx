@@ -64,6 +64,7 @@ export function MavenComponentList({
   onPageSizeChange,
   onFileSelect,
 }: MavenComponentListProps) {
+  const t = useTranslations("repositories");
   if (loading) {
     return (
       // M3: announce loading to AT — without aria-live, SR users get silence
@@ -75,7 +76,7 @@ export function MavenComponentList({
         className="space-y-2"
         data-testid="maven-component-list-loading"
       >
-        <span className="sr-only">Loading Maven components…</span>
+        <span className="sr-only">{t("loadingMavenComponents_OQIx")}</span>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-12 w-full" />
         ))}
@@ -229,7 +230,7 @@ function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) 
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                       )}
                       onClick={() => onFileSelect?.(filePath, filename)}
-                      aria-label={`Open details for ${filename}`}
+                      aria-label={tk("openDetailsFor_7eKp", { filename })}
                     >
                       <FileIcon className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate font-mono">{filename}</span>
@@ -241,8 +242,8 @@ function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) 
                       href={downloadUrl}
                       download
                       className="mr-3 shrink-0 rounded p-1.5 text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Download ${filename}`}
-                      title={`Download ${filename}`}
+                      aria-label={tk("download_M02M", { filename })}
+                      title={tk("download_M02M", { filename })}
                     >
                       <Download className="size-3.5" aria-hidden="true" />
                     </a>
@@ -259,7 +260,7 @@ function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) 
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                     )}
                     onClick={() => onFileSelect?.(filePath, filename)}
-                    aria-label={`Open details for ${filename}`}
+                    aria-label={tk("openDetailsFor_7eKp", { filename })}
                   >
                     <FileIcon className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate font-mono">{filename}</span>

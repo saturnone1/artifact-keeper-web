@@ -76,12 +76,12 @@ export function RejectionDialog({
       setNotes("");
       onSuccess?.();
     },
-    onError: mutationErrorToast("Rejection failed"),
+    onError: mutationErrorToast(t("rejectionFailed_VHUZ")),
   });
 
   const handleReject = () => {
     if (!reason.trim()) {
-      toast.error("Please provide a reason for rejection");
+      toast.error(t("pleaseProvideAReason_gFG0"));
       return;
     }
     rejectMutation.mutate();
@@ -93,7 +93,7 @@ export function RejectionDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <XCircle className="size-5 text-red-500" />
-            Reject Artifacts
+            {t("rejectArtifacts_iZ71")}
           </DialogTitle>
           <DialogDescription>
             Reject {selectedArtifacts.length} artifact
@@ -112,7 +112,7 @@ export function RejectionDialog({
             </Label>
             <Textarea
               id="reject-reason"
-              placeholder="Provide a reason for rejecting these artifacts..."
+              placeholder={t("provideAReasonFor_FDAR")}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={3}
@@ -124,7 +124,7 @@ export function RejectionDialog({
             <Label htmlFor="reject-notes">{t("notesOptional_TVbK")}</Label>
             <Textarea
               id="reject-notes"
-              placeholder="Add any additional notes..."
+              placeholder={t("addAnyAdditionalNotes_6NgB")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}

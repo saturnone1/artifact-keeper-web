@@ -219,7 +219,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
       toast.success(`Allowlist saved: ${resp.enabled ? "on" : "off"}, ${resp.entry_count} entries`);
     },
     onError: (err) => {
-      const message = apiErrorMessage(err) ?? toUserMessage(err, "Failed to save the allowlist");
+      const message = apiErrorMessage(err) ?? toUserMessage(err, t("failedToSaveThe_kPHE"));
       const index = backendEntryIndex(message);
       setServerError({ message, index, rowId: index === null ? undefined : rows[index]?.id });
     },
@@ -230,12 +230,12 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
     onSuccess: (resp) => {
       applyResponse(resp);
       setConfirmRemove(false);
-      toast.success("Allowlist removed");
+      toast.success(t("allowlistRemoved_Tg9M"));
     },
     onError: (err) => {
       setConfirmRemove(false);
       setServerError({
-        message: apiErrorMessage(err) ?? toUserMessage(err, "Failed to remove the allowlist"),
+        message: apiErrorMessage(err) ?? toUserMessage(err, t("failedToRemoveThe_ElS7")),
         index: null,
       });
     },
@@ -317,7 +317,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
     <div className="flex items-center gap-2 mb-2">
       <ListChecks className="size-4 text-muted-foreground" />
       <h3 id="settings-allowlist-heading" className="text-base font-semibold">
-        Allowlist
+        {t("allowlist_cb9D")}
       </h3>
       {data && (
         <Badge variant={data.enabled ? "default" : "secondary"} data-testid="allowlist-state">
@@ -363,7 +363,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         {intro}
         <Alert variant="destructive">
           <AlertTriangle />
-          <AlertTitle>The allowlist could not be loaded</AlertTitle>
+          <AlertTitle>{t("theAllowlistCouldNot_vGuD")}</AlertTitle>
           <AlertDescription>
             {apiErrorMessage(loadError) ?? toUserMessage(loadError, t("unknownError_5f2a"))}
           </AlertDescription>
@@ -375,7 +375,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
   const storedError = data.error ? (
     <Alert variant="destructive" data-testid="allowlist-stored-error">
       <AlertTriangle />
-      <AlertTitle>The stored allowlist cannot be read</AlertTitle>
+      <AlertTitle>{t("theStoredAllowlistCannot_Ivo2")}</AlertTitle>
       <AlertDescription>
         Nothing from {filtersHostedMembers(data) ? "any member" : "remote members"} is admitted
         until a valid list is saved or the list is removed. The server reports:{" "}
@@ -389,14 +389,14 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
   const table =
     rows.length === 0 ? (
       <div className="rounded-md border border-dashed p-6 text-center">
-        <p className="text-sm text-muted-foreground">No entries.</p>
+        <p className="text-sm text-muted-foreground">{t("noEntries_veJ4")}</p>
       </div>
     ) : (
       <>
         <div className="flex flex-wrap items-center gap-3">
           <Input
-            aria-label="Filter entries by name"
-            placeholder="Filter by name"
+            aria-label={t("filterEntriesByName_nDSA")}
+            placeholder={t("filterByName_VS2c")}
             value={filter}
             onChange={(e) => {
               setFilter(e.target.value);
@@ -410,13 +410,13 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
               : `${rows.length} ${rows.length === 1 ? "entry" : "entries"}`}
           </span>
         </div>
-        <Table aria-label="Allowlist entries">
+        <Table aria-label={t("allowlistEntries_fOGv")}>
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">#</TableHead>
               <TableHead>{t("name_cJoj")}</TableHead>
               <TableHead>{t("version_LaYA")}</TableHead>
-              <TableHead>Subdirs</TableHead>
+              <TableHead>{t("subdirs_q5AX")}</TableHead>
               {!readOnly && <TableHead className="w-12" />}
             </TableRow>
           </TableHeader>
@@ -432,17 +432,17 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
                     <>
                       <TableCell className="font-mono text-xs">{r.name}</TableCell>
                       <TableCell className="font-mono text-xs">
-                        {r.version || <span className="text-muted-foreground">any</span>}
+                        {r.version || <span className="text-muted-foreground">{t("any_xf4C")}</span>}
                       </TableCell>
                       <TableCell className="font-mono text-xs">
-                        {r.subdirs || <span className="text-muted-foreground">all</span>}
+                        {r.subdirs || <span className="text-muted-foreground">{t("all_2HxE")}</span>}
                       </TableCell>
                     </>
                   ) : (
                     <>
                       <TableCell className="align-top">
                         <Input
-                          aria-label={`Entry ${n} name`}
+                          aria-label={t("entryName_ChTn", { n })}
                           value={r.name}
                           onChange={(e) => edit(r.id, "name", e.target.value)}
                           aria-invalid={problem ? true : undefined}
@@ -457,18 +457,18 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
                       </TableCell>
                       <TableCell className="align-top">
                         <Input
-                          aria-label={`Entry ${n} version`}
+                          aria-label={t("entryVersion_wJW3", { n })}
                           value={r.version}
-                          placeholder="any"
+                          placeholder={t("any_xf4C")}
                           onChange={(e) => edit(r.id, "version", e.target.value)}
                           className="h-8 font-mono text-xs"
                         />
                       </TableCell>
                       <TableCell className="align-top">
                         <Input
-                          aria-label={`Entry ${n} subdirs`}
+                          aria-label={t("entrySubdirs_3Bpa", { n })}
                           value={r.subdirs}
-                          placeholder="all"
+                          placeholder={t("all_2HxE")}
                           onChange={(e) => edit(r.id, "subdirs", e.target.value)}
                           className="h-8 font-mono text-xs"
                         />
@@ -480,7 +480,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
                           className="mt-1 text-destructive hover:text-destructive"
                           onClick={() => setRows((prev) => prev.filter((x) => x.id !== r.id))}
                           disabled={busy}
-                          aria-label={`Remove entry ${n}`}
+                          aria-label={t("removeEntry_D8ml", { n })}
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
@@ -494,7 +494,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         </Table>
         {shown.length > visible.length && (
           <Button variant="outline" size="sm" onClick={() => setLimit((l) => l + PAGE)}>
-            Show {Math.min(PAGE, shown.length - visible.length)} more ({shown.length - visible.length} hidden)
+            {t("show_2X0e")} {Math.min(PAGE, shown.length - visible.length)} more ({shown.length - visible.length} hidden)
           </Button>
         )}
       </>
@@ -533,11 +533,11 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
           onCheckedChange={(v) => setEnabled(v)}
           disabled={busy}
         />
-        <Label htmlFor="allowlist-enabled">Enforce the allowlist</Label>
+        <Label htmlFor="allowlist-enabled">{t("enforceTheAllowlist_KFf2")}</Label>
       </div>
       {scope !== null ? (
         <fieldset className="space-y-2" data-testid="allowlist-scope" disabled={busy}>
-          <legend className="text-sm font-medium mb-1">Applies to</legend>
+          <legend className="text-sm font-medium mb-1">{t("appliesTo_DJ0x")}</legend>
           {SCOPE_OPTIONS.map((o) => (
             <label key={o.value} className="flex items-start gap-2 text-sm">
               <input
@@ -560,14 +560,13 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         </fieldset>
       ) : (
         <p className="text-xs text-muted-foreground" data-testid="allowlist-scope-unsupported">
-          This server filters remote members only; hosted members pass through. Backend 1.11.9
-          and later filter every member by default and let you choose.
+          {t("thisServerFiltersRemote_F1S3")}
         </p>
       )}
       {enabled && rows.length === 0 && (
         <Alert data-testid="allowlist-empty-warning">
           <AlertTriangle />
-          <AlertTitle>The list is empty</AlertTitle>
+          <AlertTitle>{t("theListIsEmpty_6jHy")}</AlertTitle>
           <AlertDescription>
             {scope === "all_members" ? EMPTY_ENABLED_WARNING : EMPTY_ENABLED_WARNING_REMOTE_ONLY}
           </AlertDescription>
@@ -603,7 +602,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => save.mutate()} disabled={!dirty || invalid || busy}>
           {save.isPending && <Loader2 className="size-4 animate-spin" />}
-          Save allowlist
+          {t("saveAllowlist_AhfL")}
         </Button>
         <Button
           size="sm"
@@ -617,7 +616,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
             setNotice(null);
           }}
         >
-          Discard changes
+          {t("discardChanges_oAQy")}
         </Button>
         {(data.enabled || data.entry_count > 0 || data.error) && (
           <Button
@@ -627,7 +626,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
             disabled={busy}
             onClick={() => setConfirmRemove(true)}
           >
-            Remove allowlist
+            {t("removeAllowlist_IrF4")}
           </Button>
         )}
       </div>
@@ -636,12 +635,10 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         {/* Lockfile import */}
         <div className="rounded-md border p-4 space-y-3">
           <Label htmlFor="allowlist-lockfile" className="text-sm font-medium">
-            Import from pixi.lock / conda-lock
+            {t("importFromPixiLock_jWKH")}
           </Label>
           <p className="text-xs text-muted-foreground">
-            The lockfile is the allowlist: every conda package it locks becomes
-            an entry with its exact version and subdirs. Read in the browser;
-            nothing is uploaded until you save.
+            {t("theLockfileIsThe_eUg1")}
           </p>
           <Input
             id="allowlist-lockfile"
@@ -673,7 +670,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
                   }}
                 >
                   <FileUp className="size-4" />
-                  Add to list
+                  {t("addToList_Vhio")}
                 </Button>
                 <Button
                   size="sm"
@@ -683,7 +680,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
                     setPendingImport(null);
                   }}
                 >
-                  Replace list
+                  {t("replaceList_BK1W")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setPendingImport(null)}>
                   {t("cancel_d9SE")}
@@ -694,7 +691,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
         </div>
         {/* Bulk paste */}
         <div className="rounded-md border p-4 space-y-3">
-          <Label htmlFor="allowlist-paste" className="text-sm font-medium">Paste entries</Label>
+          <Label htmlFor="allowlist-paste" className="text-sm font-medium">{t("pasteEntries_IILv")}</Label>
           <p className="text-xs text-muted-foreground">
             One <code className="font-mono">name [version] [subdir,subdir]</code> per line; use{" "}
             <code className="font-mono">*</code> for any version. Lines starting with{" "}
@@ -719,13 +716,13 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
             {pasteErrors.length > 5 && <li>and {pasteErrors.length - 5} more lines</li>}
           </ul>
           <Button size="sm" variant="outline" onClick={addPasted} disabled={!paste.trim()}>
-            Add lines
+            {t("addLines_MZxs")}
           </Button>
         </div>
 
         {/* Add one entry */}
         <div className="rounded-md border p-4 space-y-3">
-          <p className="text-sm font-medium">Add an entry</p>
+          <p className="text-sm font-medium">{t("addAnEntry_Yb6H")}</p>
           <div className="space-y-1.5">
             <Label htmlFor="allowlist-new-name" className="text-xs">{t("name_cJoj")}</Label>
             <Input
@@ -753,11 +750,11 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="allowlist-new-subdirs" className="text-xs">Subdirs</Label>
+              <Label htmlFor="allowlist-new-subdirs" className="text-xs">{t("subdirs_q5AX")}</Label>
               <Input
                 id="allowlist-new-subdirs"
                 value={draft.subdirs}
-                placeholder="linux-64, noarch"
+                placeholder={t("linuxNoarch_VRiH")}
                 onChange={(e) => setDraft((d) => ({ ...d, subdirs: e.target.value }))}
                 className="h-8 font-mono text-xs"
               />
@@ -768,7 +765,7 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
           </p>
           <Button size="sm" variant="outline" onClick={addDraft} disabled={!draft.name.trim()}>
             <Plus className="size-4" />
-            Add entry
+            {t("addEntry_jGqO")}
           </Button>
         </div>
 
@@ -777,8 +774,8 @@ export function CondaAllowlistSettings({ repository, readOnly = false }: CondaAl
       <ConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        title="Remove the allowlist?"
-        description={`${repository.key} will serve every package its members offer again. The ${data.entry_count} entries are deleted.`}
+        title={t("removeTheAllowlist_0w7I")}
+        description={t("willServeEveryPackage_ssS7", { key: repository.key, entry_count: data.entry_count })}
         confirmText={t("remove_6WOQ")}
         danger
         loading={remove.isPending}

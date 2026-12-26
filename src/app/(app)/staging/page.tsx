@@ -121,7 +121,7 @@ export default function StagingPage() {
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Search staging repos..."
+            placeholder={tk("searchStagingRepos_pi1P")}
             className="pl-8 h-8 text-sm"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -164,9 +164,9 @@ export default function StagingPage() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <Package className="size-8 mb-2 opacity-50" />
-            <p className="text-sm">No staging repositories found.</p>
+            <p className="text-sm">{tk("noStagingRepositoriesFound_RwuQ")}</p>
             <p className="text-xs mt-1">
-              Create a staging repository to begin the promotion workflow.
+              {tk("createAStagingRepository_PNDG")}
             </p>
           </div>
         ) : (
@@ -217,9 +217,9 @@ export default function StagingPage() {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Staging</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{tk("staging_yftl")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Review and promote artifacts from staging to release repositories.
+            {tk("reviewAndPromoteArtifacts_unU7")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -264,9 +264,9 @@ export default function StagingPage() {
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
                 <ArrowUpRight className="size-12 mb-3 opacity-30" />
-                <p className="text-sm font-medium">Select a staging repository</p>
+                <p className="text-sm font-medium">{tk("selectAStagingRepository_DlMf")}</p>
                 <p className="text-xs mt-1">
-                  Choose a repository to view artifacts and promote to release.
+                  {tk("chooseARepositoryTo_auz9")}
                 </p>
               </div>
             )}

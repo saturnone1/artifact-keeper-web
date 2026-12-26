@@ -71,6 +71,7 @@ function ChunkedProgressDisplay({
   progress: UploadProgress;
   status: UploadStatus;
 }) {
+  const t = useTranslations("common");
   return (
     <div className="space-y-2">
       <Progress value={progress.percentage} className="h-2" />
@@ -88,19 +89,19 @@ function ChunkedProgressDisplay({
           </>
         )}
         {status === "hashing" && (
-          <span className="col-span-2">Computing file checksum...</span>
+          <span className="col-span-2">{t("computingFileChecksum_V32E")}</span>
         )}
         {status === "finalizing" && (
-          <span className="col-span-2">Finalizing upload...</span>
+          <span className="col-span-2">{t("finalizingUpload_0lIx")}</span>
         )}
         {status === "paused" && (
-          <span className="col-span-2">Upload paused</span>
+          <span className="col-span-2">{t("uploadPaused_VkyO")}</span>
         )}
       </div>
       {progress.chunksTotal > 0 && (
         <p className="text-xs text-muted-foreground">
           {progress.chunksCompleted.toLocaleString()} /{" "}
-          {progress.chunksTotal.toLocaleString()} chunks
+          {progress.chunksTotal.toLocaleString()} {t("chunks_fgeM")}
         </p>
       )}
     </div>
@@ -357,7 +358,7 @@ export function FileUpload({
               <p className="text-muted-foreground">
                 {formatBytes(file.size)}
                 {isChunkedMode && (
-                  <span className="ml-2 text-xs opacity-70">(chunked upload)</span>
+                  <span className="ml-2 text-xs opacity-70">{t("chunkedUpload_P0dr")}</span>
                 )}
               </p>
             </div>
@@ -379,12 +380,12 @@ export function FileUpload({
             <Upload className="size-8 text-muted-foreground/60" />
             <div className="text-center">
               <p className="text-sm font-medium">
-                Drop a file here, or click to browse
+                {t("dropAFileHere_grs1")}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Upload a single artifact file
+                {t("uploadASingleArtifact_ggzZ")}
                 {maxUploadSizeBytes > 0 && (
-                  <> (max {formatBytes(maxUploadSizeBytes)})</>
+                  <> {t("max_U6W6")} {formatBytes(maxUploadSizeBytes)})</>
                 )}
               </p>
             </div>
@@ -397,8 +398,7 @@ export function FileUpload({
         <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
           <RotateCcw className="size-4 text-amber-500 shrink-0" />
           <span className="text-muted-foreground">
-            A previous upload session was found for this file. Uploading will
-            resume from where it left off.
+            {t("aPreviousUploadSession_rSh5")}
           </span>
         </div>
       )}
@@ -416,7 +416,7 @@ export function FileUpload({
         <div className="space-y-1.5">
           <Progress value={simpleProgress} className="h-1.5" />
           <p className="text-xs text-muted-foreground text-center">
-            Uploading... {simpleProgress}%
+            {t("uploading_VaQJ", { simpleProgress })}
           </p>
         </div>
       )}
@@ -438,7 +438,7 @@ export function FileUpload({
                   rel="noopener noreferrer"
                   className="font-medium underline underline-offset-2"
                 >
-                  Learn more<span className="sr-only"> (opens in a new tab)</span>
+                  {t("learnMore_gk12")}<span className="sr-only"> {t("opensInANew_v1uZ")}</span>
                 </a>
               </>
             )}

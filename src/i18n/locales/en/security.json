@@ -372,5 +372,15 @@
   "everyRepository_6PkQ": "Every repository",
   "acceptsThisFindingFor_qElL": "Accepts this finding for these bytes in every repository that holds them or later receives them, with no further decision there.",
   "revokeAcknowledgment_depl": "Revoke Acknowledgment",
-  "theFindingOpensAgain_86uH": "The finding opens again, counts against the repository security score, and the scan policy can refuse the artifact. Copies a promotion made of this decision are revoked too, where you have authority over them. Are you sure?"
+  "theFindingOpensAgain_86uH": "The finding opens again, counts against the repository security score, and the scan policy can refuse the artifact. Copies a promotion made of this decision are revoked too, where you have authority over them. Are you sure?",
+  "vulnerabilityDatabaseOutOf_lWGZ": "Vulnerability database out of date",
+  "vulnerabilityDatabases_VXFy": "Vulnerability Databases",
+  "couldnTLoadThe_MXsG": "Couldn't load the vulnerability database status. The ages and the stale warning are unavailable until it loads; try the refresh button.",
+  "checked_srwM": "Checked",
+  "engine_wfZd": "Engine",
+  "database_YQdP": "Database",
+  "built_pq0g": "Built",
+  "age_58f8": "Age",
+  "offline_0faX": "offline",
+  "ageIsMeasuredFrom_e1m6": "Age is measured from when the database was built upstream to now."
 }

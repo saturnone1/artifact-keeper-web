@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { LucideIcon } from "lucide-react";
 import { ArrowDownToLine, HardDrive } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,6 +53,7 @@ function QuotaCard({
   status: string;
   detail?: string | null;
 }>) {
+  const t = useTranslations("common");
   const pct = formatPercent(percent);
   return (
     <Card data-testid={testId}>
@@ -69,7 +72,7 @@ function QuotaCard({
         </div>
         <div
           role="progressbar"
-          aria-label={`${label}: ${pct} of the quota used`}
+          aria-label={t("ofTheQuotaUsed_bbEE", { label, pct })}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(barPercent(percent))}
@@ -156,12 +159,13 @@ export function QuotaUsageCards({ quota }: Readonly<{ quota: InstanceQuota | nul
 
 /** Dashboard section showing the instance quotas to every signed-in user. */
 export function QuotaUsageSection() {
+  const t = useTranslations("common");
   const quota = useInstanceQuota();
   if (!quota || (!quota.storage && !quota.transfer)) return null;
   return (
     <section>
       <h2 className="mb-3 text-sm font-medium text-muted-foreground uppercase tracking-wider">
-        Quotas
+        {t("quotas_NO1Y")}
       </h2>
       <QuotaUsageCards quota={quota} />
     </section>

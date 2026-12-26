@@ -219,7 +219,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
     onSuccess: (result) => {
       setActingWebhookId(null);
       if (result.success) {
-        toast.success(`Test delivery succeeded (HTTP ${result.status_code})`);
+        toast.success(t("testDeliverySucceededHttp_eoYs", { status_code: result.status_code ?? "" }));
       } else {
         toast.error(result.error ?? "Test delivery failed");
       }
@@ -245,7 +245,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
 
   const handleCreate = useCallback(() => {
     if (!formName.trim() || !formUrl.trim() || formEvents.length === 0) {
-      toast.error("Name, URL, and at least one event are required");
+      toast.error(t("nameUrlAndAt_WR4D"));
       return;
     }
     const trimmedUrl = formUrl.trim();
@@ -287,10 +287,10 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Bell className="size-5 text-muted-foreground" />
-          <h3 className="text-sm font-medium">Webhook Notifications</h3>
+          <h3 className="text-sm font-medium">{t("webhookNotifications_BEWF")}</h3>
           {webhooks.length > 0 && (
             <Badge variant="secondary" className="text-xs">
-              {webhooks.length} configured
+              {t("configured_NV7s", { length: webhooks.length })}
             </Badge>
           )}
         </div>
@@ -300,7 +300,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
           data-testid="add-webhook-button"
         >
           <Plus className="size-4 mr-1" />
-          Add Webhook
+          {t("addWebhook_J49V")}
         </Button>
       </div>
 
@@ -309,10 +309,10 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Bell className="size-12 text-muted-foreground/40 mb-4" />
           <p className="text-sm text-muted-foreground">
-            No webhooks configured for this repository.
+            {t("noWebhooksConfiguredFor_HJoo")}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Add a webhook to receive notifications when events occur.
+            {t("addAWebhookTo_qGdW")}
           </p>
         </div>
       ) : (
@@ -348,7 +348,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add Webhook</DialogTitle>
+            <DialogTitle>{t("addWebhook_J49V")}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
@@ -356,7 +356,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
               <Label htmlFor="webhook-name">{t("name_cJoj")}</Label>
               <Input
                 id="webhook-name"
-                placeholder="e.g. CI/CD Pipeline"
+                placeholder={t("eGCiCd_514a")}
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
               />
@@ -389,7 +389,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
               <Input
                 id="webhook-secret"
                 type="password"
-                placeholder="Used to sign payloads"
+                placeholder={t("usedToSignPayloads_khLg")}
                 value={formSecret}
                 onChange={(e) => setFormSecret(e.target.value)}
               />
@@ -440,7 +440,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
               {createMutation.isPending ? (
                 <>
                   <Loader2 className="size-4 mr-1 animate-spin" />
-                  Creating...
+                  {t("creating_KOp2")}
                 </>
               ) : (
                 "Create Webhook"
@@ -457,7 +457,7 @@ export function NotificationsTabContent({ repositoryId }: NotificationsTabConten
           if (!open) setWebhookToDelete(null);
         }}
         title={t("deleteWebhook_ALYV")}
-        description="This will permanently remove this webhook. It will no longer receive event notifications."
+        description={t("thisWillPermanentlyRemove_ydVY")}
         confirmText={t("deleteWebhook_ALYV")}
         danger
         loading={deleteMutation.isPending}
@@ -525,7 +525,7 @@ function WebhookCard({
                 size="icon-xs"
                 onClick={() => onTest(webhook.id)}
                 disabled={isTesting}
-                aria-label="Test webhook"
+                aria-label={t("testWebhook_Acit")}
               >
                 {isTesting ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -534,7 +534,7 @@ function WebhookCard({
                 )}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Send test delivery</TooltipContent>
+            <TooltipContent>{t("sendTestDelivery_WXZe")}</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -569,7 +569,7 @@ function WebhookCard({
                 className="text-destructive hover:text-destructive"
                 onClick={() => onDelete(webhook.id)}
                 disabled={isDeleting}
-                aria-label="Delete webhook"
+                aria-label={t("deleteWebhook_HTh8")}
               >
                 <Trash2 className="size-3.5" />
               </Button>
@@ -600,14 +600,14 @@ function WebhookCard({
               <CheckCircle2 className="size-3 text-green-500" />
               <Clock className="size-3" />
               <span>
-                Last triggered{" "}
+                {t("lastTriggered_BehG")}{" "}
                 {new Date(webhook.last_triggered_at).toLocaleDateString()}
               </span>
             </>
           ) : (
             <>
               <XCircle className="size-3" />
-              <span>Never triggered</span>
+              <span>{t("neverTriggered_yRs0")}</span>
             </>
           )}
         </div>

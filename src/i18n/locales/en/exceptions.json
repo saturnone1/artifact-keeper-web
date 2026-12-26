@@ -50,5 +50,8 @@
   "whyDoYouNeed_SE5v": "Why do you need it?",
   "whatBreaksWithoutIt_x5Ii": "What breaks without it, and anything you know about the risk",
   "fillInTheRepository_lbyk": "Fill in the repository, the package and why you need it before sending.",
-  "sendRequest_qJ1k": "Send request"
+  "sendRequest_qJ1k": "Send request",
+  "yourRequests_kdZy": "Your requests",
+  "packageExceptionsAreNot_l4S2": "Package exceptions are not available",
+  "theExceptionQueueRequires_bFK8": "The exception queue requires backend {EXCEPTIONS_MIN} or later. Ask an administrator to upgrade the server."
 }

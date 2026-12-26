@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { ChevronRight, ChevronDown, Copy, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -176,13 +178,14 @@ interface PackageMetadataViewerProps {
 }
 
 export function PackageMetadataViewer({ format, metadata }: PackageMetadataViewerProps) {
+  const tk = useTranslations("repositories");
   const [copied, setCopied] = useState(false);
 
   if (!metadata || Object.keys(metadata).length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <p className="text-sm text-muted-foreground">
-          No metadata available for this package.
+          {tk("noMetadataAvailableFor_TbEi")}
         </p>
       </div>
     );
@@ -235,7 +238,7 @@ export function PackageMetadataViewer({ format, metadata }: PackageMetadataViewe
       {highlighted.length > 0 && other.length > 0 && (
         <div className="border-t pt-2">
           <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
-            Additional fields
+            {tk("additionalFields_QXZI")}
           </span>
         </div>
       )}

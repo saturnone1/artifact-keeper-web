@@ -59,7 +59,7 @@ export function EnvironmentsTabContent({
   if (error && unavailable(error)) {
     return (
       <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-        Stored environments need backend 1.11.0 or later.
+        {t("storedEnvironmentsNeedBackend_TdXT")}
       </div>
     );
   }
@@ -72,9 +72,9 @@ export function EnvironmentsTabContent({
 
       <section className="space-y-3">
         <div>
-          <h3 className="text-sm font-medium">Registered environments</h3>
+          <h3 className="text-sm font-medium">{t("registeredEnvironments_09Hj")}</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Lockfiles stored against {repoKey}.
+            {t("lockfilesStoredAgainst_iHKr", { repoKey })}
           </p>
         </div>
         {isLoading ? (
@@ -84,19 +84,19 @@ export function EnvironmentsTabContent({
           </div>
         ) : error ? (
           <p className="text-xs text-destructive" role="alert">
-            {toUserMessage(error, "Could not load environments")}
+            {toUserMessage(error, t("couldNotLoadEnvironments_N3ec"))}
           </p>
         ) : (environments?.length ?? 0) === 0 ? (
           <div className="flex flex-col items-center rounded-md border border-dashed py-8 text-center text-muted-foreground">
             <Boxes className="size-6 mb-2 opacity-50" />
-            <p className="text-sm">No environments registered for this repository.</p>
+            <p className="text-sm">{t("noEnvironmentsRegisteredFor_bBmD")}</p>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("name_cJoj")}</TableHead>
-                <TableHead>Lockfile</TableHead>
+                <TableHead>{t("lockfile_5LpM")}</TableHead>
                 <TableHead className="text-right">{t("packages_CpmQ")}</TableHead>
                 <TableHead className="text-right">{t("scopes_wjVA")}</TableHead>
                 <TableHead>{t("updated_8vhX")}</TableHead>

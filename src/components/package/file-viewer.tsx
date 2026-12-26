@@ -44,6 +44,7 @@ function TruncationBanner({
   totalBytes: number;
   downloadUrl: string;
 }) {
+  const t = useTranslations("package");
   return (
     <div className="flex items-center gap-2 px-4 py-2 text-xs bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-b">
       <span>
@@ -53,7 +54,7 @@ function TruncationBanner({
         href={downloadUrl}
         className="underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-300"
       >
-        Download full file
+        {t("downloadFullFile_FzMd")}
       </a>
     </div>
   );
@@ -241,11 +242,12 @@ async function readBounded(
 }
 
 function PdfUnavailable({ downloadUrl }: { downloadUrl: string }) {
+  const t = useTranslations("package");
   return (
     <p className="text-sm text-muted-foreground text-center py-8">
-      Preview is not available in this browser.{" "}
+      {t("previewIsNotAvailable_li9x")}{" "}
       <a href={downloadUrl} className="underline underline-offset-2">
-        Download the file
+        {t("downloadTheFile_qJxB")}
       </a>{" "}
       to view it.
     </p>
@@ -275,6 +277,7 @@ function PdfRenderer({
   downloadUrl: string;
   fileSize?: number;
 }) {
+  const t = useTranslations("package");
   const tooLarge = fileSize != null && fileSize > MAX_PDF_PREVIEW_BYTES;
   const [preview, setPreview] = useState<PdfPreview>({ status: "loading" });
 
@@ -318,7 +321,7 @@ function PdfRenderer({
     return (
       <div className="flex flex-col items-center justify-center flex-1 gap-3 py-12">
         <Loader2 className="size-5 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">Loading preview...</span>
+        <span className="text-sm text-muted-foreground">{t("loadingPreview_69hi")}</span>
       </div>
     );
   }
@@ -380,6 +383,7 @@ export function FileViewer({
   fileSize,
   onClose,
 }: FileViewerProps) {
+  const t = useTranslations("package");
   const downloadUrl = `/api/v1/repositories/${repositoryKey}/download/${filePath}`;
 
   const category = useMemo(
@@ -434,7 +438,7 @@ export function FileViewer({
           </span>
         )}
         <Button variant="ghost" size="icon-xs" asChild>
-          <a href={downloadUrl} aria-label={`Download ${fileName}`}>
+          <a href={downloadUrl} aria-label={t("download_LzXz", { fileName })}>
             <Download className="size-3.5" />
           </a>
         </Button>
@@ -442,7 +446,7 @@ export function FileViewer({
           variant="ghost"
           size="icon-xs"
           onClick={onClose}
-          aria-label="Close file viewer"
+          aria-label={t("closeFileViewer_y2x7")}
         >
           <X className="size-3.5" />
         </Button>
@@ -452,7 +456,7 @@ export function FileViewer({
       {isLoading && (
         <div className="flex flex-col items-center justify-center flex-1 gap-3 py-12">
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">Loading file...</span>
+          <span className="text-sm text-muted-foreground">{t("loadingFile_4qYm")}</span>
         </div>
       )}
 
@@ -460,7 +464,7 @@ export function FileViewer({
         <div className="flex flex-col items-center justify-center flex-1 gap-3 py-12">
           <FileWarning className="size-6 text-destructive" />
           <span className="text-sm text-muted-foreground">
-            Failed to load file content
+            {t("failedToLoadFile_1DUs")}
           </span>
         </div>
       )}

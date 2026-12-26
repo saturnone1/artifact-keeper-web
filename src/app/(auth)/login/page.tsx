@@ -104,6 +104,7 @@ export function ssoButtonLabel(provider: SsoProvider): string {
 }
 
 function LoginContent() {
+  const tk = useTranslations("login");
   const t = useTranslations("auth");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -245,7 +246,7 @@ function LoginContent() {
       } else {
         setError(
           rateLimitMessage(err) ??
-            toUserMessage(err, "Login failed. Please check your credentials.")
+            toUserMessage(err, tk("loginFailedPleaseCheck_HzEd"))
         );
       }
     } finally {
@@ -261,7 +262,7 @@ function LoginContent() {
       await verifyTotp(totpCode);
       router.push("/");
     } catch (err) {
-      setError(toUserMessage(err, "Invalid TOTP code"));
+      setError(toUserMessage(err, tk("invalidTotpCode_waq8")));
     } finally {
       setIsLoading(false);
     }

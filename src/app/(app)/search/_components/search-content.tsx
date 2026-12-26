@@ -1027,7 +1027,7 @@ export function SearchContent() {
                             e.stopPropagation();
                             handleDownload(result);
                           }}
-                          aria-label={`Download ${result.name}`}
+                          aria-label={t("download_xRjm", { name: result.name })}
                         >
                           <Download className="size-3.5" />
                         </Button>
@@ -1080,7 +1080,7 @@ export function SearchContent() {
                           e.stopPropagation();
                           handleDownload(result);
                         }}
-                        aria-label={`Download ${result.name}`}
+                        aria-label={t("download_xRjm", { name: result.name })}
                       >
                         <Download className="size-3" />
                       </Button>

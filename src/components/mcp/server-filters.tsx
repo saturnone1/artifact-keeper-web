@@ -143,22 +143,22 @@ export function McpServerFilterBar({
           <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             type="search"
-            aria-label="Search servers"
+            aria-label={t("searchServers_p5AU")}
             aria-describedby={tooShort ? "mcp-search-hint" : undefined}
-            placeholder="Search servers..."
+            placeholder={t("searchServers_D4iS")}
             className="pl-8"
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
           />
         </div>
         <FilterSelect
-          label="Transport"
+          label={t("transport_wQ12")}
           value={filters.transport}
           options={TRANSPORTS}
           onChange={(transport) => onChange({ ...filters, transport })}
         />
         <FilterSelect
-          label="Package type"
+          label={t("packageType_kMa8")}
           value={filters.packageType}
           options={PACKAGE_TYPES}
           onChange={(packageType) => onChange({ ...filters, packageType })}
@@ -175,7 +175,7 @@ export function McpServerFilterBar({
             type="button"
             variant={view === "list" ? "secondary" : "ghost"}
             size="icon-sm"
-            aria-label="List view"
+            aria-label={t("listView_aUu9")}
             aria-pressed={view === "list"}
             onClick={() => onViewChange("list")}
           >
@@ -185,7 +185,7 @@ export function McpServerFilterBar({
             type="button"
             variant={view === "grid" ? "secondary" : "ghost"}
             size="icon-sm"
-            aria-label="Grid view"
+            aria-label={t("gridView_1E7I")}
             aria-pressed={view === "grid"}
             onClick={() => onViewChange("grid")}
           >
@@ -195,7 +195,7 @@ export function McpServerFilterBar({
       </div>
       {tooShort && (
         <p id="mcp-search-hint" className="text-xs text-muted-foreground">
-          Type at least {MCP_SEARCH_MIN_CHARS} characters to search.
+          {t("typeAtLeastCharacters_lXMW", { MCP_SEARCH_MIN_CHARS })}
         </p>
       )}
     </div>

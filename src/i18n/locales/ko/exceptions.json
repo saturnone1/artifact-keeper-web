@@ -50,5 +50,8 @@
   "whyDoYouNeed_SE5v": "왜 필요한가요?",
   "whatBreaksWithoutIt_x5Ii": "없으면 무엇이 안 되는지, 알고 있는 위험 정보를 적어 주세요",
   "fillInTheRepository_lbyk": "보내기 전에 저장소, 패키지, 필요한 이유를 입력하세요.",
-  "sendRequest_qJ1k": "요청 보내기"
+  "sendRequest_qJ1k": "요청 보내기",
+  "yourRequests_kdZy": "내 요청",
+  "packageExceptionsAreNot_l4S2": "패키지 예외를 사용할 수 없습니다",
+  "theExceptionQueueRequires_bFK8": "예외 대기열은 백엔드 {EXCEPTIONS_MIN} 이상이 필요합니다. 관리자에게 서버 업그레이드를 요청하세요."
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -91,6 +93,7 @@ function TreeNodeRow({
   onFileSelect?: (node: TreeNode) => void;
   selectedPath?: string | null;
 }) {
+  const t = useTranslations("package");
   const [isOpen, setIsOpen] = useState(false);
   const isFolder = isFolderLike(node);
 
@@ -189,7 +192,7 @@ function TreeNodeRow({
             className="py-2 text-xs text-muted-foreground"
             style={{ paddingLeft: paddingLeft + 16 }}
           >
-            Empty
+            {t("empty_MVnQ")}
           </div>
         )}
         {!isLoading &&
@@ -222,6 +225,7 @@ export function FileTree({
   onFileSelect?: (node: TreeNode) => void;
   selectedPath?: string | null;
 }) {
+  const t = useTranslations("package");
   // The tree endpoint matches `path` as a repository-relative prefix with no
   // leading or trailing slash.
   const rootPrefix = rootPath?.replace(/^\/+|\/+$/g, "") || undefined;
@@ -251,7 +255,7 @@ export function FileTree({
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <Folder className="size-8 text-muted-foreground/40 mb-2" />
-        <p className="text-sm text-muted-foreground">No files found</p>
+        <p className="text-sm text-muted-foreground">{t("noFilesFound_En3p")}</p>
       </div>
     );
   }
@@ -293,6 +297,7 @@ export function PackageFileTree({
   onFileSelect?: (node: TreeNode) => void;
   selectedPath?: string | null;
 }) {
+  const t = useTranslations("package");
   const rootPath = packageFilesRootPath(format, packageName);
   if (rootPath === null) {
     return (
@@ -302,9 +307,7 @@ export function PackageFileTree({
       >
         <Folder className="size-8 text-muted-foreground/40 mb-2" />
         <p className="text-sm text-muted-foreground max-w-md">
-          This format stores package files in a shared folder layout, not one
-          folder per package. Browse them from the repository&apos;s Artifacts
-          tab.
+          {t("thisFormatStoresPackage_y58k")}
         </p>
       </div>
     );

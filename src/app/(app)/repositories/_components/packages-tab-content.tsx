@@ -156,7 +156,7 @@ function CatalogPackagesTab({
     },
     {
       id: "version",
-      header: "Latest Version",
+      header: t("latestVersion_Ki6c"),
       accessor: (p) => p.version ?? "",
       cell: (p) =>
         p.version ? (
@@ -232,7 +232,7 @@ function CatalogPackagesTab({
           setPage(1);
         }}
         loading={packagesLoading}
-        emptyMessage="No packages in this repository yet."
+        emptyMessage={t("noPackagesInThis_AmoB")}
         rowKey={(p) => p.id}
         onRowClick={handleSelectPackage}
       />
@@ -312,7 +312,7 @@ function PackageDetailView({
           </TabsTrigger>
           <TabsTrigger value="dependencies" className="gap-1">
             <GitBranch className="size-3.5" />
-            Dependencies
+            {t("dependencies_BWLz")}
           </TabsTrigger>
           <TabsTrigger value="metadata" className="gap-1">
             <FileJson className="size-3.5" />
@@ -408,7 +408,7 @@ function PackageDetailView({
                           repositoryFormat,
                           installLocation
                         )}
-                        label="Copy install command"
+                        label={t("copyInstallCommand_w273")}
                       />
                     </TableCell>
                   </TableRow>

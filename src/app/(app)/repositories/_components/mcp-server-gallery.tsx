@@ -51,6 +51,7 @@ export function heldServerNames(catalog: { name: string }[], served: McpServedEn
 }
 
 function HeldFooter({ names, ids }: { names: string[]; ids: Map<string, string> }) {
+  const t = useTranslations("repositories");
   if (names.length === 0) return null;
   const shown = names.slice(0, 5);
   return (
@@ -61,7 +62,7 @@ function HeldFooter({ names, ids }: { names: string[]; ids: Map<string, string> 
       <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div>
         <p>
-          {names.length} server{names.length === 1 ? " has" : "s have"} no version clients can see.
+          {t("server_Pt2S", { length: names.length })}{names.length === 1 ? " has" : "s have"} {t("noVersionClientsCan_9EqM")}
         </p>
         <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
           {shown.map((n) => {
@@ -151,7 +152,7 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
     body = (
       <EmptyState
         icon={AlertTriangle}
-        title="Could not load servers"
+        title={t("couldNotLoadServers_mHle")}
         description={servers.error instanceof Error ? servers.error.message : undefined}
       />
     );
@@ -160,7 +161,7 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
       <EmptyState
         icon={Plug}
         title={t("noServersMatch_dBFb")}
-        description="Nothing on the loaded pages matches these filters."
+        description={t("nothingOnTheLoaded_z16W")}
         action={
           <Button
             variant="outline"
@@ -178,11 +179,11 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
     body = (
       <EmptyState
         icon={Plug}
-        title="No servers approved yet"
-        description="Servers from the upstream registry appear here once an administrator approves them."
+        title={t("noServersApprovedYet_r11K")}
+        description={t("serversFromTheUpstream_q1hD")}
         action={
           <Button asChild variant="outline" size="sm">
-            <Link href={`/curation?repo=${encodeURIComponent(repositoryKey)}`}>Open the approval queue</Link>
+            <Link href={`/curation?repo=${encodeURIComponent(repositoryKey)}`}>{t("openTheApprovalQueue_It6c")}</Link>
           </Button>
         }
       />
@@ -191,11 +192,11 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
     body = (
       <EmptyState
         icon={Plug}
-        title="Publish your first server.json"
-        description="Publish with mcp-publisher or a POST to this registry; the Setup tab has the commands."
+        title={t("publishYourFirstServer_IdzT")}
+        description={t("publishWithMcpPublisher_7s5T")}
         action={
           <Button asChild variant="outline" size="sm">
-            <Link href={`/repositories/${encodeURIComponent(repositoryKey)}?tab=setup`}>Open Setup</Link>
+            <Link href={`/repositories/${encodeURIComponent(repositoryKey)}?tab=setup`}>{t("openSetup_Ddsg")}</Link>
           </Button>
         }
       />

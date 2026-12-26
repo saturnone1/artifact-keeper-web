@@ -235,7 +235,7 @@ export function ProxySbomPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <FileText className="size-5 text-muted-foreground" />
-          <h3 className="text-sm font-medium">Proxy Cache SBOM</h3>
+          <h3 className="text-sm font-medium">{t("proxyCacheSbom_lh1S")}</h3>
           {inventory.kind === "present" && (
             <Badge variant="secondary" className="text-xs">
               {inventory.components.length} component
@@ -252,7 +252,7 @@ export function ProxySbomPanel({
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-[140px]" aria-label="SBOM format">
+              <SelectTrigger className="w-[140px]" aria-label={t("sbomFormat_z4xm")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -301,7 +301,7 @@ export function ProxySbomPanel({
           {licenses.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                Declared licenses ({licenses.length})
+                {t("declaredLicenses_AntS", { length: licenses.length })}
               </p>
               <div className="flex flex-wrap gap-1">
                 {licenses.map((license) => (
@@ -320,7 +320,7 @@ export function ProxySbomPanel({
             pageSize={PAGE_SIZE}
             total={inventory.components.length}
             onPageChange={setPage}
-            emptyMessage="No components cataloged"
+            emptyMessage={t("noComponentsCataloged_zSBE")}
             rowKey={(c) => `${c.name}@${c.version ?? ""}|${c.purl ?? ""}`}
           />
 
@@ -333,14 +333,14 @@ export function ProxySbomPanel({
                   <ChevronRight className="size-4" />
                 )}
                 <span className="text-xs font-medium text-muted-foreground">
-                  View raw {inventory.format === "spdx" ? "SPDX" : "CycloneDX"}{" "}
+                  {t("viewRaw_v12i")} {inventory.format === "spdx" ? "SPDX" : "CycloneDX"}{" "}
                   document
                 </span>
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="mt-2 flex justify-end">
-                <CopyButton value={rawDocument} label="Copy document" />
+                <CopyButton value={rawDocument} label={t("copyDocument_DbIj")} />
               </div>
               <pre
                 className="mt-1 max-h-64 overflow-auto rounded-md bg-muted p-4 font-mono text-xs"

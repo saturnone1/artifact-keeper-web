@@ -119,9 +119,9 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
       {entries.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
           <ArrowRight className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">No promotion history yet.</p>
+          <p className="text-sm">{t("noPromotionHistoryYet_8Uvi")}</p>
           <p className="text-xs mt-1">
-            Promotions from this staging repository will appear here.
+            {t("promotionsFromThisStaging_EJdq")}
           </p>
         </div>
       ) : (
@@ -276,7 +276,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {status === "rejected" && entry.rejection_reason && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-red-600 dark:text-red-400 mb-1">
-                  Rejection Reason
+                  {t("rejectionReason_JFYf")}
                 </p>
                 <p className="text-sm">{entry.rejection_reason}</p>
               </div>
@@ -322,7 +322,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {entry.policy_result?.cve_summary && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1">
-                  CVE Summary
+                  {t("cveSummary_wkmp")}
                 </p>
                 <div className="flex items-center gap-3 text-xs">
                   {entry.policy_result.cve_summary.critical_count > 0 && (
@@ -343,7 +343,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
                   )}
                   {entry.policy_result.cve_summary.low_count > 0 && (
                     <span className="text-blue-600 dark:text-blue-400">
-                      {entry.policy_result.cve_summary.low_count} low
+                      {t("low_sAt2", { low_count: entry.policy_result.cve_summary.low_count })}
                     </span>
                   )}
                 </div>
@@ -353,17 +353,17 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {entry.policy_result?.license_summary && (
               <div className="pt-3">
                 <p className="text-xs font-medium text-muted-foreground mb-1">
-                  License Summary
+                  {t("licenseSummary_MfJj")}
                 </p>
                 <div className="text-xs">
                   {entry.policy_result.license_summary.denied_licenses.length > 0 && (
                     <p className="text-red-600 dark:text-red-400">
-                      Denied: {entry.policy_result.license_summary.denied_licenses.join(", ")}
+                      {t("denied_vcX6")} {entry.policy_result.license_summary.denied_licenses.join(", ")}
                     </p>
                   )}
                   {entry.policy_result.license_summary.licenses_found.length > 0 && (
                     <p className="text-muted-foreground">
-                      Found: {entry.policy_result.license_summary.licenses_found.slice(0, 5).join(", ")}
+                      {t("found_zlUN")} {entry.policy_result.license_summary.licenses_found.slice(0, 5).join(", ")}
                       {entry.policy_result.license_summary.licenses_found.length > 5 && " ..."}
                     </p>
                   )}

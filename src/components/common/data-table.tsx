@@ -162,7 +162,7 @@ export function DataTable<T>({
       >
         {fetching && (
           <span className="sr-only" role="status">
-            Loading data
+            {t("loadingData_6Qtk")}
           </span>
         )}
         <Table>
@@ -188,7 +188,7 @@ export function DataTable<T>({
                       <button
                         className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors -ml-2 px-2 py-1 rounded-md hover:bg-accent"
                         onClick={() => handleSort(col.id)}
-                        aria-label={`Sort by ${col.header}`}
+                        aria-label={t("sortBy_Yq1p", { header: typeof col.header === "string" ? col.header : col.id })}
                       >
                         {col.header}
                         {isSorted ? (

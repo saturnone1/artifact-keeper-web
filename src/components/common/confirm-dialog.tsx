@@ -76,7 +76,7 @@ export function ConfirmDialog({
         {typeToConfirm && (
           <div className="space-y-2">
             <Label className="text-sm text-muted-foreground">
-              {t("type_Pet0")} <code className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-foreground">{typeToConfirm}</code> to confirm
+              {t("type_Pet0")} <code className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-foreground">{typeToConfirm}</code> {t("toConfirm_g25B")}
             </Label>
             <Input
               value={typed}

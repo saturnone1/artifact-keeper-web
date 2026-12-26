@@ -28,6 +28,7 @@ interface QuickSearchProps {
 }
 
 export function QuickSearch({ open, onOpenChange }: QuickSearchProps) {
+  const tk = useTranslations("search");
   const t = useTranslations("quickSearch");
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -137,7 +138,7 @@ export function QuickSearch({ open, onOpenChange }: QuickSearchProps) {
         )}
 
         {!isLoading && query.length >= 2 && results.length === 0 && (
-          <CommandEmpty>No results found for &ldquo;{query}&rdquo;</CommandEmpty>
+          <CommandEmpty>{tk("noResultsFoundFor_56L6", { query })}</CommandEmpty>
         )}
 
         {!isLoading && query.length < 2 && (

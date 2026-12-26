@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban } from "lucide-react";
@@ -36,6 +38,7 @@ export function CondaWithdrawButton({
   path: string;
   onWithdrawn?: () => void;
 }) {
+  const t = useTranslations("repositories");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -53,38 +56,38 @@ export function CondaWithdrawButton({
   const mutation = useMutation({
     mutationFn: () => condaApi.withdraw(repoKey, path, reason.trim()),
     onSuccess: () => {
-      toast.success(`Withdrew ${filename} from ${repoKey}`);
+      toast.success(t("withdrewFrom_Xwtn", { filename, repoKey }));
       queryClient.invalidateQueries({ queryKey: ["artifacts", repoKey] });
       queryClient.invalidateQueries({ queryKey: ["conda-notices", repoKey] });
       queryClient.invalidateQueries({ queryKey: ["quarantine"] });
       close(false);
       onWithdrawn?.();
     },
-    onError: mutationErrorToast("Withdrawal failed"),
+    onError: mutationErrorToast(t("withdrawalFailed_gEU9")),
   });
 
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
         <Ban className="size-4 text-destructive" />
-        Withdraw
+        {t("withdraw_RVkG")}
       </Button>
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Withdraw from channel</DialogTitle>
+            <DialogTitle>{t("withdrawFromChannel_83V4")}</DialogTitle>
             <DialogDescription>
-              <code className="break-all">{filename}</code> in {repoKey}
+              <code className="break-all">{filename}</code> {t("in_FPUZ", { repoKey })}
             </DialogDescription>
           </DialogHeader>
           {!confirming ? (
             <div className="space-y-2">
-              <Label htmlFor="withdraw-reason">Reason (published in the channel notice)</Label>
+              <Label htmlFor="withdraw-reason">{t("reasonPublishedInThe_yqWn")}</Label>
               <Textarea
                 id="withdraw-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="e.g. CVE-2026-1234: remote code execution in the report renderer"
+                placeholder={t("eGCveRemote_hLkc")}
                 rows={3}
               />
             </div>
@@ -97,11 +100,10 @@ export function CondaWithdrawButton({
                 polling <code>notices.json</code>:
               </p>
               <blockquote className="rounded-md border bg-muted/40 p-2 text-xs">
-                Package {filename} was withdrawn from this channel: {reason.trim()}
+                {t("packageWasWithdrawnFrom_71NU", { filename })} {reason.trim()}
               </blockquote>
               <p className="text-xs text-muted-foreground">
-                The artifact record is kept under a permanent hold for audit; an
-                administrator can release it from the quarantine queue.
+                {t("theArtifactRecordIs_C1L0")}
               </p>
             </div>
           )}
@@ -111,7 +113,7 @@ export function CondaWithdrawButton({
             </Button>
             {!confirming ? (
               <Button disabled={reason.trim() === ""} onClick={() => setConfirming(true)}>
-                Continue
+                {t("continue_LgJi")}
               </Button>
             ) : (
               <Button

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect, useState } from "react";
 import { useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -207,20 +209,21 @@ function DaysField({
 }
 
 function RotationTodo({ settings }: { settings: TokenPolicySettings }) {
+  const t = useTranslations("settings");
   const users = settings.non_expiring_user_tokens;
   const serviceAccounts = settings.non_expiring_service_account_tokens;
 
   if (users + serviceAccounts === 0) {
     return (
       <p className="text-xs text-muted-foreground">
-        Rotation to-do: none — every live token already has an expiry.
+        {t("rotationToDoNone_Hgui")}
       </p>
     );
   }
 
   return (
     <Alert>
-      <AlertTitle>Rotation to-do</AlertTitle>
+      <AlertTitle>{t("rotationToDo_FBKR")}</AlertTitle>
       <AlertDescription>
         {countLabel(users, "user token")} and{" "}
         {countLabel(serviceAccounts, "service-account token")} never expire.
@@ -233,6 +236,7 @@ function RotationTodo({ settings }: { settings: TokenPolicySettings }) {
 }
 
 export function TokenExpiryPolicyCard() {
+  const t = useTranslations("settings");
   const queryClient = useQueryClient();
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -262,7 +266,7 @@ export function TokenExpiryPolicyCard() {
     onSuccess: (updated) => {
       queryClient.setQueryData(TOKEN_POLICY_QUERY_KEY, updated);
       setSaveError(null);
-      toast.success("Token expiry policy saved");
+      toast.success(t("tokenExpiryPolicySaved_tC91"));
     },
     onError: (err: unknown) => {
       // The backend's own text is the useful part of both refusals: the 409
@@ -285,7 +289,7 @@ export function TokenExpiryPolicyCard() {
         return;
       }
       const message =
-        backendMessage ?? toUserMessage(err, "Failed to save token expiry policy");
+        backendMessage ?? toUserMessage(err, t("failedToSaveToken_pLOR"));
       setSaveError(message);
       toast.error(message);
     },
@@ -298,14 +302,11 @@ export function TokenExpiryPolicyCard() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <KeyRound className="size-4 text-muted-foreground" />
-          <CardTitle className="text-base">API token expiry policy</CardTitle>
-          {pinned && <Badge variant="secondary">Pinned by environment</Badge>}
+          <CardTitle className="text-base">{t("apiTokenExpiryPolicy_N79V")}</CardTitle>
+          {pinned && <Badge variant="secondary">{t("pinnedByEnvironment_3tCQ")}</Badge>}
         </div>
         <CardDescription>
-          Require newly minted API tokens to carry an expiration, and bound how
-          long they may last. Applied when a token is created — tokens that
-          already exist keep whatever expiry they were minted with. Requires
-          backend 1.10.0+.
+          {t("requireNewlyMintedApi_xei7")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -317,11 +318,11 @@ export function TokenExpiryPolicyCard() {
           </div>
         ) : isError || !data ? (
           <Alert variant="destructive">
-            <AlertTitle>Policy unavailable</AlertTitle>
+            <AlertTitle>{t("policyUnavailable_iwuU")}</AlertTitle>
             <AlertDescription>
               {toUserMessage(
                 error,
-                "The token expiry policy endpoint could not be read. It requires backend 1.10.0 or newer.",
+                t("theTokenExpiryPolicy_FHz8"),
               )}
             </AlertDescription>
           </Alert>
@@ -329,7 +330,7 @@ export function TokenExpiryPolicyCard() {
           <>
             {!editable && (
               <Alert>
-                <AlertTitle>Read-only</AlertTitle>
+                <AlertTitle>{t("readOnly_mxml")}</AlertTitle>
                 <AlertDescription>{POLICY_PINNED_MESSAGE}</AlertDescription>
               </Alert>
             )}
@@ -338,7 +339,7 @@ export function TokenExpiryPolicyCard() {
 
             {saveError && (
               <Alert variant="destructive">
-                <AlertTitle>Policy not saved</AlertTitle>
+                <AlertTitle>{t("policyNotSaved_833h")}</AlertTitle>
                 <AlertDescription>{saveError}</AlertDescription>
               </Alert>
             )}
@@ -356,9 +357,9 @@ export function TokenExpiryPolicyCard() {
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <FormLabel>Require expiration</FormLabel>
+                        <FormLabel>{t("requireExpiration_pFWY")}</FormLabel>
                         <FormDescription>
-                          Refuse or default new tokens that would never expire.
+                          {t("refuseOrDefaultNew_oKDl")}
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -366,7 +367,7 @@ export function TokenExpiryPolicyCard() {
                           checked={field.value}
                           onCheckedChange={field.onChange}
                           disabled={disabled}
-                          aria-label="Require expiration"
+                          aria-label={t("requireExpiration_pFWY")}
                         />
                       </FormControl>
                     </FormItem>
@@ -377,21 +378,21 @@ export function TokenExpiryPolicyCard() {
                   <DaysField
                     control={form.control}
                     name="min_days"
-                    label="Minimum days"
+                    label={t("minimumDays_3FXW")}
                     disabled={disabled}
                   />
                   <DaysField
                     control={form.control}
                     name="max_days"
-                    label="Maximum days"
+                    label={t("maximumDays_mSRp")}
                     disabled={disabled}
                   />
                   <DaysField
                     control={form.control}
                     name="default_days"
-                    label="Default days"
-                    placeholder="No default"
-                    description="Applied when a request omits an expiry. Leave empty to refuse those requests instead."
+                    label={t("defaultDays_A64U")}
+                    placeholder={t("noDefault_DNIT")}
+                    description={t("appliedWhenARequest_wjkV")}
                     disabled={disabled}
                   />
                 </div>
@@ -402,10 +403,9 @@ export function TokenExpiryPolicyCard() {
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <FormLabel>Apply to service accounts</FormLabel>
+                        <FormLabel>{t("applyToServiceAccounts_MOXi")}</FormLabel>
                         <FormDescription>
-                          Off by default: expiring the credential a pipeline
-                          runs on is an outage on a schedule.
+                          {t("offByDefaultExpiring_8Gyz")}
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -413,7 +413,7 @@ export function TokenExpiryPolicyCard() {
                           checked={field.value}
                           onCheckedChange={field.onChange}
                           disabled={disabled}
-                          aria-label="Apply to service accounts"
+                          aria-label={t("applyToServiceAccounts_MOXi")}
                         />
                       </FormControl>
                     </FormItem>
@@ -425,7 +425,7 @@ export function TokenExpiryPolicyCard() {
                     {saveMutation.isPending && (
                       <Loader2 className="size-4 mr-2 animate-spin" />
                     )}
-                    Save policy
+                    {t("savePolicy_d9Z8")}
                   </Button>
                 </div>
               </form>

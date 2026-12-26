@@ -80,19 +80,19 @@ const STEP_LABELS: Record<CiStepId, string> = {
  * backend today.
  */
 export function CiTokenCard({ repository }: { repository: Repository }) {
+  const t = useTranslations("setup");
   const [open, setOpen] = useState(false);
   return (
     <div className="rounded-lg border p-4 space-y-2" data-testid="ci-token-card">
       <h3 className="text-sm font-semibold flex items-center gap-2">
         <KeyRound className="size-4" />
-        CI token
+        {t("ciToken_Typb")}
       </h3>
       <p className="text-sm text-muted-foreground">
-        Create a service account that can reach this repository, grant it access and mint a
-        token restricted to it, in one step. {CI_ACCESS_MODEL}
+        {t("createAServiceAccount_oSBp", { CI_ACCESS_MODEL })}
       </p>
       <Button size="sm" onClick={() => setOpen(true)}>
-        Create a CI token for this repository
+        {t("createACiToken_KuBg")}
       </Button>
       {open && <CiTokenDialog repository={repository} onClose={() => setOpen(false)} />}
     </div>
@@ -215,7 +215,7 @@ export function CiTokenDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Create a CI token for {repository.key}</DialogTitle>
+              <DialogTitle>{t("createACiToken_2YrX", { key: repository.key })}</DialogTitle>
               <DialogDescription>{CI_ACCESS_MODEL}</DialogDescription>
             </DialogHeader>
 
@@ -231,7 +231,7 @@ export function CiTokenDialog({
                       onChange={() => setAccountMode("new")}
                       className="accent-primary"
                     />
-                    New service account
+                    {t("newServiceAccount_blxy")}
                   </label>
                   {accountMode === "new" && (
                     <div className="ml-6 space-y-1">
@@ -260,12 +260,12 @@ export function CiTokenDialog({
                       onChange={() => setAccountMode("existing")}
                       className="accent-primary"
                     />
-                    Existing service account
+                    {t("existingServiceAccount_0pdZ")}
                   </label>
                   {accountMode === "existing" && (
                     <div className="ml-6">
                       <Select value={existingId} onValueChange={setExistingId}>
-                        <SelectTrigger aria-label="Existing service account" className="w-full">
+                        <SelectTrigger aria-label={t("existingServiceAccount_0pdZ")} className="w-full">
                           <SelectValue
                             placeholder={
                               accountsLoading
@@ -303,7 +303,7 @@ export function CiTokenDialog({
                       <span>
                         <span className="block">{value === "push" ? "Push and pull" : "Pull only"}</span>
                         <span className="block text-xs text-muted-foreground">
-                          Grants {CI_ACCESS[value].actions.join(" and ")} on this repository.
+                          {t("grants_5G04")} {CI_ACCESS[value].actions.join(" and ")} on this repository.
                           Token scopes: {CI_ACCESS[value].scopes.join(", ")}.
                         </span>
                       </span>
@@ -312,7 +312,7 @@ export function CiTokenDialog({
                 </fieldset>
 
                 <div className="space-y-1">
-                  <Label htmlFor="ci-token-expiry">Token expiry</Label>
+                  <Label htmlFor="ci-token-expiry">{t("tokenExpiry_liZz")}</Label>
                   <Select value={effectiveExpiry} onValueChange={setExpiry}>
                     <SelectTrigger id="ci-token-expiry" className="w-48">
                       <SelectValue />
@@ -332,8 +332,7 @@ export function CiTokenDialog({
 
                 {repository.repo_type === "virtual" && (
                   <p className="text-xs text-muted-foreground">
-                    This is a virtual repository. The account also needs read on each private
-                    member it serves; you will see any it cannot reach once the token is made.
+                    {t("thisIsAVirtual_UKQR")}
                   </p>
                 )}
               </div>
@@ -348,7 +347,7 @@ export function CiTokenDialog({
                     {t("cancel_d9SE")}
                   </Button>
                   <Button onClick={run} disabled={!canStart}>
-                    Create token
+                    {t("createToken_SzyO")}
                   </Button>
                 </>
               ) : (
@@ -366,7 +365,7 @@ export function CiTokenDialog({
                   )}
                   {failedStep === "grant" && (
                     <Button variant="outline" asChild>
-                      <Link href="/permissions">Open Permissions</Link>
+                      <Link href="/permissions">{t("openPermissions_I4pq")}</Link>
                     </Button>
                   )}
                   <Button variant="outline" onClick={onClose} disabled={running}>
@@ -479,7 +478,7 @@ function ResultView({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>CI token for {repository.key}</DialogTitle>
+        <DialogTitle>{t("ciTokenFor_w5uu", { key: repository.key })}</DialogTitle>
         <DialogDescription>
           {t("copyThisTokenNow_mRY7")}
         </DialogDescription>
@@ -500,7 +499,7 @@ function ResultView({
             {expiryLabel
               ? `Expires ${expiryLabel}${policyApplied ? " · set by instance policy" : ""}`
               : "Never expires"}
-            {" · "}Service account {username}
+            {" · "}{t("serviceAccount_1aZ8", { username })}
           </span>
         </div>
       </div>
@@ -508,7 +507,7 @@ function ResultView({
       {noGrantMembers.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="size-4" />
-          <AlertTitle>Some members are out of reach</AlertTitle>
+          <AlertTitle>{t("someMembersAreOut_wCli")}</AlertTitle>
           <AlertDescription>
             {username} has no read grant on {noGrantMembers.join(", ")}, so this token cannot
             pull their content through {repository.key}. Grant read on those repositories on
@@ -518,10 +517,9 @@ function ResultView({
       )}
 
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold">Use it in your client</h4>
+        <h4 className="text-sm font-semibold">{t("useItInYour_ODHe")}</h4>
         <p className="text-xs text-muted-foreground">
-          Store the token as a CI secret rather than in the repository. Where a client asks for a
-          username and a password, any username works and the token is the password.
+          {t("storeTheTokenAs_7eVf")}
         </p>
         {snippets.kind === "variants" ? (
           <Tabs defaultValue={snippets.defaultKey}>

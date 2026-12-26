@@ -52,13 +52,14 @@ function plural(count: number, noun: string): string {
 
 /** Whether the source's scan verdict and decisions followed the bytes (#1072). */
 function ScanStateOutcome({ state }: { state: PromotionScanState }) {
+  const t = useTranslations("staging");
   return (
     <div className="space-y-1 text-xs" data-testid="promotion-scan-state">
       {state.verdict_carried ? (
-        <p className="text-muted-foreground">Scan verdict carried to the target.</p>
+        <p className="text-muted-foreground">{t("scanVerdictCarriedTo_9B6K")}</p>
       ) : (
         <p className="text-amber-700 dark:text-amber-400">
-          Scan verdict not carried
+          {t("scanVerdictNotCarried_PmYx")}
           {state.verdict_not_carried_reason ? `: ${state.verdict_not_carried_reason}` : ""}. The
           target sees this artifact as unscanned, so a target policy with block_unscanned refuses
           it until it is scanned there.
@@ -104,11 +105,11 @@ function ArtifactOutcome({ result }: { result: PromotionResponse }) {
         <code className="text-xs break-all">{result.source}</code>
         {result.promoted ? (
           <Badge className="shrink-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
-            Promoted
+            {t("promoted_LrDD")}
           </Badge>
         ) : (
           <Badge className="shrink-0 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
-            Refused
+            {t("refused_c17F")}
           </Badge>
         )}
       </div>
@@ -165,7 +166,7 @@ function ArtifactOutcome({ result }: { result: PromotionResponse }) {
       )}
       {result.promoted && result.scan_state && <ScanStateOutcome state={result.scan_state} />}
       <p className="text-[11px] text-muted-foreground">
-        Target: <code>{result.target}</code>
+        {t("target_ZSrC")} <code>{result.target}</code>
       </p>
     </li>
   );
@@ -177,11 +178,12 @@ function ArtifactOutcome({ result }: { result: PromotionResponse }) {
  * falling back to the response message and policy violations.
  */
 export function PromotionResult({ result }: { result: BulkPromotionResponse }) {
+  const t = useTranslations("staging");
   return (
     <div className="space-y-3" data-testid="promotion-result">
       <p className="text-sm">
-        Promoted {result.promoted} of {result.total}
-        {result.failed > 0 && <span className="text-destructive"> ({result.failed} refused)</span>}
+        {t("promotedOf_Ls34", { promoted: result.promoted, total: result.total })}
+        {result.failed > 0 && <span className="text-destructive"> {t("refused_Sgka", { failed: result.failed })}</span>}
       </p>
       <ul className="space-y-2">
         {(result.results ?? []).map((r, i) => (

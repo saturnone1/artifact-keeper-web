@@ -231,6 +231,7 @@ function SeverityBreakdown({
   /** False when the drill-down would refuse this user: the counts stay plain text. */
   linked: boolean;
 }>) {
+  const tk = useTranslations("misc");
   const t = useTranslations("dashboard");
   const counts = {
     critical: trends.critical_count,
@@ -276,7 +277,7 @@ function SeverityBreakdown({
               key={sev}
               href={`/security/findings?severity=${sev}&state=open`}
               className="flex items-center gap-3 rounded-md -mx-1 px-1 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring outline-none"
-              aria-label={`View ${count} open ${sev} vulnerabilities`}
+              aria-label={tk("viewOpenVulnerabilities_rcK5", { count, sev })}
             >
               {bar}
             </Link>
@@ -303,6 +304,7 @@ function SeverityBreakdown({
 // ---------------------------------------------------------------------------
 
 export function DashboardContent() {
+  const tk = useTranslations("misc");
   const t = useTranslations("dashboard");
   const tc = useTranslations("common");
   const { user, isAuthenticated } = useAuth();
@@ -501,7 +503,7 @@ export function DashboardContent() {
                 value={mcpPending}
                 color="yellow"
                 href="/curation"
-                tooltip="Upstream MCP server names on Remote MCP repositories that await a decision (pending, flagged for review, or a version whose upstream content changed). Nothing is served to clients until it is approved."
+                tooltip={tk("upstreamMcpServerNames_wh1l")}
               />
             </div>
           )}
@@ -523,7 +525,7 @@ export function DashboardContent() {
                   label={t("totalCves")}
                   value={cveTrends.total_cves}
                   color="blue"
-                  tooltip="Open plus acknowledged, from each artifact's latest scans."
+                  tooltip={tk("openPlusAcknowledgedFrom_gp5D")}
                 />
                 <StatCard
                   icon={ShieldAlert}

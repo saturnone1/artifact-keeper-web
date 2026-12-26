@@ -1,3 +1,14 @@
 {
-  "download_pHnJ": "Download"
+  "download_pHnJ": "Download",
+  "empty_MVnQ": "Empty",
+  "noFilesFound_En3p": "No files found",
+  "thisFormatStoresPackage_y58k": "This format stores package files in a shared folder layout, not one folder per package. Browse them from the repository's Artifacts tab.",
+  "downloadFullFile_FzMd": "Download full file",
+  "previewIsNotAvailable_li9x": "Preview is not available in this browser.",
+  "downloadTheFile_qJxB": "Download the file",
+  "loadingPreview_69hi": "Loading preview...",
+  "download_LzXz": "Download {fileName}",
+  "closeFileViewer_y2x7": "Close file viewer",
+  "loadingFile_4qYm": "Loading file...",
+  "failedToLoadFile_1DUs": "Failed to load file content"
 }

@@ -298,6 +298,7 @@ export function validateMcpGlob(glob: string): string | null {
 const LOCKED_TEXT = "Locked by an instance administrator";
 
 function LockIndicator() {
+  const t = useTranslations("repositories");
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -309,7 +310,7 @@ function LockIndicator() {
           data-testid="mcp-lock-indicator"
         >
           <Lock className="size-3.5" aria-hidden="true" />
-          Locked
+          {t("locked_p5iI")}
         </span>
       </TooltipTrigger>
       <TooltipContent>{LOCKED_TEXT}</TooltipContent>
@@ -382,7 +383,7 @@ function ChipListEditor({
       {/* Read-only renders no input, so there is nothing for a label to name. */}
       {readOnly ? <p className="text-sm font-medium">{label}</p> : <Label htmlFor={id}>{label}</Label>}
       {values.length > 0 ? (
-        <ul className="flex flex-wrap gap-1.5" aria-label={`${label} entries`}>
+        <ul className="flex flex-wrap gap-1.5" aria-label={t("entries_BCIR", { label })}>
           {values.map((v) => {
             const warning = warnFor?.(v) ?? null;
             return (
@@ -404,7 +405,7 @@ function ChipListEditor({
                   <button
                     type="button"
                     className="rounded text-muted-foreground hover:text-foreground"
-                    aria-label={`Remove ${v}`}
+                    aria-label={t("remove_VOfm", { v })}
                     onClick={() => onChange(values.filter((x) => x !== v))}
                   >
                     <X className="size-3" aria-hidden="true" />
@@ -433,7 +434,7 @@ function ChipListEditor({
             autoComplete="off"
             spellCheck={false}
           />
-          <Button type="button" variant="outline" size="sm" onClick={add} aria-label={`Add to ${label}`}>
+          <Button type="button" variant="outline" size="sm" onClick={add} aria-label={t("addTo_T5Tj", { label })}>
             <Plus className="size-3.5" aria-hidden="true" />
             {t("add_YcxV")}
           </Button>
@@ -709,6 +710,7 @@ export function McpConfigFields({
   offerOfficialPreset = false,
   saveError = null,
 }: McpConfigFieldsProps) {
+  const t = useTranslations("repositories");
   const keys = visibleKeys ?? new Set(mcpKeysForRepoType(repoType));
   const shows = (k: McpConfigKey) => keys.has(k);
   const set = (patch: Partial<McpConfigValue>) => onChange({ ...value, ...patch });
@@ -732,8 +734,7 @@ export function McpConfigFields({
   const virtualNote =
     repoType === "virtual" ? (
       <p className="text-xs text-muted-foreground">
-        A Virtual MCP repository merges the servers of its members; the
-        policies live on each member.
+        {t("aVirtualMcpRepository_GPjm")}
       </p>
     ) : null;
 
@@ -747,7 +748,7 @@ export function McpConfigFields({
       {shows("mcp_namespace_allow") && (
         <ChipListEditor
           id={fid("namespace-allow")}
-          label="Namespace allowlist"
+          label={t("namespaceAllowlist_2kgr")}
           values={value.mcp_namespace_allow}
           onChange={(v) => set({ mcp_namespace_allow: v })}
           validate={validateNamespacePrefix}
@@ -775,9 +776,7 @@ export function McpConfigFields({
         >
           {value.mcp_package_policy === "open" && (
             <AmberNote>
-              An open catalog is a list of links, not a control: nothing is
-              resolved, rewritten or gated, so a held or vulnerable package
-              does not hide its server.
+              {t("anOpenCatalogIs_aBP7")}
             </AmberNote>
           )}
         </RadioField>
@@ -786,7 +785,7 @@ export function McpConfigFields({
       {shows("mcp_package_repos") && value.mcp_package_policy === "own-repos" && (
         <div className="space-y-3" role="group" aria-labelledby={fid("backing-heading")}>
           <p id={fid("backing-heading")} className="text-sm font-medium">
-            Backing repositories
+            {t("backingRepositories_Dthb")}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {MCP_BACKABLE_REGISTRY_TYPES.map((type) => (
@@ -804,9 +803,7 @@ export function McpConfigFields({
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            A server whose package uses a registryType with no backing
-            repository is refused at publish (422 mcp_external_registry).
-            mcpb bundles cannot be resolved until bundle support ships.
+            {t("aServerWhosePackage_kI5r")}
           </p>
         </div>
       )}
@@ -814,13 +811,13 @@ export function McpConfigFields({
       {shows("mcp_require_namespace_grant") && (
         <SwitchField
           id={fid("require-grant")}
-          label="Require a namespace grant to publish"
+          label={t("requireANamespaceGrant_wCDV")}
           checked={value.mcp_require_namespace_grant}
           onChange={(v) => set({ mcp_require_namespace_grant: v })}
           disabled={readOnly}
           help={
             <>
-              Plain repository write is not enough; publishers need a namespace grant.
+              {t("plainRepositoryWriteIs_k8f0")}
               {repoKey && (
                 <>
                   {" "}
@@ -828,7 +825,7 @@ export function McpConfigFields({
                     href={`/permissions?mcp=${encodeURIComponent(repoKey)}`}
                     className="underline underline-offset-2"
                   >
-                    Manage namespace grants
+                    {t("manageNamespaceGrants_ZuwC")}
                   </Link>
                 </>
               )}
@@ -864,7 +861,7 @@ export function McpConfigFields({
       {shows("mcp_server_deny") && (
         <ChipListEditor
           id={fid("deny")}
-          label="Deny"
+          label={t("deny_U1d7")}
           values={value.mcp_server_deny}
           onChange={(v) => set({ mcp_server_deny: v })}
           validate={validateMcpGlob}
@@ -891,12 +888,12 @@ export function McpConfigFields({
                 }
                 className="mt-1 accent-primary"
               />
-              <span>Approve the official reference servers ({MCP_OFFICIAL_NAMESPACE_GLOB})</span>
+              <span>{t("approveTheOfficialReference_POnl", { MCP_OFFICIAL_NAMESPACE_GLOB })}</span>
             </label>
           )}
           <ChipListEditor
             id={fid("auto-approve")}
-            label="Auto-approve namespaces"
+            label={t("autoApproveNamespaces_LnSF")}
             values={value.mcp_auto_approve_namespaces}
             onChange={(v) => set({ mcp_auto_approve_namespaces: v })}
             validate={validateMcpGlob}
@@ -923,7 +920,7 @@ export function McpConfigFields({
       {shows("mcp_probe_remotes") && (
         <div className="space-y-1" data-testid="mcp-probe">
           <div className="flex items-center gap-2">
-            <Label htmlFor={fid("probe")}>Remote probe</Label>
+            <Label htmlFor={fid("probe")}>{t("remoteProbe_xI9g")}</Label>
             {probeBlocked && <LockIndicator />}
           </div>
           <Select
@@ -943,8 +940,7 @@ export function McpConfigFields({
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            Probing lists a remote server&apos;s tools from an isolated worker.
-            It never calls a tool and never sends publisher-supplied headers.
+            {t("probingListsARemote_LuDD")}
           </p>
         </div>
       )}
@@ -952,7 +948,7 @@ export function McpConfigFields({
 
       {shows("mcp_sandbox_introspection") && (
         <div className="space-y-1" data-testid="mcp-sandbox">
-          <Label htmlFor={fid("sandbox")}>Sandboxed introspection</Label>
+          <Label htmlFor={fid("sandbox")}>{t("sandboxedIntrospection_bNfX")}</Label>
           <Select
             value={value.mcp_sandbox_introspection}
             onValueChange={(v) => set({ mcp_sandbox_introspection: v as McpSandboxIntrospection })}
@@ -970,9 +966,7 @@ export function McpConfigFields({
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            Starts stdio servers to list their tools. Runs happen in an
-            isolated sandbox worker, install only from this instance and never
-            run with real credentials.
+            {t("startsStdioServersTo_sZ3S")}
           </p>
         </div>
       )}
@@ -980,7 +974,7 @@ export function McpConfigFields({
       {shows("mcp_require_oci_label") && (
         <SwitchField
           id={fid("require-oci-label")}
-          label="Require the MCP name label on OCI images"
+          label={t("requireTheMcpName_uSn6")}
           checked={value.mcp_require_oci_label}
           onChange={(v) => set({ mcp_require_oci_label: v })}
           disabled={readOnly}
@@ -991,7 +985,7 @@ export function McpConfigFields({
       {shows("mcp_require_bundle_signature") && (
         <SwitchField
           id={fid("require-bundle-signature")}
-          label="Require signed MCPB bundles"
+          label={t("requireSignedMcpbBundles_UfWe")}
           checked={value.mcp_require_bundle_signature}
           onChange={(v) => set({ mcp_require_bundle_signature: v })}
           disabled={readOnly}
@@ -1075,13 +1069,14 @@ interface McpSettingsSectionProps {
 
 /** The MCP section of the Settings tab; non-administrators see it read-only. */
 export function McpSettingsSection({ repository, form, readOnly, canLock = false }: McpSettingsSectionProps) {
+  const t = useTranslations("repositories");
   const pickers = form.visibleKeys.has("mcp_package_repos");
   const { data } = useRepositories({ per_page: 1000 }, { enabled: pickers });
   return (
     <section aria-labelledby="settings-mcp-heading">
       <div className="mb-4">
         <h3 id="settings-mcp-heading" className="text-base font-semibold">
-          MCP Registry
+          {t("mcpRegistry_6Uvu")}
         </h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {readOnly

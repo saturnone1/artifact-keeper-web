@@ -68,8 +68,7 @@ export default function GlobalError({
               color: "#9a918a",
             }}
           >
-            A critical error prevented this page from loading. You can try again,
-            or go back to the home page.
+            {t("aCriticalErrorPrevented_zChm")}
           </p>
           {error.digest && (
             <p
@@ -127,7 +126,7 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Go to home page
+              {t("goToHomePage_afgG")}
             </a>
           </div>
         </div>

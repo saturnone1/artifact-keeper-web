@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -56,6 +58,7 @@ function scrubCodeFromLocation(): void {
 }
 
 function CallbackHandler() {
+  const t = useTranslations("callback");
   useDocumentTitle("Signing In");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -186,12 +189,12 @@ function CallbackHandler() {
       <Card className="border-0 shadow-lg">
         <CardContent className="pt-6">
           <Alert variant="destructive">
-            <AlertTitle>SSO Login Failed</AlertTitle>
+            <AlertTitle>{t("ssoLoginFailed_CqpM")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
           <div className="mt-4 flex justify-center">
             <Button variant="outline" onClick={() => router.push("/login")}>
-              Back to Login
+              {t("backToLogin_tc0y")}
             </Button>
           </div>
         </CardContent>
@@ -204,7 +207,7 @@ function CallbackHandler() {
       <CardContent className="flex flex-col items-center justify-center py-12">
         <Loader2 className="size-8 animate-spin text-muted-foreground mb-4" />
         <p className="text-sm text-muted-foreground">
-          Completing sign-in...
+          {t("completingSignIn_wqWB")}
         </p>
       </CardContent>
     </Card>
@@ -212,13 +215,14 @@ function CallbackHandler() {
 }
 
 export default function SsoCallbackPage() {
+  const t = useTranslations("callback");
   return (
     <Suspense
       fallback={
         <Card className="border-0 shadow-lg">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Loader2 className="size-8 animate-spin text-muted-foreground mb-4" />
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{t("loading_sEuk")}</p>
           </CardContent>
         </Card>
       }

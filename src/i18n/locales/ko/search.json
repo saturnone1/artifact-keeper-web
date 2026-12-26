@@ -46,5 +46,7 @@
   "noResults": "검색 결과가 없습니다. 검색 조건을 조정해 보세요.",
   "previous": "이전",
   "next": "다음",
-  "pageOf_GZ97": "{page} / {totalPages} 페이지"
+  "pageOf_GZ97": "{page} / {totalPages} 페이지",
+  "download_xRjm": "{name} 다운로드",
+  "noResultsFoundFor_56L6": "“{query}”에 대한 결과가 없습니다"
 }

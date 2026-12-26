@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { SafeText } from "@/components/common/safe-text";
 import { NAME_MAX_LENGTH, safeText } from "@/lib/untrusted-text";
 import { useState } from "react";
@@ -80,6 +82,7 @@ function AnnotationChips({ tool }: { tool: McpTool }) {
 }
 
 function ToolRow({ tool }: { tool: McpTool }) {
+  const t = useTranslations("mcp");
   const [open, setOpen] = useState(false);
   const schema = tool.inputSchema === undefined ? null : JSON.stringify(tool.inputSchema, null, 2);
   return (
@@ -101,7 +104,7 @@ function ToolRow({ tool }: { tool: McpTool }) {
             <pre aria-label={`${safeText(tool.name, { max: NAME_MAX_LENGTH })} input schema`} className="max-h-80 overflow-auto rounded bg-muted p-2 pr-8 text-xs font-mono">
               {schema}
             </pre>
-            <CopyButton value={schema} label="Copy JSON" className="absolute right-1 top-1" />
+            <CopyButton value={schema} label={t("copyJson_Ndt7")} className="absolute right-1 top-1" />
           </CollapsibleContent>
         </Collapsible>
       )}
@@ -110,7 +113,8 @@ function ToolRow({ tool }: { tool: McpTool }) {
 }
 
 function NamedList({ items }: { items: { name: string; title?: string; description?: string; uri?: string; uriTemplate?: string }[] }) {
-  if (items.length === 0) return <p className="py-4 text-sm text-muted-foreground">None.</p>;
+  const t = useTranslations("mcp");
+  if (items.length === 0) return <p className="py-4 text-sm text-muted-foreground">{t("none_mpcH")}</p>;
   return (
     <ul role="list" className="space-y-2">
       {items.map((it, i) => (
@@ -125,6 +129,7 @@ function NamedList({ items }: { items: { name: string; title?: string; descripti
 }
 
 function SnapshotHeader({ snap }: { snap: McpCapabilitySnapshot }) {
+  const t = useTranslations("mcp");
   const prov = provenanceOf(snap.source);
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -135,12 +140,13 @@ function SnapshotHeader({ snap }: { snap: McpCapabilitySnapshot }) {
           {relativeTime(snap.observedAt)}
         </time>
       )}
-      {snap.protocolVersion && <span>protocol {snap.protocolVersion}</span>}
+      {snap.protocolVersion && <span>{t("protocol_liq9", { protocolVersion: snap.protocolVersion })}</span>}
     </div>
   );
 }
 
 function SnapshotView({ snap }: { snap: McpCapabilitySnapshot }) {
+  const tk = useTranslations("mcp");
   const tools = snap.tools ?? [];
   const resources = snap.resources ?? [];
   const prompts = snap.prompts ?? [];
@@ -159,13 +165,13 @@ function SnapshotView({ snap }: { snap: McpCapabilitySnapshot }) {
       )}
       <Tabs defaultValue="tools">
         <TabsList>
-          <TabsTrigger value="tools">Tools ({tools.length})</TabsTrigger>
-          <TabsTrigger value="resources">Resources ({resources.length})</TabsTrigger>
-          <TabsTrigger value="prompts">Prompts ({prompts.length})</TabsTrigger>
+          <TabsTrigger value="tools">{tk("tools_OGBL", { length: tools.length })}</TabsTrigger>
+          <TabsTrigger value="resources">{tk("resources_W60k", { length: resources.length })}</TabsTrigger>
+          <TabsTrigger value="prompts">{tk("prompts_O3OC", { length: prompts.length })}</TabsTrigger>
         </TabsList>
         <TabsContent value="tools" className="pt-3">
           {tools.length === 0 ? (
-            <p className="py-4 text-sm text-muted-foreground">None.</p>
+            <p className="py-4 text-sm text-muted-foreground">{tk("none_mpcH")}</p>
           ) : (
             <ul role="list" className="space-y-2">
               {tools.map((t, i) => (
@@ -213,6 +219,7 @@ export function McpToolsTab({
   /** Repository admin (`mcp_caller_is_repo_admin`); defaults to `is_admin`. */
   canProbe?: boolean;
 }) {
+  const t = useTranslations("mcp");
   const { user } = useAuth();
   const qc = useQueryClient();
   const [picked, setPicked] = useState<string | null>(null);
@@ -238,19 +245,19 @@ export function McpToolsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label="Loading capabilities" />
+        <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label={t("loadingCapabilities_iea4")} />
       </div>
     );
   }
   if (!data) {
-    return <EmptyState icon={Wrench} title="Capabilities are not available on this server" />;
+    return <EmptyState icon={Wrench} title={t("capabilitiesAreNotAvailable_zvXH")} />;
   }
 
   const canProbe = data.introspection.probeEnabled || data.introspection.sandboxEnabled;
   const probeButton = (callerCanProbe ?? !!user?.is_admin) && canProbe && (
     <Button variant="outline" size="sm" onClick={() => probe.mutate()} disabled={probe.isPending} className="gap-1.5">
       <RefreshCw className="size-3.5" aria-hidden="true" />
-      Re-probe
+      {t("reProbe_4AvL")}
     </Button>
   );
   const openJobs = (data.introspection.jobs ?? []).filter((j) => j.status === "pending" || j.status === "claimed");
@@ -261,8 +268,8 @@ export function McpToolsTab({
       return (
         <EmptyState
           icon={Wrench}
-          title="Server could not be started without configuration"
-          description="The sandbox needs values for required inputs before it can list the tools."
+          title={t("serverCouldNotBe_ufoU")}
+          description={t("theSandboxNeedsValues_Dys3")}
           action={probeButton || undefined}
         />
       );
@@ -270,7 +277,7 @@ export function McpToolsTab({
     return (
       <EmptyState
         icon={Wrench}
-        title="Capabilities not declared or observed"
+        title={t("capabilitiesNotDeclaredOr_EtWX")}
         description={
           openJobs.length > 0
             ? `${openJobs.length} introspection job${openJobs.length === 1 ? " is" : "s are"} queued for this version.`
@@ -288,7 +295,7 @@ export function McpToolsTab({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {picks.length > 1 ? (
-          <div role="group" aria-label="Snapshot source" className="flex flex-wrap gap-1">
+          <div role="group" aria-label={t("snapshotSource_okId")} className="flex flex-wrap gap-1">
             {picks.map((s) => (
               <Button
                 key={s.id}
@@ -315,10 +322,10 @@ export function McpToolsTab({
       {snap ? (
         <SnapshotView snap={snap} />
       ) : other.isError || (other.isSuccess && !other.data?.current) ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">This snapshot is no longer available.</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{t("thisSnapshotIsNo_JDTh")}</p>
       ) : (
         <div className="flex justify-center py-8">
-          <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label="Loading snapshot" />
+          <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label={t("loadingSnapshot_R1uJ")} />
         </div>
       )}
     </div>

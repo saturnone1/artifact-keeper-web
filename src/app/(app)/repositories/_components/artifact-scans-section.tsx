@@ -76,7 +76,7 @@ export function ArtifactScansSection({
             className="border text-xs uppercase text-amber-700 bg-amber-100 dark:bg-amber-950/40 dark:text-amber-400"
             title={s.scan_completeness_reason ?? NOT_CATALOGED_EXPLANATION}
           >
-            not cataloged
+            {t("notCataloged_xoz4")}
           </Badge>
         ) : (
           <Badge
@@ -106,14 +106,14 @@ export function ArtifactScansSection({
       cell: (s) =>
         isScanNotCataloged(s.status, s.scan_completeness) ? (
           <span className="text-xs text-muted-foreground" title={NOT_CATALOGED_EXPLANATION}>
-            not assessed
+            {t("notAssessed_Nosg")}
           </span>
         ) : (
         <div className="flex items-center gap-2 text-xs">
           <span className="font-medium">{s.findings_count}</span>
           {s.critical_count > 0 && (
             <Badge className={`${SEVERITY_BADGE.critical} border text-xs`}>
-              {s.critical_count} crit
+              {t("crit_dcBf", { critical_count: s.critical_count })}
             </Badge>
           )}
           {s.high_count > 0 && (
@@ -143,7 +143,7 @@ export function ArtifactScansSection({
           href={scanDetailHref(s)}
           className="text-xs text-blue-600 hover:underline dark:text-blue-400"
         >
-          View findings
+          {t("viewFindings_E51j")}
         </Link>
       ),
     },
@@ -156,7 +156,7 @@ export function ArtifactScansSection({
         <h3 className="text-sm font-medium">{t("scanResults_tNIu")}</h3>
         {scans.length > 0 && (
           <Badge variant="secondary" className="text-xs">
-            {scans.length} scan{scans.length === 1 ? "" : "s"}
+            {t("scan_1EpO", { length: scans.length })}{scans.length === 1 ? "" : "s"}
           </Badge>
         )}
       </div>
@@ -166,7 +166,7 @@ export function ArtifactScansSection({
           <AlertTriangle className="size-5 text-red-600 dark:text-red-500 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-red-800 dark:text-red-400">
-              Could not load scan results
+              {t("couldNotLoadScan_gmWw")}
             </p>
             <p className="text-xs text-red-700 dark:text-red-500 mt-1">
               {error instanceof Error
@@ -199,7 +199,7 @@ export function ArtifactScansSection({
           pageSize={scans.length}
           total={scans.length}
           onPageChange={() => {}}
-          emptyMessage="No scan results"
+          emptyMessage={t("noScanResults_j96V")}
           rowKey={(s) => s.id}
         />
       )}

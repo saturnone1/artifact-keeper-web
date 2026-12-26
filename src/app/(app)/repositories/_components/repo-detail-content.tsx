@@ -615,7 +615,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       toast.success(t("artifactDeleted"));
       setActionAnnounce("Artifact deleted.");
     },
-    onError: mutationErrorToast("Failed to delete artifact"),
+    onError: mutationErrorToast(tk("failedToDeleteArtifact_pH49")),
   });
 
   const scanArtifactMutation = useMutation({
@@ -652,7 +652,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       toast.success(message);
       setActionAnnounce(message);
     },
-    onError: mutationErrorToast("Failed to invalidate cache"),
+    onError: mutationErrorToast(tk("failedToInvalidateCache_PPzh")),
   });
 
   // Release or reject a held artifact (#650). Both endpoints are admin-only on
@@ -720,7 +720,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       toast.success(message);
       setActionAnnounce(message);
     },
-    onError: mutationErrorToast("Quarantine action failed"),
+    onError: mutationErrorToast(tk("quarantineActionFailed_IoVg")),
   });
 
   const scanRepoMutation = useMutation({
@@ -752,7 +752,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       setSecEdits({}); // reset to refetched defaults
       toast.success(t("securitySaved"));
     },
-    onError: mutationErrorToast("Failed to save security settings"),
+    onError: mutationErrorToast(tk("failedToSaveSecurity_2OZi")),
   });
 
   // --- handlers ---
@@ -837,7 +837,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         setArtifactTab("details");
         setDetailOpen(true);
       } catch {
-        toast.error(`Could not load details for ${filename}`);
+        toast.error(tk("couldNotLoadDetails_wLH6", { filename }));
       }
     },
     [repoKey],
@@ -1264,7 +1264,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               </Badge>
               {isPluginBackedRepo(repository) && (
                 <Badge variant="outline" className="text-xs font-normal">
-                  WASM plugin
+                  {tk("wasmPlugin_rGMm")}
                 </Badge>
               )}
               <span
@@ -1314,7 +1314,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
             </Badge>
             {isPluginBackedRepo(repository) && (
               <Badge variant="outline" className="text-xs font-normal">
-                WASM plugin
+                {tk("wasmPlugin_rGMm")}
               </Badge>
             )}
             <span
@@ -1672,7 +1672,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           <TabsContent value="upload" className="mt-4">
             <div className="max-w-lg">
               <h3 className="text-sm font-medium mb-4">
-                Upload an artifact to {repository.key}
+                {tk("uploadAnArtifactTo_sqfO", { key: repository.key })}
               </h3>
               <FileUpload
                 onUpload={handleUpload}
@@ -1882,10 +1882,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     instance administrator's first save (#1213, #1229). */}
                 {secFirstSaveLocks && (
                   <p className="text-xs text-muted-foreground">
-                    This repository has no scanning settings yet. Saving them
-                    for the first time locks the proxy scan policy; you can
-                    hand it back to the repository&apos;s administrators
-                    afterwards in Settings, under Scanning &amp; enforcement.
+                    {tk("thisRepositoryHasNo_t5u3")}
                   </p>
                 )}
                 {/* A save sends the stored lock back, so wait for a refetch
@@ -2428,6 +2425,7 @@ function MavenGavSection({
   path: string;
   metadata?: Record<string, unknown>;
 }) {
+  const tk = useTranslations("repositories");
   const t = useTranslations("repoDetail");
   const gav = mavenGavcFromMetadata(metadata) ?? parseMavenGav(path);
   if (!gav) return null;
@@ -2446,7 +2444,7 @@ function MavenGavSection({
       <div>
         <div className="mb-1 flex items-center justify-between">
           <p className="text-xs font-medium text-muted-foreground">
-            pom.xml dependency
+            {tk("pomXmlDependency_ljtW")}
           </p>
           <CopyButton value={snippet} />
         </div>
