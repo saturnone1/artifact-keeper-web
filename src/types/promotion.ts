@@ -180,6 +180,12 @@ export interface ApprovalRequest {
   review_notes?: string;
   policy_result?: PolicyEvaluationResult;
   notes?: string;
+  /**
+   * The sha256 of the content the request was filed for (artifact-keeper#7452).
+   * Absent on an older backend. `null` on a request filed before the backend
+   * recorded it: that request can only be rejected and filed again.
+   */
+  artifact_checksum_sha256?: string | null;
 }
 
 export interface ApprovalListResponse {

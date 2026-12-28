@@ -382,5 +382,6 @@
   "built_pq0g": "빌드 시각",
   "age_58f8": "경과 기간",
   "offline_0faX": "오프라인",
-  "ageIsMeasuredFrom_e1m6": "경과 기간은 업스트림에서 데이터베이스를 빌드한 시점부터 지금까지로 계산합니다."
+  "ageIsMeasuredFrom_e1m6": "경과 기간은 업스트림에서 데이터베이스를 빌드한 시점부터 지금까지로 계산합니다.",
+  "unrated_g5Kd": "미평가"
 }

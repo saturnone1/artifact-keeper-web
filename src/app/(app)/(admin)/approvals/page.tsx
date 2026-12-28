@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { approvalsApi } from "@/lib/api/approvals";
+import { ApiError } from "@/lib/api/fetch";
 import { mutationErrorToast } from "@/lib/error-utils";
 import type { ApprovalRequest } from "@/types/promotion";
 import { APPROVAL_STATUS_COLORS } from "@/types/promotion";
@@ -48,7 +49,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // -- helpers --
@@ -163,14 +164,29 @@ export default function ApprovalsPage() {
   }
 
   const approveMutation = useMutation({
-    mutationFn: ({ id, notes }: { id: string; notes?: string }) =>
-      approvalsApi.approve(id, notes),
+    mutationFn: ({
+      id,
+      notes,
+      expectedChecksum,
+    }: {
+      id: string;
+      notes?: string;
+      expectedChecksum?: string | null;
+    }) => approvalsApi.approve(id, notes, expectedChecksum),
     onSuccess: () => {
       toast.success(t("approvalRequestApproved_xWHt"));
       queryClient.invalidateQueries({ queryKey: ["approvals"] });
       resetActionDialog();
     },
-    onError: mutationErrorToast(t("failedToApproveRequest_DRk4")),
+    onError: (err) => {
+      mutationErrorToast(t("failedToApproveRequest_DRk4"))(err);
+      // The content or the request changed since it was shown: reload the
+      // queue so the next decision is made on what is there now.
+      if (err instanceof ApiError && err.status === 409) {
+        queryClient.invalidateQueries({ queryKey: ["approvals"] });
+        resetActionDialog();
+      }
+    },
   });
 
   const rejectMutation = useMutation({
@@ -184,6 +200,12 @@ export default function ApprovalsPage() {
     onError: mutationErrorToast(t("failedToRejectRequest_DOmy")),
   });
 
+  // `null`, not absent: this backend binds approvals to content, and the
+  // request predates that, so approving it can only answer 409.
+  const approvalUnbound =
+    actionDialog?.type === "approve" &&
+    actionDialog.request.artifact_checksum_sha256 === null;
+
   const isActioning = approveMutation.isPending || rejectMutation.isPending;
 
   // -- handlers --
@@ -193,7 +215,11 @@ export default function ApprovalsPage() {
     const { type, request } = actionDialog;
     const notes = actionNotes.trim() || undefined;
     if (type === "approve") {
-      approveMutation.mutate({ id: request.id, notes });
+      approveMutation.mutate({
+        id: request.id,
+        notes,
+        expectedChecksum: request.artifact_checksum_sha256,
+      });
     } else {
       rejectMutation.mutate({ id: request.id, notes });
     }
@@ -550,7 +576,22 @@ export default function ApprovalsPage() {
                   <span className="text-muted-foreground">{t("requestedBy_UQjC")}</span>
                   <span>{actionDialog.request.requested_by}</span>
                 </div>
+                {actionDialog.request.artifact_checksum_sha256 && (
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="text-muted-foreground shrink-0">SHA-256</span>
+                    <span className="font-mono text-xs break-all text-right">
+                      {actionDialog.request.artifact_checksum_sha256}
+                    </span>
+                  </div>
+                )}
               </div>
+
+              {approvalUnbound && (
+                <Alert variant="destructive">
+                  <AlertTitle>{t("requestCannotBeApproved_c7Rz")}</AlertTitle>
+                  <AlertDescription>{t("requestPredatesContentBinding_p4Vn")}</AlertDescription>
+                </Alert>
+              )}
 
               <div className="space-y-2">
                 <Label htmlFor="action-notes">{t("notesOptional_TVbK")}</Label>
@@ -580,7 +621,7 @@ export default function ApprovalsPage() {
             <Button
               variant={actionDialog?.type === "approve" ? "default" : "destructive"}
               onClick={handleAction}
-              disabled={isActioning}
+              disabled={isActioning || approvalUnbound}
             >
               {isActioning && (
                 <Loader2 className="size-4 mr-1 animate-spin" />

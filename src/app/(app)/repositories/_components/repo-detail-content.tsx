@@ -44,12 +44,13 @@ import { repositoriesApi } from "@/lib/api/repositories";
 import { artifactsApi } from "@/lib/api/artifacts";
 import { securityApi } from "@/lib/api/security";
 import { quarantineApi } from "@/lib/api/quarantine";
+import { ApiError } from "@/lib/api/fetch";
 import { mutationErrorToast } from "@/lib/error-utils";
 import { useFormatHandlers } from "@/hooks/use-format-handlers";
 import { isPluginBackedRepo, repoFormatLabel } from "@/lib/repo-format";
 import {
   isActivelyQuarantined,
-  ociExpectedDigest,
+  reviewedDigest,
   quarantineBadgeKind,
   isQuarantineRejected,
   quarantineKnowledge,
@@ -670,7 +671,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       artifactId: string;
       action: QuarantineAction;
       reason: string;
-      /** The OCI manifest digest the admin reviewed (#1238). */
+      /** The digest of the content the admin reviewed (#1238). */
       expectedDigest?: string;
     }) =>
       action === "release"
@@ -722,7 +723,19 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       toast.success(message);
       setActionAnnounce(message);
     },
-    onError: mutationErrorToast(tk("quarantineActionFailed_IoVg")),
+    onError: (err, { artifactId }) => {
+      mutationErrorToast(tk("quarantineActionFailed_IoVg"))(err);
+      if (!(err instanceof ApiError) || err.status !== 409) return;
+      // The content or the hold changed since the dialog loaded, so its copy
+      // can never be released. Refetch and close it: the admin has to review
+      // the current content before its digest is sent.
+      queryClient.invalidateQueries({ queryKey: ["artifacts", repoKey] });
+      queryClient.invalidateQueries({ queryKey: ["artifact-tree", repoKey] });
+      queryClient.invalidateQueries({ queryKey: ["quarantine-status", artifactId] });
+      closeQuarantineDialog();
+      setDetailOpen(false);
+      setSelectedArtifact(null);
+    },
   });
 
   const scanRepoMutation = useMutation({
@@ -2392,7 +2405,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   artifactId: selectedArtifact.id,
                   action: quarantineAction,
                   reason: quarantineReason.trim(),
-                  expectedDigest: ociExpectedDigest(selectedArtifact),
+                  expectedDigest: reviewedDigest(selectedArtifact),
                 });
               }}
             >

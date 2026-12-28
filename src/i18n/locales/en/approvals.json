@@ -39,5 +39,7 @@
   "to_rnnq": "To",
   "requestedBy_UQjC": "Requested by",
   "notesOptional_TVbK": "Notes (optional)",
-  "cancel_d9SE": "Cancel"
+  "cancel_d9SE": "Cancel",
+  "requestCannotBeApproved_c7Rz": "This request can no longer be approved",
+  "requestPredatesContentBinding_p4Vn": "It was filed before the server recorded which content a request is for. Reject it and ask the requester to file it again."
 }
