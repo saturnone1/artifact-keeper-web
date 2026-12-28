@@ -39,5 +39,7 @@
   "to_rnnq": "도착",
   "requestedBy_UQjC": "요청자",
   "notesOptional_TVbK": "메모(선택)",
-  "cancel_d9SE": "취소"
+  "cancel_d9SE": "취소",
+  "requestCannotBeApproved_c7Rz": "이 요청은 더 이상 승인할 수 없습니다",
+  "requestPredatesContentBinding_p4Vn": "서버가 요청 대상 콘텐츠를 기록하기 전에 등록된 요청입니다. 거부한 뒤 요청자에게 다시 등록하도록 안내하세요."
 }

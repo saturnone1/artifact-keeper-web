@@ -44,12 +44,21 @@ export const approvalsApi = {
   },
 
   /**
-   * Approve a pending approval request
+   * Approve a pending approval request. `expectedChecksum` is the request's
+   * `artifact_checksum_sha256` as the reviewer saw it: the backend answers 409
+   * when the request is for other content. Older backends ignore the field.
    */
-  approve: async (id: string, notes?: string): Promise<ApprovalRequest> => {
+  approve: async (
+    id: string,
+    notes?: string,
+    expectedChecksum?: string | null
+  ): Promise<ApprovalRequest> => {
     return apiFetch<ApprovalRequest>(`/api/v1/approval/${id}/approve`, {
       method: 'POST',
-      body: JSON.stringify({ notes }),
+      body: JSON.stringify({
+        notes,
+        ...(expectedChecksum ? { expected_checksum_sha256: expectedChecksum } : {}),
+      }),
     });
   },
 

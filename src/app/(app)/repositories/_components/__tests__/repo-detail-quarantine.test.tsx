@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vite
 import "@testing-library/jest-dom/vitest";
 import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ApiError } from "@/lib/api/fetch";
 
 // ---------------------------------------------------------------------------
 // Quarantine admin actions in the artifact detail dialog (#650).
@@ -56,6 +57,7 @@ const BASE_ARTIFACT = {
 let artifactRow: Record<string, unknown> = { ...BASE_ARTIFACT };
 let quarantineStatusData: unknown = undefined;
 let isAdmin = true;
+const HELD_DIGEST = `sha256:${BASE_ARTIFACT.checksum_sha256}`;
 
 interface QueryOpts {
   queryKey: unknown[];
@@ -96,12 +98,12 @@ vi.mock("@tanstack/react-query", () => ({
   useMutation: (config: {
     mutationFn: (vars: unknown) => unknown;
     onSuccess?: (result: unknown, vars: unknown) => void;
-    onError?: (err: unknown) => void;
+    onError?: (err: unknown, vars: unknown) => void;
   }) => ({
     mutate: (vars: unknown) => {
       Promise.resolve(config.mutationFn(vars))
         .then((result) => config.onSuccess?.(result, vars))
-        .catch((err) => config.onError?.(err));
+        .catch((err) => config.onError?.(err, vars));
     },
     isPending: false,
   }),
@@ -425,7 +427,7 @@ describe("artifact detail dialog — release and reject", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
 
-    await waitFor(() => expect(quarantineApiMock.release).toHaveBeenCalledWith("a1", undefined));
+    await waitFor(() => expect(quarantineApiMock.release).toHaveBeenCalledWith("a1", HELD_DIGEST));
     await waitFor(() =>
       expect(mockInvalidate).toHaveBeenCalledWith({ queryKey: ["artifacts", "demo"] }),
     );
@@ -469,7 +471,7 @@ describe("artifact detail dialog — release and reject", () => {
     await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
 
     await waitFor(() =>
-      expect(quarantineApiMock.reject).toHaveBeenCalledWith("a1", "Confirmed malware", undefined),
+      expect(quarantineApiMock.reject).toHaveBeenCalledWith("a1", "Confirmed malware", HELD_DIGEST),
     );
   });
 
@@ -486,7 +488,7 @@ describe("artifact detail dialog — release and reject", () => {
     await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
 
     await waitFor(() =>
-      expect(quarantineApiMock.reject).toHaveBeenCalledWith("a1", undefined, undefined),
+      expect(quarantineApiMock.reject).toHaveBeenCalledWith("a1", undefined, HELD_DIGEST),
     );
   });
 
@@ -526,8 +528,8 @@ describe("artifact detail dialog — release and reject", () => {
   });
 });
 
-// #1238: an action on an OCI manifest row is bound to the digest reviewed.
-describe("artifact detail dialog — expected_digest on OCI manifest rows", () => {
+// #1238, artifact-keeper#7452: an action is bound to the digest reviewed.
+describe("artifact detail dialog — expected_digest", () => {
   const HEX = "d".repeat(64);
   const OCI_HELD = {
     ...HELD,
@@ -557,14 +559,31 @@ describe("artifact detail dialog — expected_digest on OCI manifest rows", () =
     );
   });
 
-  it("sends no digest for a non-OCI row", async () => {
+  it("sends it for a non-OCI row too (artifact-keeper#7452)", async () => {
     artifactRow = HELD;
     quarantineApiMock.release.mockResolvedValue({ artifact_id: "a1", new_status: "released", message: "ok" });
     await openDetailDialog();
     await userEvent.click(screen.getByRole("button", { name: "Release" }));
     await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
     await waitFor(() =>
-      expect(quarantineApiMock.release).toHaveBeenCalledWith("a1", undefined),
+      expect(quarantineApiMock.release).toHaveBeenCalledWith("a1", HELD_DIGEST),
+    );
+  });
+
+  it("closes the stale dialog and refetches when the content changed (409)", async () => {
+    artifactRow = HELD;
+    quarantineApiMock.release.mockRejectedValue(
+      new ApiError(409, "Not released: now sha256:eee, not the expected_digest."),
+    );
+    await openDetailDialog();
+    await userEvent.click(screen.getByRole("button", { name: "Release" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(mockToastError).toHaveBeenCalled());
+    expect(mockToastError.mock.calls[0][0]).toContain("Not released");
+    expect(mockInvalidate).toHaveBeenCalledWith({ queryKey: ["artifacts", "demo"] });
+    expect(mockInvalidate).toHaveBeenCalledWith({ queryKey: ["quarantine-status", "a1"] });
+    await waitFor(() =>
+      expect(screen.queryByText("This artifact is quarantined")).not.toBeInTheDocument(),
     );
   });
 
