@@ -149,12 +149,9 @@ export const adminApi = {
   },
 
   listUsersPage: async (params: ListUsersParams = {}): Promise<ListUsersResult> => {
-    // `is_service_account` filter: not in the generated SDK yet (backend 1.9.0,
-    // artifact-keeper#3634), so the query is built as a plain object and cast
-    // once at the boundary, the same stopgap `versioning_enabled` uses (#571).
-    // It is included ONLY when the caller asks, leaving every other call
-    // site's request unchanged on the wire.
-    const query = {
+    // `is_service_account` (artifact-keeper#3634) is included ONLY when the
+    // caller asks, leaving every other call site's request unchanged on the wire.
+    const query: ListUsersData['query'] = {
       page: params.page,
       per_page: params.perPage,
       search: params.search?.trim() || undefined,
@@ -162,9 +159,7 @@ export const adminApi = {
         ? {}
         : { is_service_account: params.isServiceAccount }),
     };
-    const data = await unwrap(listUsers({
-      query: query as ListUsersData['query'],
-    }));
+    const data = await unwrap(listUsers({ query }));
     const response = assertData(data, 'adminApi.listUsersPage');
     return {
       items: response.items.map(adaptUser),

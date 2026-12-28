@@ -106,9 +106,8 @@ describe("searchApi", () => {
             format: undefined,
             version: undefined,
             size_bytes: undefined,
-            is_quarantined: undefined,
+            quarantine_status: undefined,
             quarantine_until: undefined,
-            quarantine_reason: undefined,
             created_at: "2025-01-01",
             highlights: undefined,
           },
@@ -131,6 +130,31 @@ describe("searchApi", () => {
         searchApi.advancedSearch({ query: "fail" })
       ).rejects.toBe("bad request");
     });
+  });
+
+  it("passes the backend's quarantine status and expiry through", async () => {
+    mockAdvancedSearch.mockResolvedValue({
+      data: {
+        items: [
+          {
+            id: "1",
+            name: "held",
+            type: "artifact",
+            repository_key: "npm",
+            created_at: "2026-01-01",
+            quarantine_status: "quarantined",
+            quarantine_until: "2099-01-01T00:00:00Z",
+          },
+        ],
+        pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
+      },
+      error: undefined,
+    });
+
+    const { items } = await searchApi.advancedSearch({ query: "held" });
+
+    expect(items[0].quarantine_status).toBe("quarantined");
+    expect(items[0].quarantine_until).toBe("2099-01-01T00:00:00Z");
   });
 
   // ---- checksumSearch ----

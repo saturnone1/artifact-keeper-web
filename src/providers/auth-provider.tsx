@@ -30,7 +30,6 @@ import type {
   LoginResponse as SdkLoginResponse,
   TotpVerifyRequest,
   ChangePasswordRequest,
-  SetupStatusResponse2 as SetupStatusResponse,
 } from '@artifact-keeper/sdk';
 import type { User, LoginResponse } from "@/types";
 import { unwrap } from "@/lib/sdk-utils";
@@ -468,19 +467,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Check if first-boot setup is required
       try {
         const { data: setupData } = await sdkSetupStatus();
-        // The backend ships an optional `setup_password_hint` via
-        // artifact-keeper#2802, but the generated SDK type doesn't carry it
-        // until the SDK regenerates from the upgraded OpenAPI spec. Read it off
-        // the runtime object via a narrowed cast so the deployment-aware hint
-        // plumbs through as soon as the backend rolls out. Once the SDK is
-        // regenerated with the field, this extra type can collapse away.
-        const status = setupData as unknown as
-          | (SetupStatusResponse & { setup_password_hint?: string | null })
-          | undefined;
-        if (status?.setup_required) {
+        if (setupData?.setup_required) {
           setSetupRequired(true);
         }
-        const hint = status?.setup_password_hint?.trim();
+        // Deployment-aware hint (artifact-keeper#2802); absent on older backends.
+        const hint = setupData?.setup_password_hint?.trim();
         setSetupPasswordHint(hint ? hint : null);
       } catch {
         // Setup endpoint not available, continue normally

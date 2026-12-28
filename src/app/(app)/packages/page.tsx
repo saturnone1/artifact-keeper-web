@@ -471,7 +471,8 @@ function PackagesContent() {
       case "name":
         return a.name.localeCompare(b.name);
       case "downloads":
-        return b.download_count - a.download_count;
+        // Untracked (null) sorts after a real zero.
+        return (b.download_count ?? -1) - (a.download_count ?? -1);
       case "updated":
         return (
           new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()

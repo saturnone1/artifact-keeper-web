@@ -136,6 +136,7 @@ const SDK_TOKENS: SdkExchangeCodeResponse = {
   access_token: "AT",
   refresh_token: "RT",
   token_type: "Bearer",
+  expires_in: 1800,
 };
 
 describe("ssoApi", () => {

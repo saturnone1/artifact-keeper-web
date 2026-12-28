@@ -84,6 +84,8 @@ vi.mock("lucide-react", () => {
     ArrowDownWideNarrow: stub("ArrowDownWideNarrow"),
     ArrowUpWideNarrow: stub("ArrowUpWideNarrow"),
     X: stub("X"),
+    ShieldAlert: stub("ShieldAlert"),
+    ShieldX: stub("ShieldX"),
   };
 });
 
@@ -360,6 +362,39 @@ describe("SearchContent", () => {
 
     expect(screen.getByText(/no results found/i)).toBeInTheDocument();
   });
+
+  it.each(["List view", "Grid view"])(
+    "badges held and rejected results from quarantine_status in %s",
+    (view) => {
+      useQueryResponses["advanced-search"] = {
+        data: {
+          items: [
+            { ...sampleResults[0], id: "h", quarantine_status: "quarantined" },
+            { ...sampleResults[0], id: "r", quarantine_status: "rejected" },
+            { ...sampleResults[0], id: "c", quarantine_status: "not_quarantined" },
+            {
+              ...sampleResults[0],
+              id: "l",
+              quarantine_status: "quarantined",
+              quarantine_until: "2020-01-01T00:00:00Z",
+            },
+            // A backend that predates the field.
+            { ...sampleResults[0], id: "o" },
+          ],
+          pagination: { page: 1, per_page: 20, total: 5, total_pages: 1 },
+        },
+        isLoading: false,
+        isFetching: false,
+      };
+      render(<SearchContent />);
+      fireEvent.click(screen.getByText("Search"));
+      fireEvent.click(screen.getByLabelText(view));
+
+      expect(screen.getAllByText("react")).toHaveLength(5);
+      expect(screen.getAllByText("Quarantined")).toHaveLength(1);
+      expect(screen.getAllByText("Rejected")).toHaveLength(1);
+    },
+  );
 
   // ---- View toggle ----
 

@@ -145,9 +145,9 @@ function adaptPolicyViolation(sdk: SdkPolicyViolation): PolicyViolation {
 }
 
 /**
- * `gate_results` is not in the generated SDK yet (backend 1.11.0). Read it off
- * the runtime object and keep only well-formed entries; a missing or malformed
- * field leaves it undefined so the UI falls back to `message`.
+ * Keep only well-formed `gate_results` entries. A backend before 1.11.0 omits
+ * the field; a missing or malformed one leaves it undefined so the UI falls back
+ * to `message`.
  */
 export function adaptGateResults(raw: unknown): PromotionGateResult[] | undefined {
   if (!Array.isArray(raw)) return undefined;
@@ -162,9 +162,9 @@ export function adaptGateResults(raw: unknown): PromotionGateResult[] | undefine
 }
 
 /**
- * `scan_state` is not in the generated SDK yet (backend 1.12.0). Read it off the
- * runtime object; a missing or malformed one leaves it undefined, so the UI says
- * nothing rather than guessing whether a verdict travelled.
+ * A backend before 1.12.0 omits `scan_state`; a missing or malformed one leaves
+ * it undefined, so the UI says nothing rather than guessing whether a verdict
+ * travelled.
  */
 export function adaptScanState(raw: unknown): PromotionScanState | undefined {
   if (typeof raw !== 'object' || raw === null) return undefined;
@@ -194,12 +194,8 @@ function adaptPromotionResponse(sdk: SdkPromotionResponse): PromotionResponse {
     promotion_id: sdk.promotion_id ?? undefined,
     policy_violations: (sdk.policy_violations ?? []).map(adaptPolicyViolation),
     message: sdk.message ?? undefined,
-    gate_results: adaptGateResults(
-      (sdk as SdkPromotionResponse & { gate_results?: unknown }).gate_results,
-    ),
-    scan_state: adaptScanState(
-      (sdk as SdkPromotionResponse & { scan_state?: unknown }).scan_state,
-    ),
+    gate_results: adaptGateResults(sdk.gate_results),
+    scan_state: adaptScanState(sdk.scan_state),
   };
 }
 

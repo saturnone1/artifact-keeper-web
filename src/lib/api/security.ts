@@ -32,7 +32,7 @@ import type {
   TriggerScanResponse as SdkTriggerScanResponse,
   CreatePolicyRequest as SdkCreatePolicyRequest,
   UpdatePolicyRequest as SdkUpdatePolicyRequest,
-  UpsertScanConfigRequest as SdkUpsertScanConfigRequest,
+  UpdateRepoSecurityRequest as SdkUpdateRepoSecurityRequest,
   AcknowledgeRequest as SdkAcknowledgeRequest,
 } from '@artifact-keeper/sdk';
 import type {
@@ -64,13 +64,6 @@ export interface FindingListResponse {
   items: ScanFinding[];
   total: number;
 }
-
-// The scan-type and finding filters below are not in the generated SDK yet
-// (backend 1.10.0, artifact-keeper#3410). They still go through the SDK
-// functions rather than `apiFetch`: the generated query serializer forwards
-// every key of the `query` object it is handed, so the extra parameters reach
-// the wire unchanged and the response shape is the one the SDK already models.
-// Drop these declarations when the SDK is regenerated against 1.10.0.
 
 export interface ListScansParams {
   repository_id?: string;
@@ -116,11 +109,10 @@ function adaptDashboard(sdk: SdkDashboardResponse): DashboardSummary {
     critical_findings: sdk.critical_findings,
     high_findings: sdk.high_findings,
     policy_violations_blocked: sdk.policy_violations_blocked,
-    // Not in the generated SDK yet (backend 1.12.0). Stay undefined on an older
-    // backend, so the page leaves the tile out rather than showing a false zero.
-    proxy_blocked: (sdk as SdkDashboardResponse & { proxy_blocked?: number }).proxy_blocked,
-    proxy_would_block: (sdk as SdkDashboardResponse & { proxy_would_block?: number })
-      .proxy_would_block,
+    // Undefined on a backend before 1.12.0, so the page leaves the tile out
+    // rather than showing a false zero.
+    proxy_blocked: sdk.proxy_blocked,
+    proxy_would_block: sdk.proxy_would_block,
     repos_grade_a: sdk.repos_grade_a,
     repos_grade_f: sdk.repos_grade_f,
   };
@@ -140,10 +132,9 @@ function adaptScore(sdk: SdkScoreResponse): RepoSecurityScore {
     acknowledged_count: sdk.acknowledged_count,
     last_scan_at: sdk.last_scan_at ?? null,
     calculated_at: sdk.calculated_at,
-    // #4154 fields: not all in the generated SDK yet; read defensively.
-    has_failed_scan: (sdk as { has_failed_scan?: boolean }).has_failed_scan ?? undefined,
-    has_uncataloged_scan:
-      (sdk as { has_uncataloged_scan?: boolean }).has_uncataloged_scan ?? undefined,
+    // Undefined on a backend before artifact-keeper#4154.
+    has_failed_scan: sdk.has_failed_scan,
+    has_uncataloged_scan: sdk.has_uncataloged_scan,
   };
 }
 
@@ -167,16 +158,12 @@ function adaptScan(sdk: SdkScanResponse): ScanResult {
     started_at: sdk.started_at ?? null,
     completed_at: sdk.completed_at ?? null,
     created_at: sdk.created_at,
-    scan_completeness:
-      (sdk as { scan_completeness?: string | null }).scan_completeness ?? null,
-    scan_completeness_reason:
-      (sdk as { scan_completeness_reason?: string | null }).scan_completeness_reason ?? null,
+    scan_completeness: sdk.scan_completeness ?? null,
+    scan_completeness_reason: sdk.scan_completeness_reason ?? null,
     is_reused: sdk.is_reused,
     source_scan_id: sdk.source_scan_id ?? null,
-    vuln_db_version:
-      (sdk as { vuln_db_version?: string | null }).vuln_db_version ?? null,
-    vuln_db_published_at:
-      (sdk as { vuln_db_published_at?: string | null }).vuln_db_published_at ?? null,
+    vuln_db_version: sdk.vuln_db_version ?? null,
+    vuln_db_published_at: sdk.vuln_db_published_at ?? null,
   };
 }
 
@@ -185,11 +172,6 @@ function adaptScanList(sdk: SdkScanListResponse): ScanListResponse {
 }
 
 function adaptFinding(sdk: SdkFindingResponse): ScanFinding {
-  const decision = sdk as SdkFindingResponse & {
-    acknowledgement_id?: string | null;
-    acknowledgement_expires_at?: string | null;
-    acknowledgements_left_effective?: number | null;
-  };
   return {
     id: sdk.id,
     scan_result_id: sdk.scan_result_id,
@@ -207,10 +189,9 @@ function adaptFinding(sdk: SdkFindingResponse): ScanFinding {
     acknowledged_by: sdk.acknowledged_by ?? null,
     acknowledged_reason: sdk.acknowledged_reason ?? null,
     acknowledged_at: sdk.acknowledged_at ?? null,
-    // Not in the generated SDK yet (backend 1.12.0, artifact-keeper#5224).
-    acknowledgement_id: decision.acknowledgement_id ?? null,
-    acknowledgement_expires_at: decision.acknowledgement_expires_at ?? null,
-    acknowledgements_left_effective: decision.acknowledgements_left_effective ?? null,
+    acknowledgement_id: sdk.acknowledgement_id ?? null,
+    acknowledgement_expires_at: sdk.acknowledgement_expires_at ?? null,
+    acknowledgements_left_effective: sdk.acknowledgements_left_effective ?? null,
     created_at: sdk.created_at,
   };
 }
@@ -232,10 +213,7 @@ function adaptPolicy(sdk: SdkPolicyResponse): ScanPolicy {
     block_unscanned: sdk.block_unscanned,
     block_on_fail: sdk.block_on_fail,
     is_enabled: sdk.is_enabled,
-    // `predicates` is not in the generated SDK yet (#4058); read at runtime.
-    predicates: adaptPredicates(
-      (sdk as SdkPolicyResponse & { predicates?: unknown }).predicates,
-    ),
+    predicates: adaptPredicates(sdk.predicates),
     created_at: sdk.created_at,
     updated_at: sdk.updated_at,
   };
@@ -251,12 +229,12 @@ function adaptScanConfig(sdk: SdkScanConfigResponse): ScanConfig {
     block_on_policy_violation: sdk.block_on_policy_violation,
     severity_threshold: sdk.severity_threshold,
     // Read-only, to explain the proxy scan gate (#1255).
-    ...(typeof (sdk as { proxy_scan_action?: unknown }).proxy_scan_action === 'string'
-      ? { proxy_scan_action: (sdk as { proxy_scan_action: string }).proxy_scan_action }
+    ...(typeof sdk.proxy_scan_action === 'string'
+      ? { proxy_scan_action: sdk.proxy_scan_action }
       : {}),
-    // Not on the SDK 1.7.0 type; anything but a boolean means not reported.
-    ...(typeof (sdk as { instance_locked?: unknown }).instance_locked === 'boolean'
-      ? { instance_locked: (sdk as { instance_locked?: boolean }).instance_locked }
+    // Older backends omit it; anything but a boolean means not reported.
+    ...(typeof sdk.instance_locked === 'boolean'
+      ? { instance_locked: sdk.instance_locked }
       : {}),
     created_at: sdk.created_at,
     updated_at: sdk.updated_at,
@@ -291,9 +269,9 @@ function adaptCreatePolicyRequest(req: CreatePolicyRequest): SdkCreatePolicyRequ
     max_severity: req.max_severity,
     block_unscanned: req.block_unscanned,
     block_on_fail: req.block_on_fail,
-    // Not in the SDK request type yet (#4058): attached only when set.
+    // Attached only when set.
     ...(req.predicates ? { predicates: req.predicates } : {}),
-  } as SdkCreatePolicyRequest;
+  };
 }
 
 function adaptUpdatePolicyRequest(req: UpdatePolicyRequest): SdkUpdatePolicyRequest {
@@ -305,28 +283,28 @@ function adaptUpdatePolicyRequest(req: UpdatePolicyRequest): SdkUpdatePolicyRequ
     is_enabled: req.is_enabled,
     // Sent only when the editor owns a document; omitted keeps the stored one.
     ...(req.predicates ? { predicates: req.predicates } : {}),
-  } as SdkUpdatePolicyRequest;
+  };
 }
 
 function adaptUpsertConfigRequest(
   req: Partial<UpsertScanConfigRequest>,
-): SdkUpsertScanConfigRequest {
+): SdkUpdateRepoSecurityRequest {
   // Only the fields given go on the wire: the backend merges a patch over the
-  // stored row, so an absent field keeps its stored value (#1229). That also
-  // keeps `instance_locked`, which is not on the SDK 1.7.0 request type, off
-  // the wire unless given.
-  const body: Record<string, unknown> = {};
+  // stored row, so an absent field keeps its stored value (#1229).
+  const body: Partial<UpsertScanConfigRequest> = {};
   for (const key of [
     'scan_enabled',
     'scan_on_upload',
     'scan_on_proxy',
     'block_on_policy_violation',
-    'severity_threshold',
     'instance_locked',
   ] as const) {
     if (req[key] !== undefined) body[key] = req[key];
   }
-  return body as SdkUpsertScanConfigRequest;
+  if (req.severity_threshold !== undefined) {
+    body.severity_threshold = req.severity_threshold;
+  }
+  return body;
 }
 
 export const securityApi = {
@@ -376,18 +354,12 @@ export const securityApi = {
   },
 
   // Finding acknowledgment
-  //
-  // `repository_id`, `expires_at`, `scope` and the revoke's `?repository_id=` are
-  // not in the generated SDK yet (backend 1.12.0, artifact-keeper#5224). They
-  // still go through the SDK functions: the client serializes the whole body and
-  // forwards every key of `query`, so they reach the wire unchanged. Drop the
-  // casts when the SDK is regenerated against 1.12.0.
   acknowledgeFinding: async (
     findingId: string,
     reason: string,
     options: AcknowledgeOptions = {},
   ): Promise<ScanFinding> => {
-    const body: SdkAcknowledgeRequest & AcknowledgeOptions = { reason, ...options };
+    const body: SdkAcknowledgeRequest = { reason, ...options };
     const data = await unwrap(sdkAcknowledgeFinding({
       path: { id: findingId },
       body,
@@ -402,7 +374,7 @@ export const securityApi = {
     const data = await unwrap(sdkRevokeAcknowledgment({
       path: { id: findingId },
       ...(options.repository_id
-        ? { query: { repository_id: options.repository_id } as never }
+        ? { query: { repository_id: options.repository_id } }
         : {}),
     }));
     return adaptFinding(

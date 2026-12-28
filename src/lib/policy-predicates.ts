@@ -5,8 +5,8 @@
  * severity, across repository and global policies, and an unknown conda
  * channel fails closed.
  *
- * Not in the generated SDK yet: read off the policy response at runtime and
- * sent as a whole document (the backend replaces the stored document on
+ * Narrowed at runtime (the backend omits empty parts of the document) and sent
+ * as a whole document (the backend replaces the stored document on
  * update; omitting it leaves the stored one untouched).
  */
 

@@ -185,9 +185,9 @@ function adaptReview(sdk: AgeGateReviewResponse): AgeGateReview {
 }
 
 function adaptConfig(sdk: AgeGateConfigResponse): AgeGateRepoConfig {
-  // `instance_locked` is not on the SDK 1.7.0 type this build pins, so read it
-  // defensively; anything but a boolean means the backend does not report it.
-  const locked = (sdk as { instance_locked?: unknown }).instance_locked;
+  // Older backends omit `instance_locked`; anything but a boolean means the
+  // backend does not report it.
+  const locked: unknown = sdk.instance_locked;
   return {
     repositoryKey: sdk.repository_key,
     enabled: sdk.enabled,
@@ -331,11 +331,10 @@ export const ageGateApi = {
       body: {
         enabled: config.enabled,
         min_age_days: config.minAgeDays,
-        // Not on the SDK 1.7.0 request type; the cast carries it.
         ...(config.instanceLocked === undefined
           ? {}
           : { instance_locked: config.instanceLocked }),
-      } as { enabled: boolean; min_age_days: number },
+      },
     }));
     return adaptConfig(assertData(data, 'ageGateApi.updateRepoConfig'));
   },

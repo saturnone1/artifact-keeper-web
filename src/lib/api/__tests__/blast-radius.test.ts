@@ -61,6 +61,23 @@ describe("blastRadiusApi", () => {
     );
   });
 
+  it("keeps proxy exposure when reported and leaves it absent otherwise", async () => {
+    const proxy_exposure = {
+      affected_digest_count: 1,
+      affected_repo_count: 1,
+      anonymous_download_present: false,
+      coverage: "included",
+      download_count: 3,
+      downloader_user_count: 2,
+    };
+    const { parseBlastRadius } = await import("../blast-radius");
+    expect(parseBlastRadius({ ...RESPONSE, proxy_exposure }).proxy_exposure).toEqual(
+      proxy_exposure
+    );
+    // A backend that predates artifact-keeper#3397.
+    expect(parseBlastRadius(RESPONSE)).not.toHaveProperty("proxy_exposure");
+  });
+
   it("routes artifact targets through the artifact endpoint", async () => {
     mockApiFetch.mockResolvedValue({
       ...RESPONSE,
