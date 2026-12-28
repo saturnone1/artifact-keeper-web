@@ -72,9 +72,8 @@ const ORIGIN_KINDS: ReadonlySet<ArtifactOriginKind> = new Set<ArtifactOriginKind
 ]);
 
 /**
- * Adapt the artifact's `origin` document. The field is not in the generated
- * SDK yet (backend 1.11.0, artifact-keeper#4135), so it is read off the
- * runtime object. The backend shape is `{ v, kind, repository_key, upstream_url? }`;
+ * Adapt the artifact's `origin` document (backend 1.11.0,
+ * artifact-keeper#4135). The backend shape is `{ v, kind, repository_key, upstream_url? }`;
  * listings serialize `null` and an older backend omits the field, both of
  * which come back as `null` / `undefined` so the dialog shows nothing. A
  * document missing its kind or repository is treated as absent rather than
@@ -98,28 +97,10 @@ export function adaptArtifactOrigin(raw: unknown): ArtifactOrigin | null | undef
   };
 }
 
-// Local Artifact extends ArtifactResponse with quarantine fields the SDK
-// doesn't model yet. Every artifact surface (listing, by-id, by-path)
-// serializes `quarantine_status` — and `quarantine_until` for timed holds —
+// Every artifact surface (listing, by-id, by-path) serializes `quarantine_status` — and `quarantine_until` for timed holds —
 // since artifact-keeper#2966; the reason is never on the listing and is
 // disclosed only by GET /api/v1/quarantine/{id}.
 function adaptArtifact(sdk: ArtifactResponse): Artifact {
-  // The backend ships new optional fields (cache_cached_at, cache_expires_at)
-  // via artifact-keeper#1541, but the generated SDK type doesn't carry them
-  // until the SDK regenerates from the upgraded OpenAPI spec. Read them off
-  // the runtime object via a narrowed cast so the fields plumb through as
-  // soon as the backend rolls out, without blocking on SDK regen. Once the
-  // SDK is regenerated with the new fields, this cast can collapse to a
-  // direct property access.
-  const sdkAny = sdk as ArtifactResponse & {
-    cache_cached_at?: string | null;
-    cache_expires_at?: string | null;
-    analyzable?: boolean;
-    quarantine_status?: string | null;
-    quarantine_until?: string | null;
-    origin?: unknown;
-    uploaded_by_username?: string | null;
-  };
   return {
     id: sdk.id,
     repository_key: sdk.repository_key,
@@ -132,22 +113,21 @@ function adaptArtifact(sdk: ArtifactResponse): Artifact {
     download_count: sdk.download_count,
     created_at: sdk.created_at,
     metadata: sdk.metadata ?? undefined,
-    cache_cached_at: sdkAny.cache_cached_at ?? undefined,
-    cache_expires_at: sdkAny.cache_expires_at ?? undefined,
+    cache_cached_at: sdk.cache_cached_at ?? undefined,
+    cache_expires_at: sdk.cache_expires_at ?? undefined,
     // Copied through verbatim, including absence. `??` is deliberately not
     // used: coercing a missing status to a state here is exactly the collapse
     // that made the quarantine banner unreachable (#650). Absent stays absent
     // and `@/lib/quarantine` reads it as "the server did not look" (older
     // backend), never as "clear".
-    quarantine_status: sdkAny.quarantine_status,
-    quarantine_until: sdkAny.quarantine_until,
-    // Default to `true` when the backend omits the field (older responses /
-    // not-yet-regenerated SDK): only an explicit `false` disables SBOM/scan
+    quarantine_status: sdk.quarantine_status,
+    quarantine_until: sdk.quarantine_until,
+    // Default to `true` when an older backend omits the field: only an explicit `false` disables SBOM/scan
     // for an artifact (artifact-keeper#2292). Matches the backend's safe
     // default so hosted artifacts always stay analyzable.
-    analyzable: sdkAny.analyzable ?? true,
-    origin: adaptArtifactOrigin(sdkAny.origin),
-    uploaded_by_username: sdkAny.uploaded_by_username ?? undefined,
+    analyzable: sdk.analyzable ?? true,
+    origin: adaptArtifactOrigin(sdk.origin),
+    uploaded_by_username: sdk.uploaded_by_username ?? undefined,
   };
 }
 

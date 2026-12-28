@@ -57,8 +57,13 @@ const SDK_DASHBOARD: SdkDashboardResponse = {
   critical_findings: 2,
   high_findings: 10,
   policy_violations_blocked: 3,
+  proxy_blocked: 2,
+  proxy_would_block: 1,
   repos_grade_a: 4,
   repos_grade_f: 1,
+  repos_incomplete: 0,
+  repos_rated: 5,
+  repos_unrated: 0,
 };
 
 const SDK_SCORE: SdkScoreResponse = {
@@ -71,7 +76,9 @@ const SDK_SCORE: SdkScoreResponse = {
   medium_count: 2,
   low_count: 3,
   acknowledged_count: 1,
+  grade_status: "rated",
   has_failed_scan: false,
+  has_uncataloged_scan: false,
   total_findings: 6,
   last_scan_at: "2026-05-01T00:00:00Z",
   calculated_at: "2026-05-01T00:00:00Z",
@@ -86,6 +93,8 @@ const SDK_SCAN: SdkScanResponse = {
   repository_id: "r1",
   scan_type: "trivy",
   status: "completed",
+  grade_status: "rated",
+  scan_completeness: "complete",
   findings_count: 5,
   critical_count: 0,
   high_count: 1,
@@ -103,6 +112,7 @@ const SDK_FINDING: SdkFindingResponse = {
   id: "f1",
   scan_result_id: "s1",
   artifact_id: "a1",
+  finding_class: "vulnerability",
   severity: "high",
   title: "title",
   description: "desc",
@@ -128,6 +138,8 @@ const SDK_POLICY: SdkPolicyResponse = {
   block_on_fail: true,
   is_enabled: true,
   require_signature: false,
+  block_uncataloged: false,
+  predicates: {},
   created_at: "2026-05-01T00:00:00Z",
   updated_at: "2026-05-01T00:00:00Z",
 };
@@ -141,6 +153,7 @@ const SDK_CONFIG: SdkScanConfigResponse = {
   block_on_policy_violation: true,
   severity_threshold: "high",
   proxy_scan_action: "fail_open",
+  instance_locked: false,
   created_at: "2026-05-01T00:00:00Z",
   updated_at: "2026-05-01T00:00:00Z",
 };
@@ -411,11 +424,12 @@ describe("securityApi", () => {
     expect(out.proxy_blocked).toBe(1);
     expect(out.proxy_would_block).toBe(3);
 
-    mockGetDashboard.mockResolvedValueOnce({
-      data: SDK_DASHBOARD,
-      error: undefined,
-    });
+    const olderBody: Partial<SdkDashboardResponse> = { ...SDK_DASHBOARD };
+    delete olderBody.proxy_blocked;
+    delete olderBody.proxy_would_block;
+    mockGetDashboard.mockResolvedValueOnce({ data: olderBody, error: undefined });
     const older = await mod.securityApi.getDashboard();
+    expect(older.proxy_blocked).toBeUndefined();
     expect(older.proxy_would_block).toBeUndefined();
   });
 

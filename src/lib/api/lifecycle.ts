@@ -30,7 +30,19 @@ import { unwrap } from '@/lib/sdk-utils';
 
 const LIFECYCLE_URL = '/api/v1/admin/lifecycle';
 
-function adaptScope(sdk: SdkLifecyclePolicy): Pick<
+/**
+ * A policy as it can arrive on the wire. The SDK marks both scope fields
+ * required, but a backend that predates explicit assignment
+ * (artifact-keeper#3943) sends neither.
+ */
+type WireLifecyclePolicy = Omit<
+  SdkLifecyclePolicy, 'applies_to_all' | 'repository_ids'
+> & {
+  applies_to_all?: unknown;
+  repository_ids?: unknown;
+};
+
+function adaptScope(sdk: WireLifecyclePolicy): Pick<
   LifecyclePolicy, 'applies_to_all' | 'repository_ids' | 'scope_source'
 > {
   // Only old responses with BOTH fields absent may use the legacy projection.
@@ -142,17 +154,13 @@ function adaptLifecyclePolicy(sdk: SdkLifecyclePolicy): LifecyclePolicy {
 /**
  * Read `bytes_matched` off an execution result.
  *
- * The field is not in the generated SDK yet (backend 1.10.0,
- * artifact-keeper#2024), so it is read through a narrowed cast rather than a
- * double-cast of the whole response — the rest of the shape stays typed. A
- * backend that predates the field yields `null`, not `0`: a dry run against
- * an older server genuinely does not know how much it would reclaim, and
- * rendering that as "0 B" would read as "nothing to clean up".
+ * The SDK marks the field required, but a backend before 1.10.0
+ * (artifact-keeper#2024) omits it. That yields `null`, not `0`: a dry run
+ * against an older server genuinely does not know how much it would reclaim,
+ * and rendering that as "0 B" would read as "nothing to clean up".
  */
 function readBytesMatched(sdk: SdkPolicyExecutionResult): number | null {
-  const { bytes_matched: raw } = sdk as SdkPolicyExecutionResult & {
-    bytes_matched?: unknown;
-  };
+  const raw: unknown = sdk.bytes_matched;
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
 }
 
@@ -177,11 +185,10 @@ function adaptPolicyExecutionResult(
 // `CreateLifecyclePolicyRequest` / `UpdateLifecyclePolicyRequest`, so the old
 // double-cast-through-`unknown` workaround is gone. Fields are still forwarded
 // explicitly (typed as the local request shape) so adding a local field forces
-// an adapter update rather than silently drifting. Scope fields extend SDK 1.7
-// until it is generated from the explicit-assignment OpenAPI schema.
+// an adapter update rather than silently drifting.
 function adaptCreateRequest(
   req: CreateLifecyclePolicyRequest,
-): SdkCreateLifecyclePolicyRequest & Pick<CreateLifecyclePolicyRequest, 'applies_to_all' | 'repository_ids'> {
+): SdkCreateLifecyclePolicyRequest {
   return {
     name: req.name,
     policy_type: req.policy_type,
@@ -195,7 +202,7 @@ function adaptCreateRequest(
 }
 function adaptUpdateRequest(
   req: UpdateLifecyclePolicyRequest,
-): SdkUpdateLifecyclePolicyRequest & Pick<UpdateLifecyclePolicyRequest, 'applies_to_all' | 'repository_ids'> {
+): SdkUpdateLifecyclePolicyRequest {
   return {
     name: req.name,
     description: req.description,

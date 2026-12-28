@@ -48,6 +48,7 @@ import { useRepositories } from "@/hooks/use-repositories";
 import { buildMavenSearchQuery } from "@/lib/maven";
 import { formatVersionLabel } from "@/lib/package-display";
 import { QuarantineBadge } from "@/components/common/quarantine-badge";
+import { quarantineBadgeKind } from "@/lib/quarantine";
 import { formatBytes as formatBytesUtil, formatDate } from "@/lib/utils";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
@@ -145,6 +146,15 @@ const FORMAT_OPTIONS = [
 ] as const;
 
 // ---- Main Content ----
+
+/** The row's quarantine badge, or nothing when it is not held or rejected. */
+function ResultQuarantineBadge({ result }: { result: SearchResult }) {
+  const kind = quarantineBadgeKind(result);
+  if (!kind) return null;
+  return (
+    <QuarantineBadge kind={kind} quarantineUntil={result.quarantine_until} />
+  );
+}
 
 export function SearchContent() {
   const t = useTranslations("search");
@@ -986,12 +996,7 @@ export function SearchContent() {
                       <TableCell className="font-medium max-w-[250px]">
                         <span className="flex items-center gap-2">
                           <span className="truncate">{result.name}</span>
-                          {result.is_quarantined && (
-                            <QuarantineBadge
-                              reason={result.quarantine_reason}
-                              quarantineUntil={result.quarantine_until}
-                            />
-                          )}
+                          <ResultQuarantineBadge result={result} />
                         </span>
                         {result.highlights && result.highlights.length > 0 && (
                           <p className="mt-0.5 truncate text-xs font-normal text-muted-foreground">
@@ -1086,12 +1091,7 @@ export function SearchContent() {
                       </Button>
                     </div>
                     <div className="flex items-center gap-2 mt-3 flex-wrap">
-                      {result.is_quarantined && (
-                        <QuarantineBadge
-                          reason={result.quarantine_reason}
-                          quarantineUntil={result.quarantine_until}
-                        />
-                      )}
+                      <ResultQuarantineBadge result={result} />
                       {result.format && (
                         <Badge variant="secondary" className="text-xs">
                           {result.format}

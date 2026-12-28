@@ -29,8 +29,12 @@ export type CompleteResult = CompleteResponse;
 /** Alias kept for backward compatibility. */
 export type ChunkResult = ChunkResponse;
 
-/** Parameters for creating an upload session (maps to CreateSessionRequest). */
-export type CreateSessionParams = CreateSessionRequest;
+/**
+ * Parameters for creating an upload session (maps to CreateSessionRequest).
+ * `skip_if_present` is left out: it lets the backend answer 200 with the stored
+ * artifact instead of a session, which the chunked upload does not handle.
+ */
+export type CreateSessionParams = Omit<CreateSessionRequest, 'skip_if_present'>;
 
 // --- Custom error classes (not provided by the SDK) ---
 
@@ -92,7 +96,12 @@ export async function createUploadSession(
     if (refusal) throw refusal;
     throw new Error(`Failed to create upload session: ${errorMessage(error)}`);
   }
-  return assertData(data, 'createUploadSession');
+  const session = assertData(data, 'createUploadSession');
+  // The 200 `AlreadyPresentResponse` is only for `skip_if_present` requests.
+  if (!('session_id' in session)) {
+    throw new Error('Failed to create upload session: the server returned no session');
+  }
+  return session;
 }
 
 /**
@@ -173,7 +182,13 @@ export async function completeUploadSession(
       `Failed to finalize upload: ${errorMessage(error)}`
     );
   }
-  return assertData(data, 'completeUploadSession');
+  const result = assertData(data, 'completeUploadSession');
+  // The 202 `SessionStatusResponse` is only for `Prefer: respond-async`
+  // requests: the upload is still being committed, so it is not a result.
+  if (!('checksum_sha256' in result)) {
+    throw new Error('Failed to finalize upload: the server has not finished committing it');
+  }
+  return result;
 }
 
 export async function cancelUploadSession(

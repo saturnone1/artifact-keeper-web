@@ -11,7 +11,7 @@ import type {
 
 /**
  * MCP registry settings on the repository API (artifact-keeper#5253,
- * section 3.3). The generated SDK does not declare any of them, so they are
+ * section 3.3). The generated SDK declares only some of them, so they are
  * read defensively off the response and appended to create/update bodies.
  *
  * A backend that predates a field omits it, and the reader yields

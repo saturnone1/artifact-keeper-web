@@ -89,11 +89,6 @@ function adaptSsoProvider(sdk: SdkSsoProviderInfo): SsoProvider {
 }
 
 function adaptOidcConfig(sdk: SdkOidcConfigResponse): OidcConfig {
-  // The `allow_legacy_rsa_keys` field arrives once the backend release
-  // that ships migration 144 has been deployed and the regenerated
-  // @artifact-keeper/sdk picks it up. Until then, default to `false` —
-  // matches the migration's default and the strict pre-144 behaviour.
-  const sdkAny = sdk as unknown as { allow_legacy_rsa_keys?: boolean };
   return {
     id: sdk.id,
     name: sdk.name,
@@ -104,13 +99,13 @@ function adaptOidcConfig(sdk: SdkOidcConfigResponse): OidcConfig {
     attribute_mapping: adaptAttributeMapping(sdk.attribute_mapping),
     auto_create_users: sdk.auto_create_users,
     // Defensive default: older backends (pre artifact-keeper#1879) may not
-    // emit `map_groups_to_groups`. Read through a cast and fall back to
-    // `false` (legacy role-mapping behavior) so the UI is safe against a
-    // backend that never returns the field.
-    map_groups_to_groups:
-      (sdk as { map_groups_to_groups?: boolean }).map_groups_to_groups ?? false,
+    // emit `map_groups_to_groups`. Fall back to `false` (legacy role-mapping
+    // behavior) so the UI is safe against a backend that never returns it.
+    map_groups_to_groups: sdk.map_groups_to_groups ?? false,
     is_enabled: sdk.is_enabled,
-    allow_legacy_rsa_keys: sdkAny.allow_legacy_rsa_keys ?? false,
+    // A backend before migration 144 omits it; `false` is the migration's
+    // default and the strict pre-144 behaviour.
+    allow_legacy_rsa_keys: sdk.allow_legacy_rsa_keys ?? false,
     created_at: sdk.created_at,
     updated_at: sdk.updated_at,
   };
@@ -144,10 +139,9 @@ function adaptSamlConfig(sdk: SdkSamlConfigResponse): SamlConfig {
   return {
     id: sdk.id,
     name: sdk.name,
-    // `slug` is not in the generated SDK yet (backend 1.10.0,
-    // artifact-keeper#2583). Read it through a cast and fall back to null —
-    // the pre-2583 state, where the provider is addressable by id only.
-    slug: (sdk as { slug?: string | null }).slug ?? null,
+    // Null is also the state before artifact-keeper#2583 (backend 1.10.0),
+    // where the provider is addressable by id only.
+    slug: sdk.slug ?? null,
     entity_id: sdk.entity_id,
     sso_url: sdk.sso_url,
     slo_url: sdk.slo_url ?? null,
@@ -158,16 +152,10 @@ function adaptSamlConfig(sdk: SdkSamlConfigResponse): SamlConfig {
     sign_requests: sdk.sign_requests,
     require_signed_assertions: sdk.require_signed_assertions,
     admin_group: sdk.admin_group ?? null,
-    // Defensive default: the SDK response type may predate migration 139
-    // (backend `use_absolute_acs_url`). Read through a cast and fall back
-    // to `false` (pre-138 relative ACS URL) so the UI is safe to deploy
-    // against an older backend that never emits the field.
-    use_absolute_acs_url:
-      (sdk as { use_absolute_acs_url?: boolean }).use_absolute_acs_url ??
-      false,
-    // The SDK types this as a required boolean, so no cast is needed to
-    // read it (unlike the `use_absolute_acs_url` line above, whose cast is
-    // now redundant for the same reason). The `?? false` is still load
+    // Defensive default: a backend before migration 139 never emits the
+    // field, which means the pre-138 relative ACS URL.
+    use_absolute_acs_url: sdk.use_absolute_acs_url ?? false,
+    // The SDK types this as a required boolean. The `?? false` is still load
     // bearing at runtime: a backend deployed before artifact-keeper#2448
     // omits the key entirely, and `undefined` would drive the form's
     // Switch. False is the legacy role-mapping behavior.
@@ -212,11 +200,6 @@ export type LdapLoginResult =
 // `satisfies` instead of writing 6 near-identical 12-field forwarders —
 // keeps the boundary typed without ballooning duplication, and a future
 // local-type addition surfaces here when the SDK type drifts.
-//
-// The SAML `slug` (artifact-keeper#2583) rides through on that same path:
-// `satisfies` is not an excess-property check on a parameter, and the SDK
-// serializes the body it is handed, so the field reaches the backend even
-// though the 1.7.0 SDK request types don't declare it.
 
 export const ssoApi = {
   // --- Providers (public) ---

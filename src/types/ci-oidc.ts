@@ -7,7 +7,15 @@ import type {
   UpdateCiOidcMappingRequest,
 } from "@artifact-keeper/sdk";
 
-export type CiOidcProvider = CiOidcProviderResponse;
+/**
+ * `key_source` and `token_ttl_secs` are required on the SDK type but absent
+ * from a backend that predates them, so they stay optional here.
+ */
+export type CiOidcProvider = Omit<
+  CiOidcProviderResponse,
+  "key_source" | "token_ttl_secs"
+> &
+  Partial<Pick<CiOidcProviderResponse, "key_source" | "token_ttl_secs">>;
 export type CiOidcProviderType = "gitlab" | "github" | "generic";
 export type ClaimFilters = Record<string, string | string[]>;
 

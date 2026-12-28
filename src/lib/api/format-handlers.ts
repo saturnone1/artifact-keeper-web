@@ -32,15 +32,15 @@ export interface FormatHandler {
   capabilities: Record<string, unknown> | null;
   /**
    * Repository types the format can be created as, in the order `local`,
-   * `staging`, `remote`, `virtual` (artifact-keeper#5253). Not on the
-   * generated SDK type yet; absent on older backends.
+   * `staging`, `remote`, `virtual` (artifact-keeper#5253). Absent on older
+   * backends.
    */
   repository_types?: string[];
   /**
    * Whether the backend enforces `scan_on_proxy` for this handler's proxied
    * downloads (artifact-keeper#4099, backend 1.11.0+): `enforced`, `accepted`
-   * (stored, served unscanned) or `unsupported` (WASM plugin). Not on the
-   * generated SDK type yet; absent on older backends.
+   * (stored, served unscanned) or `unsupported` (WASM plugin). Absent on older
+   * backends.
    */
   scan_on_proxy?: ScanOnProxySupport;
 }
@@ -79,12 +79,12 @@ function adapt(sdk: FormatHandlerResponse): FormatHandler {
 }
 
 function scanOnProxy(sdk: FormatHandlerResponse): Pick<FormatHandler, 'scan_on_proxy'> {
-  const v = (sdk as FormatHandlerResponse & { scan_on_proxy?: unknown }).scan_on_proxy;
+  const v: unknown = sdk.scan_on_proxy;
   return v === 'enforced' || v === 'accepted' || v === 'unsupported' ? { scan_on_proxy: v } : {};
 }
 
 function repositoryTypes(sdk: FormatHandlerResponse): Pick<FormatHandler, 'repository_types'> {
-  const v = (sdk as FormatHandlerResponse & { repository_types?: unknown }).repository_types;
+  const v: unknown = sdk.repository_types;
   return Array.isArray(v) ? { repository_types: v.filter((t): t is string => typeof t === 'string') } : {};
 }
 

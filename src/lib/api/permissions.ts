@@ -9,7 +9,6 @@ import {
 import type {
   PermissionResponse,
   PermissionListResponse,
-  CreatedPermissionRow,
   CreatePermissionRequest as SdkCreatePermissionRequest,
 } from '@artifact-keeper/sdk';
 import type { PaginatedResponse } from '@/types';
@@ -95,24 +94,25 @@ function narrowActions(actions: string[]): PermissionAction[] {
   return narrowed;
 }
 
-function adaptPermission(sdk: PermissionResponse | CreatedPermissionRow): Permission {
-  const created_at = sdk.created_at;
-  // CreatedPermissionRow lacks updated_at and *_name fields; default updated_at
-  // to created_at and leave name fields undefined.
-  const updated_at = 'updated_at' in sdk ? sdk.updated_at : created_at;
-  const principal_name = 'principal_name' in sdk ? (sdk.principal_name ?? undefined) : undefined;
-  const target_name = 'target_name' in sdk ? (sdk.target_name ?? undefined) : undefined;
+/**
+ * A rule as it can arrive on the wire: an older backend answers a create
+ * without `updated_at` and the display names.
+ */
+type WirePermission = Omit<PermissionResponse, 'updated_at'> &
+  Partial<Pick<PermissionResponse, 'updated_at'>>;
+
+function adaptPermission(sdk: WirePermission): Permission {
   return {
     id: sdk.id,
     principal_type: narrowPrincipal(sdk.principal_type),
     principal_id: sdk.principal_id,
-    principal_name,
+    principal_name: sdk.principal_name ?? undefined,
     target_type: narrowTarget(sdk.target_type),
     target_id: sdk.target_id,
-    target_name,
+    target_name: sdk.target_name ?? undefined,
     actions: narrowActions(sdk.actions),
-    created_at,
-    updated_at,
+    created_at: sdk.created_at,
+    updated_at: sdk.updated_at ?? sdk.created_at,
   };
 }
 

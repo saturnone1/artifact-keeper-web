@@ -236,15 +236,7 @@ export const peersApi = {
   /** Get subscriptions (repo id + replication mode) assigned to a peer */
   getRepositories: async (id: string): Promise<AssignedSubscription[]> => {
     const data = await unwrap(sdkGetAssignedRepos({ path: { id } }));
-    // The endpoint now returns full subscriptions (repo id + mode), but the
-    // generated SDK type still says string[]; read via passthrough until the
-    // SDK is regenerated (same approach as admin.ts for health image_tag).
-    const subs = assertData(data, 'peersApi.getRepositories') as unknown as Array<{
-      repository_id: string;
-      replication_mode: string | null;
-      sync_enabled: boolean;
-    }>;
-    return subs.map((s) => ({
+    return assertData(data, 'peersApi.getRepositories').map((s) => ({
       repository_id: s.repository_id,
       replication_mode: (s.replication_mode ?? null) as ReplicationMode | null,
       sync_enabled: s.sync_enabled,

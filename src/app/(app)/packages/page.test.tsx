@@ -28,6 +28,7 @@ const PACKAGE = {
   updated_at: "2026-01-02T00:00:00Z",
 };
 let listed: Record<string, unknown> = PACKAGE;
+let others: Record<string, unknown>[] = [];
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -62,7 +63,7 @@ vi.mock("@tanstack/react-query", () => ({
     if (opts.enabled !== false) opts.queryFn();
     if (opts.queryKey[0] === "packages") {
       return {
-        data: { items: [listed], pagination: { total: 1, total_pages: 1 } },
+        data: { items: [listed, ...others], pagination: { total: 1, total_pages: 1 } },
         isLoading: false,
       };
     }
@@ -77,6 +78,24 @@ describe("PackagesPage virtual-repo context", () => {
     cleanup();
     vi.clearAllMocks();
     listed = PACKAGE;
+    others = [];
+  });
+
+  it("sorts packages without a tracked download count after a real zero", () => {
+    const row = (id: string, download_count?: number | null) => ({
+      ...PACKAGE, id, name: id, download_count,
+    });
+    listed = row("pkg-null", null);
+    others = [row("pkg-absent"), row("pkg-zero", 0), row("pkg-five", 5)];
+    render(<PackagesPage />);
+
+    const order = screen
+      .getAllByRole("link")
+      .map((a) => a.getAttribute("href")?.match(/^\/packages\/([^?]+)/)?.[1])
+      .filter((id): id is string => !!id);
+    expect([...new Set(order)]).toEqual([
+      "pkg-five", "pkg-zero", "pkg-null", "pkg-absent",
+    ]);
   });
 
   it("links to the detail page with the row's repository key", () => {

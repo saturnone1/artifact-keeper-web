@@ -6,7 +6,7 @@ import type {
   PackageVersionsResponse,
 } from '@artifact-keeper/sdk';
 import type { PaginatedResponse } from '@/types';
-import { apiFetch, assertData } from '@/lib/api/fetch';
+import { assertData } from '@/lib/api/fetch';
 
 // Re-export types from the canonical types/ module
 export type { Package, PackageVersion } from '@/types/packages';
@@ -33,6 +33,7 @@ export interface ListPackagesParams {
 
 // SDK PackageResponse uses `description: string | null | undefined`; the local
 // Package uses `description?: string | undefined`. Adapt the optional field.
+// `download_count` is null, not 0, when the backend has no count for the package.
 function adaptPackage(sdk: PackageResponse): Package {
   return {
     id: sdk.id,
@@ -63,18 +64,12 @@ export const packagesApi = {
   },
 
   get: async (packageId: string, params: GetPackageParams = {}): Promise<Package> => {
-    // `?repository_key=` is not in the generated SDK yet (backend 1.10.0,
-    // artifact-keeper#3532) — `GetPackageData.query` is typed `never` — so the
-    // virtual-repo context goes through `apiFetch`. Without the param the
-    // generated operation is still the one used.
-    if (params.repository_key) {
-      const query = new URLSearchParams({ repository_key: params.repository_key });
-      const data = await apiFetch<PackageResponse>(
-        `/api/v1/packages/${encodeURIComponent(packageId)}?${query.toString()}`,
-      );
-      return adaptPackage(assertData(data, 'packages.get'));
-    }
-    const data = await unwrap(getPackage({ path: { id: packageId } }));
+    const data = await unwrap(getPackage({
+      path: { id: packageId },
+      ...(params.repository_key
+        ? { query: { repository_key: params.repository_key } }
+        : {}),
+    }));
     return adaptPackage(assertData(data, 'packages.get'));
   },
 

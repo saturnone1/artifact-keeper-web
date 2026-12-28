@@ -44,10 +44,9 @@ import { parseUpstreamMode, type UpstreamMode, type UpstreamModeInfo } from '@/l
 const REPODATA_UPGRADE_MESSAGE =
   'This backend does not confirm RPM Repodata Depth support. Upgrade the backend before changing Repodata Depth.';
 
-// Use the configured SDK transport for the not-yet-generated endpoint so cookie
-// auth, CSRF, token refresh and remote-instance routing remain unchanged.
-// `/repositories/_/capabilities`, `repodata_depth` and `repodata_depth_editable`:
-// not in the generated SDK yet (backend 1.11.0, artifact-keeper#4230)
+// Backend 1.11.0+ (artifact-keeper#4230). Called through the configured SDK
+// transport so cookie auth, CSRF, token refresh and remote-instance routing
+// apply; the answer is validated by hand because older backends lack the route.
 async function requireRepodataSupport(): Promise<RpmRepodataCapabilities> {
   const result = await client.get<{ 200: unknown }>({
     url: '/api/v1/repositories/_/capabilities',
@@ -253,12 +252,6 @@ function narrowVisibility(value: string | null | undefined): RepositoryVisibilit
 /**
  * Attach `visibility` to a create/update body.
  *
- * The SDK request types do not declare the field yet (it lands when the
- * progenitor SDK is regenerated), and both body builders here are explicit
- * allowlists rather than spreads, so an undeclared field is otherwise dropped
- * on the floor — silently, since TypeScript is satisfied by the local request
- * type that does declare it.
- *
  * `is_public` is sent alongside it, derived from `visibility` so the pair can
  * never contradict (the backend rejects a pair that disagrees with a 400). A
  * backend without artifact-keeper#3813 ignores the unknown `visibility` key and
@@ -352,44 +345,28 @@ function adaptRepository(sdk: RepositoryResponse): Repository {
     ),
     repo_type: narrowEnum(sdk.repo_type, REPO_TYPES, 'local'),
     // `format_key` (backend migration 065) links a Generic-format repository
-    // to the WASM plugin format handler providing its custom layout. The
-    // generated SDK `RepositoryResponse` type does not declare it yet, so it
-    // is read defensively; backends that omit it yield `null`.
-    format_key:
-      (sdk as RepositoryResponse & { format_key?: string | null }).format_key ?? null,
+    // to the WASM plugin format handler providing its custom layout. Backends
+    // that omit it yield `null`.
+    format_key: sdk.format_key ?? null,
     is_public: sdk.is_public,
     // `visibility` (backend artifact-keeper#3813) is the real state; `is_public` is
-    // its deprecated boolean mirror and cannot express `internal`. The
-    // generated SDK `RepositoryResponse` does not declare the field yet, so it
-    // is read defensively the same way `format_key` is. A backend that omits
-    // it yields `undefined`, and `resolveVisibility` falls back to the boolean
+    // its deprecated boolean mirror and cannot express `internal`. A backend
+    // that omits it yields `undefined`, and `resolveVisibility` falls back to the boolean
     // — which is why this must be forwarded rather than dropped: without it
     // every `internal` repository reads back as `private`.
-    visibility: narrowVisibility(
-      (sdk as RepositoryResponse & { visibility?: string | null }).visibility,
-    ),
+    visibility: narrowVisibility(sdk.visibility),
     // `versioning_enabled` (artifact-keeper#2367) is now carried on the
     // generated SDK type; `?? false` stays defensive against a backend that
     // predates #2367 and omits the flag at runtime.
     versioning_enabled: sdk.versioning_enabled ?? false,
     storage_used_bytes: sdk.storage_used_bytes,
-    // `member_storage_used_bytes` (#4423): not in the generated SDK yet.
-    member_storage_used_bytes: (() => {
-      const v = (sdk as RepositoryResponse & { member_storage_used_bytes?: unknown })
-        .member_storage_used_bytes;
-      return typeof v === 'number' ? v : null;
-    })(),
+    // Virtual repositories only (artifact-keeper#4423).
+    member_storage_used_bytes: sdk.member_storage_used_bytes ?? null,
     quota_bytes: sdk.quota_bytes ?? undefined,
     upstream_url: sdk.upstream_url ?? undefined,
-    // `upstream_url_has_credentials` (artifact-keeper#4452) lands on the
-    // generated type in SDK 1.11.0; this build pins 1.7.0, so read it
-    // defensively like `member_storage_used_bytes` above. Absent means
-    // "cannot tell", which the URL editor treats as "no embedded credentials".
-    upstream_url_has_credentials: (() => {
-      const v = (sdk as RepositoryResponse & { upstream_url_has_credentials?: unknown })
-        .upstream_url_has_credentials;
-      return typeof v === 'boolean' ? v : undefined;
-    })(),
+    // artifact-keeper#4452, backend 1.11.0+. Absent means "cannot tell", which
+    // the URL editor treats as "no embedded credentials".
+    upstream_url_has_credentials: sdk.upstream_url_has_credentials,
     upstream_auth_type: sdk.upstream_auth_type ?? undefined,
     upstream_auth_configured: sdk.upstream_auth_configured,
     // --- 1.6.0 format-specific config (#602) ---
@@ -411,18 +388,15 @@ function adaptRepository(sdk: RepositoryResponse): Repository {
     npm_allowed_scopes: sdk.npm_allowed_scopes ?? undefined,
     npm_allowed_name_patterns: sdk.npm_allowed_name_patterns ?? undefined,
     npm_allow_unscoped: sdk.npm_allow_unscoped ?? undefined,
-    // Package age policy (#265). Not on the SDK-generated type yet, so
-    // access via `as any` — the backend returns the fields when set.
-    quarantine_enabled: (sdk as Record<string, unknown>).quarantine_enabled as boolean | undefined,
-    quarantine_duration_minutes: (sdk as Record<string, unknown>).quarantine_duration_minutes as number | undefined,
-    // `storage_backend`: not in the generated SDK yet (backend 1.11.0,
-    // artifact-keeper#4018). Read defensively and narrowed; absent on older
-    // backends, and an unrecognised value is kept raw rather than dropped.
-    storage_backend: narrowStorageBackend(
-      (sdk as RepositoryResponse & { storage_backend?: unknown }).storage_backend,
-    ),
-    // MCP registry settings (artifact-keeper#5253): not on the generated SDK
-    // type; an MCP repository carries them, every other one omits them.
+    // Package age policy (#265): null or absent when the repository has no
+    // explicit setting.
+    quarantine_enabled: sdk.quarantine_enabled ?? undefined,
+    quarantine_duration_minutes: sdk.quarantine_duration_minutes ?? undefined,
+    // Backend 1.11.0 (artifact-keeper#4018). Absent on older backends, and an
+    // unrecognised value is kept raw rather than dropped.
+    storage_backend: narrowStorageBackend(sdk.storage_backend),
+    // MCP registry settings (artifact-keeper#5253): an MCP repository carries
+    // them, every other one omits them.
     ...readMcpSettings(sdk),
     created_at: sdk.created_at,
     updated_at: sdk.updated_at,
@@ -470,7 +444,7 @@ export const repositoriesApi = {
     // Default-zero creates retain their legacy wire shape on older backends.
     const depth = input.repodata_depth === 0 ? undefined : input.repodata_depth;
     await validateRepodataWrite(depth);
-    const body: SdkCreateRepositoryRequest & { repodata_depth?: number; upstream_mode?: UpstreamMode } = {
+    const body: SdkCreateRepositoryRequest = {
       key: input.key,
       name: input.name,
       description: input.description,
@@ -500,7 +474,7 @@ export const repositoriesApi = {
       // Upstream mode a Remote is born with (#1094, artifact-keeper#5406).
       // Sent only for a Remote, which is the only type the backend accepts it
       // on; `online` is the default and is omitted, so an ordinary create keeps
-      // its wire shape. Not on the SDK 1.7.0 request type.
+      // its wire shape.
       ...(input.repo_type === 'remote' && input.upstream_mode === 'cache_only'
         ? { upstream_mode: input.upstream_mode }
         : {}),
@@ -534,9 +508,7 @@ export const repositoriesApi = {
       key: input.key,
       versioning_enabled: input.versioning_enabled,
       // Replace a Remote's upstream URL (artifact-keeper#4467). Omitted when
-      // undefined, so an unrelated edit never rewrites it. The field is on the
-      // PATCH type from SDK 1.11.0; the body is already cast below, which is
-      // what carries it on the 1.7.0 types this build pins.
+      // undefined, so an unrelated edit never rewrites it.
       upstream_url: input.upstream_url,
       // --- 1.6.0 format-specific config (#602). `trusted_gpg_key` uses
       // three-way semantics: omit (undefined) = unchanged, `null` = clear,
@@ -553,17 +525,7 @@ export const repositoriesApi = {
       npm_allow_unscoped: input.npm_allow_unscoped,
       // MCP registry settings (artifact-keeper#5253). Omitted = unchanged.
       ...mcpSettingsBody(input),
-      // SDK 1.7.0 generates `curation_default_action` as a *required* field on
-      // the PATCH `UpdateRepositoryRequest` type, but this endpoint treats every
-      // field as optional (omit = leave unchanged) and the repository update
-      // dialog does not edit curation policy. Intentionally omit it from the
-      // wire so update behavior is unchanged; the cast satisfies the
-      // generated-required field without sending a spurious value.
-      // `upstream_url` is on the PATCH type from SDK 1.11.0 but not on the
-      // 1.7.0 types this build pins, so it is named here rather than widening
-      // the cast to `unknown`: dropping the intersection once the SDK is
-      // bumped is then a type error, not a silent no-op.
-    } as SdkUpdateRepositoryRequest & { upstream_url?: string };
+    };
     const data = await unwrap(
       updateRepository({ path: { key }, body: withVisibility(body, input.visibility) }),
     );
