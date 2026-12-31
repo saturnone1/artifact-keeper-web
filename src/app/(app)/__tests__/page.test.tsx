@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, within } from "@testing-library/react";
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -464,10 +464,15 @@ describe("DashboardPage", () => {
 
     render(<DashboardPage />);
 
-    expect(screen.getByText("Maven Libs")).toBeInTheDocument();
-    expect(screen.getByText("maven")).toBeInTheDocument();
-    expect(screen.getByText("NPM Proxy")).toBeInTheDocument();
-    expect(screen.getByText("npm")).toBeInTheDocument();
+    for (const [name, format, type] of [
+      ["Maven Libs", "maven", "local"],
+      ["NPM Proxy", "npm", "remote"],
+    ]) {
+      const row = screen.getByText(name).closest("tr")!;
+      const cells = within(row).getAllByRole("cell");
+      expect(within(cells[0]).getByText(format).parentElement).toHaveTextContent(`${format} · ${type}`);
+      expect(within(cells[1]).getByText(format)).toBeInTheDocument();
+    }
     // Repo with empty name falls back to key
     expect(screen.getByText("custom-repo")).toBeInTheDocument();
   });
