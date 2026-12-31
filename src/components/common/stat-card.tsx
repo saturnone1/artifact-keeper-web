@@ -33,7 +33,7 @@ interface StatCardProps {
 
 const colorMap = {
   default: "text-muted-foreground",
-  blue: "text-blue-600 dark:text-blue-400",
+  blue: "text-accent-foreground",
   green: "text-emerald-600 dark:text-emerald-400",
   yellow: "text-amber-600 dark:text-amber-400",
   red: "text-red-600 dark:text-red-400",
@@ -42,7 +42,7 @@ const colorMap = {
 
 const bgColorMap = {
   default: "bg-muted/50",
-  blue: "bg-blue-50 dark:bg-blue-950/30",
+  blue: "bg-accent",
   green: "bg-emerald-50 dark:bg-emerald-950/30",
   yellow: "bg-amber-50 dark:bg-amber-950/30",
   red: "bg-red-50 dark:bg-red-950/30",
@@ -71,18 +71,18 @@ export function StatCard({
       )}
       onClick={onClick}
     >
-      <CardContent className="flex items-center gap-4">
+      <CardContent className="flex flex-col items-start gap-2 px-4 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
         <div
           className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-xl",
+            "flex size-8 sm:size-11 shrink-0 items-center justify-center rounded-xl",
             bgColorMap[color]
           )}
         >
           <Icon className={cn("size-5", colorMap[color])} />
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted-foreground truncate">{label}</p>
-          <p className="text-2xl font-semibold tracking-tight">{value}</p>
+        <div className="min-w-0 w-full flex-1">
+          <p className="text-sm text-muted-foreground sm:truncate">{label}</p>
+          <p className="font-display break-words text-xl sm:text-2xl font-bold tracking-tight tabular-nums">{value}</p>
           {description && (
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
               {description}

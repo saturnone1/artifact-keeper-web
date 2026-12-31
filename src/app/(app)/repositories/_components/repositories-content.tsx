@@ -352,7 +352,7 @@ export function RepositoriesContent() {
 
   // --- render ---
   const masterContent = (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-card text-card-foreground">
       {/* Filters */}
       <div className="p-3 space-y-2 border-b">
         <div className="relative">
@@ -503,7 +503,7 @@ export function RepositoriesContent() {
   return (
     <div className="space-y-4">
       {/* Page header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground mt-1">

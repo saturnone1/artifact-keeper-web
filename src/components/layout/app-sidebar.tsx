@@ -258,7 +258,17 @@ export function AppSidebar() {
   const webBuild = currentWebBuildLabel();
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="border-b border-sidebar-border">
+        {process.env.NEXT_PUBLIC_LIG_ARTWORK === "true" && (
+          <Image
+            src="/brand/lig/private/logo.png"
+            alt="LIG Defense & Aerospace"
+            width={161}
+            height={30}
+            unoptimized
+            className="mx-2 my-3 group-data-[collapsible=icon]:hidden"
+          />
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
@@ -272,7 +282,7 @@ export function AppSidebar() {
                 <div className="flex flex-col gap-0.5 leading-none">
                   <span className="font-semibold">Artifact Keeper</span>
                   <span
-                    className="text-xs text-muted-foreground"
+                    className="text-xs opacity-80"
                     title={webBuild.title}
                     data-testid="app-version"
                   >
