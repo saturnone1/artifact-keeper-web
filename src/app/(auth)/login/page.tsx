@@ -9,7 +9,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
 import { Loader2, LogIn, Shield, Terminal } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 import { toUserMessage } from "@/lib/error-utils";
@@ -363,19 +362,6 @@ function LoginContent() {
       ) : (
         <Card className="gap-6 py-7 shadow-sm sm:px-2">
         <CardHeader className="text-center">
-          {process.env.NEXT_PUBLIC_LIG_ARTWORK === "true" ? (
-            <div className="mx-auto mb-2 rounded-md bg-artwork px-5 py-3">
-              <Image
-                src="/brand/lig/private/logo_b.png"
-                alt="LIG Defense & Aerospace"
-                width={162}
-                height={30}
-                unoptimized
-              />
-            </div>
-          ) : (
-            <Image className="mx-auto mb-4" src="/logo-96.png" alt="Artifact Keeper" width={48} height={48} />
-          )}
           <CardTitle className="font-display text-xl font-bold text-primary">Artifact Keeper</CardTitle>
           <CardDescription>{setupRequired ? t("completeSetup") : t("signInToAccount")}</CardDescription>
         </CardHeader>

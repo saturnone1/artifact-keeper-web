@@ -23,7 +23,7 @@ function storeLocale(locale: string) {
  * the owner fork's Korean translation. Stores the choice in the NEXT_LOCALE
  * cookie. Drop this file, its two call sites and src/i18n/ to return to upstream.
  */
-export function LanguageMenu() {
+export function LanguageMenu({ className }: { className?: string } = {}) {
   const locale = useLocale();
   const router = useRouter();
   const t = useTranslations("common");
@@ -38,6 +38,7 @@ export function LanguageMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          className={className}
           variant="ghost"
           size="icon"
           aria-label={t("changeLanguage")}
