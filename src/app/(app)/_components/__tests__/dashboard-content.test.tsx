@@ -315,8 +315,10 @@ describe("DashboardContent", () => {
       },
     });
     render(<DashboardContent />);
-    expect(screen.getByText("Maven Libs")).toBeInTheDocument();
-    expect(screen.getByText("maven")).toBeInTheDocument();
+    const name = screen.getByText("Maven Libs");
+    const cells = within(name.closest("tr")!).getAllByRole("cell");
+    expect(within(cells[0]).getByText("maven").parentElement).toHaveTextContent("maven · local");
+    expect(within(cells[1]).getByText("maven")).toBeInTheDocument();
     expect(screen.getByText("NPM Proxy")).toBeInTheDocument();
   });
 
