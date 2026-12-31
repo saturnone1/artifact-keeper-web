@@ -175,7 +175,8 @@ describe("McpCurationQueue", () => {
     expect(screen.getByText("Requested 2 times: release bot")).toBeInTheDocument();
     expect(screen.getByText("needs review")).toBeInTheDocument();
     expect(screen.getByText("upstream deprecated")).toBeInTheDocument();
-    expect(screen.getAllByText(/3 hours ago/).length).toBeGreaterThanOrEqual(3);
+    const age = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(-3, "hour");
+    expect(screen.getAllByText(age, { exact: false }).length).toBeGreaterThanOrEqual(3);
   });
 
   it("colours a diff that adds a destructive tool and hides an identical one", async () => {
