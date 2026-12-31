@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandCredits } from "./brand-credits";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -261,30 +262,22 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
-        {process.env.NEXT_PUBLIC_LIG_ARTWORK === "true" && (
-          <Image
-            src="/brand/lig/private/logo.png"
-            alt="LIG Defense & Aerospace"
-            width={161}
-            height={30}
-            unoptimized
-            className="mx-2 my-3 group-data-[collapsible=icon]:hidden"
-          />
-        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/">
+              <Link href="/" aria-label="Mnemosyne">
                 <Image
-                  src="/logo-96.png"
-                  alt="Artifact Keeper"
+                  src="/brand/mnemosyne/inverse.svg"
+                  alt=""
                   width={32}
                   height={32}
+                  unoptimized
+                  className="shrink-0"
                 />
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">Artifact Keeper</span>
+                <div className="flex min-w-0 flex-col gap-1 leading-none group-data-[collapsible=icon]:hidden">
+                  <span className="font-display text-sm font-bold tracking-[0.06em]">MNEMOSYNE</span>
                   <span
-                    className="text-xs opacity-80"
+                    className="truncate text-xs opacity-80"
                     title={webBuild.title}
                     data-testid="app-version"
                   >
@@ -337,7 +330,9 @@ export function AppSidebar() {
           </>
         )}
       </SidebarContent>
-      <SidebarFooter />
+      <SidebarFooter className="border-t border-sidebar-border px-4 py-3 group-data-[collapsible=icon]:hidden">
+        <BrandCredits />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

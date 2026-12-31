@@ -30,18 +30,13 @@ permission or endorsement. Obtain authorization before internal deployment.
 Never commit or publicly distribute the originals, branded screenshots,
 containers or build outputs containing them.
 
-The default build uses Artifact Keeper icons. For an authorized internal
-build only, copy these files byte for byte from the pack into the ignored
-`public/brand/lig/private/` directory before building.
-
-| Pack file | Use |
-| --- | --- |
-| logos/logo.png | Expanded navy sidebar |
-| logos/logo_b.png | White area on the login card |
-| icons/favicon.ico | Browser and application icon |
+All builds use Mnemosyne application icons. Public builds use a text credit
+for LIG. For an authorized internal build only, copy the white transparent
+`logos/logo.png` unchanged to the ignored `public/brand/lig/private/logo.png`.
+It appears alongside the Artifact Keeper credit in the navy sidebar and
+authentication footers.
 
 Set `NEXT_PUBLIC_LIG_ARTWORK=true` during `npm run build` or `npm run dev`.
 Keep each mark intact, at its supplied aspect ratio and separate from the
-product name. No approved square Apple touch icon was available in the pack.
-Use a clean checkout for public builds. Every file under public is served
+product name. Use a clean checkout for public builds. Every file under public is served
 and copied into the deployment even when this flag is unset.

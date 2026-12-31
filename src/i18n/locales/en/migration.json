@@ -26,7 +26,7 @@
   "size_txUj": "Size",
   "error_fy9q": "Error",
   "migration_bkWB": "Migration",
-  "migrateArtifactsFromArtifactor_AIBK": "Migrate artifacts from Artifactory or Nexus to Artifact Keeper.",
+  "migrateArtifactsFromArtifactor_AIBK": "Migrate artifacts from Artifactory or Nexus to Mnemosyne.",
   "refreshMigrationData_Vkhl": "Refresh migration data",
   "refresh_VuO6": "Refresh",
   "sourceConnections_tJzu": "Source Connections",

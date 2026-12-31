@@ -26,7 +26,7 @@
   "size_txUj": "크기",
   "error_fy9q": "오류",
   "migration_bkWB": "마이그레이션",
-  "migrateArtifactsFromArtifactor_AIBK": "Artifactory 또는 Nexus의 아티팩트를 Artifact Keeper로 마이그레이션합니다.",
+  "migrateArtifactsFromArtifactor_AIBK": "Artifactory 또는 Nexus의 아티팩트를 Mnemosyne로 마이그레이션합니다.",
   "refreshMigrationData_Vkhl": "마이그레이션 데이터 새로고침",
   "refresh_VuO6": "새로고침",
   "sourceConnections_tJzu": "소스 연결",

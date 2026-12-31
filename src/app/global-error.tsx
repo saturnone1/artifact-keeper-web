@@ -44,9 +44,9 @@ export default function GlobalError({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo-48.png"
-            srcSet="/logo-48.png 1x, /logo-96.png 2x"
-            alt="Artifact Keeper"
+            src="/brand/mnemosyne/mark-48.png"
+            srcSet="/brand/mnemosyne/mark-48.png 1x, /brand/mnemosyne/mark-96.png 2x"
+            alt="Mnemosyne"
             width={48}
             height={48}
             style={{ marginBottom: "1.5rem" }}

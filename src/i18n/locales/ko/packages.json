@@ -54,7 +54,7 @@
   "package_2OKd": "패키지 {identifier}",
   "commandFor_gHWl": "{identifier} 명령",
   "remote_A9zv": "원격 {type}",
-  "runsNothingLocallyNothing_gGlT": "로컬에서는 아무것도 실행하지 않습니다. Artifact Keeper에는 아무것도 저장되지 않으며 외부 엔드포인트입니다.",
+  "runsNothingLocallyNothing_gGlT": "로컬에서는 아무것도 실행하지 않습니다. Mnemosyne에는 아무것도 저장되지 않으며 외부 엔드포인트입니다.",
   "thisEntryDeclaresNo_cJX4": "이 항목에는 실행 방법이 선언되어 있지 않습니다.",
   "remotes_f52V": "원격",
   "thisServerTakesNo_8YUu": "이 서버에는 설정이 없습니다.",

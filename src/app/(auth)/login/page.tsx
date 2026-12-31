@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { tDyn } from "@/i18n/dynamic";
 import { useDocumentTitle } from "@/hooks/use-document-title";
@@ -362,7 +363,10 @@ function LoginContent() {
       ) : (
         <Card className="gap-6 py-7 shadow-sm sm:px-2">
         <CardHeader className="text-center">
-          <CardTitle className="font-display text-xl font-bold text-primary">Artifact Keeper</CardTitle>
+          <CardTitle className="flex flex-col items-center gap-3 font-display text-xl font-bold tracking-[0.06em] text-primary dark:text-white">
+            <Image src="/brand/mnemosyne/mark.svg" alt="" width={56} height={56} unoptimized className="dark:invert dark:brightness-0" />
+            MNEMOSYNE
+          </CardTitle>
           <CardDescription>{setupRequired ? t("completeSetup") : t("signInToAccount")}</CardDescription>
         </CardHeader>
         <CardContent>
