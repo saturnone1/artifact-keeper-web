@@ -80,7 +80,7 @@ export function PypiTracksPanel({ repository }: PypiTracksPanelProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-2 text-sm text-muted-foreground">
-        <ShieldCheck className="size-4 mt-0.5 shrink-0 text-emerald-500" />
+        <ShieldCheck className="size-4 mt-0.5 shrink-0 text-success" />
         <p>
           PyPI virtual repositories isolate locally-owned project names from the same name
           upstream by default (PEP 708, dependency-confusion mitigation). Declare a{" "}

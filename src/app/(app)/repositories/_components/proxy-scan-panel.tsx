@@ -51,14 +51,14 @@ const TONE_STYLES: Record<
 > = {
   clean: {
     container:
-      "border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30",
-    heading: "text-emerald-800 dark:text-emerald-400",
-    body: "text-emerald-700 dark:text-emerald-500",
+      "border-success/30 bg-success/10",
+    heading: "text-success",
+    body: "text-success",
   },
   danger: {
-    container: "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30",
-    heading: "text-red-800 dark:text-red-400",
-    body: "text-red-700 dark:text-red-500",
+    container: "border-destructive/30 bg-destructive/10",
+    heading: "text-destructive",
+    body: "text-destructive",
   },
   neutral: {
     container: "border-border bg-muted/40",
@@ -68,10 +68,10 @@ const TONE_STYLES: Record<
 };
 
 const SEVERITY_BADGE: Record<string, string> = {
-  critical: "text-red-600 bg-red-100 dark:bg-red-950/40",
-  high: "text-orange-600 bg-orange-100 dark:bg-orange-950/40",
-  medium: "text-yellow-600 bg-yellow-100 dark:bg-yellow-950/40",
-  low: "text-blue-600 bg-blue-100 dark:bg-blue-950/40",
+  critical: "text-destructive bg-destructive/10",
+  high: "text-chart-2 bg-chart-2/10",
+  medium: "text-warning bg-warning/10",
+  low: "text-info bg-info/10",
 };
 
 function ToneIcon({ tone, className }: { tone: ProxyVerdictTone; className?: string }) {
@@ -114,11 +114,11 @@ export function ProxyVerdictCallout({
 export function ProxyEnforcementBanner() {
   return (
     <div
-      className="flex items-start gap-3 rounded-lg border border-yellow-300 bg-yellow-50 p-3 dark:border-yellow-800 dark:bg-yellow-950/30"
+      className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3"
       data-testid="proxy-scan-enforcement-banner"
     >
-      <AlertTriangle className="size-4 shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-500" />
-      <p className="text-xs text-yellow-800 dark:text-yellow-400">
+      <AlertTriangle className="size-4 shrink-0 mt-0.5 text-warning" />
+      <p className="text-xs text-warning">
         {PROXY_SCAN_NOT_ENFORCED_COPY}
       </p>
     </div>

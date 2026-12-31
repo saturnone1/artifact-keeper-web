@@ -428,10 +428,10 @@ function StatCard({
 // Helper component for CVE history rows
 function CveHistoryRow({ cve }: { cve: CveHistoryEntry }) {
   const severityColors: Record<string, string> = {
-    critical: "text-red-600 bg-red-100 dark:bg-red-950/40",
-    high: "text-orange-600 bg-orange-100 dark:bg-orange-950/40",
-    medium: "text-yellow-600 bg-yellow-100 dark:bg-yellow-950/40",
-    low: "text-blue-600 bg-blue-100 dark:bg-blue-950/40",
+    critical: "text-destructive bg-destructive/10",
+    high: "text-chart-2 bg-chart-2/10",
+    medium: "text-warning bg-warning/10",
+    low: "text-info bg-info/10",
   };
 
   const statusIcons: Record<string, typeof ShieldAlert> = {
@@ -448,10 +448,10 @@ function CveHistoryRow({ cve }: { cve: CveHistoryEntry }) {
       <StatusIcon
         className={`size-4 ${
           cve.status === "fixed"
-            ? "text-green-500"
+            ? "text-success"
             : cve.status === "acknowledged"
-              ? "text-yellow-500"
-              : "text-red-500"
+              ? "text-warning"
+              : "text-destructive"
         }`}
       />
       <div className="flex-1 min-w-0">

@@ -114,7 +114,7 @@ export function DockerfileView({ doc }: { doc: ImageInspect }) {
     return (
       <div className="space-y-2">
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="size-3.5 text-emerald-600" aria-hidden />
+          <ShieldCheck className="size-3.5 text-success" aria-hidden />
           The actual {doc.provenance?.dockerfile_name ?? "Dockerfile"}, from the image&apos;s
           signed provenance attestation ({shortDigest(doc.provenance?.attestation_digest)}).
         </p>
@@ -148,8 +148,8 @@ export function DockerfileView({ doc }: { doc: ImageInspect }) {
               <span
                 className={
                   line.instruction === "FROM"
-                    ? "font-semibold text-sky-600 dark:text-sky-400"
-                    : "font-semibold text-emerald-600 dark:text-emerald-400"
+                    ? "font-semibold text-info"
+                    : "font-semibold text-success"
                 }
               >
                 {line.instruction}
@@ -225,7 +225,7 @@ export function ImageInspectView({ doc }: { doc: ImageInspect }) {
           <Row label={t("provenance_3TWo")}>
             {doc.provenance ? (
               <span className="flex flex-wrap items-center gap-1">
-                <Badge variant="outline" className="border-emerald-500/50 text-emerald-700 dark:text-emerald-400">
+                <Badge variant="outline" className="border-success/30 text-success">
                   {t("attested_SXBc")}
                 </Badge>
                 <span className="text-xs text-muted-foreground">

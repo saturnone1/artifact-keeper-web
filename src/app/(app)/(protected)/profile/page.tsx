@@ -340,7 +340,7 @@ export default function ProfilePage() {
               {user?.totp_enabled ? (
                 <div className="space-y-4">
                   <div className="flex items-center gap-2">
-                    <Badge variant="default" className="bg-green-600">{t("enabled_3xdK")}</Badge>
+                    <Badge variant="default" className="bg-success">{t("enabled_3xdK")}</Badge>
                     <span className="text-sm text-muted-foreground">
                       {t("twoFactorAuthenticationIs_qMqb")}
                     </span>
@@ -437,7 +437,7 @@ export default function ProfilePage() {
                   <p className="text-sm text-muted-foreground">
                     {t("scanThisQrCode_Fcbc")}
                   </p>
-                  <div className="flex justify-center rounded-lg border bg-white p-4">
+                  <div className="flex justify-center rounded-lg border bg-artwork p-4">
                     <QRCode value={totpSetupData.qr_code_url} size={200} />
                   </div>
                   <div className="space-y-1">

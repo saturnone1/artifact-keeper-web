@@ -17,7 +17,7 @@ export function BuildUrl({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 break-all text-blue-600 hover:underline dark:text-blue-400"
+      className="inline-flex items-center gap-1 break-all text-info hover:underline"
     >
       {url}
       <ExternalLink className="size-3 shrink-0" aria-hidden="true" />

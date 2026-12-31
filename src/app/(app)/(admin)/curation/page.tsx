@@ -321,7 +321,7 @@ function CurationPageContent() {
                     <div className="flex justify-end gap-1">
                       {canApprove && (
                         <Button variant="ghost" size="icon-sm" aria-label={tk("approve_M7kv", { name: p.name })} onClick={() => approveMutation.mutate(p.id)}>
-                          <Check className="size-4 text-emerald-600" />
+                          <Check className="size-4 text-success" />
                         </Button>
                       )}
                       {canBlock && (

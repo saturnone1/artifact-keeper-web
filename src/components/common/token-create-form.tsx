@@ -160,7 +160,7 @@ export function TokenCreateForm({
           {cannotRead && (
             <div
               role="status"
-              className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+              className="space-y-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning"
               data-testid="token-form-no-read-scope"
             >
               <p>{NO_READ_SCOPE_NOTICE}</p>

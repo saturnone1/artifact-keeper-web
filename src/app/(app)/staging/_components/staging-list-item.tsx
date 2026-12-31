@@ -62,25 +62,25 @@ export function StagingListItem({
           {policyStats && (
             <div className="flex items-center gap-2 mt-1">
               {policyStats.passing > 0 && (
-                <span className="flex items-center gap-0.5 text-[10px] text-green-600 dark:text-green-400">
+                <span className="flex items-center gap-0.5 text-[10px] text-success">
                   <CheckCircle className="size-2.5" />
                   {policyStats.passing}
                 </span>
               )}
               {policyStats.failing > 0 && (
-                <span className="flex items-center gap-0.5 text-[10px] text-red-600 dark:text-red-400">
+                <span className="flex items-center gap-0.5 text-[10px] text-destructive">
                   <XCircle className="size-2.5" />
                   {policyStats.failing}
                 </span>
               )}
               {policyStats.warning > 0 && (
-                <span className="flex items-center gap-0.5 text-[10px] text-yellow-600 dark:text-yellow-400">
+                <span className="flex items-center gap-0.5 text-[10px] text-warning">
                   <AlertTriangle className="size-2.5" />
                   {policyStats.warning}
                 </span>
               )}
               {policyStats.pending > 0 && (
-                <span className="flex items-center gap-0.5 text-[10px] text-gray-500">
+                <span className="flex items-center gap-0.5 text-[10px] text-secondary-foreground">
                   <Clock className="size-2.5" />
                   {policyStats.pending}
                 </span>

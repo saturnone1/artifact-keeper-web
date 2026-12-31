@@ -22,10 +22,10 @@ describe("severity-badge helpers", () => {
   it("maps every known severity to a distinct class and includes info", () => {
     const classes = ["critical", "high", "medium", "low", "info"].map(severityBadgeClass);
     expect(new Set(classes).size).toBe(5);
-    expect(severityBadgeClass("critical")).toMatch(/red/);
-    expect(severityBadgeClass("high")).toMatch(/orange/);
-    expect(severityBadgeClass("medium")).toMatch(/amber/);
-    expect(severityBadgeClass("low")).toMatch(/blue/);
+    expect(severityBadgeClass("critical")).toMatch(/destructive/);
+    expect(severityBadgeClass("high")).toMatch(/chart-2/);
+    expect(severityBadgeClass("medium")).toMatch(/warning/);
+    expect(severityBadgeClass("low")).toMatch(/info/);
     expect(severityBadgeClass("info")).toMatch(/bg-secondary/);
   });
 
@@ -36,7 +36,7 @@ describe("severity-badge helpers", () => {
   it("falls back to neutral for unknown severities (never a colour that implies a verdict)", () => {
     const cls = severityBadgeClass("blocker");
     expect(cls).toMatch(/bg-secondary/);
-    expect(cls).not.toMatch(/red|orange|amber|emerald/);
+    expect(cls).not.toMatch(/destructive|chart-2|warning|success/);
   });
 
   it("ranks critical first and unknown last", () => {
@@ -60,7 +60,7 @@ describe("SeverityBadge", () => {
     const el = screen.getByTestId("severity-badge");
     expect(el.textContent).toBe("high");
     expect(el.getAttribute("data-severity")).toBe("high");
-    expect(el.className).toMatch(/orange/);
+    expect(el.className).toMatch(/chart-2/);
   });
 
   it("renders an unknown severity verbatim in neutral styling", () => {

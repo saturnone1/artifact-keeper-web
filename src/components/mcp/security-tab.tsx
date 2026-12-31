@@ -35,8 +35,8 @@ export interface McpSecurityTabProps {
 }
 
 function SignalIcon({ s }: { s: McpRiskSignal }) {
-  if (s.tone === "red") return <ShieldAlert className="size-4 shrink-0 text-red-500" aria-hidden="true" />;
-  if (s.tone === "amber") return <AlertTriangle className="size-4 shrink-0 text-amber-500" aria-hidden="true" />;
+  if (s.tone === "red") return <ShieldAlert className="size-4 shrink-0 text-destructive" aria-hidden="true" />;
+  if (s.tone === "amber") return <AlertTriangle className="size-4 shrink-0 text-warning" aria-hidden="true" />;
   return <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />;
 }
 
@@ -76,7 +76,7 @@ function PackageSection({ link, health }: { link: McpPackageLink; health: McpHea
             </span>
           ))}
           {isHoldingGate(row.gate) && (
-            <span className="text-xs text-red-600 dark:text-red-400">
+            <span className="text-xs text-destructive">
               {row.gate === "unavailable" ? "gate unavailable" : `held: ${row.gate}`}
             </span>
           )}
@@ -104,7 +104,7 @@ export function McpSecurityTab({ repoKey, name, version, server, pins, policy, s
   return (
     <div className="space-y-6">
       {policy === "open" && (server.packages?.length ?? 0) > 0 && (
-        <Alert className="border-amber-300 dark:border-amber-800">
+        <Alert className="border-warning/30">
           <AlertTriangle aria-hidden="true" />
           <AlertTitle>{t("openCatalog_5nRp")}</AlertTitle>
           <AlertDescription>
@@ -159,8 +159,8 @@ export function McpSecurityTab({ repoKey, name, version, server, pins, policy, s
 }
 
 const ACTION_CLASS: Record<string, string> = {
-  block: "text-red-600 dark:text-red-400",
-  review: "text-amber-700 dark:text-amber-400",
+  block: "text-destructive",
+  review: "text-warning",
   warn: "text-muted-foreground",
 };
 

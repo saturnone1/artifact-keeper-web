@@ -87,9 +87,9 @@ const ACTION_ICONS: Record<PolicyAction, typeof ShieldCheck> = {
 };
 
 const ACTION_COLORS: Record<PolicyAction, string> = {
-  allow: "text-green-500",
-  warn: "text-yellow-500",
-  block: "text-red-500",
+  allow: "text-success",
+  warn: "text-warning",
+  block: "text-destructive",
 };
 
 export default function LicensePoliciesPage() {
@@ -251,7 +251,7 @@ export default function LicensePoliciesPage() {
           {p.allowed_licenses.length > 0 ? (
             <>
               {p.allowed_licenses.slice(0, 2).map((lic) => (
-                <Badge key={lic} variant="outline" className="text-xs text-green-600">
+                <Badge key={lic} variant="outline" className="text-xs text-success">
                   {lic}
                 </Badge>
               ))}
@@ -276,7 +276,7 @@ export default function LicensePoliciesPage() {
           {p.denied_licenses.length > 0 ? (
             <>
               {p.denied_licenses.slice(0, 2).map((lic) => (
-                <Badge key={lic} variant="outline" className="text-xs text-red-600">
+                <Badge key={lic} variant="outline" className="text-xs text-destructive">
                   {lic}
                 </Badge>
               ))}
@@ -488,19 +488,19 @@ export default function LicensePoliciesPage() {
                 <SelectContent>
                   <SelectItem value="allow">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="size-4 text-green-500" />
+                      <ShieldCheck className="size-4 text-success" />
                       {t("allowLogOnly_oFPo")}
                     </div>
                   </SelectItem>
                   <SelectItem value="warn">
                     <div className="flex items-center gap-2">
-                      <AlertTriangle className="size-4 text-yellow-500" />
+                      <AlertTriangle className="size-4 text-warning" />
                       {t("warnShowWarning_XuWx")}
                     </div>
                   </SelectItem>
                   <SelectItem value="block">
                     <div className="flex items-center gap-2">
-                      <ShieldAlert className="size-4 text-red-500" />
+                      <ShieldAlert className="size-4 text-destructive" />
                       {t("blockPreventDownload_Zgky")}
                     </div>
                   </SelectItem>

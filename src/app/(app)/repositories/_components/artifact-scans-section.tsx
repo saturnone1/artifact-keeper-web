@@ -21,15 +21,15 @@ import {
 } from "@/components/common/scan-type-badge";
 
 const SCAN_STATUS_BADGE: Record<string, string> = {
-  completed: "text-emerald-600 bg-emerald-100 dark:bg-emerald-950/40",
-  running: "text-blue-600 bg-blue-100 dark:bg-blue-950/40",
-  failed: "text-red-600 bg-red-100 dark:bg-red-950/40",
+  completed: "text-success bg-success/10",
+  running: "text-info bg-info/10",
+  failed: "text-destructive bg-destructive/10",
   pending: "text-muted-foreground bg-muted",
 };
 
 const SEVERITY_BADGE: Record<string, string> = {
-  critical: "text-red-600 bg-red-100 dark:bg-red-950/40",
-  high: "text-orange-600 bg-orange-100 dark:bg-orange-950/40",
+  critical: "text-destructive bg-destructive/10",
+  high: "text-chart-2 bg-chart-2/10",
 };
 
 /**
@@ -73,7 +73,7 @@ export function ArtifactScansSection({
         isScanNotCataloged(s.status, s.scan_completeness) ? (
           <Badge
             variant="outline"
-            className="border text-xs uppercase text-amber-700 bg-amber-100 dark:bg-amber-950/40 dark:text-amber-400"
+            className="border text-xs uppercase text-warning bg-warning/10"
             title={s.scan_completeness_reason ?? NOT_CATALOGED_EXPLANATION}
           >
             {t("notCataloged_xoz4")}
@@ -141,7 +141,7 @@ export function ArtifactScansSection({
       cell: (s) => (
         <Link
           href={scanDetailHref(s)}
-          className="text-xs text-blue-600 hover:underline dark:text-blue-400"
+          className="text-xs text-info hover:underline"
         >
           {t("viewFindings_E51j")}
         </Link>
@@ -162,13 +162,13 @@ export function ArtifactScansSection({
       </div>
 
       {isError ? (
-        <div className="flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/30">
-          <AlertTriangle className="size-5 text-red-600 dark:text-red-500 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4">
+          <AlertTriangle className="size-5 text-destructive shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-red-800 dark:text-red-400">
+            <p className="text-sm font-medium text-destructive">
               {t("couldNotLoadScan_gmWw")}
             </p>
-            <p className="text-xs text-red-700 dark:text-red-500 mt-1">
+            <p className="text-xs text-destructive mt-1">
               {error instanceof Error
                 ? error.message
                 : "Unable to load scan results for this artifact."}

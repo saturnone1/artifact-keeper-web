@@ -61,7 +61,7 @@ function SourceCell({ url }: { url: string | null }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 break-all text-xs text-blue-600 hover:underline dark:text-blue-400"
+      className="inline-flex items-center gap-1 break-all text-xs text-info hover:underline"
     >
       {url}
       <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
@@ -210,7 +210,7 @@ export function VendoredComponentsPanel({
             <span
               className={
                 outage
-                  ? "text-xs text-amber-700 dark:text-amber-500"
+                  ? "text-xs text-warning"
                   : "text-xs text-muted-foreground"
               }
               data-testid="advisories-not-queried"
@@ -224,7 +224,7 @@ export function VendoredComponentsPanel({
         if (c.advisories.length === 0) {
           return (
             <span
-              className="inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400"
+              className="inline-flex items-center gap-1 text-xs text-success"
               data-testid="advisories-clean"
             >
               <CheckCircle2 className="size-3 shrink-0" aria-hidden="true" />
@@ -363,18 +363,18 @@ export function VendoredComponentsPanel({
         <>
           {completeness.status === "partial" && (
             <div
-              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"
+              className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4"
               data-testid="vendored-partial-banner"
             >
               <AlertTriangle
-                className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-500"
+                className="mt-0.5 size-5 shrink-0 text-warning"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
+                <p className="text-sm font-medium text-warning">
                   {t("thisListMayBe_bjQk")}
                 </p>
-                <p className="mt-1 text-xs text-amber-700 dark:text-amber-500">
+                <p className="mt-1 text-xs text-warning">
                   {completeness.files_read != null && completeness.files_total != null
                     ? `Only ${completeness.files_read} of ${completeness.files_total} files were read. `
                     : "Only part of the package was read. "}
@@ -387,14 +387,14 @@ export function VendoredComponentsPanel({
           {components.length === 0 ? (
             completeness.status === "complete" ? (
               <div
-                className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/30"
+                className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/10 p-4"
                 data-testid="vendored-clean"
               >
                 <CheckCircle2
-                  className="size-5 shrink-0 text-emerald-600 dark:text-emerald-500"
+                  className="size-5 shrink-0 text-success"
                   aria-hidden="true"
                 />
-                <p className="text-sm text-emerald-800 dark:text-emerald-400">
+                <p className="text-sm text-success">
                   {t("noVendoredNativeLibraries_Nknq")}
                 </p>
               </div>
@@ -424,14 +424,14 @@ export function VendoredComponentsPanel({
           */}
           {components.length > 0 && summary.gaps.feed_unavailable > 0 && (
             <div
-              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30"
+              className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3"
               data-testid="vendored-advisory-feed-unavailable-note"
             >
               <AlertTriangle
-                className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500"
+                className="mt-0.5 size-4 shrink-0 text-warning"
                 aria-hidden="true"
               />
-              <p className="text-xs text-amber-700 dark:text-amber-500">
+              <p className="text-xs text-warning">
                 The advisory feed did not answer for {summary.gaps.feed_unavailable}{" "}
                 component{summary.gaps.feed_unavailable === 1 ? "" : "s"}. They were
                 queried, so this is not the same as &ldquo;not checked&rdquo; — nothing is

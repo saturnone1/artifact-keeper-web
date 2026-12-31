@@ -20,7 +20,7 @@ describe("HealthBadge", () => {
   it("shows the letter in its grade colour and the score in the tooltip", () => {
     render(<HealthBadge grade="B" score={84.6} />);
     const badge = screen.getByText("B");
-    expect(badge.className).toContain("bg-blue-100");
+    expect(badge.className).toContain("bg-info/10");
     expect(screen.getByTestId("tooltip")).toHaveTextContent("Score: 85/100");
   });
 

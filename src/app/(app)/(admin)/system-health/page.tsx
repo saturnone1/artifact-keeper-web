@@ -28,19 +28,19 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 // -- Grade distribution segment bar --
 
 const GRADE_BAR_COLORS: Record<string, string> = {
-  A: "bg-emerald-500",
-  B: "bg-blue-500",
-  C: "bg-amber-500",
-  D: "bg-orange-500",
-  F: "bg-red-500",
+  A: "bg-success",
+  B: "bg-info",
+  C: "bg-warning",
+  D: "bg-chart-2",
+  F: "bg-destructive",
 };
 
 const GRADE_TEXT_COLORS: Record<string, string> = {
-  A: "text-emerald-600 dark:text-emerald-400",
-  B: "text-blue-600 dark:text-blue-400",
-  C: "text-amber-600 dark:text-amber-400",
-  D: "text-orange-600 dark:text-orange-400",
-  F: "text-red-600 dark:text-red-400",
+  A: "text-success",
+  B: "text-info",
+  C: "text-warning",
+  D: "text-chart-2",
+  F: "text-destructive",
 };
 
 function GradeDistributionBar({
@@ -71,7 +71,7 @@ function GradeDistributionBar({
           return (
             <div
               key={grade}
-              className={`${GRADE_BAR_COLORS[grade]} flex items-center justify-center text-white text-xs font-bold transition-all`}
+              className={`${GRADE_BAR_COLORS[grade]} flex items-center justify-center text-primary-foreground text-xs font-bold transition-all`}
               style={{ width: `${pct}%`, minWidth: pct > 0 ? "24px" : "0" }}
               title={`Grade ${grade}: ${count} repositories (${pct.toFixed(1)}%)`}
             >
@@ -166,11 +166,11 @@ function scoreToGrade(score: number): string {
 }
 
 function scoreToStrokeClass(score: number): string {
-  if (score >= 90) return "stroke-emerald-500";
-  if (score >= 80) return "stroke-blue-500";
-  if (score >= 70) return "stroke-amber-500";
-  if (score >= 60) return "stroke-orange-500";
-  return "stroke-red-500";
+  if (score >= 90) return "stroke-success";
+  if (score >= 80) return "stroke-info";
+  if (score >= 70) return "stroke-warning";
+  if (score >= 60) return "stroke-chart-2";
+  return "stroke-destructive";
 }
 
 // -- Main page --
@@ -302,7 +302,7 @@ export default function HealthDashboardPage() {
       sortable: true,
       cell: (r) => (
         <span className="text-sm tabular-nums">
-          <span className="text-emerald-600 dark:text-emerald-400">
+          <span className="text-success">
             {r.artifacts_passing}
           </span>
           <span className="text-muted-foreground">
@@ -318,7 +318,7 @@ export default function HealthDashboardPage() {
       sortable: true,
       cell: (r) =>
         r.artifacts_failing > 0 ? (
-          <span className="text-sm font-medium text-red-600 dark:text-red-400 tabular-nums">
+          <span className="text-sm font-medium text-destructive tabular-nums">
             {r.artifacts_failing}
           </span>
         ) : (

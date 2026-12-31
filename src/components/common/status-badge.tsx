@@ -11,15 +11,15 @@ interface StatusBadgeProps {
 
 const colorClasses: Record<StatusColor, string> = {
   green:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
+    "bg-success/10 text-success border-success/30",
   yellow:
-    "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800",
+    "bg-warning/10 text-warning border-warning/30",
   red:
-    "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 border-red-200 dark:border-red-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
   blue:
-    "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+    "bg-info/10 text-info border-info/30",
   purple:
-    "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400 border-purple-200 dark:border-purple-800",
+    "bg-secondary text-secondary-foreground border-border",
   default:
     "bg-secondary text-secondary-foreground border-border",
 };
@@ -29,10 +29,9 @@ const colorClasses: Record<StatusColor, string> = {
  */
 function autoColor(status: string): StatusColor {
   const s = status.toLowerCase();
-  if (s === "healthy" || s === "ok" || s === "up" || s === "active" || s === "local") return "green";
-  if (s === "degraded" || s === "warning" || s === "remote") return "yellow";
+  if (s === "healthy" || s === "ok" || s === "up" || s === "active") return "green";
+  if (s === "degraded" || s === "warning") return "yellow";
   if (s === "unhealthy" || s === "down" || s === "error") return "red";
-  if (s === "virtual") return "purple";
   return "default";
 }
 

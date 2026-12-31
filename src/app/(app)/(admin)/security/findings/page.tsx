@@ -399,7 +399,7 @@ function findingColumns(
         ) : (
           <Badge
             variant="outline"
-            className="text-xs font-medium border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+            className="text-xs font-medium border-warning/30 bg-warning/10 text-warning"
           >
             Open
           </Badge>

@@ -577,15 +577,15 @@ describe("WebhooksPage", () => {
       },
     });
     await renderPage();
-    // Green events
+    // Successful events
     const uploaded = screen.getByText("artifact uploaded");
-    expect(uploaded.className).toContain("emerald");
-    // Red events
+    expect(uploaded.className).toContain("success");
+    // Destructive events
     const deleted = screen.getByText("artifact deleted");
-    expect(deleted.className).toContain("red");
-    // Blue events
+    expect(deleted.className).toContain("destructive");
+    // Informational events
     const started = screen.getByText("build started");
-    expect(started.className).toContain("blue");
+    expect(started.className).toContain("info");
   });
 
   it("colors age gate events like their outcomes", async () => {
@@ -610,9 +610,9 @@ describe("WebhooksPage", () => {
     });
     await renderPage();
     expect(screen.getByText("age gate approved").className).toContain(
-      "emerald"
+      "success"
     );
-    expect(screen.getByText("age gate rejected").className).toContain("red");
+    expect(screen.getByText("age gate rejected").className).toContain("destructive");
     // Queued is neither a success nor a failure: neutral default styling.
     expect(screen.getByText("age gate queued").className).toContain(
       "secondary"

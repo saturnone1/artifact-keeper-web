@@ -47,12 +47,12 @@ const STATE_BADGE: Record<string, { label: string; className: string }> = {
   ok: {
     label: "Current",
     className:
-      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400",
+      "border-success/30 bg-success/10 text-success",
   },
   stale: {
     label: "Stale",
     className:
-      "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300",
+      "border-warning/30 bg-warning/10 text-warning",
   },
   unknown: {
     label: "Unknown",
@@ -97,14 +97,14 @@ export function VulnDbStaleBanner({ report }: { report: VulnDbStatusReport }) {
     <div
       role="alert"
       data-testid="vuln-db-stale-banner"
-      className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"
+      className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4"
     >
-      <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+      <AlertTriangle className="size-5 text-warning shrink-0 mt-0.5" />
       <div>
-        <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+        <p className="text-sm font-medium text-warning">
           {t("vulnerabilityDatabaseOutOf_lWGZ")}
         </p>
-        <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+        <p className="text-xs text-warning mt-1">
           {stale.map(staleSentence).join(", ")}{" "}
           {stale.length === 1 ? "is" : "are"} older than the{" "}
           {limit ? `${limit} limit` : "configured limit"}.
@@ -115,7 +115,7 @@ export function VulnDbStaleBanner({ report }: { report: VulnDbStatusReport }) {
         </p>
         {trivyStale && (
           <p
-            className="text-xs text-amber-700 dark:text-amber-400 mt-1"
+            className="text-xs text-warning mt-1"
             data-testid="vuln-db-import-hint"
           >
             On an air-gapped install, import a fresh Trivy database through the

@@ -89,20 +89,17 @@ export interface HealthDashboard {
 
 // Action badge colors
 export const ACTION_COLORS: Record<string, string> = {
-  allow:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
-  warn:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  block:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
+  allow: "bg-success/10 text-success border-success/30",
+  warn: "bg-warning/10 text-warning border-warning/30",
+  block: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
 export const GRADE_COLORS: Record<string, string> = {
-  A: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  B: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  C: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  D: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  F: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  A: "bg-success/10 text-success",
+  B: "bg-info/10 text-info",
+  C: "bg-warning/10 text-warning",
+  D: "bg-chart-2/10 text-chart-2",
+  F: "bg-destructive/10 text-destructive",
 };
 
 export const CHECK_TYPES = [

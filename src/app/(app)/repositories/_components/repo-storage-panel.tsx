@@ -357,7 +357,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
                 aria-hidden
               />
               <div
-                className="bg-amber-400 dark:bg-amber-500"
+                className="bg-warning"
                 style={{ width: `${sharedPct}%` }}
                 data-testid="storage-bar-shared"
                 aria-hidden
@@ -369,7 +369,7 @@ export function RepoStoragePanel({ repository, isAdmin }: RepoStoragePanelProps)
                 {t("unique_h8b0")} {formatBytes(unique)}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="inline-block size-2 rounded-full bg-amber-400 dark:bg-amber-500" />
+                <span className="inline-block size-2 rounded-full bg-warning" />
                 {t("shared_UNDY")} {formatBytes(shared)}
               </span>
             </div>

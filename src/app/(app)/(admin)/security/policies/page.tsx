@@ -58,11 +58,11 @@ import { DataTable, type DataTableColumn } from "@/components/common/data-table"
 
 const SEVERITY_BADGE: Record<string, string> = {
   critical:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
-  high: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 border-orange-200 dark:border-orange-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
+  high: "bg-chart-2/10 text-chart-2 border-chart-2/30",
   medium:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  low: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+    "bg-warning/10 text-warning border-warning/30",
+  low: "bg-info/10 text-info border-info/30",
 };
 
 const SEVERITY_OPTIONS = [
@@ -371,7 +371,7 @@ export default function SecurityPoliciesPage() {
         ) : (
           <Badge
             variant="outline"
-            className="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800 text-xs font-medium"
+            className="bg-info/10 text-info border-info/30 text-xs font-medium"
           >
             {t("global_XxGE")}
           </Badge>
@@ -397,7 +397,7 @@ export default function SecurityPoliciesPage() {
         r.block_unscanned ? (
           <Badge
             variant="outline"
-            className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800 text-xs font-medium"
+            className="bg-destructive/10 text-destructive border-destructive/30 text-xs font-medium"
           >
             {t("yes_U5fg")}
           </Badge>
@@ -412,7 +412,7 @@ export default function SecurityPoliciesPage() {
         r.block_on_fail ? (
           <Badge
             variant="outline"
-            className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800 text-xs font-medium"
+            className="bg-destructive/10 text-destructive border-destructive/30 text-xs font-medium"
           >
             {t("yes_U5fg")}
           </Badge>
@@ -428,7 +428,7 @@ export default function SecurityPoliciesPage() {
         r.is_enabled ? (
           <Badge
             variant="outline"
-            className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 text-xs font-medium"
+            className="bg-success/10 text-success border-success/30 text-xs font-medium"
           >
             {t("active_pzO4")}
           </Badge>

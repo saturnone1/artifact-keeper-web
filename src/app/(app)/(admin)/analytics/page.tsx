@@ -598,7 +598,7 @@ export default function AnalyticsPage() {
                               artifact.days_since_download > 180
                                 ? "text-destructive font-medium"
                                 : artifact.days_since_download > 90
-                                  ? "text-amber-600"
+                                  ? "text-warning"
                                   : ""
                             }
                           >

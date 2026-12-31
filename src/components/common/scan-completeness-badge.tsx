@@ -36,13 +36,13 @@ const COMPLETENESS_CONFIG: Record<CompletenessStatus, CompletenessConfig> = {
     label: "Contents inspected",
     icon: CheckCircle2,
     className:
-      "border-emerald-200 bg-emerald-100 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
+      "border-success/30 bg-success/10 text-success",
   },
   partial: {
     label: "Partially inspected",
     icon: AlertTriangle,
     className:
-      "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
+      "border-warning/30 bg-warning/10 text-warning",
   },
   not_read: {
     label: "Contents not inspected",

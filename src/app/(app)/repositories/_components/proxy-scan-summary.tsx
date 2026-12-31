@@ -54,8 +54,8 @@ import {
 const PAGE_SIZE = 20;
 
 const STATE_BADGE: Record<string, string> = {
-  clean: "text-emerald-600 bg-emerald-100 dark:bg-emerald-950/40",
-  vulnerable: "text-red-600 bg-red-100 dark:bg-red-950/40",
+  clean: "text-success bg-success/10",
+  vulnerable: "text-destructive bg-destructive/10",
   not_scanned: "text-muted-foreground bg-muted",
   pending_ingest: "text-muted-foreground bg-muted",
 };

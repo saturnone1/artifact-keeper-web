@@ -273,9 +273,9 @@ function LoginContent() {
   return (
     <>
       {setupRequired && (
-        <Alert className="mb-4 border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30">
-          <Terminal className="size-4 text-amber-600 dark:text-amber-400" />
-          <AlertTitle className="text-amber-800 dark:text-amber-200">{t("firstTimeSetup")}</AlertTitle>
+        <Alert className="mb-4 border-warning/30 bg-warning/10">
+          <Terminal className="size-4 text-warning" />
+          <AlertTitle className="text-warning">{t("firstTimeSetup")}</AlertTitle>
           <AlertDescription>
             <p>{t("adminPasswordGenerated")}</p>
             {/*
@@ -286,7 +286,7 @@ function LoginContent() {
               provides a hint we render it verbatim; otherwise the built-in
               Docker Compose instruction below is shown unchanged.
             */}
-            <code className="mt-1.5 block rounded bg-amber-100 px-2 py-1.5 font-mono text-xs break-all whitespace-pre-wrap dark:bg-amber-950/50">
+            <code className="mt-1.5 block rounded bg-warning/10 px-2 py-1.5 font-mono text-xs break-all whitespace-pre-wrap">
               {setupPasswordHint ?? "docker exec artifact-keeper-backend cat /data/storage/admin.password"}
             </code>
             <p className="mt-1.5">
@@ -296,8 +296,8 @@ function LoginContent() {
         </Alert>
       )}
       {totpRequired ? (
-        <Card className="shadow-md">
-          <CardHeader className="text-center pb-2">
+        <Card className="gap-6 py-7 shadow-sm sm:px-2">
+          <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10">
               <Shield className="size-7 text-primary" />
             </div>
@@ -351,10 +351,10 @@ function LoginContent() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="shadow-md">
-        <CardHeader className="text-center pb-2">
+        <Card className="gap-6 py-7 shadow-sm sm:px-2">
+        <CardHeader className="text-center">
           {process.env.NEXT_PUBLIC_LIG_ARTWORK === "true" ? (
-            <div className="mx-auto mb-4 rounded-md bg-white px-6 py-4">
+            <div className="mx-auto mb-2 rounded-md bg-artwork px-5 py-3">
               <Image
                 src="/brand/lig/private/logo_b.png"
                 alt="LIG Defense & Aerospace"

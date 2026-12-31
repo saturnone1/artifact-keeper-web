@@ -66,9 +66,9 @@ interface Target {
 // Badge palettes: red for exposure beyond the signed-in user base, amber for
 // broad-but-authenticated or explicitly granted exposure.
 const RED_BADGE =
-  "border-red-200 bg-red-100 font-semibold text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400";
+  "border-destructive/30 bg-destructive/10 font-semibold text-destructive";
 const AMBER_BADGE =
-  "border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400";
+  "border-warning/30 bg-warning/10 text-warning";
 
 /**
  * Sort rank for an access scope, widest first: public (anonymous) >
@@ -595,7 +595,7 @@ function BlastRadiusContent() {
             {data.summary.anonymous_download_present && (
               <Badge
                 variant="outline"
-                className="border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+                className="border-warning/30 bg-warning/10 text-warning"
               >
                 <AlertTriangle className="mr-1 size-3" />
                 {t("anonymousDownloadsPresent_3UHd")}
@@ -690,18 +690,18 @@ function BlastRadiusContent() {
               Visually separated and tinted so it reads as *potential* reach,
               distinct from the confirmed downloaders above. */}
           <section
-            className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/50 p-4 dark:border-amber-900/40 dark:bg-amber-950/20"
+            className="space-y-3 rounded-lg border border-warning/30 bg-warning/10 p-4"
             aria-label={t("accessibleButNotDownloaded_jnsa")}
           >
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <ShieldAlert className="size-5 text-amber-600 dark:text-amber-400" />
+                <ShieldAlert className="size-5 text-warning" />
                 <h2 className="text-lg font-semibold tracking-tight">
                   {t("accessibleNotDownloaded_Tfx6")}
                 </h2>
                 <Badge
                   variant="outline"
-                  className="border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                  className="border-warning/30 bg-warning/10 text-warning"
                 >
                   {t("latentExposure_3em6")}
                 </Badge>

@@ -62,7 +62,7 @@ function AnnotationChips({ tool }: { tool: McpTool }) {
   const a = tool.annotations ?? {};
   const chips = [
     a.readOnlyHint && { key: "ro", text: "read-only", cls: "" },
-    a.destructiveHint && { key: "de", text: "destructive", cls: "border-red-300 text-red-700 dark:border-red-800 dark:text-red-400" },
+    a.destructiveHint && { key: "de", text: "destructive", cls: "border-destructive/30 text-destructive" },
     a.openWorldHint && { key: "ow", text: "open-world", cls: "" },
   ].filter(Boolean) as { key: string; text: string; cls: string }[];
   return (

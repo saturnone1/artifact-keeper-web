@@ -48,8 +48,8 @@ import {
 
 /** Colour the status control so a decided row still reads at a glance. */
 const STATUS_TRIGGER_CLASS: Record<string, string> = {
-  pending: "text-amber-600 dark:text-amber-400",
-  approved: "text-emerald-600 dark:text-emerald-400",
+  pending: "text-warning",
+  approved: "text-success",
   rejected: "text-destructive",
 };
 

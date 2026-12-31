@@ -323,7 +323,7 @@ function AmberNote({ children }: { children: ReactNode }) {
   return (
     <p
       role="note"
-      className="flex items-start gap-2 rounded border border-amber-500/50 bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-300"
+      className="flex items-start gap-2 rounded border border-warning/30 bg-warning/10 p-2 text-xs text-warning"
     >
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
@@ -395,7 +395,7 @@ function ChipListEditor({
                 {v}
                 {warning && (
                   <span
-                    className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1 font-sans text-amber-800 dark:text-amber-300"
+                    className="inline-flex items-center gap-0.5 rounded bg-warning/10 px-1 font-sans text-warning"
                     title={warning}
                   >
                     <AlertTriangle className="size-3" aria-hidden="true" />

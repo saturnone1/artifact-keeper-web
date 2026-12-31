@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import "./globals.css";
 import { useEffect } from "react";
 
 export default function GlobalError({
@@ -27,8 +28,8 @@ export default function GlobalError({
           justifyContent: "center",
           fontFamily:
             "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          backgroundColor: "#0a0a12",
-          color: "#e8e0d4",
+          backgroundColor: "var(--background)",
+          color: "var(--foreground)",
           padding: "1.5rem",
         }}
       >
@@ -65,7 +66,7 @@ export default function GlobalError({
               marginTop: "0.5rem",
               fontSize: "0.875rem",
               lineHeight: 1.6,
-              color: "#9a918a",
+              color: "var(--muted-foreground)",
             }}
           >
             {t("aCriticalErrorPrevented_zChm")}
@@ -75,7 +76,7 @@ export default function GlobalError({
               style={{
                 marginTop: "0.5rem",
                 fontSize: "0.75rem",
-                color: "#9a918a",
+                color: "var(--muted-foreground)",
                 fontFamily: "ui-monospace, monospace",
               }}
             >
@@ -97,8 +98,8 @@ export default function GlobalError({
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "0.375rem",
-                backgroundColor: "#d4a853",
-                color: "#0a0a12",
+                backgroundColor: "var(--primary)",
+                color: "var(--primary-foreground)",
                 padding: "0.625rem 1rem",
                 fontSize: "0.875rem",
                 fontWeight: 500,
@@ -116,9 +117,9 @@ export default function GlobalError({
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: "0.375rem",
-                border: "1px solid rgba(255, 255, 255, 0.12)",
+                border: "1px solid var(--border)",
                 backgroundColor: "transparent",
-                color: "#e8e0d4",
+                color: "var(--foreground)",
                 padding: "0.625rem 1rem",
                 fontSize: "0.875rem",
                 fontWeight: 500,

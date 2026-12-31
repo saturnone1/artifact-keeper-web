@@ -80,23 +80,23 @@ import {
 
 const STATUS_BADGE: Record<string, string> = {
   completed:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
+    "bg-success/10 text-success border-success/30",
   running:
-    "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+    "bg-info/10 text-info border-info/30",
   pending: "bg-secondary text-secondary-foreground border-border",
   failed:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
   error:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
 };
 
 const SEVERITY_BADGE: Record<string, string> = {
   critical:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
-  high: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 border-orange-200 dark:border-orange-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
+  high: "bg-chart-2/10 text-chart-2 border-chart-2/30",
   medium:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  low: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+    "bg-warning/10 text-warning border-warning/30",
+  low: "bg-info/10 text-info border-info/30",
   info: "bg-secondary text-secondary-foreground border-border",
 };
 
@@ -392,7 +392,7 @@ function ScanDetailContent() {
       header: t("installed_e7RA"),
       cell: (r) =>
         r.affected_version ? (
-          <code className="text-xs text-red-600 dark:text-red-400">
+          <code className="text-xs text-destructive">
             {r.affected_version}
           </code>
         ) : (
@@ -404,7 +404,7 @@ function ScanDetailContent() {
       header: t("fixed_q5j1"),
       cell: (r) =>
         r.fixed_version ? (
-          <code className="text-xs text-emerald-600 dark:text-emerald-400">
+          <code className="text-xs text-success">
             {r.fixed_version}
           </code>
         ) : (
@@ -455,7 +455,7 @@ function ScanDetailContent() {
           <div className="space-y-1">
             <Badge
               variant="outline"
-              className="bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800 text-xs font-medium"
+              className="bg-secondary text-secondary-foreground border-border text-xs font-medium"
             >
               <CheckCircle className="size-3 mr-1" />
               {t("acknowledged_lBWv")}
@@ -469,7 +469,7 @@ function ScanDetailContent() {
         ) : (
           <Badge
             variant="outline"
-            className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-xs font-medium"
+            className="bg-warning/10 text-warning border-warning/30 text-xs font-medium"
           >
             {t("open_z5t3")}
           </Badge>
@@ -625,7 +625,7 @@ function ScanDetailContent() {
               {scan.error_message && (
                 <div className="col-span-full">
                   <p className="text-xs text-muted-foreground mb-1">{t("error_fy9q")}</p>
-                  <p className="text-sm text-red-600 dark:text-red-400">
+                  <p className="text-sm text-destructive">
                     {scan.error_message}
                   </p>
                 </div>
@@ -659,13 +659,13 @@ function ScanDetailContent() {
 
       {/* Failed/error scan warning banner */}
       {scan && (scan.status === "failed" || scan.status === "error") && (
-        <div className="flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/30">
-          <AlertCircle className="size-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4">
+          <AlertCircle className="size-5 text-destructive shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-red-800 dark:text-red-400">
+            <p className="text-sm font-medium text-destructive">
               {t("thisScanFailedTo_PEGI")}
             </p>
-            <p className="text-xs text-red-700 dark:text-red-500 mt-1">
+            <p className="text-xs text-destructive mt-1">
               {scan.error_message
                 ? scan.error_message
                 : "The scanner encountered an error. Findings data below may be incomplete or missing. Try triggering a new scan."}
@@ -677,15 +677,15 @@ function ScanDetailContent() {
       {/* Not-cataloged scan warning (#4154): zero findings, nothing assessed */}
       {scan && isScanNotCataloged(scan.status, scan.scan_completeness) && (
         <div
-          className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"
+          className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4"
           data-testid="scan-not-cataloged"
         >
-          <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="size-5 text-warning shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            <p className="text-sm font-medium text-warning">
               {t("notCataloged_9bk3")}
             </p>
-            <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+            <p className="text-xs text-warning mt-1">
               {scan.scan_completeness_reason
                 ? `${scan.scan_completeness_reason}. `
                 : ""}
@@ -699,15 +699,15 @@ function ScanDetailContent() {
       {scan && scanDbStale && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"
+          className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4"
           data-testid="scan-vuln-db-stale"
         >
-          <AlertTriangle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="size-5 text-warning shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            <p className="text-sm font-medium text-warning">
               {t("scannedOnAnOut_J6Lo")}
             </p>
-            <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+            <p className="text-xs text-warning mt-1">
               The database was built {formatDbAge(scanDbAge)} before this scan,
               past the current {formatDbLimit(vulnDbMaxAge as number, "adjective")}{" "}
               limit. Vulnerabilities
@@ -935,7 +935,7 @@ function ScanDetailContent() {
                 </Select>
                 {ackScope === "all_repositories" && (
                   <p
-                    className="text-xs text-amber-700 dark:text-amber-400"
+                    className="text-xs text-warning"
                     data-testid="ack-scope-warning"
                   >
                     {t("acceptsThisFindingFor_qElL")}

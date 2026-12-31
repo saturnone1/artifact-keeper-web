@@ -59,24 +59,24 @@ import { unwrap } from "@/lib/sdk-utils";
 
 const STATUS_COLORS: Record<string, string> = {
   completed:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
+    "bg-success/10 text-success border-success/30",
   running:
-    "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+    "bg-info/10 text-info border-info/30",
   pending:
     "bg-secondary text-secondary-foreground border-border",
   failed:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
   error:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
 };
 
 const SEVERITY_PILL: Record<string, string> = {
   critical:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  high: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+    "bg-destructive/10 text-destructive",
+  high: "bg-chart-2/10 text-chart-2",
   medium:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  low: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+    "bg-warning/10 text-warning",
+  low: "bg-info/10 text-info",
 };
 
 function SeverityCount({
@@ -254,7 +254,7 @@ export default function SecurityScansPage() {
           return (
             <Badge
               variant="outline"
-              className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800 text-xs font-medium"
+              className="bg-destructive/10 text-destructive border-destructive/30 text-xs font-medium"
             >
               {tk("scanFailed_0gyr")}
             </Badge>
@@ -269,7 +269,7 @@ export default function SecurityScansPage() {
           return (
             <Badge
               variant="outline"
-              className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-xs font-medium"
+              className="bg-warning/10 text-warning border-warning/30 text-xs font-medium"
               title={r.scan_completeness_reason ?? NOT_CATALOGED_EXPLANATION}
             >
               {tk("notCataloged_9bk3")}
@@ -280,7 +280,7 @@ export default function SecurityScansPage() {
           return (
             <Badge
               variant="outline"
-              className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 text-xs font-medium"
+              className="bg-success/10 text-success border-success/30 text-xs font-medium"
             >
               {tk("clean_ok9h")}
             </Badge>

@@ -421,7 +421,7 @@ export function ImageBuildWizard({
                     <Label htmlFor="ib-user">{t("user_n4oj")}</Label>
                     <Input id="ib-user" value={form.user} onChange={(e) => patch({ user: e.target.value })} placeholder={probe?.user ?? "app"} />
                     {systemNeedsUser ? (
-                      <p className="text-xs text-amber-700 dark:text-amber-400">{t("systemPackagesNeedThe_KMXd")}</p>
+                      <p className="text-xs text-warning">{t("systemPackagesNeedThe_KMXd")}</p>
                     ) : null}
                   </div>
                   <div className="space-y-1">
@@ -466,7 +466,7 @@ export function ImageBuildWizard({
             {preview.data?.warnings.length ? (
               <ul className="space-y-1">
                 {preview.data.warnings.map((w) => (
-                  <li key={w} className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400">
+                  <li key={w} className="flex items-start gap-2 text-xs text-warning">
                     <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                     {w}
                   </li>

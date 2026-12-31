@@ -225,7 +225,7 @@ export default function SigningPage() {
                 </Button>
                 {key.is_active && (
                   <Button variant="ghost" size="icon-sm" aria-label={tk("revoke_jTVW", { name: key.name })} onClick={() => setRevokeTarget(key)}>
-                    <Ban className="size-4 text-amber-500" />
+                    <Ban className="size-4 text-warning" />
                   </Button>
                 )}
                 <Button variant="ghost" size="icon-sm" aria-label={tk("delete_EWSm", { name: key.name })} onClick={() => setDeleteTarget(key)}>

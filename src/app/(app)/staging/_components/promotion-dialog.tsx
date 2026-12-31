@@ -244,9 +244,9 @@ export function PromotionDialog({
             artifacts={selectedArtifacts}
             renderTrailing={(artifact) => {
               const icons: Record<string, React.ReactNode> = {
-                passing: <CheckCircle className="size-3.5 text-green-500" />,
-                failing: <XCircle className="size-3.5 text-red-500" />,
-                warning: <AlertTriangle className="size-3.5 text-yellow-500" />,
+                passing: <CheckCircle className="size-3.5 text-success" />,
+                failing: <XCircle className="size-3.5 text-destructive" />,
+                warning: <AlertTriangle className="size-3.5 text-warning" />,
               };
               return artifact.policy_status ? icons[artifact.policy_status] : null;
             }}
@@ -255,11 +255,11 @@ export function PromotionDialog({
           {/* Policy Violations Warning */}
           {allViolations.length > 0 && (
             <div className="space-y-2">
-              <Label className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400">
+              <Label className="flex items-center gap-2 text-warning">
                 <AlertTriangle className="size-4" />
                 {t("policyViolations_N1Gn", { length: allViolations.length })}
               </Label>
-              <ScrollArea className="h-24 rounded-md border border-yellow-200 dark:border-yellow-900 bg-yellow-50/50 dark:bg-yellow-950/20">
+              <ScrollArea className="h-24 rounded-md border border-warning/30 bg-warning/10">
                 <div className="p-2 space-y-1">
                   {allViolations.slice(0, 10).map((item, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs">
@@ -297,7 +297,7 @@ export function PromotionDialog({
 
           {/* Skip Policy Check (Admin only) */}
           {isAdmin && hasBlockingViolations && (
-            <div className="flex items-center gap-3 p-3 rounded-md bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900">
+            <div className="flex items-center gap-3 p-3 rounded-md bg-chart-2/10 border border-chart-2/30">
               <Checkbox
                 id="skip-policy"
                 checked={skipPolicyCheck}

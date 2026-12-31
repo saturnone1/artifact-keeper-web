@@ -263,7 +263,7 @@ export function PredicateFields({
                 <span>
                   {KIND_LABELS[k]}
                   {k === "proxy" && (
-                    <span className="block text-[11px] text-amber-700 dark:text-amber-400">
+                    <span className="block text-[11px] text-warning">
                       {t("noProductionPathRecords_OUtT")}
                     </span>
                   )}

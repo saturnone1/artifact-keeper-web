@@ -11,7 +11,7 @@ import {
 } from "@/lib/token-scopes";
 
 const WARN_STYLE =
-  "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+  "border-warning/30 bg-warning/10 text-warning";
 
 /**
  * A token's scopes as badges, plus a "No read scope" marker when none of them

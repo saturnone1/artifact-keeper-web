@@ -122,14 +122,14 @@ const DEP_EXTRACTORS: Record<string, (meta: Record<string, unknown>) => Dependen
 };
 
 const SCOPE_COLORS: Record<string, string> = {
-  runtime: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-  dev: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-  peer: "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300",
-  optional: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
-  build: "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
-  compile: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-  test: "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
-  conditional: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300",
+  runtime: "bg-secondary text-secondary-foreground",
+  dev: "bg-secondary text-secondary-foreground",
+  peer: "bg-secondary text-secondary-foreground",
+  optional: "bg-secondary text-secondary-foreground",
+  build: "bg-secondary text-secondary-foreground",
+  compile: "bg-secondary text-secondary-foreground",
+  test: "bg-secondary text-secondary-foreground",
+  conditional: "bg-secondary text-secondary-foreground",
 };
 
 function extractDependencies(

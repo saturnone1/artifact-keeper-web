@@ -518,10 +518,10 @@ export function RepoDialogs({
                 aria-required="true"
                 aria-invalid={keyTaken}
                 aria-describedby={keyTaken ? "create-key-error" : undefined}
-                className={keyTaken ? "border-red-500 focus-visible:ring-red-500" : ""}
+                className={keyTaken ? "border-destructive/30 focus-visible:ring-destructive" : ""}
               />
               {keyTaken && (
-                <p id="create-key-error" role="alert" className="text-sm text-red-500">
+                <p id="create-key-error" role="alert" className="text-sm text-destructive">
                   {tk("repositoryKeyIsAlready_dxeo", { key: createForm.key })}
                 </p>
               )}
@@ -957,7 +957,7 @@ export function RepoDialogs({
                 <p
                   id="edit-key-warning"
                   role="status"
-                  className="text-sm text-yellow-600 dark:text-yellow-500"
+                  className="text-sm text-warning"
                 >
                   {tk("changingTheKeyWill_7FRe")}
                 </p>
@@ -1048,7 +1048,7 @@ export function RepoDialogs({
                   className={
                     upstreamAuthStatus.state === "error"
                       ? "text-sm text-destructive"
-                      : "text-sm text-emerald-600 dark:text-emerald-500"
+                      : "text-sm text-success"
                   }
                 >
                   {upstreamAuthStatus.state !== "idle" && upstreamAuthStatus.message

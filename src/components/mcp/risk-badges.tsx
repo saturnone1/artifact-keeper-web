@@ -10,12 +10,12 @@ import { MCP_RISK_LEVEL_LABEL, type McpRiskLevel, type McpRiskSignal, type McpRi
 const TONE: Record<McpRiskTone, string> = {
   neutral: "bg-secondary text-secondary-foreground border-border",
   amber:
-    "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  red: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 border-red-200 dark:border-red-800",
+    "bg-warning/10 text-warning border-warning/30",
+  red: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
 const LEVEL_TONE: Record<McpRiskLevel, string> = {
-  low: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
+  low: "bg-success/10 text-success border-success/30",
   medium: TONE.amber,
   high: TONE.red,
   critical: cn(TONE.red, "font-semibold"),

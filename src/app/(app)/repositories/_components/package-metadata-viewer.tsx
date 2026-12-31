@@ -30,17 +30,17 @@ function getTypeLabel(value: unknown): string {
 }
 
 function getTypeColor(value: unknown): string {
-  if (value === null || value === undefined) return "text-gray-400";
-  if (typeof value === "string") return "text-green-600 dark:text-green-400";
-  if (typeof value === "number") return "text-blue-600 dark:text-blue-400";
-  if (typeof value === "boolean") return "text-amber-600 dark:text-amber-400";
-  if (Array.isArray(value)) return "text-purple-600 dark:text-purple-400";
+  if (value === null || value === undefined) return "text-secondary-foreground";
+  if (typeof value === "string") return "text-success";
+  if (typeof value === "number") return "text-info";
+  if (typeof value === "boolean") return "text-warning";
+  if (Array.isArray(value)) return "text-secondary-foreground";
   return "text-muted-foreground";
 }
 
 function ValueDisplay({ value }: { value: unknown }) {
   if (value === null || value === undefined) {
-    return <span className="text-gray-400 italic">null</span>;
+    return <span className="text-secondary-foreground italic">null</span>;
   }
   if (typeof value === "boolean") {
     return (
@@ -50,12 +50,12 @@ function ValueDisplay({ value }: { value: unknown }) {
     );
   }
   if (typeof value === "number") {
-    return <span className="font-mono text-blue-600 dark:text-blue-400">{value}</span>;
+    return <span className="font-mono text-info">{value}</span>;
   }
   if (typeof value === "string") {
     if (value.length > 120) {
       return (
-        <span className="text-green-600 dark:text-green-400 break-all">
+        <span className="text-success break-all">
           &quot;{value.slice(0, 120)}&hellip;&quot;
         </span>
       );
@@ -74,13 +74,13 @@ function ValueDisplay({ value }: { value: unknown }) {
       );
     }
     return (
-      <span className="text-green-600 dark:text-green-400 break-all">
+      <span className="text-success break-all">
         &quot;{value}&quot;
       </span>
     );
   }
   if (Array.isArray(value)) {
-    if (value.length === 0) return <span className="text-gray-400">[]</span>;
+    if (value.length === 0) return <span className="text-secondary-foreground">[]</span>;
     // For simple string arrays, show inline
     if (value.every((v) => typeof v === "string") && value.length <= 5) {
       return (

@@ -94,11 +94,11 @@ export default function ChangePasswordPage() {
   return (
     <Card className="border-0 shadow-lg">
       <CardHeader className="text-center pb-2">
-        <div className={`mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl ${setupRequired ? "bg-blue-100 dark:bg-blue-950/30" : "bg-amber-100 dark:bg-amber-950/30"}`}>
+        <div className={`mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl ${setupRequired ? "bg-info/10" : "bg-warning/10"}`}>
           {setupRequired ? (
-            <Shield className="size-7 text-blue-600 dark:text-blue-400" />
+            <Shield className="size-7 text-info" />
           ) : (
-            <Lock className="size-7 text-amber-600 dark:text-amber-400" />
+            <Lock className="size-7 text-warning" />
           )}
         </div>
         <CardTitle className="text-xl">{setupRequired ? "Complete Setup" : "Change Password"}</CardTitle>
@@ -108,7 +108,7 @@ export default function ChangePasswordPage() {
             : "Your password was auto-generated or has been reset. Please set a new password to continue."}
         </CardDescription>
         {setupRequired && (
-          <div className="mt-3 flex items-start gap-2 rounded-lg bg-blue-50 px-3 py-2 text-left text-xs text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
+          <div className="mt-3 flex items-start gap-2 rounded-lg bg-info/10 px-3 py-2 text-left text-xs text-info">
             <Info className="mt-0.5 size-3.5 shrink-0" />
             <span>{t("allApiEndpointsAre_Uely")}</span>
           </div>

@@ -19,12 +19,13 @@ interface TrendChartProps {
 const SERIES: {
   key: keyof Pick<TrendDataPoint, "critical" | "high" | "medium" | "low">;
   color: string;
+  dash?: string;
   label: string;
 }[] = [
-  { key: "critical", color: "#ef4444", label: "Critical" },
-  { key: "high", color: "#f97316", label: "High" },
-  { key: "medium", color: "#f59e0b", label: "Medium" },
-  { key: "low", color: "#3b82f6", label: "Low" },
+  { key: "critical", color: "var(--chart-1)", label: "Critical" },
+  { key: "high", dash: "7 3", color: "var(--chart-2)", label: "High" },
+  { key: "medium", dash: "3 3", color: "var(--chart-3)", label: "Medium" },
+  { key: "low", dash: "1 4", color: "var(--chart-4)", label: "Low" },
 ];
 
 export function TrendChart({
@@ -142,6 +143,7 @@ export function TrendChart({
             points={buildPolyline(s.key)}
             fill="none"
             stroke={s.color}
+            strokeDasharray={s.dash}
             strokeWidth={1.5}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -153,10 +155,9 @@ export function TrendChart({
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-2">
         {SERIES.map((s) => (
           <div key={s.key} className="flex items-center gap-1.5 text-xs">
-            <span
-              className="inline-block size-2.5 rounded-full"
-              style={{ backgroundColor: s.color }}
-            />
+            <svg width="24" height="8" aria-hidden="true">
+              <path d="M1 4h22" stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} />
+            </svg>
             <span className="text-muted-foreground">{s.label}</span>
           </div>
         ))}

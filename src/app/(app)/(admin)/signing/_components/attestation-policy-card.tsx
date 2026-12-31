@@ -69,7 +69,7 @@ export function AttestationPolicyCard() {
           <>
             <Row label={t("uploads_InzG")}>
               {data.require_verified ? (
-                <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                <Badge className="bg-success/10 text-success">
                   {t("verifiedAttestationRequired_Bgnv")}
                 </Badge>
               ) : (

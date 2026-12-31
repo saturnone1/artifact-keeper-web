@@ -43,9 +43,9 @@ function writeDismissed(value: Dismissed): void {
 
 const TONE_CLASSES: Record<QuotaNotice["tone"], string> = {
   warning:
-    "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100",
+    "border-warning/30 bg-warning/10 text-warning",
   critical:
-    "border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100",
+    "border-destructive/30 bg-destructive/10 text-destructive",
 };
 
 /**
@@ -120,7 +120,7 @@ export function QuotaBanner() {
             <button
               type="button"
               onClick={() => setDismissed((d) => ({ ...d, [n.kind]: n.severity }))}
-              className="-my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current dark:hover:bg-white/10"
+              className="-my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
               aria-label={`Dismiss ${n.kind === "storage" ? "storage" : "transfer"} quota notice`}
             >
               <X className="size-3.5" aria-hidden="true" />

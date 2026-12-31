@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Lock, Users, Settings, Pencil, Trash2, Package, Search } from "lucide-react";
 import type { Repository, RepositoryVisibility } from "@/types";
 import { resolveVisibility } from "./visibility-select";
-import { REPO_TYPE_COLORS, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { repoSizeLabel } from "@/lib/repo-size";
 import type { UpstreamModeInfo } from "@/lib/upstream-mode";
 import { CacheOnlyBadge } from "./upstream-mode-badge";
@@ -108,12 +108,7 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
                 {formatLabel ?? repo.format}
               </span>
               <span className="text-muted-foreground">·</span>
-              <span className={cn("text-[11px] font-medium", REPO_TYPE_COLORS[repo.repo_type] ? "" : "text-muted-foreground")}>
-                <span className={cn("inline-block size-1.5 rounded-full mr-1",
-                  repo.repo_type === "local" ? "bg-success" :
-                  repo.repo_type === "remote" ? "bg-primary" :
-                  repo.repo_type === "staging" ? "bg-warning" : "bg-chart-4"
-                )} />
+              <span className="text-[11px] font-medium text-muted-foreground">
                 {repo.repo_type}
               </span>
               <span className="text-muted-foreground">·</span>

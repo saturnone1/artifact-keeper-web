@@ -37,11 +37,11 @@ function SeverityPill({
   }
   const colors: Record<string, string> = {
     critical:
-      "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-    high: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+      "bg-destructive/10 text-destructive",
+    high: "bg-chart-2/10 text-chart-2",
     medium:
-      "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-    low: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+      "bg-warning/10 text-warning",
+    low: "bg-info/10 text-info",
   };
   return (
     <span
@@ -256,13 +256,13 @@ export default function DtProjectsPage() {
             </Button>
           }
         />
-        <div className="flex items-start gap-3 rounded-lg border border-yellow-300 bg-yellow-50 p-4 dark:border-yellow-800 dark:bg-yellow-950/30">
-          <AlertTriangle className="size-5 text-yellow-600 dark:text-yellow-500 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4">
+          <AlertTriangle className="size-5 text-warning shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400">
+            <p className="text-sm font-medium text-warning">
               {t("dependencyTrackIsUnavailable_nUGH")}
             </p>
-            <p className="text-xs text-yellow-700 dark:text-yellow-500 mt-1">
+            <p className="text-xs text-warning mt-1">
               {t("theDependencyTrackIntegration_4HsE")}
             </p>
           </div>

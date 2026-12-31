@@ -395,8 +395,8 @@ export function FileUpload({
 
       {/* Resume prompt for interrupted chunked uploads */}
       {showResumePrompt && !isActive && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
-          <RotateCcw className="size-4 text-amber-500 shrink-0" />
+        <div className="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm">
+          <RotateCcw className="size-4 text-warning shrink-0" />
           <span className="text-muted-foreground">
             {t("aPreviousUploadSession_rSh5")}
           </span>

@@ -38,7 +38,7 @@ export function McpInputsTable({ inputs, caption }: { inputs: McpInput[]; captio
               <span className="inline-flex items-center gap-1">
                 {i.name ?? i.valueHint ?? "(positional)"}
                 {i.isSecret && (
-                  <span className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400">
+                  <span className="inline-flex items-center gap-0.5 text-warning">
                     <KeyRound className="size-3" aria-hidden="true" />
                     {t("secret_5en6")}
                   </span>

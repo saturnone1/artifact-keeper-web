@@ -101,10 +101,9 @@ function eventColor(event: string): "green" | "red" | "blue" | "default" {
 }
 
 const EVENT_BADGE_CLASSES: Record<string, string> = {
-  green:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-  red: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
-  blue: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
+  green: "bg-success/10 text-success",
+  red: "bg-destructive/10 text-destructive",
+  blue: "bg-info/10 text-info",
   default: "bg-secondary text-secondary-foreground",
 };
 
@@ -417,11 +416,11 @@ export default function WebhooksPage() {
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t("active_pzO4")}</p>
-              <p className="text-2xl font-semibold text-emerald-600">
+              <p className="text-2xl font-semibold text-success">
                 {enabledCount}
               </p>
             </div>
-            <Play className="size-8 text-emerald-200" />
+            <Play className="size-8 text-success" />
           </CardContent>
         </Card>
         <Card className="py-4">

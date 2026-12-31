@@ -116,10 +116,10 @@ describe("aggregateHistories", () => {
 
 // Shared score-to-color boundary tests for both text and background variants
 const SCORE_RANGES: [string, number[], string, string][] = [
-  ["green (0-9)", [0, 5, 9], "text-green-500", "bg-green-500"],
-  ["amber (10-39)", [10, 25, 39], "text-amber-500", "bg-amber-500"],
-  ["orange (40-69)", [40, 50, 69], "text-orange-500", "bg-orange-500"],
-  ["red (70+)", [70, 80, 100], "text-red-500", "bg-red-500"],
+  ["green (0-9)", [0, 5, 9], "text-success", "bg-success"],
+  ["amber (10-39)", [10, 25, 39], "text-warning", "bg-warning"],
+  ["orange (40-69)", [40, 50, 69], "text-chart-2", "bg-chart-2"],
+  ["red (70+)", [70, 80, 100], "text-destructive", "bg-destructive"],
 ];
 
 describe("riskScoreColor and riskScoreBgColor", () => {
@@ -137,19 +137,19 @@ describe("riskScoreColor and riskScoreBgColor", () => {
 describe("SEVERITY_COLORS", () => {
   const severities = ["critical", "high", "medium", "low"] as const;
 
-  it("has all severity keys with text, bg, and hex properties", () => {
+  it("has all severity keys with text, bg, and color properties", () => {
     for (const severity of severities) {
       const colors = SEVERITY_COLORS[severity];
       expect(colors.text).toMatch(/^text-/);
       expect(colors.bg).toMatch(/^bg-/);
-      expect(colors.hex).toMatch(/^#[0-9a-f]{6}$/);
+      expect(colors.color).toMatch(/^var\(--chart-\d\)$/);
     }
   });
 
-  it("has expected hex color values", () => {
-    expect(SEVERITY_COLORS.critical.hex).toBe("#ef4444");
-    expect(SEVERITY_COLORS.high.hex).toBe("#f97316");
-    expect(SEVERITY_COLORS.medium.hex).toBe("#f59e0b");
-    expect(SEVERITY_COLORS.low.hex).toBe("#3b82f6");
+  it("has theme-aware severity colors", () => {
+    expect(SEVERITY_COLORS.critical.color).toBe("var(--chart-1)");
+    expect(SEVERITY_COLORS.high.color).toBe("var(--chart-2)");
+    expect(SEVERITY_COLORS.medium.color).toBe("var(--chart-3)");
+    expect(SEVERITY_COLORS.low.color).toBe("var(--chart-4)");
   });
 });

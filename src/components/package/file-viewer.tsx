@@ -46,13 +46,13 @@ function TruncationBanner({
 }) {
   const t = useTranslations("package");
   return (
-    <div className="flex items-center gap-2 px-4 py-2 text-xs bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-b">
+    <div className="flex items-center gap-2 px-4 py-2 text-xs bg-warning/10 text-warning border-b">
       <span>
         Showing first {formatBytes(shownBytes)} of {formatBytes(totalBytes)}
       </span>
       <a
         href={downloadUrl}
-        className="underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-300"
+        className="underline underline-offset-2 hover:text-warning"
       >
         {t("downloadFullFile_FzMd")}
       </a>

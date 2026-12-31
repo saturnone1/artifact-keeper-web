@@ -25,10 +25,10 @@ export function SeverityBar({ critical, high, medium, low }: SeverityBarProps) {
   }
 
   const segments = [
-    { label: "Critical", count: critical, color: "bg-red-500" },
-    { label: "High", count: high, color: "bg-orange-500" },
-    { label: "Medium", count: medium, color: "bg-amber-400" },
-    { label: "Low", count: low, color: "bg-blue-500" },
+    { label: "Critical", count: critical, color: "bg-destructive" },
+    { label: "High", count: high, color: "bg-chart-2" },
+    { label: "Medium", count: medium, color: "bg-warning" },
+    { label: "Low", count: low, color: "bg-info" },
   ];
 
   return (

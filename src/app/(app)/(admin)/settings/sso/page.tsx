@@ -371,7 +371,7 @@ function OidcTab() {
                           }
                         >
                           {config.is_enabled ? (
-                            <ToggleRight className="size-4 text-emerald-600" />
+                            <ToggleRight className="size-4 text-success" />
                           ) : (
                             <ToggleLeft className="size-4 text-muted-foreground" />
                           )}
@@ -527,7 +527,7 @@ function OidcTab() {
                 </Label>
                 <p className="text-xs text-muted-foreground">
                   {t("acceptIdTokensSigned_AJSQ")}{" "}
-                  <span className="text-amber-600 dark:text-amber-400 font-medium">
+                  <span className="text-warning font-medium">
                     {t("belowTheOwaspAsvs_Hc2r")}
                   </span>
                 </p>
@@ -902,7 +902,7 @@ function LdapTab() {
                           }
                         >
                           {config.is_enabled ? (
-                            <ToggleRight className="size-4 text-emerald-600" />
+                            <ToggleRight className="size-4 text-success" />
                           ) : (
                             <ToggleLeft className="size-4 text-muted-foreground" />
                           )}
@@ -1486,7 +1486,7 @@ function SamlTab() {
                           }
                         >
                           {config.is_enabled ? (
-                            <ToggleRight className="size-4 text-emerald-600" />
+                            <ToggleRight className="size-4 text-success" />
                           ) : (
                             <ToggleLeft className="size-4 text-muted-foreground" />
                           )}

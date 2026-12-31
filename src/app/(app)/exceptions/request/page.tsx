@@ -121,7 +121,7 @@ function RequestExceptionForm() {
   if (done) {
     return (
       <div className="mx-auto max-w-xl space-y-4 p-6 text-center">
-        <CheckCircle2 className="mx-auto size-10 text-emerald-600 dark:text-emerald-500" />
+        <CheckCircle2 className="mx-auto size-10 text-success" />
         <h1 className="text-xl font-semibold">{t("requestSent_FomW")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("theSecurityTeamCan_82VF")}

@@ -160,11 +160,11 @@ describe("InstallScriptsPanel", () => {
   afterEach(() => cleanup());
 
   describe("three-way empty state", () => {
-    it("complete + none → emerald clean copy, and NOT the not-inspected copy", () => {
+    it("complete + none → success clean copy, and NOT the not-inspected copy", () => {
       render(<InstallScriptsPanel scripts={[]} completeness={COMPLETE} />);
       const clean = screen.getByTestId("scripts-clean");
       expect(clean.textContent).toMatch(CLEAN_COPY);
-      expect(clean.className).toMatch(/emerald/);
+      expect(clean.className).toMatch(/success/);
       expect(screen.queryByText(NOT_INSPECTED_COPY)).toBeNull();
       expect(screen.queryByTestId("scripts-not-inspected")).toBeNull();
     });
@@ -175,7 +175,7 @@ describe("InstallScriptsPanel", () => {
       expect(block.textContent).toMatch(NOT_INSPECTED_COPY);
       expect(block.textContent).toContain("analyzer disabled");
       expect(block.className).toMatch(/bg-muted/);
-      expect(block.className).not.toMatch(/emerald|red|amber/);
+      expect(block.className).not.toMatch(/success|destructive|warning/);
       expect(screen.queryByText(CLEAN_COPY)).toBeNull();
       expect(screen.queryByTestId("scripts-clean")).toBeNull();
     });
@@ -184,16 +184,16 @@ describe("InstallScriptsPanel", () => {
       render(<InstallScriptsPanel scripts={[]} completeness={UNSUPPORTED} />);
       const block = screen.getByTestId("scripts-not-inspected");
       expect(block.textContent).toMatch(/not supported/);
-      expect(block.className).not.toMatch(/emerald|red/);
+      expect(block.className).not.toMatch(/success|destructive/);
       expect(screen.queryByText(CLEAN_COPY)).toBeNull();
     });
 
-    it("partial + none → amber incomplete banner with files ratio, and NOT the clean copy", () => {
+    it("partial + none → warning incomplete banner with files ratio, and NOT the clean copy", () => {
       render(<InstallScriptsPanel scripts={[]} completeness={PARTIAL} />);
       const banner = screen.getByTestId("scripts-partial-banner");
       expect(banner.textContent).toMatch(/may be incomplete/);
       expect(banner.textContent).toContain("Only 4 of 10 files were read");
-      expect(banner.className).toMatch(/amber/);
+      expect(banner.className).toMatch(/warning/);
       expect(screen.queryByTestId("scripts-clean")).toBeNull();
       expect(screen.getByTestId("scripts-partial-empty")).toBeDefined();
     });
@@ -218,11 +218,11 @@ describe("InstallScriptsPanel", () => {
       expect(within(card).getByText("128 B")).toBeDefined();
     });
 
-    it("zero findings with readable content → emerald 'No static-analysis findings'", () => {
+    it("zero findings with readable content → success 'No static-analysis findings'", () => {
       render(<InstallScriptsPanel scripts={[CLEAN_SCRIPT]} completeness={COMPLETE} />);
       const clean = screen.getByTestId("script-clean");
       expect(clean.textContent).toMatch(/No static-analysis findings/);
-      expect(clean.className).toMatch(/emerald/);
+      expect(clean.className).toMatch(/success/);
       expect(screen.queryByTestId("script-unreadable")).toBeNull();
     });
 
@@ -231,7 +231,7 @@ describe("InstallScriptsPanel", () => {
       const block = screen.getByTestId("script-unreadable");
       expect(block.textContent).toMatch(/Script present but contents could not be read/);
       expect(block.className).toMatch(/bg-muted/);
-      expect(block.className).not.toMatch(/emerald|red/);
+      expect(block.className).not.toMatch(/success|destructive/);
       expect(screen.queryByTestId("script-clean")).toBeNull();
       expect(screen.queryByText(/No static-analysis findings/)).toBeNull();
     });
@@ -283,7 +283,7 @@ describe("InstallScriptsPanel", () => {
       render(<InstallScriptsPanel scripts={[LOW_SCRIPT]} completeness={COMPLETE} />);
       const kind = screen.getByTestId("script-kind");
       expect(kind.textContent).toBe("pre-activate");
-      expect(kind.className).not.toMatch(/emerald|red|amber/);
+      expect(kind.className).not.toMatch(/success|destructive|warning/);
       expect(screen.queryByTestId("script-runs-as-root")).toBeNull();
     });
   });
@@ -335,7 +335,7 @@ describe("InstallScriptsPanel", () => {
       const badge = screen.getByTestId("script-runs-as-root");
       expect(badge.textContent).toMatch(/runs as root/);
       // A privilege fact, not a severity: never the severity palette.
-      expect(badge.className).not.toMatch(/emerald|red|amber|orange/);
+      expect(badge.className).not.toMatch(/success|destructive|warning|chart-2/);
     });
 
     it.each(["post-link", "pre-link", "postinstall", "preinstall", "python-setup-py"])(
@@ -352,7 +352,7 @@ describe("InstallScriptsPanel", () => {
       render(<InstallScriptsPanel scripts={[clean, unreadable]} completeness={COMPLETE} />);
       const cards = screen.getAllByTestId("install-script");
       expect(within(cards[0]).getByTestId("script-runs-as-root")).toBeDefined();
-      expect(within(cards[0]).getByTestId("script-clean").className).toMatch(/emerald/);
+      expect(within(cards[0]).getByTestId("script-clean").className).toMatch(/success/);
       expect(within(cards[1]).getByTestId("script-runs-as-root")).toBeDefined();
       expect(within(cards[1]).getByTestId("script-unreadable").className).toMatch(/bg-muted/);
       expect(within(cards[1]).queryByTestId("script-clean")).toBeNull();

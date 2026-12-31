@@ -52,9 +52,9 @@ export function McpCatalogNotes({ item }: { item: McpCatalogItem }) {
       {item.denied && (
         <p className="mt-1 text-xs text-destructive">{t("matchesADenyGlob_u5vM")}</p>
       )}
-      {typo && <SafeText as="p" max={NAME_MAX_LENGTH} className="mt-1 text-xs text-amber-700 dark:text-amber-400" value={typo} />}
+      {typo && <SafeText as="p" max={NAME_MAX_LENGTH} className="mt-1 text-xs text-warning" value={typo} />}
       {requested && <SafeText as="p" className="mt-1 text-xs text-muted-foreground" value={requested} />}
-      {unresolved && <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">{unresolved}</p>}
+      {unresolved && <p className="mt-1 text-xs text-warning">{unresolved}</p>}
       {item.evaluationReason && <SafeText as="p" className="mt-1 text-xs text-muted-foreground" value={`Reason: ${item.evaluationReason}`} />}
     </>
   );
@@ -79,7 +79,7 @@ export function McpCatalogToolDiff({ repoKey, item }: { repoKey: string; item: M
   return (
     <SafeText
       as="p"
-      className={`text-xs ${destructive ? "text-destructive" : "text-amber-700 dark:text-amber-400"}`}
+      className={`text-xs ${destructive ? "text-destructive" : "text-warning"}`}
       value={data.summary.text}
     />
   );
@@ -109,10 +109,10 @@ export function McpSummaryChips({ summary }: { summary: McpCatalogSummary }) {
 }
 
 const RISK_CLASS: Record<McpRiskLevel, string> = {
-  low: "border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-400",
-  medium: "border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400",
-  high: "border-red-300 text-red-700 dark:border-red-800 dark:text-red-400",
-  critical: "border-red-500 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-950/40 dark:text-red-300",
+  low: "border-success/30 text-success",
+  medium: "border-warning/30 text-warning",
+  high: "border-destructive/30 text-destructive",
+  critical: "border-destructive/30 bg-destructive/10 text-destructive",
 };
 
 export function McpRiskText({ level, score }: { level: McpRiskLevel; score: number }) {

@@ -49,10 +49,10 @@ export function QuarantineBanner({
   if (withdrawn) {
     return (
       <Alert
-        className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200"
+        className="border-warning/30 bg-warning/10 text-warning"
         data-testid="withdrawn-banner"
       >
-        <ShieldAlert className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+        <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
         <AlertTitle className="font-semibold">
           {t("thisPackageWasWithdrawn_M5Ir")}
         </AlertTitle>
@@ -77,9 +77,9 @@ export function QuarantineBanner({
 
   return (
     <Alert
-      className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200"
+      className="border-warning/30 bg-warning/10 text-warning"
     >
-      <ShieldAlert className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+      <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
       <AlertTitle className="font-semibold">
         {rejected
           ? "This artifact was rejected in review"
@@ -96,7 +96,7 @@ export function QuarantineBanner({
           </p>
           {reason && <p>{reason}</p>}
           {expiry && (
-            <p className="text-amber-700 dark:text-amber-400 text-xs">
+            <p className="text-warning text-xs">
               {expiry}
             </p>
           )}

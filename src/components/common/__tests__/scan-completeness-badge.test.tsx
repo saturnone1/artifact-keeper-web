@@ -50,17 +50,17 @@ import { ScanCompletenessBadge, completenessLabel } from "../scan-completeness-b
 describe("ScanCompletenessBadge", () => {
   afterEach(() => cleanup());
 
-  it("complete → emerald, check icon, 'Contents inspected'", () => {
+  it("complete → success, check icon, 'Contents inspected'", () => {
     render(<ScanCompletenessBadge status="complete" />);
     const el = screen.getByTestId("scan-completeness");
     expect(el.getAttribute("data-status")).toBe("complete");
     expect(el.textContent).toContain("Contents inspected");
-    expect(el.className).toMatch(/emerald/);
+    expect(el.className).toMatch(/success/);
     expect(screen.getByTestId("icon-CheckCircle2")).toBeDefined();
     expect(screen.queryByTestId("tooltip-content")).toBeNull();
   });
 
-  it("partial → amber, warning icon, files ratio + reason in tooltip", () => {
+  it("partial → warning, warning icon, files ratio + reason in tooltip", () => {
     render(
       <ScanCompletenessBadge
         status="partial"
@@ -72,8 +72,8 @@ describe("ScanCompletenessBadge", () => {
     const el = screen.getByTestId("scan-completeness");
     expect(el.getAttribute("data-status")).toBe("partial");
     expect(el.textContent).toContain("Partially inspected");
-    expect(el.className).toMatch(/amber/);
-    expect(el.className).not.toMatch(/emerald/);
+    expect(el.className).toMatch(/warning/);
+    expect(el.className).not.toMatch(/success/);
     expect(screen.getByTestId("icon-AlertTriangle")).toBeDefined();
     const tip = screen.getByTestId("tooltip-content");
     expect(tip.textContent).toContain("3 of 10 files read");
@@ -87,7 +87,7 @@ describe("ScanCompletenessBadge", () => {
     expect(el.textContent).toContain("Contents not inspected");
     expect(el.className).toMatch(/bg-muted/);
     expect(el.className).toMatch(/text-muted-foreground/);
-    expect(el.className).not.toMatch(/emerald|red|amber/);
+    expect(el.className).not.toMatch(/success|destructive|warning/);
     expect(screen.getByTestId("icon-FileQuestion")).toBeDefined();
     expect(screen.getByTestId("tooltip-content").textContent).toContain("analyzer disabled");
   });
@@ -98,7 +98,7 @@ describe("ScanCompletenessBadge", () => {
     expect(el.getAttribute("data-status")).toBe("unsupported");
     expect(el.textContent).toContain("Inspection not supported");
     expect(el.className).toMatch(/bg-muted/);
-    expect(el.className).not.toMatch(/emerald|red|amber/);
+    expect(el.className).not.toMatch(/success|destructive|warning/);
   });
 
   it("unknown status → neutral with the raw value rendered verbatim", () => {
@@ -107,7 +107,7 @@ describe("ScanCompletenessBadge", () => {
     expect(el.getAttribute("data-status")).toBe("timed_out");
     expect(el.textContent).toContain("timed_out");
     expect(el.className).toMatch(/bg-muted/);
-    expect(el.className).not.toMatch(/emerald|red|amber/);
+    expect(el.className).not.toMatch(/success|destructive|warning/);
   });
 
   it("does not show the files ratio for non-partial statuses", () => {

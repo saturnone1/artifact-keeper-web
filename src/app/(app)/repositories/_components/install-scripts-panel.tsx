@@ -136,7 +136,7 @@ function ScriptCard({ script }: { script: InstallScript }) {
         </div>
       ) : findings.length === 0 ? (
         <div
-          className="mt-3 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-400"
+          className="mt-3 flex items-center gap-2 rounded-md border border-success/30 bg-success/10 p-2 text-xs text-success"
           data-testid="script-clean"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
@@ -224,18 +224,18 @@ export function InstallScriptsPanel({
         <>
           {completeness.status === "partial" && (
             <div
-              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"
+              className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4"
               data-testid="scripts-partial-banner"
             >
               <AlertTriangle
-                className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-500"
+                className="mt-0.5 size-5 shrink-0 text-warning"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
+                <p className="text-sm font-medium text-warning">
                   {t("thisListMayBe_bjQk")}
                 </p>
-                <p className="mt-1 text-xs text-amber-700 dark:text-amber-500">
+                <p className="mt-1 text-xs text-warning">
                   {completeness.files_read != null && completeness.files_total != null
                     ? `Only ${completeness.files_read} of ${completeness.files_total} files were read. `
                     : "Only part of the package was read. "}
@@ -248,14 +248,14 @@ export function InstallScriptsPanel({
           {scripts.length === 0 ? (
             completeness.status === "complete" ? (
               <div
-                className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/30"
+                className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/10 p-4"
                 data-testid="scripts-clean"
               >
                 <CheckCircle2
-                  className="size-5 shrink-0 text-emerald-600 dark:text-emerald-500"
+                  className="size-5 shrink-0 text-success"
                   aria-hidden="true"
                 />
-                <p className="text-sm text-emerald-800 dark:text-emerald-400">
+                <p className="text-sm text-success">
                   {t("noInstallScriptsFound_TDXA")}
                 </p>
               </div>

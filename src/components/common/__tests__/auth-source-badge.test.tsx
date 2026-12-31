@@ -63,28 +63,28 @@ describe("AuthSourceBadge", () => {
     expect(screen.getByTestId("auth-source-badge")).toHaveTextContent("Github");
   });
 
-  it("applies slate color class for local provider", () => {
+  it("applies neutral styling for local provider", () => {
     render(<AuthSourceBadge provider="local" />);
     const badge = screen.getByTestId("auth-source-badge");
-    expect(badge.className).toContain("slate");
+    expect(badge.className).toContain("bg-secondary");
   });
 
-  it("applies sky color class for ldap provider", () => {
+  it("applies neutral styling for ldap provider", () => {
     render(<AuthSourceBadge provider="ldap" />);
     const badge = screen.getByTestId("auth-source-badge");
-    expect(badge.className).toContain("sky");
+    expect(badge.className).toContain("bg-secondary");
   });
 
-  it("applies violet color class for oidc provider", () => {
+  it("applies neutral styling for oidc provider", () => {
     render(<AuthSourceBadge provider="oidc" />);
     const badge = screen.getByTestId("auth-source-badge");
-    expect(badge.className).toContain("violet");
+    expect(badge.className).toContain("bg-secondary");
   });
 
-  it("applies amber color class for saml provider", () => {
+  it("applies neutral styling for saml provider", () => {
     render(<AuthSourceBadge provider="saml" />);
     const badge = screen.getByTestId("auth-source-badge");
-    expect(badge.className).toContain("amber");
+    expect(badge.className).toContain("bg-secondary");
   });
 
   it("applies secondary style for unknown provider", () => {

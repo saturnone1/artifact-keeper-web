@@ -186,11 +186,11 @@ function GradeBadge({ grade }: { grade: string }) {
 function GradeDistributionBar({ dashboard }: { dashboard: HealthDashboard }) {
   const t = useTranslations("qualityGates");
   const grades = [
-    { label: "A", count: dashboard.repos_grade_a, color: "bg-emerald-500" },
-    { label: "B", count: dashboard.repos_grade_b, color: "bg-blue-500" },
-    { label: "C", count: dashboard.repos_grade_c, color: "bg-amber-500" },
-    { label: "D", count: dashboard.repos_grade_d, color: "bg-orange-500" },
-    { label: "F", count: dashboard.repos_grade_f, color: "bg-red-500" },
+    { label: "A", count: dashboard.repos_grade_a, color: "bg-success" },
+    { label: "B", count: dashboard.repos_grade_b, color: "bg-info" },
+    { label: "C", count: dashboard.repos_grade_c, color: "bg-warning" },
+    { label: "D", count: dashboard.repos_grade_d, color: "bg-chart-2" },
+    { label: "F", count: dashboard.repos_grade_f, color: "bg-destructive" },
   ];
   const total = grades.reduce((s, g) => s + g.count, 0);
   if (total === 0) return null;
@@ -688,12 +688,12 @@ export default function QualityGatesPage() {
                           {repo.artifacts_evaluated}
                         </TableCell>
                         <TableCell className="text-right">
-                          <span className="text-sm text-emerald-600 dark:text-emerald-400">
+                          <span className="text-sm text-success">
                             {repo.artifacts_passing}
                           </span>
                         </TableCell>
                         <TableCell className="text-right">
-                          <span className={`text-sm ${repo.artifacts_failing > 0 ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
+                          <span className={`text-sm ${repo.artifacts_failing > 0 ? "text-destructive" : "text-muted-foreground"}`}>
                             {repo.artifacts_failing}
                           </span>
                         </TableCell>

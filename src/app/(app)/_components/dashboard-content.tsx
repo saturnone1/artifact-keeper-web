@@ -80,22 +80,6 @@ function healthColor(status: string | undefined): string {
   return "text-destructive";
 }
 
-const formatBadgeColors: Record<string, string> = {
-  maven: "bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400",
-  pypi: "bg-secondary text-secondary-foreground",
-  npm: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
-  docker: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400",
-  cargo: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-  helm: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400",
-  nuget: "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400",
-  go: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-400",
-  generic: "bg-muted text-muted-foreground",
-};
-
-function getFormatBadgeClass(format: string): string {
-  return formatBadgeColors[format.toLowerCase()] ?? formatBadgeColors.generic;
-}
-
 // ---------------------------------------------------------------------------
 // Sub-components
 // ---------------------------------------------------------------------------
@@ -109,7 +93,7 @@ function HealthCard({
 }>) {
   const t = useTranslations("dashboard");
   return (
-    <div className="flex items-center gap-3 rounded-xl border bg-card p-4">
+    <div className="flex items-center gap-3 rounded-lg border bg-card p-4">
       {healthIcon(status)}
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">{label}</p>
@@ -123,9 +107,9 @@ function HealthCard({
 
 function HealthSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:grid-cols-3 lg:grid-cols-5">
       {["a", "b", "c", "d", "e"].map((id) => (
-        <Skeleton key={id} className="h-[72px] rounded-xl" />
+        <Skeleton key={id} className="h-[72px] rounded-lg" />
       ))}
     </div>
   );
@@ -133,9 +117,9 @@ function HealthSkeleton() {
 
 function StatsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {["a", "b", "c", "d"].map((id) => (
-        <Skeleton key={id} className="h-[100px] rounded-xl" />
+        <Skeleton key={id} className="h-[100px] rounded-lg" />
       ))}
     </div>
   );
@@ -154,23 +138,26 @@ function TableSkeleton() {
 function RepoRow({ repo }: Readonly<{ repo: Repository }>) {
   return (
     <TableRow>
-      <TableCell>
+      <TableCell className="max-sm:whitespace-normal max-sm:break-all">
         <Link
           href={`/repositories/${repo.key}`}
-          className="font-medium text-primary hover:underline"
+          className="font-medium text-link hover:underline"
         >
           {repo.name || repo.key}
         </Link>
+        <div className="mt-1 text-xs text-muted-foreground sm:hidden">
+          <span className="uppercase">{repo.format}</span> · {repo.repo_type}
+        </div>
       </TableCell>
-      <TableCell>
+      <TableCell className="hidden sm:table-cell">
         <Badge
           variant="outline"
-          className={`border font-medium uppercase text-xs ${getFormatBadgeClass(repo.format)}`}
+          className="bg-secondary text-secondary-foreground uppercase"
         >
           {repo.format}
         </Badge>
       </TableCell>
-      <TableCell>
+      <TableCell className="hidden sm:table-cell">
         <StatusBadge status={repo.repo_type} />
       </TableCell>
       <TableCell className="text-right tabular-nums">
@@ -187,17 +174,17 @@ function RepoRow({ repo }: Readonly<{ repo: Repository }>) {
 const SEVERITY_LEVELS = ["critical", "high", "medium", "low"] as const;
 
 const SEVERITY_BAR_COLORS: Record<string, string> = {
-  critical: "bg-red-500",
-  high: "bg-orange-500",
-  medium: "bg-amber-400",
-  low: "bg-blue-400",
+  critical: "bg-destructive",
+  high: "bg-chart-2",
+  medium: "bg-warning",
+  low: "bg-info",
 };
 
 const SEVERITY_TEXT_COLORS: Record<string, string> = {
   critical: "text-destructive",
-  high: "text-warning",
+  high: "text-chart-2",
   medium: "text-warning",
-  low: "text-primary",
+  low: "text-info",
 };
 
 /** A labelled count that links to its list, and stays inert when it is zero. */
@@ -378,7 +365,7 @@ export function DashboardContent() {
     <div className="space-y-6">
       {/* Header */}
       <PageHeader
-        className="max-sm:flex-col max-sm:gap-2 max-sm:pb-0"
+        className="max-sm:flex-col max-sm:gap-2 pb-0"
         title={greeting ? t("welcomeBack", { name: greeting }) : t("title")}
         description={t("description")}
         actions={
@@ -407,7 +394,7 @@ export function DashboardContent() {
           {healthLoading ? (
             <HealthSkeleton />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:grid-cols-3 lg:grid-cols-5">
               <HealthCard label={t("overall")} status={health?.status} />
               <HealthCard
                 label={t("database")}
@@ -449,19 +436,17 @@ export function DashboardContent() {
           </h2>
           {statsLoading && <StatsSkeleton />}
           {!statsLoading && stats && (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <StatCard
                 icon={Database}
                 label={t("repositories")}
                 value={stats.total_repositories}
-                color="blue"
                 href="/repositories"
               />
               <StatCard
                 icon={FileBox}
                 label={t("artifacts")}
                 value={stats.total_artifacts + stats.proxy_artifact_count}
-                color="green"
                 tooltip={
                   <StatBreakdown
                     local={stats.total_artifacts}
@@ -473,13 +458,11 @@ export function DashboardContent() {
                 icon={Users}
                 label={t("users")}
                 value={stats.total_users}
-                color="purple"
               />
               <StatCard
                 icon={HardDrive}
                 label={t("storageUsed")}
                 value={formatBytes(stats.total_storage_bytes)}
-                color="yellow"
                 tooltip={
                   <StatBreakdown
                     local={formatBytes(
@@ -497,12 +480,11 @@ export function DashboardContent() {
             </div>
           )}
           {typeof mcpPending === "number" && mcpPending > 0 && (
-            <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <StatCard
                 icon={Plug}
                 label={t("mcpAwaiting")}
                 value={mcpPending}
-                color="yellow"
                 href="/curation"
                 tooltip={tk("upstreamMcpServerNames_wh1l")}
               />
@@ -520,12 +502,11 @@ export function DashboardContent() {
           {cveTrendsLoading && <StatsSkeleton />}
           {!cveTrendsLoading && cveTrends && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <StatCard
                   icon={Shield}
                   label={t("totalCves")}
                   value={cveTrends.total_cves}
-                  color="blue"
                   tooltip={tk("openPlusAcknowledgedFrom_gp5D")}
                 />
                 <StatCard
@@ -533,20 +514,17 @@ export function DashboardContent() {
                   label={t("openCves")}
                   value={cveTrends.open_cves}
                   tooltip={OPEN_SEVERITY_COUNTS_HINT}
-                  color="yellow"
                 />
                 <StatCard
                   icon={ShieldX}
                   label={t("openCritical")}
                   value={cveTrends.critical_count}
                   tooltip={OPEN_SEVERITY_COUNTS_HINT}
-                  color="red"
                 />
                 <StatCard
                   icon={ShieldCheck}
                   label={t("fixedCves")}
                   value={cveTrends.fixed_cves}
-                  color="green"
                 />
               </div>
 
@@ -592,8 +570,8 @@ export function DashboardContent() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{tc("name")}</TableHead>
-                  <TableHead>{t("format")}</TableHead>
-                  <TableHead>{tc("type")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t("format")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{tc("type")}</TableHead>
                   <TableHead className="text-right">{t("storage")}</TableHead>
                 </TableRow>
               </TableHeader>

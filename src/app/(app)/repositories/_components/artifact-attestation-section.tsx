@@ -27,19 +27,19 @@ const STATE_BADGE: Record<
   verified: {
     label: "Verified",
     className:
-      "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-900",
+      "bg-success/10 text-success border-success/30",
     Icon: ShieldCheck,
   },
   failed: {
     label: "Verification failed",
     className:
-      "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-900",
+      "bg-destructive/10 text-destructive border-destructive/30",
     Icon: ShieldAlert,
   },
   unverified: {
     label: "Not verified",
     className:
-      "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-900",
+      "bg-warning/10 text-warning border-warning/30",
     Icon: ShieldQuestion,
   },
   none: {

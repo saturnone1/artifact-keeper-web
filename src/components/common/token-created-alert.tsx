@@ -61,7 +61,7 @@ export function TokenCreatedAlert({
       </DialogHeader>
       <Alert
         variant="destructive"
-        className="border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800"
+        className="border-warning/30 bg-warning/10 text-warning"
       >
         <AlertTriangle className="size-4" />
         <AlertTitle>{t("storeItSafely_D3Dr")}</AlertTitle>

@@ -20,7 +20,7 @@ export function RemoteKeyRejectedBanner() {
   return (
     <div
       role="alert"
-      className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+      className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-2 border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-warning"
     >
       <KeyRound className="size-4 shrink-0" aria-hidden="true" />
       <span>

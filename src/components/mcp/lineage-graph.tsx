@@ -98,16 +98,16 @@ function buildRows(
 
 const TONE_TEXT: Record<Tone, string> = {
   default: "text-border",
-  amber: "text-amber-500",
-  red: "text-red-500",
-  green: "text-emerald-500",
+  amber: "text-warning",
+  red: "text-destructive",
+  green: "text-success",
 };
 
 const TONE_NODE: Record<Tone, string> = {
   default: "border-border",
-  amber: "border-amber-400 dark:border-amber-700",
-  red: "border-red-400 dark:border-red-700",
-  green: "border-emerald-400 dark:border-emerald-700",
+  amber: "border-warning/30",
+  red: "border-destructive/30",
+  green: "border-success/30",
 };
 
 function Node({
@@ -348,7 +348,7 @@ function RowNodes({ row, i, register }: { row: Row; i: number; register: (k: str
       >
         <span className="font-medium">{row.artifact.text}</span>
         {row.artifact.sub && <span className="block font-mono text-muted-foreground">{row.artifact.sub}</span>}
-        {row.link?.drift && <span className="block text-amber-600 dark:text-amber-400">{t("tagMoved_Yqyp")}</span>}
+        {row.link?.drift && <span className="block text-warning">{t("tagMoved_Yqyp")}</span>}
       </Node>
       {row.verdict && (
         <Node nodeRef={register(`verdict-${i}`)} href={row.verdict.href} tone={row.verdict.tone} style={{ gridColumn: 4, gridRow }}>

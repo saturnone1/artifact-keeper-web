@@ -299,7 +299,7 @@ function PackageDetailPanel({
                     className="absolute top-2 right-2"
                   >
                     {copiedInstall ? (
-                      <Check className="size-3 text-green-500" />
+                      <Check className="size-3 text-success" />
                     ) : (
                       <Copy className="size-3" />
                     )}

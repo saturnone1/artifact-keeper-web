@@ -21,14 +21,14 @@ type Level = "ok" | "warning" | "critical";
 
 const BAR_CLASSES: Record<Level, string> = {
   ok: "bg-primary",
-  warning: "bg-amber-500",
-  critical: "bg-red-600 dark:bg-red-500",
+  warning: "bg-warning",
+  critical: "bg-destructive",
 };
 
 const STATUS_CLASSES: Record<Level, string> = {
   ok: "text-muted-foreground",
-  warning: "text-amber-700 dark:text-amber-300",
-  critical: "text-red-700 dark:text-red-300",
+  warning: "text-warning",
+  critical: "text-destructive",
 };
 
 function QuotaCard({

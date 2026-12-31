@@ -177,7 +177,7 @@ export default function McpCatalogPage() {
         }
       />
       {failed.length > 0 && (
-        <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+        <p role="status" className="text-sm text-warning">
           {t("couldNotRead_8G81")} {failed.join(", ")}.
         </p>
       )}
