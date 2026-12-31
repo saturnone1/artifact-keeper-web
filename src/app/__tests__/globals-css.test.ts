@@ -16,21 +16,14 @@ function tokens(selector: string): Map<string, string> {
   return map;
 }
 
-/** Relative luminance of an opaque `oklch(L C H)` color. */
+/** WCAG relative luminance for the theme's opaque sRGB tokens. */
 function luminance(value: string): number {
-  const match = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)$/.exec(value);
-  if (!match) throw new Error(`not an opaque oklch color: ${value}`);
-  const [L, C, H] = match.slice(1).map(Number);
-  const a = C * Math.cos((H * Math.PI) / 180);
-  const b = C * Math.sin((H * Math.PI) / 180);
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const clamp = (v: number) => Math.min(1, Math.max(0, v));
-  const r = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
-  const g = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
-  const bl = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  if (!/^#[a-f0-9]{6}$/i.test(value)) throw new Error('Invalid color ' + value);
+  const [r, g, b] = [1, 3, 5].map((index) => {
+    const c = parseInt(value.slice(index, index + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 function contrast(fg: string, bg: string): number {
@@ -43,6 +36,8 @@ const TEXT_PAIRS: [string, string][] = [
   ["--card-foreground", "--card"],
   ["--popover-foreground", "--popover"],
   ["--primary-foreground", "--primary"],
+  ["--primary-foreground", "--destructive"],
+  ["--muted-foreground", "--accent"],
   ["--secondary-foreground", "--secondary"],
   ["--muted-foreground", "--muted"],
   ["--muted-foreground", "--background"],
@@ -52,28 +47,34 @@ const TEXT_PAIRS: [string, string][] = [
   ["--sidebar-accent-foreground", "--sidebar-accent"],
 ];
 
-describe("globals.css light-neutral theme", () => {
-  const root = tokens(":root");
-  const neutral = tokens(".light-neutral");
+describe.each([":root", ".light-neutral", ".dark"])("%s theme", (selector) => {
+  const palette = new Map([...tokens(":root"), ...tokens(selector)]);
+  function color(name: string): string {
+    const value = palette.get(name)!;
+    const alias = /^var\((--[\w-]+)\)$/.exec(value);
+    return alias ? palette.get(alias[1])! : value;
+  }
 
-  it("overrides every color token the default light theme defines", () => {
-    const missing = [...root.keys()].filter(
-      (name) => name !== "--radius" && !neutral.has(name),
-    );
-    expect(missing).toEqual([]);
+  it.each(TEXT_PAIRS)("%s on %s meets WCAG AA (4.5:1)", (fg, bg) => {
+    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps the primary, ring and chart colors of the default light theme", () => {
-    for (const name of ["--primary", "--ring", "--destructive", "--chart-1", "--chart-2"]) {
-      expect(neutral.get(name)).toBe(root.get(name));
+  it.each(["--background", "--card"])("controls and status text on %s", (bg) => {
+    for (const fg of ["--ring", "--input"]) {
+      expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(3);
+    }
+    for (const fg of ["--primary", "--success", "--warning", "--destructive"]) {
+      expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it("uses an achromatic white background", () => {
-    expect(neutral.get("--background")).toBe("oklch(1 0 0)");
-  });
-
-  it.each(TEXT_PAIRS)("%s on %s meets WCAG AA (4.5:1)", (fg, bg) => {
-    expect(contrast(neutral.get(fg)!, neutral.get(bg)!)).toBeGreaterThanOrEqual(4.5);
-  });
+  if (selector === ".light-neutral") {
+    it("keeps the white canvas and shared primary, focus and chart colors", () => {
+      expect(color("--background")).toBe("#FFFFFF");
+      const root = tokens(":root");
+      for (const key of ["--primary", "--ring", "--destructive", "--chart-1", "--chart-2"]) {
+        expect(color(key)).toBe(root.get(key));
+      }
+    });
+  }
 });
