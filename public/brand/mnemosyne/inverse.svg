@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#FFFFFF">
+  <title>Mnemosyne</title>
+  <path d="M11 15V4h15l5 5h4v6Z"/>
+  <path d="M50 0 53 7 61 10 53 13 50 20 47 13 39 10 47 7Z"/>
+  <path d="M6 27V19h27l5 4h19v4Z"/>
+  <path fill-rule="evenodd" d="M1 31h62l-5 29H6Zm18 23h6V42l7 7 7-7v12h6V36h-6l-7 7-7-7h-6Z"/>
+</svg>
