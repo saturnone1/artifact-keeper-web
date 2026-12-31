@@ -33,6 +33,9 @@ function contrast(fg: string, bg: string): number {
 
 const TEXT_PAIRS: [string, string][] = [
   ["--foreground", "--background"],
+  ["--sidebar-ring", "--sidebar"],
+  ["--muted-foreground", "--card"],
+  ["--muted-foreground", "--popover"],
   ["--card-foreground", "--card"],
   ["--popover-foreground", "--popover"],
   ["--primary-foreground", "--primary"],
@@ -52,7 +55,7 @@ describe.each([":root", ".light-neutral", ".dark"])("%s theme", (selector) => {
   function color(name: string): string {
     const value = palette.get(name)!;
     const alias = /^var\((--[\w-]+)\)$/.exec(value);
-    return alias ? palette.get(alias[1])! : value;
+    return alias ? color(alias[1]) : value;
   }
 
   it.each(TEXT_PAIRS)("%s on %s meets WCAG AA (4.5:1)", (fg, bg) => {
@@ -63,7 +66,7 @@ describe.each([":root", ".light-neutral", ".dark"])("%s theme", (selector) => {
     for (const fg of ["--ring", "--input"]) {
       expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(3);
     }
-    for (const fg of ["--primary", "--success", "--warning", "--destructive"]) {
+    for (const fg of ["--primary", "--success", "--warning", "--destructive", "--info", "--ring", "--chart-2"]) {
       expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -73,7 +76,7 @@ describe.each([":root", ".light-neutral", ".dark"])("%s theme", (selector) => {
       expect(color("--background")).toBe("#FFFFFF");
       const root = tokens(":root");
       for (const key of ["--primary", "--ring", "--destructive", "--chart-1", "--chart-2"]) {
-        expect(color(key)).toBe(root.get(key));
+        expect(palette.get(key)).toBe(root.get(key));
       }
     });
   }
