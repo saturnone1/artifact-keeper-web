@@ -920,7 +920,7 @@ export default function MigrationPage() {
         <span className="text-sm text-muted-foreground">
           {j.completed_items}/{effectiveTotal(j)}
           {j.failed_items > 0 && (
-            <span className="text-red-500 ml-1">
+            <span className="text-destructive ml-1">
               {t("failed_eaRC", { failed_items: j.failed_items })}
             </span>
           )}
@@ -1136,7 +1136,7 @@ export default function MigrationPage() {
       header: t("error_fy9q"),
       cell: (i) =>
         i.error_message ? (
-          <span className="text-xs text-red-500 truncate block max-w-[200px]">
+          <span className="text-xs text-destructive truncate block max-w-[200px]">
             {i.error_message}
           </span>
         ) : null,
@@ -1892,7 +1892,7 @@ export default function MigrationPage() {
                 )}
               </div>
               {detailJob.error_summary && (
-                <div className="text-sm text-red-500 rounded-md border border-red-200 bg-red-50 p-3 dark:bg-red-950/20 dark:border-red-800">
+                <div className="text-sm text-destructive rounded-md border border-destructive/30 bg-destructive/10 p-3">
                   {detailJob.error_summary}
                 </div>
               )}
@@ -1953,7 +1953,7 @@ export default function MigrationPage() {
                         </ul>
                       )}
                       {assessment.blockers.length > 0 && (
-                        <div className="text-xs text-red-500">
+                        <div className="text-xs text-destructive">
                           {t("blockers_2FKS")} {assessment.blockers.join(", ")}
                         </div>
                       )}

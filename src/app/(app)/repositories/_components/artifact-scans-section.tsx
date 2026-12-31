@@ -30,15 +30,15 @@ import {
 import { ListError } from "@/components/common/list-error";
 
 const SCAN_STATUS_BADGE: Record<string, string> = {
-  completed: "text-emerald-600 bg-emerald-100 dark:bg-emerald-950/40",
-  running: "text-blue-600 bg-blue-100 dark:bg-blue-950/40",
-  failed: "text-red-600 bg-red-100 dark:bg-red-950/40",
+  completed: "text-success bg-success/10",
+  running: "text-info bg-info/10",
+  failed: "text-destructive bg-destructive/10",
   pending: "text-muted-foreground bg-muted",
 };
 
 const SEVERITY_BADGE: Record<string, string> = {
-  critical: "text-red-600 bg-red-100 dark:bg-red-950/40",
-  high: "text-orange-600 bg-orange-100 dark:bg-orange-950/40",
+  critical: "text-destructive bg-destructive/10",
+  high: "text-chart-2 bg-chart-2/10",
 };
 
 /**
@@ -96,7 +96,7 @@ export function ArtifactScansSection({
         isScanNotCataloged(s.status, s.scan_completeness) ? (
           <Badge
             variant="outline"
-            className="border text-xs uppercase text-amber-700 bg-amber-100 dark:bg-amber-950/40 dark:text-amber-400"
+            className="border text-xs uppercase text-warning bg-warning/10"
             title={s.scan_completeness_reason ?? NOT_CATALOGED_EXPLANATION}
           >
             {t("notCataloged_xoz4")}
@@ -167,7 +167,7 @@ export function ArtifactScansSection({
       cell: (s) => (
         <Link
           href={scanDetailHref(s)}
-          className="text-xs text-blue-600 hover:underline dark:text-blue-400"
+          className="text-xs text-info hover:underline"
         >
           {t("viewFindings_E51j")}
         </Link>

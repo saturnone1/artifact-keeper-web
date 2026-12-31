@@ -22,12 +22,12 @@ const KIND_LABEL: Record<string, { label: string; className: string }> = {
   "new-affected": {
     label: "Newly affected",
     className:
-      "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-900",
+      "bg-destructive/10 text-destructive border-destructive/30",
   },
   "no-longer-affected": {
     label: "No longer affected",
     className:
-      "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-900",
+      "bg-success/10 text-success border-success/30",
   },
 };
 

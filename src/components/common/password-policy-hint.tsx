@@ -114,7 +114,7 @@ export function PasswordPolicyHint({
             {showStatus ? (
               rule.met ? (
                 <Check
-                  className="size-3.5 shrink-0 text-green-600 dark:text-green-400"
+                  className="size-3.5 shrink-0 text-success"
                   aria-hidden="true"
                 />
               ) : (
@@ -132,7 +132,7 @@ export function PasswordPolicyHint({
               className={cn(
                 "text-xs",
                 showStatus && rule.met
-                  ? "text-green-600 dark:text-green-400"
+                  ? "text-success"
                   : showStatus && !rule.met
                     ? "text-destructive"
                     : "text-muted-foreground"

@@ -34,21 +34,21 @@ interface StatCardProps {
 }
 
 const colorMap = {
-  default: "text-muted-foreground",
-  blue: "text-blue-600 dark:text-blue-400",
-  green: "text-emerald-600 dark:text-emerald-400",
-  yellow: "text-amber-600 dark:text-amber-400",
-  red: "text-red-600 dark:text-red-400",
-  purple: "text-purple-600 dark:text-purple-400",
+  default: "text-primary",
+  blue: "text-accent-foreground",
+  green: "text-success",
+  yellow: "text-warning",
+  red: "text-destructive",
+  purple: "text-secondary-foreground",
 };
 
 const bgColorMap = {
-  default: "bg-muted/50",
-  blue: "bg-blue-50 dark:bg-blue-950/30",
-  green: "bg-emerald-50 dark:bg-emerald-950/30",
-  yellow: "bg-amber-50 dark:bg-amber-950/30",
-  red: "bg-red-50 dark:bg-red-950/30",
-  purple: "bg-purple-50 dark:bg-purple-950/30",
+  default: "bg-secondary",
+  blue: "bg-accent",
+  green: "bg-success/10",
+  yellow: "bg-warning/10",
+  red: "bg-destructive/10",
+  purple: "bg-secondary",
 };
 
 export function StatCard({
@@ -70,7 +70,7 @@ export function StatCard({
     <Card
       className={cn(
         "@container transition-all duration-200",
-        interactive && "cursor-pointer hover:shadow-md hover:-translate-y-0.5",
+        interactive && "cursor-pointer hover:border-input hover:shadow-xs",
         className
       )}
       onClick={onClick}
@@ -102,7 +102,7 @@ export function StatCard({
     <Link
       href={href}
       aria-label={t("msg_Ro3e", { label, value })}
-      className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {card}
     </Link>

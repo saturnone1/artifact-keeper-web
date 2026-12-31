@@ -37,18 +37,18 @@ const TILE_STATES: ReadonlyArray<QueueState> = ["running", "pending", "failed"];
  * means there really are failures rather than just "this is the failure tile".
  */
 const TILE_TONE: Record<string, string> = {
-  running: "border-blue-500/50",
-  pending: "border-amber-500/50",
-  failed: "border-red-500/50",
-  age: "border-amber-500/50",
+  running: "border-info/30",
+  pending: "border-warning/30",
+  failed: "border-destructive/30",
+  age: "border-warning/30",
 };
 const REFRESH_MS = 10_000;
 
 const STATE_BADGE: Record<string, string> = {
-  running: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
+  running: "bg-info/10 text-info border-info/30",
   pending:
-    "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
-  failed: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30",
+    "bg-warning/10 text-warning border-warning/30",
+  failed: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
 const KIND_LABEL: Record<string, string> = {

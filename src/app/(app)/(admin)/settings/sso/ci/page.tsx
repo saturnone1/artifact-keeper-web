@@ -471,7 +471,7 @@ function MappingsPanel({ provider }: MappingsPanelProps) {
                       }
                     >
                       {m.is_enabled ? (
-                        <ToggleRight className="size-3.5 text-emerald-600" />
+                        <ToggleRight className="size-3.5 text-success" />
                       ) : (
                         <ToggleLeft className="size-3.5 text-muted-foreground" />
                       )}
@@ -889,7 +889,7 @@ const toggleMutation = useMutation({
                           }}
                         >
                           {p.is_enabled ? (
-                            <ToggleRight className="size-4 text-emerald-600" />
+                            <ToggleRight className="size-4 text-success" />
                           ) : (
                             <ToggleLeft className="size-4 text-muted-foreground" />
                           )}

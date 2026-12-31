@@ -749,7 +749,7 @@ function ExceptionsQueue() {
                         </Badge>
                       )}
                       {alsoBlocked.length > 0 && (
-                        <div className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-500">
+                        <div className="mt-1 text-xs font-medium text-warning">
                           {tk("alsoBlockedBy_zdDo")}{" "}
                           {alsoBlocked.map((g) => GATE_LABEL[g]).join(", ")}.
                           Each gate is excepted separately, so granting this
@@ -787,7 +787,7 @@ function ExceptionsQueue() {
                         <div
                           className={`mt-1 text-xs ${
                             expired(r.expiresAt)
-                              ? "font-medium text-amber-600 dark:text-amber-500"
+                              ? "font-medium text-warning"
                               : "text-muted-foreground"
                           }`}
                           title={r.expiresAt ?? undefined}
@@ -957,7 +957,7 @@ function ExceptionsQueue() {
                   release the version from the others.
                 </p>
                 {stillBlockedBy(decision.row).length > 0 && (
-                  <p className="text-xs font-medium text-amber-600 dark:text-amber-500">
+                  <p className="text-xs font-medium text-warning">
                     Still withheld after this by{" "}
                     {stillBlockedBy(decision.row)
                       .map((g) => GATE_LABEL[g])

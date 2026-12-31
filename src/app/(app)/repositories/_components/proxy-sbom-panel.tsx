@@ -171,11 +171,11 @@ export function ProxySbomPartialBanner({
 }) {
   return (
     <div
-      className="flex items-start gap-3 rounded-lg border border-yellow-300 bg-yellow-50 p-3 dark:border-yellow-800 dark:bg-yellow-950/30"
+      className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3"
       data-testid={testId}
     >
-      <AlertTriangle className="size-4 shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-500" />
-      <p className="text-xs text-yellow-800 dark:text-yellow-400">
+      <AlertTriangle className="size-4 shrink-0 mt-0.5 text-warning" />
+      <p className="text-xs text-warning">
         {children}
       </p>
     </div>

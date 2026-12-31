@@ -19,7 +19,7 @@ export function PublisherBadge({ publisher }: { publisher: PublisherInfo }) {
     return (
       <Badge
         variant="outline"
-        className="gap-1 bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-900"
+        className="gap-1 bg-success/10 text-success border-success/30"
         title={t("boundToAPublish_vf77")}
         data-testid="publisher-badge"
       >

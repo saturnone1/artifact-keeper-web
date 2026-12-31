@@ -80,9 +80,9 @@ export function InstanceSwitcher() {
               }}
             >
               <div className="flex items-center gap-2 min-w-0">
-                {inst.id === activeInstance.id && <Check className="size-4 text-green-500 shrink-0" />}
+                {inst.id === activeInstance.id && <Check className="size-4 text-success shrink-0" />}
                 {inst.id !== activeInstance.id && <div className="size-4 shrink-0" />}
-                <span className={`size-2 rounded-full shrink-0 ${instanceStatuses[inst.id] === true ? "bg-green-500" : instanceStatuses[inst.id] === false ? "bg-red-400" : "bg-gray-400"}`} />
+                <span className={`size-2 rounded-full shrink-0 ${instanceStatuses[inst.id] === true ? "bg-success" : instanceStatuses[inst.id] === false ? "bg-destructive" : "bg-muted-foreground"}`} />
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{inst.name}</div>
                   {inst.url && (

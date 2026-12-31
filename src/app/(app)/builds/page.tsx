@@ -103,13 +103,13 @@ function formatDateTime(dateStr: string | undefined): string {
 function statusIcon(status: BuildStatus) {
   switch (status) {
     case "success":
-      return <CheckCircle2 className="size-4 text-green-500" />;
+      return <CheckCircle2 className="size-4 text-success" />;
     case "failed":
-      return <XCircle className="size-4 text-red-500" />;
+      return <XCircle className="size-4 text-destructive" />;
     case "running":
-      return <Loader2 className="size-4 text-blue-500 animate-spin" />;
+      return <Loader2 className="size-4 text-info animate-spin" />;
     case "pending":
-      return <CircleDashed className="size-4 text-yellow-500" />;
+      return <CircleDashed className="size-4 text-warning" />;
     case "cancelled":
       return <Ban className="size-4 text-muted-foreground" />;
   }
@@ -416,10 +416,10 @@ function BuildDiffDialog({
                   {diff.added.map((art) => (
                     <div
                       key={art.path}
-                      className="flex items-center justify-between text-sm rounded-lg bg-green-50 dark:bg-green-950/20 px-3 py-1.5"
+                      className="flex items-center justify-between text-sm rounded-lg bg-success/10 px-3 py-1.5"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-green-600 dark:text-green-400">+</span>
+                        <span className="text-success">+</span>
                         <span className="font-mono text-xs">
                           <BuildArtifactName artifact={art} />
                         </span>
@@ -443,10 +443,10 @@ function BuildDiffDialog({
                   {diff.removed.map((art) => (
                     <div
                       key={art.path}
-                      className="flex items-center justify-between text-sm rounded-lg bg-red-50 dark:bg-red-950/20 px-3 py-1.5"
+                      className="flex items-center justify-between text-sm rounded-lg bg-destructive/10 px-3 py-1.5"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-red-600 dark:text-red-400">-</span>
+                        <span className="text-destructive">-</span>
                         <span className="font-mono text-xs">
                           <BuildArtifactName artifact={art} />
                         </span>

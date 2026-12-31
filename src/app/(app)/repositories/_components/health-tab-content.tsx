@@ -26,36 +26,36 @@ const SCORE_COMPONENTS = [
     note: "The security score of the whole repository. For this file's own findings see the Security tab.",
     weight: "40%",
     icon: ShieldCheck,
-    color: "text-emerald-600 dark:text-emerald-400",
+    color: "text-success",
     progressColor:
-      "[&_[data-slot=progress-indicator]]:bg-emerald-500",
+      "[&_[data-slot=progress-indicator]]:bg-success",
   },
   {
     key: "quality_score" as const,
     label: "Quality",
     weight: "25%",
     icon: Sparkles,
-    color: "text-blue-600 dark:text-blue-400",
+    color: "text-info",
     progressColor:
-      "[&_[data-slot=progress-indicator]]:bg-blue-500",
+      "[&_[data-slot=progress-indicator]]:bg-info",
   },
   {
     key: "license_score" as const,
     label: "License",
     weight: "20%",
     icon: Scale,
-    color: "text-amber-600 dark:text-amber-400",
+    color: "text-warning",
     progressColor:
-      "[&_[data-slot=progress-indicator]]:bg-amber-500",
+      "[&_[data-slot=progress-indicator]]:bg-warning",
   },
   {
     key: "metadata_score" as const,
     label: "Metadata",
     weight: "15%",
     icon: FileText,
-    color: "text-purple-600 dark:text-purple-400",
+    color: "text-secondary-foreground",
     progressColor:
-      "[&_[data-slot=progress-indicator]]:bg-purple-500",
+      "[&_[data-slot=progress-indicator]]:bg-muted-foreground",
   },
 ];
 
@@ -143,7 +143,7 @@ export function HealthTabContent({ artifact }: HealthTabContentProps) {
               <span>
                 {t("issue_5eIe", { total_issues: health.total_issues })}{health.total_issues !== 1 ? "s" : ""}
                 {health.critical_issues > 0 && (
-                  <span className="text-red-600 dark:text-red-400 font-medium ml-1">
+                  <span className="text-destructive font-medium ml-1">
                     {t("critical_Ol1a", { critical_issues: health.critical_issues })}
                   </span>
                 )}

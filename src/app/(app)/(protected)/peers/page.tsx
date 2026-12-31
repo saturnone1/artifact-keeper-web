@@ -253,7 +253,7 @@ function PeersContent() {
           <div className="flex items-center gap-2 min-w-[140px]">
             <Progress
               value={pct}
-              className={`flex-1 h-1.5 ${pct > 90 ? "[&>[data-slot=progress-indicator]]:bg-red-500" : ""}`}
+              className={`flex-1 h-1.5 ${pct > 90 ? "[&>[data-slot=progress-indicator]]:bg-destructive" : ""}`}
             />
             <span className="text-xs text-muted-foreground whitespace-nowrap">
               {formatBytes(p.cache_used_bytes)} / {formatBytes(p.cache_size_bytes)} ({pct}%)
@@ -385,22 +385,22 @@ function PeersContent() {
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t("online_wg53")}</p>
-              <p className="text-2xl font-semibold text-emerald-600">
+              <p className="text-2xl font-semibold text-success">
                 {allData ? onlineCount : "-"}
               </p>
             </div>
-            <Wifi className="size-8 text-emerald-200" />
+            <Wifi className="size-8 text-success" />
           </CardContent>
         </Card>
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t("syncing_Sub6")}</p>
-              <p className="text-2xl font-semibold text-blue-600">
+              <p className="text-2xl font-semibold text-info">
                 {allData ? syncingCount : "-"}
               </p>
             </div>
-            <Loader2 className="size-8 text-blue-200" />
+            <Loader2 className="size-8 text-info" />
           </CardContent>
         </Card>
       </div>

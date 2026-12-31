@@ -128,17 +128,17 @@ const STATUS_COLORS: Record<string, "green" | "yellow" | "red" | "blue" | "defau
 const STATUS_ICONS: Record<string, React.ReactNode> = {
   pending: <Clock className="size-3.5" />,
   in_progress: <Loader2 className="size-3.5 animate-spin" />,
-  completed: <CheckCircle2 className="size-3.5 text-emerald-600" />,
-  failed: <XCircle className="size-3.5 text-red-600" />,
-  cancelled: <StopCircle className="size-3.5 text-amber-600" />,
+  completed: <CheckCircle2 className="size-3.5 text-success" />,
+  failed: <XCircle className="size-3.5 text-destructive" />,
+  cancelled: <StopCircle className="size-3.5 text-warning" />,
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  full: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+  full: "bg-secondary text-secondary-foreground",
   incremental:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+    "bg-secondary text-secondary-foreground",
   metadata:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+    "bg-secondary text-secondary-foreground",
 };
 
 // -- page --

@@ -128,7 +128,7 @@ describe("QuarantineBadge kinds", () => {
     const badge = screen.getByLabelText("Rejected");
     expect(badge).toHaveTextContent("Rejected");
     expect(badge.className).toContain("text-destructive");
-    expect(badge.className).not.toContain("text-amber-700");
+    expect(badge.className).not.toContain("text-warning");
     expect(screen.getByTestId("icon-ShieldX")).toBeInTheDocument();
     expect(screen.queryByText("Quarantined")).not.toBeInTheDocument();
   });
@@ -148,6 +148,6 @@ describe("QuarantineBadge kinds", () => {
   it("labels a plain hold as Quarantined with hold styling", () => {
     render(<QuarantineBadge kind="held" />);
     const badge = screen.getByLabelText("Quarantined");
-    expect(badge.className).toContain("text-amber-700");
+    expect(badge.className).toContain("text-warning");
   });
 });

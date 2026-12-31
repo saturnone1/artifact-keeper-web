@@ -90,7 +90,7 @@ export function VendoredAdvisoriesSummary({
       <div
         className={
           outage
-            ? "flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30"
+            ? "flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3"
             : "flex items-start gap-3 rounded-lg border bg-muted p-3 text-muted-foreground"
         }
         data-testid="vendored-advisories-summary-unqueried"
@@ -98,13 +98,13 @@ export function VendoredAdvisoriesSummary({
       >
         {outage ? (
           <AlertTriangle
-            className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-500"
+            className="mt-0.5 size-4 shrink-0 text-warning"
             aria-hidden="true"
           />
         ) : (
           <FileQuestion className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         )}
-        <p className={outage ? "text-xs text-amber-700 dark:text-amber-500" : "text-xs"}>
+        <p className={outage ? "text-xs text-warning" : "text-xs"}>
           {outage ? (
             <>
               The advisory feed did not answer for {outages} vendored native{" "}
@@ -137,20 +137,20 @@ export function VendoredAdvisoriesSummary({
 
   return (
     <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30"
+      className="flex flex-wrap items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3"
       data-testid="vendored-advisories-summary"
     >
       <ShieldAlert
-        className="size-5 shrink-0 text-amber-600 dark:text-amber-500"
+        className="size-5 shrink-0 text-warning"
         aria-hidden="true"
       />
       <div className="min-w-0">
-        <p className="text-sm font-medium text-amber-800 dark:text-amber-400">
+        <p className="text-sm font-medium text-warning">
           {summary.total} advisor{summary.total === 1 ? "y" : "ies"} in{" "}
           {summary.affectedComponents} vendored native{" "}
           {summary.affectedComponents === 1 ? "library" : "libraries"}
         </p>
-        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-500">
+        <p className="mt-0.5 text-xs text-warning">
           {t("foundByUnpackingThe_j0XK")}
           {outages > 0 &&
             ` The advisory feed did not answer for ${outages} further component${
@@ -166,7 +166,7 @@ export function VendoredAdvisoriesSummary({
         {severities.map((sev) => (
           <span key={sev} className="inline-flex items-center gap-1">
             <SeverityBadge severity={sev} />
-            <span className="text-xs tabular-nums text-amber-800 dark:text-amber-400">
+            <span className="text-xs tabular-nums text-warning">
               {summary.bySeverity[sev]}
             </span>
           </span>

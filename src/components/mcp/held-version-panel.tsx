@@ -168,9 +168,9 @@ function reasonOf(p: McpHoldProblem, repoKey: string): { title: string; body: Re
 
 function Panel({ tone, children }: { tone: "amber" | "neutral" | "red"; children: ReactNode }) {
   const toneClass = {
-    amber: "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30",
+    amber: "border-warning/30 bg-warning/10",
     neutral: "border-border bg-muted/40",
-    red: "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30",
+    red: "border-destructive/30 bg-destructive/10",
   }[tone];
   return (
     <section aria-labelledby="mcp-held-heading" className={`rounded-lg border p-4 text-sm space-y-2 ${toneClass}`} data-testid="mcp-held-panel">

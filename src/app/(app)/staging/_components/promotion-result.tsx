@@ -74,7 +74,7 @@ function ScanStateOutcome({ state }: { state: PromotionScanState }) {
       {state.verdict_carried ? (
         <p className="text-muted-foreground">{t("scanVerdictCarriedTo_9B6K")}</p>
       ) : (
-        <p className="text-amber-700 dark:text-amber-400">
+        <p className="text-warning">
           {t("scanVerdictNotCarried_PmYx")}
           {state.verdict_not_carried_reason ? `: ${state.verdict_not_carried_reason}` : ""}. The
           target sees this artifact as unscanned, so a target policy with block_unscanned refuses
@@ -87,7 +87,7 @@ function ScanStateOutcome({ state }: { state: PromotionScanState }) {
         </p>
       )}
       {state.acknowledgements_left_behind > 0 && (
-        <p className="text-amber-700 dark:text-amber-400">
+        <p className="text-warning">
           {plural(state.acknowledgements_left_behind, "acknowledgement")} left behind: those
           findings are open in the target, and its policy decides.
         </p>
@@ -120,11 +120,11 @@ function ArtifactOutcome({ result }: { result: PromotionResponse }) {
       <div className="flex items-start justify-between gap-2">
         <code className="text-xs break-all">{result.source}</code>
         {result.promoted ? (
-          <Badge className="shrink-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+          <Badge className="shrink-0 bg-success/10 text-success">
             {t("promoted_LrDD")}
           </Badge>
         ) : (
-          <Badge className="shrink-0 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
+          <Badge className="shrink-0 bg-destructive/10 text-destructive">
             {t("refused_c17F")}
           </Badge>
         )}
@@ -135,12 +135,12 @@ function ArtifactOutcome({ result }: { result: PromotionResponse }) {
             <li key={`${g.rule}-${i}`} className="flex items-start gap-2 text-xs">
               {g.passed ? (
                 <CheckCircle
-                  className="size-3.5 mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  className="size-3.5 mt-0.5 shrink-0 text-success"
                   aria-label={t("passed_ap9s")}
                 />
               ) : (
                 <XCircle
-                  className="size-3.5 mt-0.5 shrink-0 text-red-600 dark:text-red-400"
+                  className="size-3.5 mt-0.5 shrink-0 text-destructive"
                   aria-label={t("failed_X1HW")}
                 />
               )}

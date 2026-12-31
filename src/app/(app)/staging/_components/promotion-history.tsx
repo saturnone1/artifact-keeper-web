@@ -182,18 +182,18 @@ const STATUS_ICON: Record<
 > = {
   promoted: {
     icon: CheckCircle,
-    className: "text-green-600 dark:text-green-400",
-    bgClassName: "bg-green-100 dark:bg-green-900/30",
+    className: "text-success",
+    bgClassName: "bg-success/10",
   },
   rejected: {
     icon: XCircle,
-    className: "text-red-600 dark:text-red-400",
-    bgClassName: "bg-red-100 dark:bg-red-900/30",
+    className: "text-destructive",
+    bgClassName: "bg-destructive/10",
   },
   pending_approval: {
     icon: Clock,
-    className: "text-yellow-600 dark:text-yellow-400",
-    bgClassName: "bg-yellow-100 dark:bg-yellow-900/30",
+    className: "text-warning",
+    bgClassName: "bg-warning/10",
   },
 };
 
@@ -287,7 +287,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
             {/* Rejection reason */}
             {status === "rejected" && entry.rejection_reason && (
               <div className="pt-3">
-                <p className="text-xs font-medium text-red-600 dark:text-red-400 mb-1">
+                <p className="text-xs font-medium text-destructive mb-1">
                   {t("rejectionReason_JFYf")}
                 </p>
                 <p className="text-sm">{entry.rejection_reason}</p>
@@ -338,23 +338,23 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
                 </p>
                 <div className="flex items-center gap-3 text-xs">
                   {entry.policy_result.cve_summary.critical_count > 0 && (
-                    <span className="text-red-600 dark:text-red-400">
+                    <span className="text-destructive">
                       <XCircle className="size-3 inline mr-0.5" />
                       {t("critical_xkqy", { critical_count: entry.policy_result.cve_summary.critical_count })}
                     </span>
                   )}
                   {entry.policy_result.cve_summary.high_count > 0 && (
-                    <span className="text-orange-600 dark:text-orange-400">
+                    <span className="text-chart-2">
                       {t("high_Y0xo", { high_count: entry.policy_result.cve_summary.high_count })}
                     </span>
                   )}
                   {entry.policy_result.cve_summary.medium_count > 0 && (
-                    <span className="text-yellow-600 dark:text-yellow-400">
+                    <span className="text-warning">
                       {t("medium_kp9A", { medium_count: entry.policy_result.cve_summary.medium_count })}
                     </span>
                   )}
                   {entry.policy_result.cve_summary.low_count > 0 && (
-                    <span className="text-blue-600 dark:text-blue-400">
+                    <span className="text-info">
                       {t("low_sAt2", { low_count: entry.policy_result.cve_summary.low_count })}
                     </span>
                   )}
@@ -369,7 +369,7 @@ function PromotionHistoryItem({ entry }: { entry: PromotionHistoryEntry }) {
                 </p>
                 <div className="text-xs">
                   {entry.policy_result.license_summary.denied_licenses.length > 0 && (
-                    <p className="text-red-600 dark:text-red-400">
+                    <p className="text-destructive">
                       {t("denied_vcX6")} {entry.policy_result.license_summary.denied_licenses.join(", ")}
                     </p>
                   )}

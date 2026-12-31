@@ -90,10 +90,10 @@ const USER_PICKER_PAGE_SIZE = 100;
 const ALL_ACTIONS: PermissionAction[] = ["read", "write", "delete", "admin"];
 
 const ACTION_COLORS: Record<PermissionAction, string> = {
-  read: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  write: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  delete: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  admin: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
+  read: "bg-secondary text-secondary-foreground",
+  write: "bg-secondary text-secondary-foreground",
+  delete: "bg-secondary text-secondary-foreground",
+  admin: "bg-secondary text-secondary-foreground",
 };
 
 // -- form type --

@@ -98,10 +98,10 @@ describe("McpSecurityTab", () => {
       }),
     );
     renderTab();
-    expect(await screen.findByText("block: secret_in_args")).toHaveClass("text-red-600");
+    expect(await screen.findByText("block: secret_in_args")).toHaveClass("text-destructive");
     expect(screen.getByText("/packages/0/packageArguments/0")).toBeInTheDocument();
     expect(screen.getByText("A secret value is inlined")).toBeInTheDocument();
-    expect(screen.getByText("review: injection_phrase")).toHaveClass("text-amber-700");
+    expect(screen.getByText("review: injection_phrase")).toHaveClass("text-warning");
     expect(document.querySelector('[data-rule="unicode_tag"]')).toBeNull();
   });
 

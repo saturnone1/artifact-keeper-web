@@ -98,32 +98,32 @@ const SEVERITY_ORDER: Record<string, number> = {
 };
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: "bg-red-500",
-  high: "bg-orange-500",
-  medium: "bg-yellow-500",
-  low: "bg-blue-500",
+  critical: "bg-destructive",
+  high: "bg-chart-2",
+  medium: "bg-warning",
+  low: "bg-info",
 };
 
 const SEVERITY_BADGE: Record<string, string> = {
-  critical: "text-red-600 bg-red-100 dark:bg-red-950/40",
-  high: "text-orange-600 bg-orange-100 dark:bg-orange-950/40",
-  medium: "text-yellow-600 bg-yellow-100 dark:bg-yellow-950/40",
-  low: "text-blue-600 bg-blue-100 dark:bg-blue-950/40",
+  critical: "text-destructive bg-destructive/10",
+  high: "text-chart-2 bg-chart-2/10",
+  medium: "text-warning bg-warning/10",
+  low: "text-info bg-info/10",
 };
 
 const STATUS_CONFIG: Record<string, { icon: typeof ShieldAlert; color: string; label: string }> = {
-  open: { icon: ShieldAlert, color: "text-red-500", label: "Open" },
-  fixed: { icon: ShieldCheck, color: "text-green-500", label: "Fixed" },
-  acknowledged: { icon: Eye, color: "text-yellow-500", label: "Acknowledged" },
+  open: { icon: ShieldAlert, color: "text-destructive", label: "Open" },
+  fixed: { icon: ShieldCheck, color: "text-success", label: "Fixed" },
+  acknowledged: { icon: Eye, color: "text-warning", label: "Acknowledged" },
   false_positive: { icon: XCircle, color: "text-muted-foreground", label: "False Positive" },
 };
 
 /** DT analysis states for triage dropdown */
 const DT_ANALYSIS_STATES = [
   { state: "NOT_AFFECTED", label: "Not Affected", icon: XCircle, color: "text-muted-foreground" },
-  { state: "EXPLOITABLE", label: "Exploitable", icon: ShieldAlert, color: "text-red-500" },
-  { state: "IN_TRIAGE", label: "In Triage", icon: Eye, color: "text-yellow-500" },
-  { state: "RESOLVED", label: "Resolved", icon: CheckCircle2, color: "text-green-500" },
+  { state: "EXPLOITABLE", label: "Exploitable", icon: ShieldAlert, color: "text-destructive" },
+  { state: "IN_TRIAGE", label: "In Triage", icon: Eye, color: "text-warning" },
+  { state: "RESOLVED", label: "Resolved", icon: CheckCircle2, color: "text-success" },
   { state: "FALSE_POSITIVE", label: "False Positive", icon: XCircle, color: "text-muted-foreground" },
   { state: "NOT_SET", label: "Not Set", icon: AlertTriangle, color: "text-muted-foreground" },
 ] as const;
@@ -499,7 +499,7 @@ export function SecurityTabContent({
               onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "acknowledged", reason: "Acknowledged via UI" })}
               disabled={c.status === "acknowledged"}
             >
-              <Eye className="size-4 mr-2 text-yellow-500" />
+              <Eye className="size-4 mr-2 text-warning" />
               {t("acknowledge_muW2")}
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -507,13 +507,20 @@ export function SecurityTabContent({
               disabled={c.status === "acknowledged" || c.status === "false_positive"}
             >
               <XCircle className="size-4 mr-2 text-muted-foreground" />
-              Acknowledge as false positive
+              {t("falsePositive_FvZN")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "fixed" })}
+              disabled={c.status === "fixed"}
+            >
+              <CheckCircle2 className="size-4 mr-2 text-success" />
+              {t("markFixed_wm0a")}
             </DropdownMenuItem>
             {c.status !== "open" && (
               <DropdownMenuItem
                 onClick={() => updateStatusMutation.mutate({ cveId: c.id, status: "open" })}
               >
-                <ShieldAlert className="size-4 mr-2 text-red-500" />
+                <ShieldAlert className="size-4 mr-2 text-destructive" />
                 {t("reopen_YeBd")}
               </DropdownMenuItem>
             )}
@@ -744,7 +751,7 @@ export function SecurityTabContent({
           }
         >
           {allClear ? (
-            <ShieldCheck className="size-12 text-green-500/50 mb-4" />
+            <ShieldCheck className="size-12 text-success mb-4" />
           ) : (
             <ShieldQuestion className="size-12 text-muted-foreground/50 mb-4" />
           )}
@@ -923,7 +930,7 @@ export function SecurityTabContent({
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <ShieldCheck className="size-10 text-green-500/50 mb-3" />
+                    <ShieldCheck className="size-10 text-success mb-3" />
                     <p className="text-sm text-muted-foreground">
                       {t("noFindingsReportedBy_X1ut")}
                     </p>
@@ -966,18 +973,18 @@ function DtIntegrationStatusBar({
   const connected = enabled && healthy;
   // Off on purpose is not an error (#1460).
   const badgeColor = connected
-    ? "text-green-600 bg-green-100 dark:bg-green-950/40"
+    ? "text-success bg-success/10"
     : enabled
-      ? "text-red-600 bg-red-100 dark:bg-red-950/40"
+      ? "text-destructive bg-destructive/10"
       : "text-muted-foreground";
 
   return (
     <div className="flex items-center gap-3 rounded-lg border bg-card p-3">
       {connected ? (
-        <Link2 className="size-4 text-green-500 shrink-0" />
+        <Link2 className="size-4 text-success shrink-0" />
       ) : (
         <Link2Off
-          className={`size-4 shrink-0 ${enabled ? "text-red-500" : "text-muted-foreground"}`}
+          className={`size-4 shrink-0 ${enabled ? "text-destructive" : "text-muted-foreground"}`}
         />
       )}
       <div className="flex-1 min-w-0">
@@ -990,7 +997,7 @@ function DtIntegrationStatusBar({
             {dtConnectionLabel(connected, enabled)}
           </Badge>
           {projectLinked && (
-            <Badge variant="outline" className="text-xs text-blue-600 bg-blue-100 dark:bg-blue-950/40">
+            <Badge variant="outline" className="text-xs text-info bg-info/10">
               {t("projectLinked_auHM")}
             </Badge>
           )}
@@ -1051,7 +1058,7 @@ function DtMetricsSummary({ metrics }: { metrics: DtProjectMetrics }) {
 
         {/* Policy violations card */}
         <div className="flex items-center gap-2 rounded-lg border bg-card p-3">
-          <AlertTriangle className="size-4 text-yellow-500" />
+          <AlertTriangle className="size-4 text-warning" />
           <div>
             <p className="text-xs text-muted-foreground">{t("policyViolations_EEQ1")}</p>
             <p className="text-lg font-semibold">{totalViolations}</p>

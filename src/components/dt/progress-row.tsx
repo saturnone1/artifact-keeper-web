@@ -4,7 +4,7 @@ interface ProgressRowProps {
   label: string;
   current: number;
   total: number;
-  color: string; // tailwind color class like "bg-green-500"
+  color: string; // tailwind color class like "bg-success"
 }
 
 export function ProgressRow({ label, current, total, color }: ProgressRowProps) {

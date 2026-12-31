@@ -73,11 +73,11 @@ import { RepositoryPicker } from "@/components/common/repository-picker";
 // -- grade badge --
 
 const GRADE_COLORS: Record<string, string> = {
-  A: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  B: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  C: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  D: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  F: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  A: "bg-success/10 text-success",
+  B: "bg-info/10 text-info",
+  C: "bg-warning/10 text-warning",
+  D: "bg-chart-2/10 text-chart-2",
+  F: "bg-destructive/10 text-destructive",
 };
 
 function GradeBadge({ grade }: { grade: string | null }) {
@@ -113,11 +113,11 @@ function SeverityPill({
   }
   const colors: Record<string, string> = {
     critical:
-      "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-    high: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
+      "bg-destructive/10 text-destructive",
+    high: "bg-chart-2/10 text-chart-2",
     medium:
-      "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-    low: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+      "bg-warning/10 text-warning",
+    low: "bg-info/10 text-info",
   };
   const className = `inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium ${colors[level]}`;
   if (!linked) return <span className={className}>{count}</span>;
@@ -135,9 +135,9 @@ function SeverityPill({
 }
 
 const VIOLATION_STATE_BADGE: Record<string, string> = {
-  FAIL: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
-  WARN: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  INFO: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+  FAIL: "bg-destructive/10 text-destructive border-destructive/30",
+  WARN: "bg-warning/10 text-warning border-warning/30",
+  INFO: "bg-info/10 text-info border-info/30",
 };
 
 export default function SecurityDashboardPage() {
@@ -267,7 +267,7 @@ export default function SecurityDashboardPage() {
           {r.has_uncataloged_scan && (
             <Badge
               variant="outline"
-              className="text-[11px] font-normal text-amber-700 border-amber-300 dark:text-amber-400"
+              className="text-[11px] font-normal text-warning border-warning/30"
               title={t("anArtifactSLatest_EHGh")}
             >
               {t("notCataloged")}
@@ -552,7 +552,7 @@ export default function SecurityDashboardPage() {
                 </Button>
               )}
               {dtEnabled ? (
-                <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-0">
+                <Badge className="bg-success/10 text-success border-0">
                   {t("connected")}
                 </Badge>
               ) : (
@@ -579,10 +579,10 @@ export default function SecurityDashboardPage() {
                       <span className="text-sm text-muted-foreground">{t("critical")}</span>
                       <Sparkline
                         data={dtHistory?.map((d) => d.critical) ?? []}
-                        color="#ef4444"
+                        color="var(--chart-1)"
                       />
                     </div>
-                    <p className="text-2xl font-semibold text-red-600 dark:text-red-400">
+                    <p className="text-2xl font-semibold text-destructive">
                       {dtPortfolio.critical}
                     </p>
                   </div>
@@ -591,10 +591,10 @@ export default function SecurityDashboardPage() {
                       <span className="text-sm text-muted-foreground">{t("high")}</span>
                       <Sparkline
                         data={dtHistory?.map((d) => d.high) ?? []}
-                        color="#f97316"
+                        color="var(--chart-2)"
                       />
                     </div>
-                    <p className="text-2xl font-semibold text-orange-600 dark:text-orange-400">
+                    <p className="text-2xl font-semibold text-chart-2">
                       {dtPortfolio.high}
                     </p>
                   </div>
@@ -603,10 +603,10 @@ export default function SecurityDashboardPage() {
                       <span className="text-sm text-muted-foreground">{t("medium")}</span>
                       <Sparkline
                         data={dtHistory?.map((d) => d.medium) ?? []}
-                        color="#f59e0b"
+                        color="var(--chart-3)"
                       />
                     </div>
-                    <p className="text-2xl font-semibold text-amber-600 dark:text-amber-400">
+                    <p className="text-2xl font-semibold text-warning">
                       {dtPortfolio.medium}
                     </p>
                   </div>
@@ -615,10 +615,10 @@ export default function SecurityDashboardPage() {
                       <span className="text-sm text-muted-foreground">{t("low")}</span>
                       <Sparkline
                         data={dtHistory?.map((d) => d.low) ?? []}
-                        color="#3b82f6"
+                        color="var(--chart-4)"
                       />
                     </div>
-                    <p className="text-2xl font-semibold text-blue-600 dark:text-blue-400">
+                    <p className="text-2xl font-semibold text-info">
                       {dtPortfolio.low}
                     </p>
                   </div>
@@ -644,7 +644,7 @@ export default function SecurityDashboardPage() {
                       label={t("audited")}
                       current={dtPortfolio.findingsAudited}
                       total={dtPortfolio.findingsTotal}
-                      color="bg-green-500"
+                      color="bg-success"
                     />
                     <ProgressRow
                       label={t("violations")}
@@ -653,13 +653,13 @@ export default function SecurityDashboardPage() {
                         dtPortfolio.policyViolationsWarn
                       }
                       total={dtPortfolio.policyViolationsTotal}
-                      color="bg-orange-500"
+                      color="bg-chart-2"
                     />
                     <ProgressRow
                       label={t("projects")}
                       current={dtPortfolio.projects}
                       total={dtPortfolio.projects}
-                      color="bg-blue-500"
+                      color="bg-info"
                     />
                   </div>
                   <div className="flex items-center justify-center">
@@ -699,30 +699,30 @@ export default function SecurityDashboardPage() {
           <CardContent className="space-y-6">
             {/* Violation count cards by type */}
             <div className="grid grid-cols-3 gap-4">
-              <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20 p-4 space-y-1">
+              <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 space-y-1">
                 <div className="flex items-center gap-2">
-                  <XCircle className="size-4 text-red-600 dark:text-red-400" />
-                  <span className="text-sm font-medium text-red-700 dark:text-red-400">{t("fail")}</span>
+                  <XCircle className="size-4 text-destructive" />
+                  <span className="text-sm font-medium text-destructive">{t("fail")}</span>
                 </div>
-                <p className="text-2xl font-semibold text-red-600 dark:text-red-400">
+                <p className="text-2xl font-semibold text-destructive">
                   {dtPortfolio.policyViolationsFail}
                 </p>
               </div>
-              <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-1">
+              <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 space-y-1">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />
-                  <span className="text-sm font-medium text-amber-700 dark:text-amber-400">{t("warn")}</span>
+                  <AlertTriangle className="size-4 text-warning" />
+                  <span className="text-sm font-medium text-warning">{t("warn")}</span>
                 </div>
-                <p className="text-2xl font-semibold text-amber-600 dark:text-amber-400">
+                <p className="text-2xl font-semibold text-warning">
                   {dtPortfolio.policyViolationsWarn}
                 </p>
               </div>
-              <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20 p-4 space-y-1">
+              <div className="rounded-lg border border-info/30 bg-info/10 p-4 space-y-1">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="size-4 text-blue-600 dark:text-blue-400" />
-                  <span className="text-sm font-medium text-blue-700 dark:text-blue-400">{t("info")}</span>
+                  <AlertCircle className="size-4 text-info" />
+                  <span className="text-sm font-medium text-info">{t("info")}</span>
                 </div>
-                <p className="text-2xl font-semibold text-blue-600 dark:text-blue-400">
+                <p className="text-2xl font-semibold text-info">
                   {dtPortfolio.policyViolationsInfo}
                 </p>
               </div>

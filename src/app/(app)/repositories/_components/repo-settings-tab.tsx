@@ -955,7 +955,7 @@ export function RepoSettingsTab({ repository, onRenamed }: RepoSettingsTabProps)
               required
             />
             {keyChanged && (
-              <p className="text-sm text-yellow-600 dark:text-yellow-500">
+              <p className="text-sm text-warning">
                 {tk("changingTheKeyWill_5Zdx")}
               </p>
             )}
@@ -1335,7 +1335,7 @@ export function RepoSettingsTab({ repository, onRenamed }: RepoSettingsTabProps)
               className="flex items-start gap-2 rounded-md border p-3"
               data-testid="age-policy-proxy-note"
             >
-              <AlertTriangle className="size-4 shrink-0 text-yellow-500 mt-0.5" />
+              <AlertTriangle className="size-4 shrink-0 text-warning mt-0.5" />
               <p className="text-xs text-muted-foreground">
                 Quarantine is not supported on remote (proxy) or virtual
                 repositories. What they serve is recorded in the proxy cache,
@@ -1369,7 +1369,7 @@ export function RepoSettingsTab({ repository, onRenamed }: RepoSettingsTabProps)
                 className="flex items-start gap-2 rounded-md border p-3"
                 data-testid="age-policy-virtual-note"
               >
-                <AlertTriangle className="size-4 shrink-0 text-yellow-500 mt-0.5" />
+                <AlertTriangle className="size-4 shrink-0 text-warning mt-0.5" />
                 <p className="text-xs text-muted-foreground">
                   {tk("aVirtualRepositoryCaches_un1T")}
                 </p>
@@ -2018,7 +2018,7 @@ export function RepoSettingsTab({ repository, onRenamed }: RepoSettingsTabProps)
       {hasChanges && (
         <div className="sticky bottom-0 bg-background border-t pt-4 pb-2 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <AlertTriangle className="size-4 text-yellow-500" />
+            <AlertTriangle className="size-4 text-warning" />
             <span>{tk("youHaveUnsavedChanges_XqOQ")}</span>
           </div>
           <div className="flex items-center gap-2">

@@ -68,11 +68,11 @@ import { ListError } from "@/components/common/list-error";
 
 const SEVERITY_BADGE: Record<string, string> = {
   CRITICAL:
-    "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
-  HIGH: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 border-orange-200 dark:border-orange-800",
+    "bg-destructive/10 text-destructive border-destructive/30",
+  HIGH: "bg-chart-2/10 text-chart-2 border-chart-2/30",
   MEDIUM:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  LOW: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+    "bg-warning/10 text-warning border-warning/30",
+  LOW: "bg-info/10 text-info border-info/30",
   UNASSIGNED: "bg-secondary text-secondary-foreground border-border",
   INFO: "bg-secondary text-secondary-foreground border-border",
 };
@@ -87,9 +87,9 @@ const ANALYSIS_STATES = [
 ] as const;
 
 const VIOLATION_STATE_BADGE: Record<string, string> = {
-  FAIL: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800",
-  WARN: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  INFO: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+  FAIL: "bg-destructive/10 text-destructive border-destructive/30",
+  WARN: "bg-warning/10 text-warning border-warning/30",
+  INFO: "bg-info/10 text-info border-info/30",
 };
 
 function formatAnalysisState(state: string | null): string {
@@ -232,10 +232,10 @@ function FindingTriageRow({
               {ANALYSIS_STATES.map((s) => (
                 <SelectItem key={s} value={s}>
                   <span className={`inline-block size-2 rounded-full mr-1.5 ${
-                    s === "NOT_SET" ? "bg-gray-400" :
-                    s === "IN_TRIAGE" ? "bg-amber-500" :
-                    s === "EXPLOITABLE" ? "bg-red-500" :
-                    "bg-emerald-500"
+                    s === "NOT_SET" ? "bg-muted-foreground" :
+                    s === "IN_TRIAGE" ? "bg-warning" :
+                    s === "EXPLOITABLE" ? "bg-destructive" :
+                    "bg-success"
                   }`} />
                   {formatAnalysisState(s)}
                 </SelectItem>
@@ -779,10 +779,10 @@ export default function DtProjectDetailPage() {
                   {ANALYSIS_STATES.map((s) => (
                     <SelectItem key={s} value={s}>
                       <span className={`inline-block size-2 rounded-full mr-1.5 ${
-                        s === "NOT_SET" ? "bg-gray-400" :
-                        s === "IN_TRIAGE" ? "bg-amber-500" :
-                        s === "EXPLOITABLE" ? "bg-red-500" :
-                        "bg-emerald-500"
+                        s === "NOT_SET" ? "bg-muted-foreground" :
+                        s === "IN_TRIAGE" ? "bg-warning" :
+                        s === "EXPLOITABLE" ? "bg-destructive" :
+                        "bg-success"
                       }`} />
                       {formatAnalysisState(s)}
                     </SelectItem>
@@ -1059,7 +1059,7 @@ export default function DtProjectDetailPage() {
                           label={t("findingsAudited_QJlR")}
                           current={metrics.findingsAudited}
                           total={metrics.findingsTotal}
-                          color="bg-green-500"
+                          color="bg-success"
                         />
                         <ProgressRow
                           label={t("policyViolations_EEQ1")}
@@ -1068,13 +1068,13 @@ export default function DtProjectDetailPage() {
                             metrics.policyViolationsWarn
                           }
                           total={metrics.policyViolationsTotal}
-                          color="bg-orange-500"
+                          color="bg-chart-2"
                         />
                         <ProgressRow
                           label={t("suppressions_PFEo")}
                           current={metrics.suppressions}
                           total={metrics.findingsTotal}
-                          color="bg-slate-500"
+                          color="bg-muted-foreground"
                         />
                       </CardContent>
                     </Card>
@@ -1157,7 +1157,7 @@ export default function DtProjectDetailPage() {
                           <p className="text-xs text-muted-foreground mb-1">
                             {t("policyViolationsFail_gNPT")}
                           </p>
-                          <p className="text-lg font-semibold tabular-nums text-red-600 dark:text-red-400">
+                          <p className="text-lg font-semibold tabular-nums text-destructive">
                             {metrics.policyViolationsFail}
                           </p>
                         </div>
@@ -1165,7 +1165,7 @@ export default function DtProjectDetailPage() {
                           <p className="text-xs text-muted-foreground mb-1">
                             {t("policyViolationsWarn_9nNz")}
                           </p>
-                          <p className="text-lg font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                          <p className="text-lg font-semibold tabular-nums text-warning">
                             {metrics.policyViolationsWarn}
                           </p>
                         </div>
@@ -1173,7 +1173,7 @@ export default function DtProjectDetailPage() {
                           <p className="text-xs text-muted-foreground mb-1">
                             {t("policyViolationsInfo_B0WX")}
                           </p>
-                          <p className="text-lg font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+                          <p className="text-lg font-semibold tabular-nums text-info">
                             {metrics.policyViolationsInfo}
                           </p>
                         </div>

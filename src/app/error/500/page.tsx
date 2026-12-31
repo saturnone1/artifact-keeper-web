@@ -13,8 +13,8 @@ export default function ServerErrorPage() {
   return (
     <ErrorPage
       icon={AlertTriangle}
-      iconContainerClassName="bg-amber-100 dark:bg-amber-950/30"
-      iconClassName="text-amber-500 dark:text-amber-400"
+      iconContainerClassName="bg-warning/10"
+      iconClassName="text-warning"
       code="500"
       title={t("somethingWentWrong_nNHx")}
       description={t("anUnexpectedServerError_GYLO")}

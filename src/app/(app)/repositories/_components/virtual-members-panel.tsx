@@ -168,7 +168,7 @@ export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
           className="flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground"
           data-testid="conda-name-ownership-note"
         >
-          <ShieldCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck className="size-4 shrink-0 text-success" />
           <p>
             <span className="font-medium text-foreground">
               {t("hostedMembersOwnTheir_ddGX")}

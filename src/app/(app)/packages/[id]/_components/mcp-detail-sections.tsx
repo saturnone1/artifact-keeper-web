@@ -151,7 +151,7 @@ export function Argv({ argv, label }: { argv: string[]; label: string }) {
 function ServedFrom({ link }: { link: McpPackageLink }) {
   if (!link.mirrored) {
     return (
-      <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+      <p className="flex items-start gap-1.5 text-xs text-warning">
         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         Direct from {upstreamOf(link.pkg)}. Not resolved or gated by Artifact Keeper.
       </p>
@@ -166,7 +166,7 @@ function ServedFrom({ link }: { link: McpPackageLink }) {
           {repo}
         </Link>
         {link.drift && (
-          <Badge variant="outline" className="ml-2 border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400">
+          <Badge variant="outline" className="ml-2 border-warning/30 text-warning">
             {t("tagMoved_Yqyp")}
           </Badge>
         )}
@@ -256,7 +256,7 @@ export function PackagesSection({
   const links = packageLinks(server, pins, policy);
   const remotes = server.remotes ?? [];
   if (links.length === 0 && remotes.length === 0) {
-    return <p className="text-sm text-amber-700 dark:text-amber-400">{t("thisEntryDeclaresNo_cJX4")}</p>;
+    return <p className="text-sm text-warning">{t("thisEntryDeclaresNo_cJX4")}</p>;
   }
   return (
     <div className={`grid gap-4 ${links.length > 0 && remotes.length > 0 ? "md:grid-cols-2" : ""}`}>
@@ -363,7 +363,7 @@ export function VersionsSection({
               {r.served ? (
                 r.status
               ) : (
-                <Badge variant="outline" className="border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-400">
+                <Badge variant="outline" className="border-warning/30 text-warning">
                   {r.version === selected && heldSelected ? "held" : "not visible to clients"}
                 </Badge>
               )}

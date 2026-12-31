@@ -25,7 +25,7 @@ export function BuildArtifactName({ artifact }: { artifact: BuildArtifact }) {
         <Link
           href={`/repositories/${encodeURIComponent(artifact.repository_key)}`}
           aria-label={t("openRepository_xnmO", { name: artifact.name, repository_key: artifact.repository_key })}
-          className="truncate text-blue-600 hover:underline dark:text-blue-400"
+          className="truncate text-info hover:underline"
         >
           {artifact.name}
         </Link>

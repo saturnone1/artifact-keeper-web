@@ -23,7 +23,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export function McpNoRunnerAlert() {
   const t = useTranslations("mcp");
   return (
-    <Alert className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+    <Alert className="border-warning/30 bg-warning/10 text-warning">
       <AlertTriangle aria-hidden="true" />
       <AlertTitle>{t("thisEntryDeclaresNo_FBHC")}</AlertTitle>
       <AlertDescription>
@@ -57,7 +57,7 @@ function PackageRunner({ pkg, pin, index }: { pkg: McpPackage; pin?: McpPackageP
         {pin?.drift && (
           <Badge
             variant="outline"
-            className="border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400"
+            className="border-warning/30 bg-warning/10 text-warning"
             title={t("thePinnedTagNow_MQsX")}
           >
             {t("tagMoved_Yqyp")}

@@ -171,11 +171,11 @@ describe("small badges", () => {
   });
 
   it.each([
-    ["hosted", "hosted", /emerald/],
-    ["remote", "proxied", /amber/],
-    ["remote-verified", "proxied, upstream verified", /blue/],
-    ["mirror", "mirrored", /amber/],
-    ["mirror-verified", "mirrored, upstream verified", /blue/],
+    ["hosted", "hosted", /success/],
+    ["remote", "proxied", /warning/],
+    ["remote-verified", "proxied, upstream verified", /info/],
+    ["mirror", "mirrored", /warning/],
+    ["mirror-verified", "mirrored, upstream verified", /info/],
     ["unknown", "source unknown", /./],
   ] as const)("source badge %s reads %s", (kind, label, color) => {
     render(<McpSourceBadge kind={kind} upstreamUrl="https://up.example" />);
@@ -206,6 +206,6 @@ describe("small badges", () => {
       </>,
     );
     expect(screen.getByText("held")).toBeInTheDocument();
-    expect(screen.getByText("deleted").className).toMatch(/red/);
+    expect(screen.getByText("deleted").className).toMatch(/destructive/);
   });
 });

@@ -151,28 +151,28 @@ export interface StagingArtifact {
 
 // Badge colors for policy status
 export const POLICY_STATUS_COLORS = {
-  passing: 'bg-green-500/10 text-green-500 border-green-500/20',
-  failing: 'bg-red-500/10 text-red-500 border-red-500/20',
-  warning: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  pending: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
-  rejected: 'bg-red-500/10 text-red-500 border-red-500/20',
-  promoted: 'bg-green-500/10 text-green-500 border-green-500/20',
+  passing: 'bg-success/10 text-success border-success/30',
+  failing: 'bg-destructive/10 text-destructive border-destructive/30',
+  warning: 'bg-warning/10 text-warning border-warning/30',
+  pending: 'bg-secondary text-secondary-foreground border-border',
+  rejected: 'bg-destructive/10 text-destructive border-destructive/30',
+  promoted: 'bg-success/10 text-success border-success/30',
 } as const;
 
 // Severity colors for violations
 export const SEVERITY_COLORS = {
-  critical: 'bg-red-600 text-white',
-  high: 'bg-orange-500 text-white',
-  medium: 'bg-yellow-500 text-black',
-  low: 'bg-blue-500 text-white',
-  info: 'bg-gray-500 text-white',
+  critical: 'bg-destructive text-primary-foreground',
+  high: 'bg-chart-2 text-primary-foreground',
+  medium: 'bg-warning text-primary-foreground',
+  low: 'bg-info text-primary-foreground',
+  info: 'bg-secondary text-secondary-foreground',
 } as const;
 
 // Badge colors for promotion history status
 export const PROMOTION_HISTORY_STATUS_COLORS = {
-  promoted: 'bg-green-500/10 text-green-600 border-green-500/20 dark:text-green-400',
-  rejected: 'bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400',
-  pending_approval: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20 dark:text-yellow-400',
+  promoted: 'bg-success/10 text-success border-success/30',
+  rejected: 'bg-destructive/10 text-destructive border-destructive/30',
+  pending_approval: 'bg-warning/10 text-warning border-warning/30',
 } as const;
 
 // Approval request types for promotion approval workflow
@@ -211,7 +211,7 @@ export interface ApprovalListResponse {
 }
 
 export const APPROVAL_STATUS_COLORS = {
-  pending: 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800',
-  approved: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
-  rejected: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 border-red-200 dark:border-red-800',
+  pending: 'bg-warning/10 text-warning border-warning/30',
+  approved: 'bg-success/10 text-success border-success/30',
+  rejected: 'bg-destructive/10 text-destructive border-destructive/30',
 } as const;

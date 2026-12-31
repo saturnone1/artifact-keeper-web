@@ -60,18 +60,18 @@ export function PackageAnalysisTabContent({ artifact }: PackageAnalysisTabConten
   if (isError) {
     return (
       <div
-        className="flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/30"
+        className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4"
         data-testid="package-analysis-error"
       >
         <AlertTriangle
-          className="mt-0.5 size-5 shrink-0 text-red-600 dark:text-red-500"
+          className="mt-0.5 size-5 shrink-0 text-destructive"
           aria-hidden="true"
         />
         <div>
-          <p className="text-sm font-medium text-red-800 dark:text-red-400">
+          <p className="text-sm font-medium text-destructive">
             {t("couldNotLoadPackage_mPF6")}
           </p>
-          <p className="mt-1 text-xs text-red-700 dark:text-red-500">
+          <p className="mt-1 text-xs text-destructive">
             {error instanceof Error
               ? error.message
               : "Unable to load package analysis for this artifact."}

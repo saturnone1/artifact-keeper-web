@@ -65,7 +65,7 @@ function UniqueSharedBar({
         aria-hidden
       />
       <div
-        className="bg-amber-400 dark:bg-amber-500"
+        className="bg-warning"
         style={{ width: `${sharedPct}%` }}
         data-testid="folder-bar-shared"
         aria-hidden

@@ -159,7 +159,7 @@ describe("PackageAnalysisTabContent", () => {
     const banner = screen.getByTestId("package-analysis-error");
     expect(banner.textContent).toContain("Could not load package analysis");
     expect(banner.textContent).toContain("Network down");
-    expect(banner.className).toMatch(/red/);
+    expect(banner.className).toMatch(/destructive/);
   });
 
   it("renders a neutral 'no analysis recorded' state for null (backend 404) — not clean, not error", () => {
@@ -167,7 +167,7 @@ describe("PackageAnalysisTabContent", () => {
     render(<PackageAnalysisTabContent artifact={ARTIFACT} />);
     const empty = screen.getByTestId("package-analysis-none");
     expect(empty.textContent).toContain("No package analysis recorded");
-    expect(empty.className).not.toMatch(/emerald|red/);
+    expect(empty.className).not.toMatch(/success|destructive/);
     expect(screen.queryByTestId("vendored-panel")).toBeNull();
     expect(screen.queryByTestId("scripts-panel")).toBeNull();
     expect(screen.queryByTestId("package-analysis-error")).toBeNull();

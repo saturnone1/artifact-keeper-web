@@ -114,15 +114,15 @@ interface PluginsResponse {
 
 const TYPE_COLORS: Record<string, string> = {
   format_handler:
-    "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
+    "bg-secondary text-secondary-foreground",
   storage_backend:
-    "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400",
+    "bg-secondary text-secondary-foreground",
   authentication:
-    "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
+    "bg-secondary text-secondary-foreground",
   authorization:
-    "bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400",
+    "bg-secondary text-secondary-foreground",
   webhook:
-    "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-400",
+    "bg-secondary text-secondary-foreground",
   custom: "",
 };
 
@@ -484,11 +484,11 @@ export default function PluginsPage() {
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{tk("active_pzO4")}</p>
-              <p className="text-2xl font-semibold text-emerald-600">
+              <p className="text-2xl font-semibold text-success">
                 {data ? activeCount : "-"}
               </p>
             </div>
-            <CheckCircle2 className="size-8 text-emerald-200" />
+            <CheckCircle2 className="size-8 text-success" />
           </CardContent>
         </Card>
         <Card className="py-4">
@@ -496,13 +496,13 @@ export default function PluginsPage() {
             <div>
               <p className="text-sm text-muted-foreground">{tk("errors_gF6G")}</p>
               <p
-                className={`text-2xl font-semibold ${errorCount > 0 ? "text-red-600" : ""}`}
+                className={`text-2xl font-semibold ${errorCount > 0 ? "text-destructive" : ""}`}
               >
                 {data ? errorCount : "-"}
               </p>
             </div>
             <XCircle
-              className={`size-8 ${errorCount > 0 ? "text-red-200" : "text-muted-foreground/30"}`}
+              className={`size-8 ${errorCount > 0 ? "text-destructive" : "text-muted-foreground/30"}`}
             />
           </CardContent>
         </Card>
@@ -780,7 +780,7 @@ export default function PluginsPage() {
                     {configPlugin.error_message && (
                       <div className="col-span-2">
                         <p className="text-muted-foreground">{tk("error_fy9q")}</p>
-                        <p className="text-red-500">
+                        <p className="text-destructive">
                           {configPlugin.error_message}
                         </p>
                       </div>
@@ -797,7 +797,7 @@ export default function PluginsPage() {
                     </p>
                   ) : configIsError ? (
                     <p
-                      className="text-sm text-red-500 py-8 text-center"
+                      className="text-sm text-destructive py-8 text-center"
                       role="alert"
                     >
                       {toUserMessage(configError, tk("failedToLoadConfiguration_CmXX"))}

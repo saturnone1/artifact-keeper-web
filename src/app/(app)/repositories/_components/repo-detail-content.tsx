@@ -1403,7 +1403,7 @@ export function RepoDetailContent({ repoKey, standalone = false, onRenamed }: Re
                 </Badge>
               )}
               <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${REPO_TYPE_COLORS[repository.repo_type] ?? ""}`}
+                className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${REPO_TYPE_COLORS[repository.repo_type] ?? ""}`}
               >
                 {repository.repo_type}
               </span>
@@ -1453,7 +1453,7 @@ export function RepoDetailContent({ repoKey, standalone = false, onRenamed }: Re
               </Badge>
             )}
             <span
-              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${REPO_TYPE_COLORS[repository.repo_type] ?? ""}`}
+              className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${REPO_TYPE_COLORS[repository.repo_type] ?? ""}`}
             >
               {repository.repo_type}
             </span>
@@ -2395,7 +2395,7 @@ export function RepoDetailContent({ repoKey, standalone = false, onRenamed }: Re
                       disabled={quarantineMutation.isPending}
                       onClick={() => setQuarantineAction("release")}
                     >
-                      <Check className="size-4 text-emerald-600" />
+                      <Check className="size-4 text-success" />
                       {t("release")}
                     </Button>
                     <Button

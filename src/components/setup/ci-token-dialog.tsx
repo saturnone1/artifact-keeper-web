@@ -391,7 +391,7 @@ function StepIcon({ status }: { status: CiSteps[CiStepId]["status"] }) {
     case "running":
       return <Loader2 className="size-4 animate-spin" aria-hidden />;
     case "done":
-      return <CheckCircle2 className="size-4 text-green-600" aria-hidden />;
+      return <CheckCircle2 className="size-4 text-success" aria-hidden />;
     case "skipped":
       return <Info className="size-4 text-muted-foreground" aria-hidden />;
     case "failed":

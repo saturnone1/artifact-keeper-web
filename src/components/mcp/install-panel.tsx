@@ -80,7 +80,7 @@ function SecretOrPlainInput({
   return (
     <div className="space-y-1">
       <Label htmlFor={id} className="font-mono text-xs">
-        {secret && <KeyRound className="size-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />}
+        {secret && <KeyRound className="size-3 text-warning" aria-hidden="true" />}
         {key}
         {input.isRequired && <span aria-hidden="true">*</span>}
         {input.isRequired && <span className="sr-only">{t("required_AAL9")}</span>}
@@ -126,7 +126,7 @@ function SecretOrPlainInput({
       )}
       {input.description && <SafeText as="p" className="text-xs text-muted-foreground" value={input.description} />}
       {secret && (
-        <p className="text-xs text-amber-700 dark:text-amber-400">
+        <p className="text-xs text-warning">
           secret, emitted as {`\${${placeholderName(key)}}`}; never stored or put in a snippet
         </p>
       )}
@@ -208,7 +208,7 @@ function ClientSnippets({
                 key={n}
                 className={
                   secretNote
-                    ? "flex gap-1.5 text-amber-700 dark:text-amber-400"
+                    ? "flex gap-1.5 text-warning"
                     : "flex gap-1.5 text-muted-foreground"
                 }
               >

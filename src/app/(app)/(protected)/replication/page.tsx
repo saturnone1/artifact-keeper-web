@@ -283,7 +283,7 @@ function ReplicationContent() {
           variant="secondary"
           className={
             assignedSet.has(r.id)
-              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 text-xs"
+              ? "bg-success/10 text-success text-xs"
               : "text-xs"
           }
         >
@@ -389,13 +389,13 @@ function ReplicationContent() {
           <div className="flex items-center gap-1.5">
             <Badge
               variant="secondary"
-              className="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 text-xs"
+              className="bg-success/10 text-success text-xs"
             >
               {c.transfer_success_count}
             </Badge>
             <Badge
               variant="secondary"
-              className={`text-xs ${c.transfer_failure_count > 0 ? "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400" : ""}`}
+              className={`text-xs ${c.transfer_failure_count > 0 ? "bg-destructive/10 text-destructive" : ""}`}
             >
               {c.transfer_failure_count}
             </Badge>
@@ -453,22 +453,22 @@ function ReplicationContent() {
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t("online_wg53")}</p>
-              <p className="text-2xl font-semibold text-emerald-600">
+              <p className="text-2xl font-semibold text-success">
                 {data ? onlineCount : "-"}
               </p>
             </div>
-            <Wifi className="size-8 text-emerald-200" />
+            <Wifi className="size-8 text-success" />
           </CardContent>
         </Card>
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t("syncing_Sub6")}</p>
-              <p className="text-2xl font-semibold text-blue-600">
+              <p className="text-2xl font-semibold text-info">
                 {data ? syncingCount : "-"}
               </p>
             </div>
-            <Loader2 className="size-8 text-blue-200" />
+            <Loader2 className="size-8 text-info" />
           </CardContent>
         </Card>
         <Card className="py-4">
@@ -542,7 +542,7 @@ function ReplicationContent() {
                         </div>
                         <Progress
                           value={pct}
-                          className={`h-1.5 ${pct > 90 ? "[&>[data-slot=progress-indicator]]:bg-red-500" : ""}`}
+                          className={`h-1.5 ${pct > 90 ? "[&>[data-slot=progress-indicator]]:bg-destructive" : ""}`}
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">

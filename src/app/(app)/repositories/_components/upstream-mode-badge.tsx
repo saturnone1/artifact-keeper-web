@@ -36,7 +36,7 @@ export function CacheOnlyBadge({
         <Badge
           variant="outline"
           className={cn(
-            "border-amber-500/50 text-amber-700 dark:text-amber-400 font-normal",
+            "border-warning/30 text-warning font-normal",
             className,
           )}
           {...(focusable ? { tabIndex: 0, "aria-label": td(CACHE_ONLY_TOOLTIP) } : {})}

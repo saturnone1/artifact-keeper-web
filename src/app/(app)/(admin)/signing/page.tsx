@@ -224,7 +224,7 @@ export default function SigningPage() {
                       <RotateCcw className="size-4" />
                     </Button>
                     <Button variant="ghost" size="icon-sm" aria-label={tk("revoke_jTVW", { name: key.name })} onClick={() => setRevokeTarget(key)}>
-                      <Ban className="size-4 text-amber-500" />
+                      <Ban className="size-4 text-warning" />
                     </Button>
                   </>
                 )}

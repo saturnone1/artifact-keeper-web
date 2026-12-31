@@ -198,7 +198,7 @@ describe("VendoredAdvisoriesSummary", () => {
     );
     expect(box.textContent).toMatch(/no upstream version recovered/i);
     expect(box.className).toMatch(/bg-muted/);
-    expect(box.className).not.toMatch(/emerald|red|amber/);
+    expect(box.className).not.toMatch(/success|destructive|warning/);
     expect(screen.queryByTestId("vendored-advisories-summary")).toBeNull();
   });
 
@@ -258,8 +258,8 @@ describe("VendoredAdvisoriesSummary", () => {
     expect(box.textContent).toMatch(/nothing is ruled out for them/i);
     expect(box.textContent).toContain("OSV returned 503.");
     expect(box.textContent).not.toMatch(/could not be checked/i);
-    expect(box.className).toMatch(/amber/);
-    expect(box.className).not.toMatch(/red|emerald/);
+    expect(box.className).toMatch(/warning/);
+    expect(box.className).not.toMatch(/destructive|success/);
   });
 
   it("stays neutral when no scan has run", () => {

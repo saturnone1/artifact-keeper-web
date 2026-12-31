@@ -37,11 +37,11 @@ export function RiskGauge({ score, className }: RiskGaugeProps) {
   // Color based on score
   let color: string;
   if (score < 33) {
-    color = "#22c55e"; // green-500
+    color = "var(--chart-5)";
   } else if (score < 66) {
-    color = "#f59e0b"; // amber-500
+    color = "var(--chart-3)";
   } else {
-    color = "#ef4444"; // red-500
+    color = "var(--chart-1)";
   }
 
   return (

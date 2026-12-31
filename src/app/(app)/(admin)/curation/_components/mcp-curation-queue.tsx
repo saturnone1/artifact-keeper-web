@@ -380,7 +380,7 @@ function ActionButtons({
     <div className="flex justify-end gap-1">
       {showApprove && (
         <Button variant="ghost" size="icon-sm" aria-label={t("approve_Thg0", { label })} onClick={onApprove}>
-          <Check className="size-4 text-emerald-600" />
+          <Check className="size-4 text-success" />
         </Button>
       )}
       {showBlock && (
@@ -445,7 +445,7 @@ function ReviewRow({
         </td>
         <td className="px-3 py-2 align-top text-xs">
           {lint && (
-            <p className={item.summary?.lint && item.summary.lint.block > 0 ? "text-destructive" : "text-amber-700 dark:text-amber-400"}>
+            <p className={item.summary?.lint && item.summary.lint.block > 0 ? "text-destructive" : "text-warning"}>
               Lint ({item.summary?.lint?.version}): {lint}
             </p>
           )}
@@ -469,13 +469,13 @@ function ReviewRow({
         </td>
       </tr>
       {drifted.map((pin) => (
-        <tr key={pin.id} className="bg-amber-50/40 dark:bg-amber-950/10">
+        <tr key={pin.id} className="bg-warning/10">
           <td />
           <td className="px-3 py-2 align-top text-xs" colSpan={4}>
             <span className="font-mono">
               {item.name} {pin.version}
             </span>
-            <span className="ml-2 text-amber-700 dark:text-amber-400">
+            <span className="ml-2 text-warning">
               {t("upstreamContentChangedAfter_tkGk")}
             </span>
           </td>

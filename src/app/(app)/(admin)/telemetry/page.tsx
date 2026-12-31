@@ -62,10 +62,10 @@ import {
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: "text-red-600",
-  error: "text-red-500",
-  warning: "text-amber-500",
-  info: "text-blue-500",
+  critical: "text-destructive",
+  error: "text-destructive",
+  warning: "text-warning",
+  info: "text-info",
 };
 
 function timeAgo(dateStr: string): string {

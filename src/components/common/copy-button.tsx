@@ -42,7 +42,7 @@ export function CopyButton({ value, className, label = "Copy", onCopied }: CopyB
           onClick={handleCopy}
         >
           {copied ? (
-            <Check className="size-3 text-emerald-500" />
+            <Check className="size-3 text-success" />
           ) : (
             <Copy className="size-3" />
           )}

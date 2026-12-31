@@ -557,7 +557,7 @@ function WebhookCard({
             variant="outline"
             className={`text-xs shrink-0 ${
               webhook.is_enabled
-                ? "text-green-600 bg-green-100 dark:bg-green-950/40"
+                ? "text-success bg-success/10"
                 : "text-muted-foreground"
             }`}
           >
@@ -645,7 +645,7 @@ function WebhookCard({
         <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
           {webhook.last_triggered_at ? (
             <>
-              <CheckCircle2 className="size-3 text-green-500" />
+              <CheckCircle2 className="size-3 text-success" />
               <Clock className="size-3" />
               <span>
                 {t("lastTriggered_BehG")}{" "}

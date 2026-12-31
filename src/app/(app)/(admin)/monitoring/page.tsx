@@ -61,9 +61,9 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
 const STATUS_ICON: Record<string, React.ReactNode> = {
-  healthy: <CheckCircle2 className="size-5 text-green-500" />,
-  unhealthy: <XCircle className="size-5 text-red-500" />,
-  degraded: <AlertTriangle className="size-5 text-amber-500" />,
+  healthy: <CheckCircle2 className="size-5 text-success" />,
+  unhealthy: <XCircle className="size-5 text-destructive" />,
+  degraded: <AlertTriangle className="size-5 text-warning" />,
   unavailable: <WifiOff className="size-5 text-muted-foreground" />,
 };
 

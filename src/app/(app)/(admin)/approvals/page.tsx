@@ -92,8 +92,8 @@ function PolicySummary({ request }: { request: ApprovalRequest }) {
   if (result.passed) {
     return (
       <div className="flex items-center gap-1.5">
-        <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-        <span className="text-sm text-emerald-700 dark:text-emerald-400">
+        <CheckCircle2 className="size-3.5 text-success" />
+        <span className="text-sm text-success">
           {t("passed_Jx1g")}
         </span>
       </div>
@@ -102,8 +102,8 @@ function PolicySummary({ request }: { request: ApprovalRequest }) {
 
   return (
     <div className="flex items-center gap-1.5">
-      <ShieldAlert className="size-3.5 text-red-600 dark:text-red-400" />
-      <span className="text-sm text-red-700 dark:text-red-400">
+      <ShieldAlert className="size-3.5 text-destructive" />
+      <span className="text-sm text-destructive">
         {t("violation_kBQA", { violationCount })}{violationCount !== 1 ? "s" : ""}
       </span>
     </div>
@@ -348,7 +348,7 @@ export default function ApprovalsPage() {
           <Button
             size="sm"
             variant="outline"
-            className="text-emerald-700 border-emerald-300 hover:bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:hover:bg-emerald-950/40"
+            className="text-success border-success/30 hover:bg-success/15"
             onClick={(e) => {
               e.stopPropagation();
               setActionDialog({ type: "approve", request: r });
@@ -360,7 +360,7 @@ export default function ApprovalsPage() {
           <Button
             size="sm"
             variant="outline"
-            className="text-red-700 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-950/40"
+            className="text-destructive border-destructive/30 hover:bg-destructive/15"
             onClick={(e) => {
               e.stopPropagation();
               setActionDialog({ type: "reject", request: r });

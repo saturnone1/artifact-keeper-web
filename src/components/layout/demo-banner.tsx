@@ -18,7 +18,7 @@ export function DemoBanner() {
   if (!demoMode) return null;
 
   return (
-    <div className="sticky top-0 z-50 border-b border-yellow-300 bg-yellow-50 px-4 py-2 text-center text-sm text-yellow-800 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-200">
+    <div className="sticky top-0 z-50 border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-warning">
       {t("thisIsARead_lyIy")}{" "}
       <a
         href="https://artifactkeeper.com"

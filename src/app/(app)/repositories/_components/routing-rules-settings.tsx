@@ -341,7 +341,7 @@ export function RoutingRulesSettings({ repository }: RoutingRulesSettingsProps) 
             <p
               id="routing-rule-error"
               role="alert"
-              className="min-h-[1rem] text-sm text-red-500"
+              className="min-h-[1rem] text-sm text-destructive"
             >
               {addError}
             </p>

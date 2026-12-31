@@ -236,11 +236,11 @@ describe("VendoredComponentsPanel", () => {
   afterEach(() => cleanup());
 
   describe("three-way empty state", () => {
-    it("complete + empty → emerald clean copy, and NOT the not-inspected copy", () => {
+    it("complete + empty → success clean copy, and NOT the not-inspected copy", () => {
       render(<VendoredComponentsPanel components={[]} completeness={COMPLETE} />);
       const clean = screen.getByTestId("vendored-clean");
       expect(clean.textContent).toMatch(CLEAN_COPY);
-      expect(clean.className).toMatch(/emerald/);
+      expect(clean.className).toMatch(/success/);
       expect(screen.queryByText(NOT_INSPECTED_COPY)).toBeNull();
       expect(screen.queryByText(INCOMPLETE_COPY)).toBeNull();
       expect(screen.queryByTestId("vendored-not-inspected")).toBeNull();
@@ -253,7 +253,7 @@ describe("VendoredComponentsPanel", () => {
       expect(block.textContent).toContain("analyzer disabled for this repository");
       expect(block.className).toMatch(/bg-muted/);
       expect(block.className).toMatch(/text-muted-foreground/);
-      expect(block.className).not.toMatch(/emerald|red|amber/);
+      expect(block.className).not.toMatch(/success|destructive|warning/);
       expect(screen.queryByText(CLEAN_COPY)).toBeNull();
       expect(screen.queryByTestId("vendored-clean")).toBeNull();
     });
@@ -263,17 +263,17 @@ describe("VendoredComponentsPanel", () => {
       const block = screen.getByTestId("vendored-not-inspected");
       expect(block.textContent).toMatch(NOT_INSPECTED_COPY);
       expect(block.textContent).toMatch(/not supported/);
-      expect(block.className).not.toMatch(/emerald|red/);
+      expect(block.className).not.toMatch(/success|destructive/);
       expect(screen.queryByText(CLEAN_COPY)).toBeNull();
     });
 
-    it("partial + empty → amber incomplete banner with the files ratio, and NOT the clean copy", () => {
+    it("partial + empty → warning incomplete banner with the files ratio, and NOT the clean copy", () => {
       render(<VendoredComponentsPanel components={[]} completeness={PARTIAL} />);
       const banner = screen.getByTestId("vendored-partial-banner");
       expect(banner.textContent).toMatch(INCOMPLETE_COPY);
       expect(banner.textContent).toContain("Only 2 of 10 files were read");
       expect(banner.textContent).toContain("archive truncated");
-      expect(banner.className).toMatch(/amber/);
+      expect(banner.className).toMatch(/warning/);
       expect(screen.queryByTestId("vendored-clean")).toBeNull();
       expect(screen.queryByText(CLEAN_COPY)).toBeNull();
       expect(screen.getByTestId("vendored-partial-empty")).toBeDefined();
@@ -304,7 +304,7 @@ describe("VendoredComponentsPanel", () => {
       // a failure.
       expect(row.textContent).not.toMatch(/error|failed|unknown/i);
       const cell = screen.getByTestId("version-undetermined");
-      expect(cell.className).not.toMatch(/red|emerald/);
+      expect(cell.className).not.toMatch(/destructive|success/);
       expect(cell.getAttribute("title")).toMatch(/ABI version, not an upstream release/);
     });
 
@@ -358,14 +358,14 @@ describe("VendoredComponentsPanel", () => {
       expect(screen.queryByTestId("advisories-clean")).toBeNull();
       expect(screen.queryByText(/No known advisories/i)).toBeNull();
       expect(screen.queryByText(/no vulnerabilities/i)).toBeNull();
-      expect(cell.className).not.toMatch(/emerald|green|red/);
+      expect(cell.className).not.toMatch(/success|destructive/);
     });
 
     it("advisories: [] renders the queried-and-clean copy", () => {
       render(<VendoredComponentsPanel components={[LIBPNG]} completeness={COMPLETE} />);
       const cell = screen.getByTestId("advisories-clean");
       expect(cell.textContent).toMatch(/No known advisories/i);
-      expect(cell.className).toMatch(/emerald/);
+      expect(cell.className).toMatch(/success/);
       expect(screen.queryByTestId("advisories-not-queried")).toBeNull();
     });
 
@@ -382,7 +382,7 @@ describe("VendoredComponentsPanel", () => {
       expect(note.textContent).toMatch(/no upstream version could be recovered/i);
       expect(note.textContent).toMatch(/ABI version, not a release/i);
       expect(note.className).toMatch(/bg-muted/);
-      expect(note.className).not.toMatch(/emerald|red|amber/);
+      expect(note.className).not.toMatch(/success|destructive|warning/);
     });
 
     it("does not show the not-queried note when every component was queried", () => {
@@ -424,7 +424,7 @@ describe("VendoredComponentsPanel", () => {
       expect(odd).toBeDefined();
       expect(odd!.textContent).toBe("catastrophic");
       expect(odd!.className).toMatch(/bg-secondary/);
-      expect(odd!.className).not.toMatch(/red|orange|amber|blue/);
+      expect(odd!.className).not.toMatch(/destructive|chart-2|warning|info/);
     });
 
     it("rolls the advisory count up into the panel header", () => {
@@ -437,7 +437,7 @@ describe("VendoredComponentsPanel", () => {
       const rollup = screen.getByTestId("vendored-advisory-rollup");
       expect(rollup.textContent).toContain("3 advisories in 1 component");
       // Worst severity drives the badge colour.
-      expect(rollup.className).toMatch(/red/);
+      expect(rollup.className).toMatch(/destructive/);
     });
 
     it("shows no roll-up when contents were not inspected", () => {
@@ -464,8 +464,8 @@ describe("VendoredComponentsPanel", () => {
       expect(cell.getAttribute("title")).toMatch(/This is not a clean result\./);
       expect(cell.getAttribute("title")).toMatch(/queried but did not answer/i);
       // An outage reads as an outage, but is still not a vulnerability.
-      expect(cell.className).toMatch(/amber/);
-      expect(cell.className).not.toMatch(/red|emerald/);
+      expect(cell.className).toMatch(/warning/);
+      expect(cell.className).not.toMatch(/destructive|success/);
 
       const note = screen.getByTestId("vendored-advisory-feed-unavailable-note");
       expect(note.textContent).toMatch(/did not answer for 1 component/i);
@@ -503,7 +503,7 @@ describe("VendoredComponentsPanel", () => {
       const cell = screen.getByTestId("advisories-not-queried");
       expect(cell.getAttribute("data-gap")).toBe("not_scanned");
       expect(cell.textContent).toBe("Not queried");
-      expect(cell.className).not.toMatch(/amber|red|emerald/);
+      expect(cell.className).not.toMatch(/warning|destructive|success/);
       expect(screen.getByTestId("vendored-advisories-not-queried-note").textContent).toMatch(
         /No completed dependency scan has recorded advisories yet/i
       );

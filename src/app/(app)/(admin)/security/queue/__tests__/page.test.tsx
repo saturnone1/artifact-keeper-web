@@ -457,19 +457,19 @@ describe("ScanQueuePage", () => {
     });
     render(<ScanQueuePage />);
     // Failures exist, so the red border is meaningful.
-    expect(tileCard("failed").className).toContain("border-red");
+    expect(tileCard("failed").className).toContain("border-destructive");
     // Nothing pending, so no amber shouting at an empty queue.
-    expect(tileCard("pending").className ?? "").not.toContain("border-amber");
+    expect(tileCard("pending").className ?? "").not.toContain("border-warning");
   });
 
-  it("tints running blue when work is in flight", () => {
+  it("uses the info tint when work is in flight", () => {
     loaded({
       items: [],
       depth: [{ kind: "proxy_file", state: "running", jobs: 3 }],
       total: 3,
     });
     render(<ScanQueuePage />);
-    expect(tileCard("running").className).toContain("border-blue");
+    expect(tileCard("running").className).toContain("border-info");
   });
 
   it("filters by kind", () => {

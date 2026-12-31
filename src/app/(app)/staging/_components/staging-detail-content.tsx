@@ -231,7 +231,7 @@ export function StagingDetailContent({
         </Badge>
         <Badge
           variant="outline"
-          className="text-xs font-normal bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 border-purple-200 dark:border-purple-800"
+          className="text-xs font-normal bg-secondary text-secondary-foreground border-border"
         >
           {t("staging_2TkL")}
         </Badge>
@@ -495,12 +495,12 @@ function ArtifactRow({
   const hasViolations = (artifact.policy_result?.violations?.length ?? 0) > 0;
 
   const statusIcon = {
-    passing: <CheckCircle className="size-3.5 text-green-500" />,
-    failing: <XCircle className="size-3.5 text-red-500" />,
-    warning: <AlertTriangle className="size-3.5 text-yellow-500" />,
-    pending: <Clock className="size-3.5 text-gray-500" />,
-    rejected: <XCircle className="size-3.5 text-red-500" />,
-    promoted: <CheckCircle className="size-3.5 text-green-500" />,
+    passing: <CheckCircle className="size-3.5 text-success" />,
+    failing: <XCircle className="size-3.5 text-destructive" />,
+    warning: <AlertTriangle className="size-3.5 text-warning" />,
+    pending: <Clock className="size-3.5 text-secondary-foreground" />,
+    rejected: <XCircle className="size-3.5 text-destructive" />,
+    promoted: <CheckCircle className="size-3.5 text-success" />,
   };
 
   return (

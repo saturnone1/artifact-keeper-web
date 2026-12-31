@@ -13,8 +13,8 @@ export default function ForbiddenPage() {
   return (
     <ErrorPage
       icon={ShieldX}
-      iconContainerClassName="bg-red-100 dark:bg-red-950/30"
-      iconClassName="text-red-500 dark:text-red-400"
+      iconContainerClassName="bg-destructive/10"
+      iconClassName="text-destructive"
       code="403"
       title={t("accessDenied_Fke5")}
       description={t("youDonTHave_P24E")}

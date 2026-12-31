@@ -71,6 +71,22 @@ describe.each([":root", ".light-neutral", ".dark"])("%s theme", (selector) => {
     }
   });
 
+  it.each(["--success", "--warning", "--destructive", "--info", "--chart-2"])(
+    "%s stays readable on its 10% badge tint",
+    (token) => {
+      const fg = color(token);
+      for (const surface of ["--background", "--card"]) {
+        const bg = color(surface);
+        const tint = [1, 3, 5].map((index) => {
+          const channel = (hex: string) => parseInt(hex.slice(index, index + 2), 16);
+          return Math.round(0.1 * channel(fg) + 0.9 * channel(bg))
+            .toString(16).padStart(2, "0");
+        });
+        expect(contrast(fg, "#" + tint.join(""))).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+
   if (selector === ".light-neutral") {
     it("keeps the white canvas and shared primary, focus and chart colors", () => {
       expect(color("--background")).toBe("#FFFFFF");

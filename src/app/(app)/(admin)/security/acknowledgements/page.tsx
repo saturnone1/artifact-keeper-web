@@ -35,7 +35,7 @@ function StateBadge({ decision }: { decision: AcknowledgementDecision }) {
     return (
       <Badge
         variant="outline"
-        className="bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800 text-xs"
+        className="bg-secondary text-secondary-foreground border-border text-xs"
       >
         {t("active_pzO4")}
       </Badge>

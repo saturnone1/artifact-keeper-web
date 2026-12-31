@@ -92,7 +92,7 @@ export function RejectionDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <XCircle className="size-5 text-red-500" />
+            <XCircle className="size-5 text-destructive" />
             {t("rejectArtifacts_iZ71")}
           </DialogTitle>
           <DialogDescription>
@@ -108,7 +108,7 @@ export function RejectionDialog({
           {/* Reason (required) */}
           <div className="space-y-2">
             <Label htmlFor="reject-reason">
-              {t("reason_8hnM")} <span className="text-red-500">*</span>
+              {t("reason_8hnM")} <span className="text-destructive">*</span>
             </Label>
             <Textarea
               id="reject-reason"

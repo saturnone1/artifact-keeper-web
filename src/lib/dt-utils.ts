@@ -73,22 +73,22 @@ export function aggregateHistories(
 }
 
 export function riskScoreColor(score: number): string {
-  if (score >= 70) return "text-red-500";
-  if (score >= 40) return "text-orange-500";
-  if (score >= 10) return "text-amber-500";
-  return "text-green-500";
+  if (score >= 70) return "text-destructive";
+  if (score >= 40) return "text-chart-2";
+  if (score >= 10) return "text-warning";
+  return "text-success";
 }
 
 export function riskScoreBgColor(score: number): string {
-  if (score >= 70) return "bg-red-500";
-  if (score >= 40) return "bg-orange-500";
-  if (score >= 10) return "bg-amber-500";
-  return "bg-green-500";
+  if (score >= 70) return "bg-destructive";
+  if (score >= 40) return "bg-chart-2";
+  if (score >= 10) return "bg-warning";
+  return "bg-success";
 }
 
 export const SEVERITY_COLORS = {
-  critical: { text: "text-red-500", bg: "bg-red-500", hex: "#ef4444" },
-  high: { text: "text-orange-500", bg: "bg-orange-500", hex: "#f97316" },
-  medium: { text: "text-amber-500", bg: "bg-amber-400", hex: "#f59e0b" },
-  low: { text: "text-blue-500", bg: "bg-blue-500", hex: "#3b82f6" },
+  critical: { text: "text-destructive", bg: "bg-destructive", color: "var(--chart-1)" },
+  high: { text: "text-chart-2", bg: "bg-chart-2", color: "var(--chart-2)" },
+  medium: { text: "text-warning", bg: "bg-warning", color: "var(--chart-3)" },
+  low: { text: "text-info", bg: "bg-info", color: "var(--chart-4)" },
 };
