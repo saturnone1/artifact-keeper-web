@@ -65,7 +65,7 @@ export function AppHeader() {
         <Separator orientation="vertical" className="mr-2 h-4" />
         <div className="flex flex-1 items-center gap-2">
           <span className="font-display font-bold text-sm text-primary hidden sm:inline">
-            LIG Artifact Keeper
+            Mnemosyne
           </span>
         </div>
         <div className="flex items-center gap-2">

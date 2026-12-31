@@ -54,7 +54,7 @@
   "package_2OKd": "Package {identifier}",
   "commandFor_gHWl": "Command for {identifier}",
   "remote_A9zv": "remote {type}",
-  "runsNothingLocallyNothing_gGlT": "Runs nothing locally. Nothing is stored in Artifact Keeper; this is an external endpoint.",
+  "runsNothingLocallyNothing_gGlT": "Runs nothing locally. Nothing is stored in Mnemosyne; this is an external endpoint.",
   "thisEntryDeclaresNo_cJX4": "This entry declares no way to run it.",
   "remotes_f52V": "Remotes",
   "thisServerTakesNo_8YUu": "This server takes no configuration.",

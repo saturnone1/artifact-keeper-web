@@ -372,10 +372,10 @@ describe("LoginPage sign-in errors", () => {
     expect(screen.getByText("Back to login")).toBeInTheDocument();
   });
 
-  it("renders Artifact Keeper heading in the login card", () => {
+  it("renders MNEMOSYNE heading in the login card", () => {
     render(<LoginPage />);
 
-    expect(screen.getByText("Artifact Keeper")).toBeInTheDocument();
+    expect(screen.getByText("MNEMOSYNE")).toBeInTheDocument();
     expect(screen.getByText("Sign in to your account")).toBeInTheDocument();
   });
 

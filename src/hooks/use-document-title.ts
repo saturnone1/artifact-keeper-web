@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 
-const APP_NAME = "LIG Artifact Keeper";
+const APP_NAME = "Mnemosyne";
 
 /**
- * Sets `document.title` to `"<title> · LIG Artifact Keeper"` for the lifetime of
+ * Sets `document.title` to `"<title> · Mnemosyne"` for the lifetime of
  * the calling component and restores the previous title on unmount.
  *
  * All pages are client components, so Next.js metadata is not an option;

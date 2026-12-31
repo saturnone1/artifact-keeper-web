@@ -23,18 +23,18 @@ describe("GlobalError", () => {
     expect(html).toHaveAttribute("lang", "en");
   });
 
-  it("renders the Artifact Keeper logo", () => {
+  it("renders the Mnemosyne logo", () => {
     const error = new Error("test") as Error & { digest?: string };
     const reset = vi.fn();
 
     render(<GlobalError error={error} reset={reset} />);
 
-    const img = screen.getByAltText("Artifact Keeper");
+    const img = screen.getByAltText("Mnemosyne");
     expect(img).toBeInTheDocument();
-    expect(img).toHaveAttribute("src", "/logo-48.png");
+    expect(img).toHaveAttribute("src", "/brand/mnemosyne/mark-48.png");
     expect(img).toHaveAttribute(
       "srcset",
-      "/logo-48.png 1x, /logo-96.png 2x",
+      "/brand/mnemosyne/mark-48.png 1x, /brand/mnemosyne/mark-96.png 2x",
     );
     expect(img).toHaveAttribute("width", "48");
     expect(img).toHaveAttribute("height", "48");

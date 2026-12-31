@@ -545,7 +545,7 @@ describe("SSO SAML use_absolute_acs_url toggle (#521)", () => {
 // association fails these tests rather than silently shipping unlabelled.
 // ---------------------------------------------------------------------------
 
-const SAML_MAP_GROUPS_LABEL = /Map IdP groups to Artifact Keeper groups/i;
+const SAML_MAP_GROUPS_LABEL = /Map IdP groups to Mnemosyne groups/i;
 
 describe("SSO SAML map_groups_to_groups toggle (#588)", () => {
   it("defaults to off on a new provider and sends map_groups_to_groups=true once enabled", async () => {

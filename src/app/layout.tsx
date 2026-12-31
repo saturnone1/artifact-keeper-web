@@ -8,13 +8,13 @@ import { getMessages } from "@/i18n/messages";
 import { LocaleProvider } from "@/i18n/locale-provider";
 import "./globals.css";
 
+const description = "Mnemosyne is a private artifact registry for managing software packages across multiple formats.";
+
 export const metadata: Metadata = {
-  title: "LIG Artifact Keeper",
-  icons: process.env.NEXT_PUBLIC_LIG_ARTWORK === "true"
-    ? { icon: "/brand/lig/private/favicon.ico" }
-    : { icon: ["/favicon.ico", "/icon.png"], apple: "/apple-icon.png" },
-  description:
-    "LIG internal artifact registry for managing software packages across multiple formats.",
+  title: "Mnemosyne",
+  description,
+  openGraph: { title: "Mnemosyne", siteName: "Mnemosyne", description },
+  icons: { icon: ["/favicon.ico", "/icon.png"], apple: "/apple-icon.png" },
 };
 
 export default async function RootLayout({
