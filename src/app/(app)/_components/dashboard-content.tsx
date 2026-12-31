@@ -66,31 +66,31 @@ import { OPEN_SEVERITY_COUNTS_HINT } from "@/lib/severity-counts";
 function healthIcon(status: string | undefined) {
   if (!status) return <XCircle className="size-4 text-muted-foreground" />;
   const s = status.toLowerCase();
-  if (s === "healthy") return <CheckCircle2 className="size-4 text-emerald-600" />;
+  if (s === "healthy") return <CheckCircle2 className="size-4 text-success" />;
   if (s === "degraded" || s === "unavailable")
-    return <AlertTriangle className="size-4 text-amber-500" />;
-  return <XCircle className="size-4 text-red-500" />;
+    return <AlertTriangle className="size-4 text-warning" />;
+  return <XCircle className="size-4 text-destructive" />;
 }
 
 function healthColor(status: string | undefined): string {
   if (!status) return "text-muted-foreground";
   const s = status.toLowerCase();
-  if (s === "healthy") return "text-emerald-600 dark:text-emerald-400";
+  if (s === "healthy") return "text-success";
   if (s === "degraded" || s === "unavailable")
-    return "text-amber-600 dark:text-amber-400";
-  return "text-red-600 dark:text-red-400";
+    return "text-warning";
+  return "text-destructive";
 }
 
 const formatBadgeColors: Record<string, string> = {
   maven: "bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400",
-  pypi: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
+  pypi: "bg-secondary text-secondary-foreground",
   npm: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
   docker: "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400",
   cargo: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
   helm: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400",
   nuget: "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400",
   go: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-400",
-  generic: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  generic: "bg-muted text-muted-foreground",
 };
 
 function getFormatBadgeClass(format: string): string {
@@ -195,10 +195,10 @@ const SEVERITY_BAR_COLORS: Record<string, string> = {
 };
 
 const SEVERITY_TEXT_COLORS: Record<string, string> = {
-  critical: "text-red-600 dark:text-red-400",
-  high: "text-orange-600 dark:text-orange-400",
-  medium: "text-amber-600 dark:text-amber-400",
-  low: "text-blue-600 dark:text-blue-400",
+  critical: "text-destructive",
+  high: "text-warning",
+  medium: "text-warning",
+  low: "text-primary",
 };
 
 /** A labelled count that links to its list, and stays inert when it is zero. */
@@ -385,6 +385,7 @@ export function DashboardContent() {
     <div className="space-y-6">
       {/* Header */}
       <PageHeader
+        className="max-sm:flex-col max-sm:gap-2 max-sm:pb-0"
         title={greeting ? t("welcomeBack", { name: greeting }) : t("title")}
         description={t("description")}
         actions={

@@ -6,7 +6,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-gradient-to-br from-muted/50 to-muted p-4">
+    <div className="flex min-h-svh items-center justify-center bg-background px-4 py-16">
       <div className="absolute right-4 top-4">
         <LanguageMenu />
       </div>

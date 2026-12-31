@@ -305,7 +305,7 @@ function LoginContent() {
         </Alert>
       )}
       {totpRequired ? (
-        <Card className="border-0 shadow-lg">
+        <Card className="shadow-md">
           <CardHeader className="text-center pb-2">
             <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10">
               <Shield className="size-7 text-primary" />
@@ -361,17 +361,22 @@ function LoginContent() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-0 shadow-lg">
+        <Card className="shadow-md">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center">
-            <Image
-              src="/logo-96.png"
-              alt="Artifact Keeper"
-              width={48}
-              height={48}
-            />
-          </div>
-          <CardTitle className="text-xl">Artifact Keeper</CardTitle>
+          {process.env.NEXT_PUBLIC_LIG_ARTWORK === "true" ? (
+            <div className="mx-auto mb-4 rounded-md bg-white px-6 py-4">
+              <Image
+                src="/brand/lig/private/logo_b.png"
+                alt="LIG Defense & Aerospace"
+                width={162}
+                height={30}
+                unoptimized
+              />
+            </div>
+          ) : (
+            <Image className="mx-auto mb-4" src="/logo-96.png" alt="Artifact Keeper" width={48} height={48} />
+          )}
+          <CardTitle className="font-display text-xl font-bold text-primary">Artifact Keeper</CardTitle>
           <CardDescription>{setupRequired ? t("completeSetup") : t("signInToAccount")}</CardDescription>
         </CardHeader>
         <CardContent>

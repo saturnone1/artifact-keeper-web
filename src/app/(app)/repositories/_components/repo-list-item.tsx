@@ -78,7 +78,7 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
     <div
       className={cn(
         "group flex items-start w-full border-l-2 border-transparent hover:bg-accent/50 transition-colors",
-        isSelected && "bg-accent border-l-primary"
+        isSelected && "bg-accent text-accent-foreground border-l-primary"
       )}
     >
       <button
@@ -110,9 +110,9 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
               <span className="text-muted-foreground">·</span>
               <span className={cn("text-[11px] font-medium", REPO_TYPE_COLORS[repo.repo_type] ? "" : "text-muted-foreground")}>
                 <span className={cn("inline-block size-1.5 rounded-full mr-1",
-                  repo.repo_type === "local" ? "bg-green-500" :
-                  repo.repo_type === "remote" ? "bg-blue-500" :
-                  repo.repo_type === "staging" ? "bg-amber-500" : "bg-purple-500"
+                  repo.repo_type === "local" ? "bg-success" :
+                  repo.repo_type === "remote" ? "bg-primary" :
+                  repo.repo_type === "staging" ? "bg-warning" : "bg-chart-4"
                 )} />
                 {repo.repo_type}
               </span>
@@ -123,8 +123,8 @@ export function RepoListItem({ repo, isSelected, onSelect, onEdit, onDelete, art
             </div>
             {artifactMatchCount && (
               <div className="flex items-center gap-1 mt-0.5">
-                <Search className="size-2.5 text-blue-500" />
-                <span className="text-[11px] text-blue-500">
+                <Search className="size-2.5 text-primary" />
+                <span className="text-[11px] text-primary">
                   {t("artifact_prYr", { artifactMatchCount })}{artifactMatchCount > 1 ? "s" : ""} {t("match_71yE")}
                 </span>
               </div>
