@@ -60,3 +60,6 @@ npm-ci.log
 # Refresh Linux baselines via the "Update Visual Baselines" workflow.
 e2e/suites/visual/**/*-darwin.png
 e2e/suites/visual/**/*-win32.png
+
+# Internal artwork must stay out of public history.
+/public/brand/lig/private/

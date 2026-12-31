@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/providers";
 import { Toaster } from "@/components/ui/sonner";
 import { NONCE_HEADER } from "@/lib/security-headers";
@@ -9,20 +8,13 @@ import { getMessages } from "@/i18n/messages";
 import { LocaleProvider } from "@/i18n/locale-provider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Artifact Keeper",
+  title: "LIG Artifact Keeper",
+  icons: process.env.NEXT_PUBLIC_LIG_ARTWORK === "true"
+    ? { icon: "/brand/lig/private/favicon.ico" }
+    : { icon: ["/favicon.ico", "/icon.png"], apple: "/apple-icon.png" },
   description:
-    "Enterprise artifact registry for managing software packages across multiple formats.",
+    "LIG internal artifact registry for managing software packages across multiple formats.",
 };
 
 export default async function RootLayout({
@@ -39,9 +31,7 @@ export default async function RootLayout({
   const locale = localeFromCookieHeader(requestHeaders.get("cookie"));
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="font-sans antialiased">
         <LocaleProvider locale={locale} messages={getMessages(locale)}>
           <Providers nonce={nonce}>{children}</Providers>
           <Toaster />
