@@ -17,7 +17,7 @@ describe("Dockerfile AK_ENFORCE_HTTPS wiring", () => {
   });
 
   it("documents the flag as runtime-evaluated, not build-time-only", () => {
-    const lines = dockerfile.split("\n");
+    const lines = dockerfile.split(/\r?\n/);
     const argIdx = lines.findIndex((l) => l === "ARG AK_ENFORCE_HTTPS");
     expect(argIdx).toBeGreaterThan(0);
     const comments: string[] = [];

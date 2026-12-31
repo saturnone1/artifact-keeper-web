@@ -4,6 +4,7 @@ import { formatRelativeTimestamp, formatCacheExpiry } from "../cache-time";
 // Reference Date used as the "now" anchor in every case below.
 // Chosen to be UTC noon so timezone shifts don't bleed into the unit
 // boundaries of the test inputs.
+const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 const NOW = new Date("2026-06-01T12:00:00Z");
 
 describe("formatRelativeTimestamp", () => {
@@ -19,13 +20,13 @@ describe("formatRelativeTimestamp", () => {
   it("renders future timestamps with positive direction", () => {
     // 4 hours into the future -> 'in 4 hours'
     const result = formatRelativeTimestamp("2026-06-01T16:00:00Z", NOW);
-    expect(result).toMatch(/in 4 hours?/i);
+    expect(result).toBe(relative.format(4, "hour"));
   });
 
   it("renders past timestamps with negative direction", () => {
     // 4 hours into the past -> '4 hours ago'
     const result = formatRelativeTimestamp("2026-06-01T08:00:00Z", NOW);
-    expect(result).toMatch(/4 hours? ago/i);
+    expect(result).toBe(relative.format(-4, "hour"));
   });
 
   it("picks the largest sensible unit (days, not 24 hours)", () => {
@@ -34,8 +35,7 @@ describe("formatRelativeTimestamp", () => {
     // selection logic to e.g. 'always show hours under a week' doesn't
     // silently regress the compactness contract the issue body promises.
     const result = formatRelativeTimestamp("2026-06-03T00:00:00Z", NOW);
-    expect(result).toMatch(/days?/i);
-    expect(result).not.toMatch(/hours/i);
+    expect(result).toBe(relative.format(2, "day"));
   });
 
   it("falls back to the input string for an unparseable timestamp", () => {
@@ -48,7 +48,7 @@ describe("formatCacheExpiry", () => {
     // For a not-yet-expired entry we just want the bare relative-time
     // output -- no 'expired ... ago' wrapper.
     const result = formatCacheExpiry("2026-06-01T16:00:00Z", NOW);
-    expect(result).toMatch(/in 4 hours?/i);
+    expect(result).toBe(relative.format(4, "hour"));
     expect(result).not.toContain("expired");
   });
 
