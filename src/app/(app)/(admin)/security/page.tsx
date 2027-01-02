@@ -38,6 +38,7 @@ import {
   TrendChart,
 } from "@/components/dt";
 import { aggregateHistories } from "@/lib/dt-utils";
+import { toastScanTriggered } from "@/lib/scan-utils";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +81,7 @@ function GradeBadge({ grade }: { grade: string | null }) {
   const t = useTranslations("security");
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-md px-2.5 py-0.5 text-sm font-bold ${GRADE_COLORS[grade ?? ""] ?? "bg-muted text-muted-foreground"}`}
+      className={`inline-flex items-center justify-center rounded-md px-2.5 py-0.5 text-sm font-bold ${(grade && GRADE_COLORS[grade]) || "bg-muted text-muted-foreground"}`}
     >
       {grade ?? t("unrated_g5Kd")}
     </span>
@@ -241,12 +242,15 @@ export default function SecurityDashboardPage() {
 
   const triggerScanMutation = useMutation({
     mutationFn: securityApi.triggerScan,
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["security"] });
       setTriggerOpen(false);
       setSelectedRepoId(undefined);
       setSelectedArtifactId(undefined);
       setScanMode("repo");
+      toastScanTriggered(res, {
+        queued: t("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }),
+      });
     },
     onError: mutationErrorToast(t("failedToTriggerScan_bqmf")),
   });

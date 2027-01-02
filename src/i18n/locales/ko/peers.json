@@ -36,5 +36,8 @@
   "cancel_d9SE": "취소",
   "unregisterPeer_J6MZ": "피어 등록 해제",
   "thisWillPermanentlyRemove_yztI": "이 피어가 메시 네트워크에서 영구적으로 제거됩니다. 캐시된 아티팩트는 더 이상 이 피어에서 제공되지 않습니다.",
-  "unregister_EbfI": "등록 해제"
+  "unregister_EbfI": "등록 해제",
+  "peersVisibleToAdministratorsOnly": "피어는 관리자만 볼 수 있습니다",
+  "askAnAdministratorIfYouNeedToKnow": "어떤 피어가 있는지 알아야 하면 관리자에게 문의하세요.",
+  "noPeersWithThisStatus": "이 상태의 피어가 없습니다."
 }

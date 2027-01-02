@@ -45,5 +45,7 @@
   "Failed to send test": "테스트를 보내지 못했습니다",
   "Failed to redeliver": "재전송하지 못했습니다",
   "Test succeeded (HTTP {status})": "테스트 성공 (HTTP {status})",
-  "Test failed: {error}": "테스트 실패: {error}"
+  "Test failed: {error}": "테스트 실패: {error}",
+  "Redelivery failed: {detail}": "재전송하지 못했습니다: {detail}",
+  "webhooksCreatedByAdministrators": "웹훅은 관리자가 만듭니다. 읽을 수 있는 저장소의 웹훅만 표시됩니다."
 }

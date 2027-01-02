@@ -124,6 +124,13 @@ export interface PromotionHistoryResponse {
   };
 }
 
+/** The latest promotion of an artifact out of its repository. */
+export interface LastPromotion {
+  /** `null` when the caller cannot read the target repository. */
+  target_repo_key: string | null;
+  promoted_at: string;
+}
+
 // Staging artifact extends base Artifact with policy status
 export interface StagingArtifact {
   id: string;
@@ -136,8 +143,9 @@ export interface StagingArtifact {
   content_type: string;
   download_count: number;
   created_at: string;
+  last_promotion?: LastPromotion;
   // Policy evaluation status
-  policy_status?: 'passing' | 'failing' | 'pending' | 'warning';
+  policy_status?: 'passing' | 'failing' | 'pending' | 'warning' | 'rejected' | 'promoted';
   policy_result?: PolicyEvaluationResult;
 }
 
@@ -147,6 +155,8 @@ export const POLICY_STATUS_COLORS = {
   failing: 'bg-destructive/10 text-destructive border-destructive/30',
   warning: 'bg-warning/10 text-warning border-warning/30',
   pending: 'bg-secondary text-secondary-foreground border-border',
+  rejected: 'bg-destructive/10 text-destructive border-destructive/30',
+  promoted: 'bg-success/10 text-success border-success/30',
 } as const;
 
 // Severity colors for violations

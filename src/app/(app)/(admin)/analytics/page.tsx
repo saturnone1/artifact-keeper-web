@@ -133,6 +133,18 @@ export default function AnalyticsPage() {
   const t = useTranslations("analytics");
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const refreshAll = () => {
+    for (const key of [
+      "analytics-growth",
+      "analytics-breakdown",
+      "analytics-stale",
+      "analytics-trend",
+      "analytics-downloads",
+      "admin-stats",
+    ]) {
+      queryClient.invalidateQueries({ queryKey: [key] });
+    }
+  };
   const [staleDays, setStaleDays] = useState(90);
   const [split, setSplit] = useState(false);
 
@@ -178,8 +190,7 @@ export default function AnalyticsPage() {
     mutationFn: () => analyticsApi.captureSnapshot(),
     onSuccess: () => {
       toast.success(t("snapshotCapturedSuccessfully_KQus"));
-      queryClient.invalidateQueries({ queryKey: ["analytics-growth"] });
-      queryClient.invalidateQueries({ queryKey: ["analytics-trend"] });
+      refreshAll();
     },
     onError: mutationErrorToast(t("failedToCaptureSnapshot_lVxD")),
   });
@@ -205,9 +216,7 @@ export default function AnalyticsPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                queryClient.invalidateQueries({ queryKey: ["analytics-growth"] })
-              }
+              onClick={refreshAll}
             >
               <RefreshCw className="size-4 mr-1.5" />
               {t("refresh_VuO6")}
@@ -260,6 +269,12 @@ export default function AnalyticsPage() {
                 : `${growth.storage_growth_percent.toFixed(1)}%`
             }
             color={growth.storage_growth_percent > 20 ? "yellow" : "green"}
+            description={
+              <>
+                Since{" "}
+                <time dateTime={growth.period_start}>{formatDate(growth.period_start)}</time>
+              </>
+            }
           />
           <StatCard
             icon={Package}

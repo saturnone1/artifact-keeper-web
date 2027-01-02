@@ -518,7 +518,7 @@
   "updateTheRepositoryName_PkmN": "저장소 이름, 설명, 공개 범위를 수정합니다.",
   "keyUrlSlug_uH6e": "키 (URL 슬러그)",
   "changingTheKeyWill_7FRe": "키를 바꾸면 이 저장소의 모든 URL이 바뀝니다.",
-  "credentialsAreStoredEncrypted_6Rmw": "자격 증명은 암호화되어 다른 저장소 설정과 별도로 저장됩니다.",
+  "credentialsAreStoredEncrypted_6Rmw": "자격 증명은 암호화되어 저장됩니다. 여기 또는 다른 설정과 함께 저장하세요.",
   "noAuthenticationConfigured_gkVt": "인증이 설정되지 않았습니다",
   "removingCredentialsWillCause_56et": "자격 증명을 제거하면 레지스트리가 인증을 요구하는 경우 업스트림 요청이 실패합니다.",
   "keep_RmEk": "유지",

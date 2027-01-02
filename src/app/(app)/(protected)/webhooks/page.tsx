@@ -20,6 +20,7 @@ import { toast } from "sonner";
 
 import { webhooksApi } from "@/lib/api/webhooks";
 import { mutationErrorToast } from "@/lib/error-utils";
+import { useAuth } from "@/providers/auth-provider";
 import type {
   Webhook as WebhookType,
   WebhookDelivery,
@@ -80,6 +81,7 @@ const WEBHOOK_EVENTS: { value: WebhookEvent; label: string }[] = [
   { value: "age_gate_queued", label: "Age Gate Queued" },
   { value: "age_gate_approved", label: "Age Gate Approved" },
   { value: "age_gate_rejected", label: "Age Gate Rejected" },
+  { value: "age_gate_reopened", label: "Age Gate Reopened" },
 ];
 
 function eventColor(event: string): "green" | "red" | "blue" | "default" {
@@ -112,6 +114,10 @@ const EVENT_BADGE_CLASSES: Record<string, string> = {
 export default function WebhooksPage() {
   const t = useTranslations("webhooks");
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  // Others may read the webhooks of their repositories and the deliveries; the
+  // server refuses them everything else (#1472).
+  const isAdmin = !!user?.is_admin;
 
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -203,8 +209,16 @@ export default function WebhooksPage() {
       webhookId: string;
       deliveryId: string;
     }) => webhooksApi.redeliver(webhookId, deliveryId),
-    onSuccess: () => {
-      toast.success(t("Redelivery sent"));
+    // A failed attempt is a 200 too, with the reason in the delivery (#1407).
+    onSuccess: (delivery) => {
+      if (delivery.success) {
+        toast.success(t("Redelivery sent"));
+      } else {
+        const detail = delivery.response_status
+          ? `HTTP ${delivery.response_status}`
+          : delivery.response_body || "no response";
+        toast.warning(t("Redelivery failed: {detail}", { detail }));
+      }
       queryClient.invalidateQueries({ queryKey: ["webhook-deliveries"] });
     },
     onError: mutationErrorToast(t("Failed to redeliver")),
@@ -313,58 +327,62 @@ export default function WebhooksPage() {
             </TooltipTrigger>
             <TooltipContent>{t("viewDeliveries_EBFy")}</TooltipContent>
           </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                onClick={() => testMutation.mutate(w.id)}
-              >
-                <Zap className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t("sendTest_Groz")}</TooltipContent>
-          </Tooltip>
-          {w.is_enabled ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => disableMutation.mutate(w.id)}
-                >
-                  <Pause className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{t("disable_mn1O")}</TooltipContent>
-            </Tooltip>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => enableMutation.mutate(w.id)}
-                >
-                  <Play className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{t("enable_IAY6")}</TooltipContent>
-            </Tooltip>
+          {isAdmin && (
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => testMutation.mutate(w.id)}
+                  >
+                    <Zap className="size-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t("sendTest_Groz")}</TooltipContent>
+              </Tooltip>
+              {w.is_enabled ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => disableMutation.mutate(w.id)}
+                    >
+                      <Pause className="size-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t("disable_mn1O")}</TooltipContent>
+                </Tooltip>
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => enableMutation.mutate(w.id)}
+                    >
+                      <Play className="size-3.5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t("enable_IAY6")}</TooltipContent>
+                </Tooltip>
+              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => setDeleteId(w.id)}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t("delete_9v2S")}</TooltipContent>
+              </Tooltip>
+            </>
           )}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="text-destructive hover:text-destructive"
-                onClick={() => setDeleteId(w.id)}
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t("delete_9v2S")}</TooltipContent>
-          </Tooltip>
         </div>
       ),
     },
@@ -393,10 +411,12 @@ export default function WebhooksPage() {
               </TooltipTrigger>
               <TooltipContent>{t("refresh_VuO6")}</TooltipContent>
             </Tooltip>
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
-              {t("createWebhook_DnOO")}
-            </Button>
+            {isAdmin && (
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus className="size-4" />
+                {t("createWebhook_DnOO")}
+              </Button>
+            )}
           </div>
         }
       />
@@ -441,12 +461,18 @@ export default function WebhooksPage() {
         <EmptyState
           icon={Webhook}
           title={t("noWebhooksConfigured_jLHd")}
-          description={t("createAWebhookTo_kgR7")}
+          description={
+            isAdmin
+              ? t("createAWebhookTo_kgR7")
+              : t("webhooksCreatedByAdministrators")
+          }
           action={
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
-              {t("createWebhook_DnOO")}
-            </Button>
+            isAdmin && (
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus className="size-4" />
+                {t("createWebhook_DnOO")}
+              </Button>
+            )
           }
         />
       ) : (
@@ -623,7 +649,7 @@ export default function WebhooksPage() {
                     <span className="text-xs text-muted-foreground">
                       {t("attempts_Lv06", { attempts: d.attempts })}
                     </span>
-                    {!d.success && deliveryWebhook && (
+                    {isAdmin && !d.success && deliveryWebhook && (
                       <Button
                         variant="ghost"
                         size="sm"

@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { peersApi } from "@/lib/api/replication";
 import type { PeerInstance } from "@/lib/api/replication";
 import { mutationErrorToast } from "@/lib/error-utils";
+import { useAuth } from "@/providers/auth-provider";
 import { formatBytes, isSafeUrl } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,29 @@ const STATUS_COLORS: Record<string, "green" | "red" | "blue" | "yellow" | "defau
 
 // -- page --
 
+/**
+ * The server answers the peer list with an empty one for everybody but an
+ * administrator, so do not present that as "no peers" (#1472).
+ */
 export default function PeersPage() {
+  const t = useTranslations("peers");
+  const { user } = useAuth();
+  if (!user?.is_admin) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("peers_SpRX")} />
+        <EmptyState
+          icon={Server}
+          title={t("peersVisibleToAdministratorsOnly")}
+          description={t("askAnAdministratorIfYouNeedToKnow")}
+        />
+      </div>
+    );
+  }
+  return <PeersContent />;
+}
+
+function PeersContent() {
   const t = useTranslations("peers");
   const queryClient = useQueryClient();
 
@@ -103,6 +126,12 @@ export default function PeersPage() {
     api_key: "",
   });
 
+  /** Every way to close the dialog drops what was typed, the API key too (#1514). */
+  function changeCreateOpen(open: boolean) {
+    setCreateOpen(open);
+    if (!open) setForm({ name: "", endpoint_url: "", region: "", api_key: "" });
+  }
+
   // -- queries --
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["peers", statusFilter === "__all__" ? undefined : statusFilter],
@@ -113,9 +142,17 @@ export default function PeersPage() {
       }),
   });
 
+  // The cards describe all peers, whatever the table is filtered by (#1513).
+  // Without a filter this is the same cache entry as the query above.
+  const { data: allData } = useQuery({
+    queryKey: ["peers", undefined],
+    queryFn: () => peersApi.list({ per_page: 100 }),
+  });
+
   const peers = data?.items ?? [];
-  const onlineCount = peers.filter((p) => p.status === "online").length;
-  const syncingCount = peers.filter((p) => p.status === "syncing").length;
+  const allPeers = allData?.items ?? [];
+  const onlineCount = allPeers.filter((p) => p.status === "online").length;
+  const syncingCount = allPeers.filter((p) => p.status === "syncing").length;
 
   // -- mutations --
   const registerMutation = useMutation({
@@ -123,8 +160,7 @@ export default function PeersPage() {
       peersApi.register(req),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["peers"] });
-      setCreateOpen(false);
-      setForm({ name: "", endpoint_url: "", region: "", api_key: "" });
+      changeCreateOpen(false);
       toast.success(t("peerRegisteredSuccessfully_VYvS"));
     },
     onError: mutationErrorToast(t("failedToRegisterPeer_GxaQ")),
@@ -340,7 +376,7 @@ export default function PeersPage() {
           <CardContent className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">{t("totalPeers_O4Wx")}</p>
-              <p className="text-2xl font-semibold">{peers.length}</p>
+              <p className="text-2xl font-semibold">{allPeers.length}</p>
             </div>
             <Server className="size-8 text-muted-foreground/30" />
           </CardContent>
@@ -395,7 +431,7 @@ export default function PeersPage() {
       </div>
 
       {/* Table */}
-      {peers.length === 0 && !isLoading ? (
+      {peers.length === 0 && !isLoading && statusFilter === "__all__" ? (
         <EmptyState
           icon={Server}
           title={t("noPeers_EiKE")}
@@ -413,7 +449,7 @@ export default function PeersPage() {
           data={peers}
           loading={isLoading}
           rowKey={(p) => p.id}
-          emptyMessage={t("noPeersFound_NFJo")}
+          emptyMessage={t("noPeersWithThisStatus")}
         />
       )}
       <ListTruncationNotice shown={peers.length} total={data?.total ?? 0} />
@@ -421,11 +457,7 @@ export default function PeersPage() {
       {/* -- Register Peer Dialog -- */}
       <Dialog
         open={createOpen}
-        onOpenChange={(o) => {
-          setCreateOpen(o);
-          if (!o)
-            setForm({ name: "", endpoint_url: "", region: "", api_key: "" });
-        }}
+        onOpenChange={changeCreateOpen}
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -504,7 +536,7 @@ export default function PeersPage() {
               <Button
                 variant="outline"
                 type="button"
-                onClick={() => setCreateOpen(false)}
+                onClick={() => changeCreateOpen(false)}
               >
                 {t("cancel_d9SE")}
               </Button>

@@ -80,5 +80,8 @@
   "showing_Fj2B": "Showing",
   "of_Vstp": "of {total}",
   "targetRepository_Ayks": "Target Repository",
-  "selectedArtifacts_ekeG": "Selected Artifacts"
+  "selectedArtifacts_ekeG": "Selected Artifacts",
+  "noEntriesMatchThisFilter": "No entries match this filter.",
+  "noArtifactsMatchYourSearch": "No artifacts match your search.",
+  "status_uufV": "Status"
 }

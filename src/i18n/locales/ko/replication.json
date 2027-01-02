@@ -40,5 +40,7 @@
   "noRepositoriesFound_wi3G": "저장소가 없습니다.",
   "selectAPeerTo_UMiW": "연결을 보려면 피어를 선택하세요",
   "chooseAPeerAbove_nxWe": "위에서 피어를 선택해 연결을 확인하세요.",
-  "noConnectionsFoundFor_gyjb": "이 피어의 연결이 없습니다."
+  "noConnectionsFoundFor_gyjb": "이 피어의 연결이 없습니다.",
+  "peersVisibleToAdministratorsOnly": "피어는 관리자만 볼 수 있습니다",
+  "askAnAdministratorIfYouNeedToKnow": "어떤 피어가 있는지 알아야 하면 관리자에게 문의하세요."
 }

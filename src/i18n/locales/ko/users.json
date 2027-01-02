@@ -71,5 +71,6 @@
   "expires_qZvj": "만료",
   "lastUsed_8RCd": "마지막 사용",
   "editUser_amWx": "사용자 수정:",
-  "apiTokens_hyz5": "API 토큰:"
+  "apiTokens_hyz5": "API 토큰:",
+  "passwordManagedByIdentityProvider": "비밀번호는 ID 공급자가 관리합니다"
 }

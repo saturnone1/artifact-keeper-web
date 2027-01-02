@@ -244,11 +244,18 @@ function OidcTab() {
     // silently ignored.
     const attributeMapping: OidcAttributeMappingPatch = {
       ...(editTarget?.attribute_mapping ?? {}),
-      username_claim: usernameClaim,
-      email_claim: emailClaim,
-      display_name_claim: displayNameClaim,
-      groups_claim: groupsClaim,
     };
+    // An empty field means the default. The backend applies that only when the
+    // key is missing, so remove it: null on update, left out on create (#1498).
+    for (const [key, value] of [
+      ["username_claim", usernameClaim],
+      ["email_claim", emailClaim],
+      ["display_name_claim", displayNameClaim],
+      ["groups_claim", groupsClaim],
+    ]) {
+      if (value.trim()) attributeMapping[key] = value.trim();
+      else if (editTarget) attributeMapping[key] = null;
+    }
     // Drop the legacy bare keys so an edited provider doesn't carry both the
     // old (ignored) and new claim keys in the JSONB blob.
     delete attributeMapping.username;
@@ -257,10 +264,11 @@ function OidcTab() {
     delete attributeMapping.groups;
     if (adminGroup) {
       attributeMapping.admin_group = adminGroup;
-    } else {
-      // Empty admin_group means the operator deliberately cleared it —
-      // drop the key so it isn't carried over from the previous state.
-      delete attributeMapping.admin_group;
+    } else if (editTarget) {
+      // Empty admin_group means the operator deliberately cleared it. The
+      // backend merges the mapping: null removes the key, a missing key keeps
+      // the stored group (#1359).
+      attributeMapping.admin_group = null;
     }
     if (idpLogoutSupported) {
       Object.assign(attributeMapping, oidcLogoutMapping(idpLogout, !!editTarget));

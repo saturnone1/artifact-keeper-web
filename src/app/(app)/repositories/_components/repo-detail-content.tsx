@@ -78,6 +78,8 @@ import type { UpsertScanConfigRequest } from "@/types/security";
 import { supportsVersioning } from "@/lib/api/versions";
 import { supportsPackageAnalysis } from "@/lib/package-analysis-formats";
 import { supportsScanOnProxy } from "@/lib/scan-on-proxy-formats";
+import { formatRouteDownloadPathFor } from "@/lib/artifact-download";
+import { toastScanTriggered } from "@/lib/scan-utils";
 import {
   SCAN_GATE_SCOPE,
   SCAN_GATE_VIRTUAL_NOTE,
@@ -516,6 +518,11 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   const selectedDetail =
     artifactDetail?.id === selectedArtifactId ? artifactDetail : undefined;
   const selectedMetadata = selectedDetail?.metadata ?? selectedArtifact?.metadata;
+  const selectedUploader =
+    selectedDetail?.uploaded_by_username ?? selectedArtifact?.uploaded_by_username;
+  const selectedFormatPath = selectedArtifact
+    ? formatRouteDownloadPathFor(repository, selectedArtifact.path, formatHandlers)
+    : null;
   // A rejection is terminal: the backend only accepts
   // `quarantined -> released|rejected`, so offering either on an already
   // rejected artifact would only ever produce a 409.
@@ -625,7 +632,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     mutationFn: (artifactId: string) =>
       securityApi.triggerScan({ artifact_id: artifactId }),
     onSuccess: (res) => {
-      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
+      toastScanTriggered(res, {
+        queued: tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }),
+      });
     },
     onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
@@ -742,7 +751,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     mutationFn: () =>
       securityApi.triggerScan({ repository_id: repository?.id }),
     onSuccess: (res) => {
-      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
+      toastScanTriggered(res, {
+        queued: tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }),
+      });
     },
     onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });
@@ -784,13 +795,16 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         setActionAnnounce(blockedReason);
         return;
       }
-      const url = artifactsApi.getDownloadUrl(repoKey, artifact.path);
+      const formatPath = formatRouteDownloadPathFor(repository, artifact.path, formatHandlers);
+      const url = formatPath ?? artifactsApi.getDownloadUrl(repoKey, artifact.path);
       // Maven artifacts store a bare artifactId as `name`, so saving under it
       // drops the version and extension (#477). The real filename is the last
       // path segment; fall back to `name` when the path is somehow empty.
       const filename = artifact.path.split("/").pop() || artifact.name;
       try {
-        const ticket = await artifactsApi.createDownloadTicket(repoKey, artifact.path);
+        const ticket = formatPath
+          ? await artifactsApi.createDownloadTicketForPath(formatPath)
+          : await artifactsApi.createDownloadTicket(repoKey, artifact.path);
         const link = document.createElement("a");
         link.href = `${url}?ticket=${ticket}`;
         link.download = filename;
@@ -807,7 +821,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         document.body.removeChild(link);
       }
     },
-    [repoKey]
+    [repoKey, repository, formatHandlers]
   );
 
   const handleUpload = useCallback(
@@ -1189,12 +1203,15 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               </TooltipContent>
             </Tooltip>
           )}
-          {isAuthenticated && !isMcpRepo && (
+          {/* The backend refuses to delete a cached copy; the detail dialog of a
+              remote repository offers "Invalidate cache" (artifact-keeper#7657). */}
+          {isAuthenticated && !isMcpRepo && !a.cache_cached_at && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon-xs"
+                  aria-label={`Delete ${a.name}`}
                   className="text-destructive hover:text-destructive"
                   onClick={() => deleteMutation.mutate(a.path)}
                 >
@@ -1239,6 +1256,16 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       </div>
     );
   }
+
+  const activeTab =
+    repoTab ??
+    (canCurateMcp && searchParams.get("tab") === "curation"
+      ? "curation"
+      : resolveInitialRepoTab(
+          searchParams.get("tab"),
+          searchParams.get("view"),
+          repoFormat,
+        ));
 
   return (
     <div className="space-y-6">
@@ -1403,16 +1430,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           is loaded before this renders (guards above), so the format is known
           when the uncontrolled Tabs mounts. */}
       <Tabs
-        value={
-          repoTab ??
-          (canCurateMcp && searchParams.get("tab") === "curation"
-            ? "curation"
-            : resolveInitialRepoTab(
-                searchParams.get("tab"),
-                searchParams.get("view"),
-                repoFormat,
-              ))
-        }
+        value={activeTab}
         onValueChange={setRepoTab}
       >
         {/* Wraps instead of running past a narrow detail pane (split view). */}
@@ -1564,6 +1582,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
 
           {useServerGrouping ? (
             <MavenComponentList
+              formatDownloadPath={(path) =>
+                formatRouteDownloadPathFor(repository, path, formatHandlers)
+              }
               components={artifactsData?.components ?? []}
               loading={artifactsLoading}
               total={artifactsData?.pagination?.total}
@@ -1684,7 +1705,13 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
 
         {/* --- Upload Tab --- */}
         {isAuthenticated && (
-          <TabsContent value="upload" className="mt-4">
+          // Kept mounted so that a running upload survives a look at another tab.
+          <TabsContent
+            value="upload"
+            className="mt-4"
+            forceMount
+            hidden={activeTab !== "upload"}
+          >
             <div className="max-w-lg">
               <h3 className="text-sm font-medium mb-4">
                 {tk("uploadAnArtifactTo_sqfO", { key: repository.key })}
@@ -2097,6 +2124,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     label={t("created")}
                     value={new Date(selectedArtifact.created_at).toLocaleString()}
                   />
+                  {selectedUploader && (
+                    <DetailRow label="Uploaded by" value={selectedUploader} />
+                  )}
                   {repository.repo_type === "remote" &&
                     selectedArtifact.cache_cached_at && (
                       <DetailRow
@@ -2129,7 +2159,11 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   />
                   <DetailRow
                     label={t("downloadUrl")}
-                    value={artifactsApi.getAbsoluteDownloadUrl(repoKey, selectedArtifact.path)}
+                    value={
+                      selectedFormatPath
+                        ? artifactsApi.getAbsoluteUrl(selectedFormatPath)
+                        : artifactsApi.getAbsoluteDownloadUrl(repoKey, selectedArtifact.path)
+                    }
                     copy
                     mono
                   />
@@ -2142,7 +2176,6 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       <CondaPackageSection
                         path={selectedArtifact.path}
                         metadata={selectedMetadata}
-                        uploadedBy={selectedDetail?.uploaded_by_username}
                       />
                       <ArtifactAttestationSection
                         metadata={selectedMetadata}
@@ -2282,7 +2315,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       {t("deleteInMcp")}
                     </Button>
                   )
-                ) : (
+                ) : !selectedArtifact.cache_cached_at && (
                   <Button
                     variant="destructive"
                     onClick={() => {

@@ -7,6 +7,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./src/i18n/vitest-setup.tsx'],
+    env: {
+      // Tests assert on en-US formatting; don't let the host locale change it.
+      LC_ALL: 'en_US.UTF-8'
+    },
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     coverage: {
       provider: 'v8',

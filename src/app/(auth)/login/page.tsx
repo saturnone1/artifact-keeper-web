@@ -56,6 +56,9 @@ type SelectedProvider =
   | { type: "local" }
   | { type: "ldap"; id: string; name: string };
 
+// The authenticator's 6 digits, or a backup code (XXXX-XXXX, hyphen optional).
+const SECOND_FACTOR_CODE = /^(\d{6}|[0-9A-Z]{4}-?[0-9A-Z]{4})$/;
+
 // Names admins commonly leave at their default / placeholder value. When the
 // provider's display name is one of these, "Sign in with {name}" reads as
 // gibberish ("Sign in with default") — see issue #351. Match case-insensitively.
@@ -295,6 +298,12 @@ function LoginContent() {
           </AlertDescription>
         </Alert>
       )}
+      {searchParams?.get("password_changed") && !totpRequired && (
+        <Alert className="mb-4">
+          <AlertTitle>Password changed</AlertTitle>
+          <AlertDescription>Sign in with your new password.</AlertDescription>
+        </Alert>
+      )}
       {totpRequired ? (
         <Card className="gap-6 py-7 shadow-sm sm:px-2">
           <CardHeader className="text-center">
@@ -314,18 +323,19 @@ function LoginContent() {
               <div className="flex justify-center">
                 <Input
                   value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  onChange={(e) =>
+                    setTotpCode(e.target.value.replace(/[^0-9a-z-]/gi, "").toUpperCase().slice(0, 9))
+                  }
                   placeholder="000000"
                   className="w-48 text-center font-mono text-2xl tracking-widest"
                   autoFocus
-                  maxLength={6}
                   disabled={isLoading}
                 />
               </div>
               <p className="text-center text-xs text-muted-foreground">
                 {t("backupCodeHint")}
               </p>
-              <Button type="submit" className="w-full" size="lg" disabled={isLoading || totpCode.length < 6}>
+              <Button type="submit" className="w-full" size="lg" disabled={isLoading || !SECOND_FACTOR_CODE.test(totpCode)}>
                 {isLoading ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />

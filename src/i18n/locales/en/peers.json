@@ -36,5 +36,8 @@
   "cancel_d9SE": "Cancel",
   "unregisterPeer_J6MZ": "Unregister Peer",
   "thisWillPermanentlyRemove_yztI": "This will permanently remove this peer from the mesh network. Cached artifacts will no longer be served from this peer.",
-  "unregister_EbfI": "Unregister"
+  "unregister_EbfI": "Unregister",
+  "peersVisibleToAdministratorsOnly": "Peers are visible to administrators only",
+  "askAnAdministratorIfYouNeedToKnow": "Ask an administrator if you need to know which peers exist.",
+  "noPeersWithThisStatus": "No peers with this status."
 }

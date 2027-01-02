@@ -86,9 +86,10 @@ function toRequest(f: FormState): CreatePromotionRuleRequest {
     require_signature: f.require_signature,
     is_enabled: f.is_enabled,
     max_cve_severity: f.max_cve_severity === "any" ? null : f.max_cve_severity,
-    min_health_score: f.min_health_score,
-    min_staging_hours: f.min_staging_hours,
-    max_artifact_age_days: f.max_artifact_age_days,
+    // null, not undefined: a field missing from an update keeps its old value.
+    min_health_score: f.min_health_score ?? null,
+    min_staging_hours: f.min_staging_hours ?? null,
+    max_artifact_age_days: f.max_artifact_age_days ?? null,
     allowed_licenses: parseLicenses(f.allowed_licenses),
   };
 }
@@ -119,7 +120,20 @@ export default function PromotionRulesPage() {
     for (const r of repos?.items ?? []) map.set(r.id, r.key);
     return (id: string) => map.get(id) ?? id;
   }, [repos?.items]);
-  const repoOptions = repos?.items ?? [];
+  // The pairs the backend accepts: a hosted source, and another local
+  // repository of the same format as target.
+  const sourceOptions = (repos?.items ?? []).filter(
+    (r) => r.repo_type === "local" || r.repo_type === "staging",
+  );
+  const targetOptionsFor = (sourceId: string) => {
+    const source = sourceOptions.find((r) => r.id === sourceId);
+    return sourceOptions.filter(
+      (r) =>
+        r.repo_type === "local" &&
+        (!source || (r.id !== source.id && r.format === source.format)),
+    );
+  };
+  const targetOptions = targetOptionsFor(form.source_repo_id);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
 
@@ -165,7 +179,21 @@ export default function PromotionRulesPage() {
   const evaluateMutation = useMutation({
     mutationFn: (id: string) => promotionRulesApi.evaluate(id),
     onSuccess: (res) => {
-      toast.success(tk("passFail_7feq", { rule_name: res.rule_name, passed: res.passed, total: res.total, failed: res.failed }));
+      const summary = tk("passFail_7feq", {
+        rule_name: res.rule_name,
+        passed: res.passed,
+        total: res.total,
+        failed: res.failed,
+      });
+      if (res.warnings.length === 0) {
+        toast.success(summary);
+        return;
+      }
+      toast.warning(summary, {
+        description: res.warnings
+          .map((w) => `${w.artifacts} artifact${w.artifacts === 1 ? "" : "s"}: ${w.message}`)
+          .join("; "),
+      });
     },
     onError: mutationErrorToast(tk("evaluationFailed_P7wH")),
   });
@@ -322,10 +350,14 @@ export default function PromotionRulesPage() {
                   {editing ? (
                     <Input id="pr-source" value={repoKey(form.source_repo_id)} disabled />
                   ) : (
-                    <Select value={form.source_repo_id} onValueChange={(v) => setForm((f) => ({ ...f, source_repo_id: v }))}>
+                    <Select value={form.source_repo_id} onValueChange={(v) => setForm((f) => ({
+                      ...f,
+                      source_repo_id: v,
+                      target_repo_id: targetOptionsFor(v).some((r) => r.id === f.target_repo_id) ? f.target_repo_id : "",
+                    }))}>
                       <SelectTrigger id="pr-source" aria-label={tk("sourceRepository_kRCX")}><SelectValue placeholder={tk("selectSource_5Y6X")} /></SelectTrigger>
                       <SelectContent>
-                        {repoOptions.map((r) => <SelectItem key={r.id} value={r.id}>{r.key}</SelectItem>)}
+                        {sourceOptions.map((r) => <SelectItem key={r.id} value={r.id}>{r.key}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   )}
@@ -338,7 +370,12 @@ export default function PromotionRulesPage() {
                     <Select value={form.target_repo_id} onValueChange={(v) => setForm((f) => ({ ...f, target_repo_id: v }))}>
                       <SelectTrigger id="pr-target" aria-label={tk("targetRepository_Sz90")}><SelectValue placeholder={tk("selectTarget_CMu4")} /></SelectTrigger>
                       <SelectContent>
-                        {repoOptions.map((r) => <SelectItem key={r.id} value={r.id}>{r.key}</SelectItem>)}
+                        {targetOptions.length === 0 && (
+                          <div className="p-2 text-sm text-muted-foreground">
+                            No other local repository of this format
+                          </div>
+                        )}
+                        {targetOptions.map((r) => <SelectItem key={r.id} value={r.id}>{r.key}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   )}

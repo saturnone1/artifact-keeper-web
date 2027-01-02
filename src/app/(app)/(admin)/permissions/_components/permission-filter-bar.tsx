@@ -26,6 +26,7 @@ const PRINCIPAL_LABELS: Record<(typeof PRINCIPAL_TYPES)[number], string> = {
   user: "User",
   group: "Group",
   service_account: "Service account",
+  anonymous: "Anonymous",
 };
 
 interface PermissionFilterBarProps {

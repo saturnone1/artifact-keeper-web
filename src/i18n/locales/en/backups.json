@@ -45,10 +45,18 @@
   "chooseABackupType_r18g": "Choose a backup type to create a new system backup.",
   "backupType_DuJY": "Backup Type",
   "fullCompleteBackupOf_HEk5": "Full - Complete backup of all data and artifacts",
-  "incrementalOnlyChangesSince_x5OB": "Incremental - Only changes since last backup",
+  "incrementalOnlyChangesSince_x5OB": "Incremental - Only changes since a date",
   "metadataDatabaseOnlyNo_4y5R": "Metadata - Database only, no artifacts",
   "restoreFromBackup_Xffw": "Restore from Backup",
   "yesRestore_ClLR": "Yes, Restore",
   "deleteBackup_1HNI": "Delete Backup",
-  "thisWillPermanentlyDelete_UDWt": "This will permanently delete the backup file. This action cannot be undone."
+  "thisWillPermanentlyDelete_UDWt": "This will permanently delete the backup file. This action cannot be undone.",
+  "backupCompleted": "Backup completed",
+  "backupStatusWithError": "Backup {status}: {error}",
+  "backupStatus": "Backup {status}",
+  "failedToRunBackup": "Failed to run backup",
+  "restoreCompleted": "Restore completed",
+  "restoreOnlyPartlyCompleted": "Restore only partly completed",
+  "failedToRestoreBackup": "Failed to restore backup",
+  "noBackupsWithThisStatus": "No backups with this status."
 }

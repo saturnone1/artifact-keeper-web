@@ -44,7 +44,34 @@ import {
 import { SEVERITY_COLORS } from "@/types/promotion";
 
 import { ArtifactListPreview } from "./artifact-list-preview";
-import { PromotionResult, promotionNeedsReview } from "./promotion-result";
+import { PromotionResult, promotionNeedsReview, refusedByPolicy } from "./promotion-result";
+
+function SkipPolicyCheckbox({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const t = useTranslations("staging");
+  return (
+    <div className="flex items-center gap-3 p-3 rounded-md bg-chart-2/10 border border-chart-2/30">
+      <Checkbox
+        id="skip-policy"
+        checked={checked}
+        onCheckedChange={(next) => onChange(next === true)}
+      />
+      <div className="space-y-0.5">
+        <Label htmlFor="skip-policy" className="text-sm font-medium cursor-pointer">
+          {t("skipPolicyCheckAdmin_E1Cu")}
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          {t("thisWillPromoteArtifacts_bHlO")}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 interface PromotionDialogProps {
   open: boolean;
@@ -110,10 +137,18 @@ export function PromotionDialog({
     (v) => v.violation.severity === "critical" || v.violation.severity === "high"
   );
 
+  // A reviewer's rejection is not a policy violation to skip past: the
+  // artifact is refused until corrected content is uploaded.
+  const rejectedCount = selectedArtifacts.filter((a) => a.policy_status === "rejected").length;
+  const canSkipPolicy = isAdmin && hasBlockingViolations && rejectedCount === 0;
+
   // The last promotion's per-artifact outcome, kept on screen when it has
   // something to read (a refusal, or per-rule gate decisions) instead of
   // being reduced to a toast.
   const [outcome, setOutcome] = useState<BulkPromotionResponse | null>(null);
+  // The same promotion for the artifacts of `outcome` that a policy refused,
+  // for an administrator to repeat without the policy check.
+  const [overrideRequest, setOverrideRequest] = useState<BulkPromoteRequest | null>(null);
 
   const resetForm = () => {
     setTargetRepo("");
@@ -122,13 +157,17 @@ export function PromotionDialog({
   };
 
   const handleOpenChange = (next: boolean) => {
-    if (!next) setOutcome(null);
+    if (!next) {
+      setOutcome(null);
+      setOverrideRequest(null);
+      setSkipPolicyCheck(false);
+    }
     onOpenChange(next);
   };
 
   const promoteMutation = useMutation({
     mutationFn: (req: BulkPromoteRequest) => promotionApi.promoteBulk(sourceRepoKey, req),
-    onSuccess: (result) => {
+    onSuccess: (result, req) => {
       if (result.promoted === result.total) {
         toast.success(t("successfullyPromotedArtifactS_2o9H", { promoted: result.promoted }));
       } else {
@@ -138,12 +177,28 @@ export function PromotionDialog({
       }
       queryClient.invalidateQueries({ queryKey: ["staging-artifacts", sourceRepoKey] });
       queryClient.invalidateQueries({ queryKey: ["promotion-history", sourceRepoKey] });
+      // The server reports one result per requested artifact, in that order.
+      const results = result.results ?? [];
+      const rejectedIds = selectedArtifacts
+        .filter((a) => a.policy_status === "rejected")
+        .map((a) => a.id);
+      const overridable =
+        isAdmin && !req.skip_policy_check && results.length === req.artifact_ids.length
+          ? req.artifact_ids.filter(
+              (id, i) => refusedByPolicy(results[i]) && !rejectedIds.includes(id)
+            )
+          : [];
+      setOverrideRequest(
+        overridable.length > 0
+          ? { ...req, artifact_ids: overridable, skip_policy_check: true }
+          : null
+      );
       resetForm();
       onSuccess?.();
       if (promotionNeedsReview(result)) {
         setOutcome(result);
       } else {
-        onOpenChange(false);
+        handleOpenChange(false);
       }
     },
     onError: mutationErrorToast(t("promotionFailed_WFZd")),
@@ -158,7 +213,7 @@ export function PromotionDialog({
     promoteMutation.mutate({
       target_repository: target,
       artifact_ids: selectedArtifacts.map((a) => a.id),
-      skip_policy_check: skipPolicyCheck,
+      skip_policy_check: canSkipPolicy && skipPolicyCheck,
       notes: notes || undefined,
     });
   };
@@ -176,7 +231,21 @@ export function PromotionDialog({
             </DialogDescription>
           </DialogHeader>
           <PromotionResult result={outcome} />
+          {overrideRequest && (
+            <SkipPolicyCheckbox checked={skipPolicyCheck} onChange={setSkipPolicyCheck} />
+          )}
           <DialogFooter>
+            {overrideRequest && (
+              <Button
+                variant="destructive"
+                disabled={!skipPolicyCheck || promoteMutation.isPending}
+                onClick={() => promoteMutation.mutate(overrideRequest)}
+              >
+                {promoteMutation.isPending
+                  ? "Promoting..."
+                  : `Promote refused (${overrideRequest.artifact_ids.length})`}
+              </Button>
+            )}
             <Button onClick={() => handleOpenChange(false)}>{t("close_up3P")}</Button>
           </DialogFooter>
         </DialogContent>
@@ -247,10 +316,19 @@ export function PromotionDialog({
                 passing: <CheckCircle className="size-3.5 text-success" />,
                 failing: <XCircle className="size-3.5 text-destructive" />,
                 warning: <AlertTriangle className="size-3.5 text-warning" />,
+                rejected: <XCircle className="size-3.5 text-destructive" aria-label="rejected" />,
               };
               return artifact.policy_status ? icons[artifact.policy_status] : null;
             }}
           />
+
+          {rejectedCount > 0 && (
+            <p className="text-sm text-destructive">
+              {rejectedCount} of {selectedArtifacts.length} selected{" "}
+              {rejectedCount === 1 ? "was" : "were"} rejected and will be refused
+              until corrected content is uploaded.
+            </p>
+          )}
 
           {/* Policy Violations Warning */}
           {allViolations.length > 0 && (
@@ -296,25 +374,8 @@ export function PromotionDialog({
           </div>
 
           {/* Skip Policy Check (Admin only) */}
-          {isAdmin && hasBlockingViolations && (
-            <div className="flex items-center gap-3 p-3 rounded-md bg-chart-2/10 border border-chart-2/30">
-              <Checkbox
-                id="skip-policy"
-                checked={skipPolicyCheck}
-                onCheckedChange={(checked) => setSkipPolicyCheck(checked === true)}
-              />
-              <div className="space-y-0.5">
-                <Label
-                  htmlFor="skip-policy"
-                  className="text-sm font-medium cursor-pointer"
-                >
-                  {t("skipPolicyCheckAdmin_E1Cu")}
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  {t("thisWillPromoteArtifacts_bHlO")}
-                </p>
-              </div>
-            </div>
+          {canSkipPolicy && (
+            <SkipPolicyCheckbox checked={skipPolicyCheck} onChange={setSkipPolicyCheck} />
           )}
         </div>
 
@@ -326,6 +387,7 @@ export function PromotionDialog({
             onClick={handlePromote}
             disabled={
               promoteMutation.isPending ||
+              selectedArtifacts.length === 0 ||
               !(lockedKey ?? targetRepo) ||
               (hasBlockingViolations && !skipPolicyCheck)
             }

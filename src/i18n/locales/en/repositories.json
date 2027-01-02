@@ -518,7 +518,7 @@
   "updateTheRepositoryName_PkmN": "Update the repository name, description, or visibility.",
   "keyUrlSlug_uH6e": "Key (URL slug)",
   "changingTheKeyWill_7FRe": "Changing the key will update all URLs for this repository.",
-  "credentialsAreStoredEncrypted_6Rmw": "Credentials are stored encrypted and saved separately from other repository settings.",
+  "credentialsAreStoredEncrypted_6Rmw": "Credentials are stored encrypted. Save them here, or together with the other settings.",
   "noAuthenticationConfigured_gkVt": "No authentication configured",
   "removingCredentialsWillCause_56et": "Removing credentials will cause upstream requests to fail if the registry requires authentication.",
   "keep_RmEk": "Keep",

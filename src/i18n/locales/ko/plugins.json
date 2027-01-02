@@ -54,5 +54,6 @@
   "failedToLoadConfiguration_CmXX": "설정을 불러오지 못했습니다.",
   "noConfigurationOptionsAvailabl_Lpn5": "이 플러그인에는 사용할 수 있는 설정 옵션이 없습니다.",
   "uninstallPlugin_628m": "플러그인 제거",
-  "thisWillPermanentlyRemove_Sz43": "이 플러그인과 설정이 영구적으로 제거됩니다. 플러그인이 제공하던 기능은 동작하지 않게 됩니다."
+  "thisWillPermanentlyRemove_Sz43": "이 플러그인과 설정이 영구적으로 제거됩니다. 플러그인이 제공하던 기능은 동작하지 않게 됩니다.",
+  "pluginsAreInstalledByAdministrators": "플러그인은 관리자가 설치합니다."
 }

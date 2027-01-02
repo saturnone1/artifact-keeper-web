@@ -17,17 +17,15 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /**
  * Conda package fields in the artifact detail dialog: the `index.json` values
- * a reviewer checks (platform subdir, build, license, run dependencies) and
- * who uploaded it, instead of leaving them inside the raw metadata dump.
+ * a reviewer checks (platform subdir, build, license, run dependencies),
+ * instead of leaving them inside the raw metadata dump.
  */
 export function CondaPackageSection({
   path,
   metadata,
-  uploadedBy,
 }: {
   path: string;
   metadata: Record<string, unknown> | null | undefined;
-  uploadedBy?: string | null;
 }) {
   const t = useTranslations("repositories");
   const f = condaPackageFields(path, metadata);
@@ -73,7 +71,6 @@ export function CondaPackageSection({
           </ul>
         )}
       </Row>
-      {uploadedBy && <Row label={t("uploadedBy_T9xY")}>{uploadedBy}</Row>}
     </div>
   );
 }

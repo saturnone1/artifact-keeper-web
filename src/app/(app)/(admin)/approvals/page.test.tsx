@@ -26,6 +26,27 @@ import ApprovalsPage from "./page";
 
 const SHA = "ab".repeat(32);
 
+type Params = { page?: number; per_page?: number; status?: string };
+
+/** Requests a1..aN, served in pages like the backend does. */
+function served(count: number, { page = 1, per_page = 20 }: Params) {
+  const ids = Array.from({ length: count }, (_, i) => `a${i + 1}`);
+  return {
+    items: ids.slice((page - 1) * per_page, page * per_page).map((id) => ({
+      id,
+      artifact_id: `artifact-${id}`,
+      source_repository: "stg",
+      target_repository: "rel",
+      status: "pending",
+      requested_by: "u1",
+      requested_at: "2026-01-01T00:00:00Z",
+    })),
+    pagination: { page, per_page, total: count, total_pages: Math.ceil(count / per_page) },
+  };
+}
+
+let pendingCount = 0;
+
 function pending(extra: Record<string, unknown>) {
   mocks.listPending.mockResolvedValue({
     items: [
@@ -44,18 +65,31 @@ function pending(extra: Record<string, unknown>) {
   });
 }
 
-async function openDialog(action: "Approve" | "Reject") {
+function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <ApprovalsPage />
     </QueryClientProvider>,
   );
+}
+
+async function openDialog(action: "Approve" | "Reject") {
+  renderPage();
   fireEvent.click(await screen.findByRole("button", { name: action }));
   return within(await screen.findByRole("dialog"));
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  pendingCount = 0;
+  mocks.approve.mockResolvedValue({});
+  mocks.reject.mockImplementation(async () => {
+    pendingCount -= 1;
+  });
+  mocks.listPending.mockImplementation(async (params: Params) => served(pendingCount, params));
+  mocks.listHistory.mockImplementation(async (params: Params) => served(0, params));
+});
 afterEach(cleanup);
 
 // artifact-keeper#7452: a promotion approval is bound to the reviewed content.
@@ -96,5 +130,31 @@ describe("ApprovalsPage content binding", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(mocks.toastError).toHaveBeenCalled();
     await waitFor(() => expect(mocks.listPending).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("ApprovalsPage", () => {
+  it("goes back to the last page that has requests (#1418)", async () => {
+    pendingCount = 21;
+    renderPage();
+    await screen.findByText("artifact-a1");
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await screen.findByText("artifact-a21");
+    fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+    const confirm = (await screen.findAllByRole("button", { name: "Reject" })).at(-1)!;
+    fireEvent.click(confirm);
+
+    await waitFor(() => expect(mocks.reject).toHaveBeenCalled());
+    expect(await screen.findByText("artifact-a1")).toBeInTheDocument();
+    expect(screen.queryByText("No pending approvals")).not.toBeInTheDocument();
+  });
+
+  it("counts all approved and rejected requests before History is opened (#1507)", async () => {
+    mocks.listHistory.mockImplementation(async (params: Params) =>
+      served(params.status === "approved" ? 31 : 24, params),
+    );
+    renderPage();
+    expect(await screen.findByText("31")).toBeInTheDocument();
+    expect(await screen.findByText("24")).toBeInTheDocument();
   });
 });

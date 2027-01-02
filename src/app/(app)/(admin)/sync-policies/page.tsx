@@ -6,12 +6,14 @@ import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Workflow, Plus, Trash2, Pencil, AlertCircle, RotateCcw, Loader2 } from "lucide-react";
+import { Workflow, Plus, Trash2, Pencil, AlertCircle, AlertTriangle, RotateCcw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
   syncPoliciesApi,
   filterToArtifactFilter,
+  includePaths,
+  missingTargets,
   type SyncPolicy,
   type CreateSyncPolicyRequest,
 } from "@/lib/api/sync-policies";
@@ -21,6 +23,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -75,16 +78,21 @@ export default function SyncPoliciesPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
 
   const saveMutation = useMutation({
-    mutationFn: (vars: { id: string | null; form: CreateSyncPolicyRequest }) => {
-      if (vars.id) {
-        // UpdateSyncPolicyPayload has no `filter` shorthand — translate the glob
-        // into the structured artifact_filter the update endpoint accepts.
-        return syncPoliciesApi.update(vars.id, {
+    mutationFn: (vars: { policy: SyncPolicy | null; form: CreateSyncPolicyRequest }) => {
+      if (vars.policy) {
+        const { id, filter, artifact_filter } = vars.policy;
+        const glob = vars.form.filter ?? "";
+        // UpdateSyncPolicyPayload has no `filter` shorthand, so a changed glob
+        // goes into the stored artifact_filter. An unchanged one is left out:
+        // the update would replace the whole stored filter (#1427).
+        return syncPoliciesApi.update(id, {
           name: vars.form.name,
           description: vars.form.description,
           replication_mode: vars.form.replication_mode,
           priority: vars.form.priority,
-          artifact_filter: filterToArtifactFilter(vars.form.filter ?? ""),
+          ...(glob !== filter && {
+            artifact_filter: filterToArtifactFilter(glob, artifact_filter),
+          }),
         });
       }
       return syncPoliciesApi.create(vars.form);
@@ -94,7 +102,7 @@ export default function SyncPoliciesPage() {
       setDialogOpen(false);
       setEditing(null);
       setForm(emptyForm);
-      toast.success(vars.id ? "Sync policy updated" : "Sync policy created");
+      toast.success(vars.policy ? "Sync policy updated" : "Sync policy created");
     },
     onError: mutationErrorToast(tk("failedToSaveSync_66fK")),
   });
@@ -146,10 +154,11 @@ export default function SyncPoliciesPage() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSave) return;
-    saveMutation.mutate({ id: editing?.id ?? null, form: { ...form, name: form.name.trim() } });
+    saveMutation.mutate({ policy: editing, form: { ...form, name: form.name.trim() } });
   }
 
   const rows = policies ?? [];
+  const editedPaths = editing ? includePaths(editing) : [];
 
   return (
     <div className="space-y-6 p-6">
@@ -198,7 +207,9 @@ export default function SyncPoliciesPage() {
 
       {!isLoading && !isError && rows.length > 0 && (
         <ul className="divide-y rounded-md border">
-          {rows.map((p) => (
+          {rows.map((p) => {
+            const missing = missingTargets(p);
+            return (
             <li key={p.id} className="flex items-center justify-between gap-4 px-4 py-3">
               <div className="flex items-center gap-3">
                 <Switch
@@ -213,8 +224,14 @@ export default function SyncPoliciesPage() {
                     <span className="text-xs text-muted-foreground">{tk("priority_09c4", { priority: p.priority })}</span>
                   </div>
                   <p className="truncate text-xs text-muted-foreground">
-                    {p.filter ? `filter: ${p.filter}` : p.description || "all artifacts"}
+                    {p.filter ? `filter: ${p.filter}` : p.description || "no filter glob"}
                   </p>
+                  {missing.length > 0 && (
+                    <p className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+                      <AlertTriangle className="size-3 shrink-0" />
+                      Selects no {missing.join(" and no ")}, so it replicates nothing.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -226,7 +243,8 @@ export default function SyncPoliciesPage() {
                 </Button>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 
@@ -241,6 +259,16 @@ export default function SyncPoliciesPage() {
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
+              {(!editing || missingTargets(editing).length > 0) && (
+                <Alert>
+                  <AlertTriangle />
+                  <AlertDescription>
+                    This form cannot choose repositories or peers. A policy
+                    replicates nothing until both are set over the API
+                    (repo_selector and peer_selector).
+                  </AlertDescription>
+                </Alert>
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="sp-name">{tk("name_cJoj")}</Label>
                 <Input id="sp-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="mirror-releases" />
@@ -282,7 +310,15 @@ export default function SyncPoliciesPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="sp-filter">{tk("filterGlobOptional_EW5G")}</Label>
-                <Input id="sp-filter" value={form.filter ?? ""} onChange={(e) => setForm((f) => ({ ...f, filter: e.target.value }))} placeholder="*.tar.gz" />
+                <Input id="sp-filter" value={form.filter ?? ""} onChange={(e) => setForm((f) => ({ ...f, filter: e.target.value }))} placeholder="*.tar.gz" disabled={editedPaths.length > 1} />
+                {editedPaths.length > 1 && (
+                  <p className="text-xs text-muted-foreground">
+                    {tk("multipleIncludePathsNote", {
+                      count: editedPaths.length,
+                      paths: editedPaths.join(", "),
+                    })}
+                  </p>
+                )}
               </div>
             </div>
             <DialogFooter>

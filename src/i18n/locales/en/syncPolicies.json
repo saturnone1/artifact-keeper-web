@@ -25,5 +25,6 @@
   "filterGlobOptional_EW5G": "Filter glob (optional)",
   "cancel_d9SE": "Cancel",
   "deleteSyncPolicy_bccC": "Delete sync policy?",
-  "delete_9v2S": "Delete"
+  "delete_9v2S": "Delete",
+  "multipleIncludePathsNote": "This policy has {count} include paths ({paths}). They can be changed only over the API and are kept when you save."
 }

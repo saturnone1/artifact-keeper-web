@@ -30,6 +30,8 @@ export interface FileViewerProps {
   filePath: string;
   fileName: string;
   fileSize?: number;
+  /** A format route path that serves the file instead of the generic route (#1330) */
+  downloadPath?: string | null;
   onClose: () => void;
 }
 
@@ -381,10 +383,12 @@ export function FileViewer({
   filePath,
   fileName,
   fileSize,
+  downloadPath,
   onClose,
 }: FileViewerProps) {
   const t = useTranslations("package");
-  const downloadUrl = `/api/v1/repositories/${repositoryKey}/download/${filePath}`;
+  const downloadUrl =
+    downloadPath ?? `/api/v1/repositories/${repositoryKey}/download/${filePath}`;
 
   const category = useMemo(
     () => classifyContent(fileName),

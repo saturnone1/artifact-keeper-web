@@ -45,10 +45,18 @@
   "chooseABackupType_r18g": "새 시스템 백업의 유형을 선택하세요.",
   "backupType_DuJY": "백업 유형",
   "fullCompleteBackupOf_HEk5": "전체 - 모든 데이터와 아티팩트를 백업",
-  "incrementalOnlyChangesSince_x5OB": "증분 - 마지막 백업 이후 변경분만",
+  "incrementalOnlyChangesSince_x5OB": "증분 - 특정 날짜 이후 변경분만",
   "metadataDatabaseOnlyNo_4y5R": "메타데이터 - 데이터베이스만, 아티팩트 제외",
   "restoreFromBackup_Xffw": "백업에서 복원",
   "yesRestore_ClLR": "예, 복원합니다",
   "deleteBackup_1HNI": "백업 삭제",
-  "thisWillPermanentlyDelete_UDWt": "백업 파일이 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+  "thisWillPermanentlyDelete_UDWt": "백업 파일이 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+  "backupCompleted": "백업을 완료했습니다",
+  "backupStatusWithError": "백업 {status}: {error}",
+  "backupStatus": "백업 {status}",
+  "failedToRunBackup": "백업을 실행하지 못했습니다",
+  "restoreCompleted": "복원을 완료했습니다",
+  "restoreOnlyPartlyCompleted": "복원이 일부만 완료되었습니다",
+  "failedToRestoreBackup": "복원하지 못했습니다",
+  "noBackupsWithThisStatus": "이 상태의 백업이 없습니다."
 }

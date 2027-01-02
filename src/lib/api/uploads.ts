@@ -13,7 +13,7 @@ import type {
   CompleteResponse,
 } from '@artifact-keeper/sdk';
 import { getActiveInstanceBaseUrl, CSRF_HEADER_NAME, CSRF_HEADER_VALUE } from '@/lib/sdk-client';
-import { assertData } from '@/lib/api/fetch';
+import { assertData, fetchWithSession } from '@/lib/api/fetch';
 import { quotaRefusalFrom } from '@/lib/quota';
 
 // --- Re-export SDK types under the names the rest of the codebase expects ---
@@ -55,13 +55,9 @@ export class ChecksumMismatchError extends Error {
 // --- Helpers ---
 
 function errorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (error && typeof error === 'object' && 'message' in (error as Record<string, unknown>)) {
-    return String((error as Record<string, unknown>).message);
-  }
-  return String(error);
+  const fallback =
+    error && typeof error === 'object' ? 'the server gave no reason' : String(error);
+  return bodyText(error) ?? fallback;
 }
 
 /**
@@ -114,10 +110,11 @@ export async function uploadChunk(
   start: number,
   end: number,
   total: number,
-  data: Blob
+  data: Blob,
+  signal?: AbortSignal
 ): Promise<ChunkResult> {
-  const baseUrl = getActiveInstanceBaseUrl();
-  const response = await fetch(`${baseUrl}/api/v1/uploads/${sessionId}`, {
+  const url = `${getActiveInstanceBaseUrl()}/api/v1/uploads/${sessionId}`;
+  const response = await fetchWithSession(url, () => fetch(url, {
     method: 'PATCH',
     credentials: 'include',
     headers: {
@@ -126,7 +123,8 @@ export async function uploadChunk(
       [CSRF_HEADER_NAME]: CSRF_HEADER_VALUE,
     },
     body: data,
-  });
+    signal,
+  }));
   if (!response.ok) {
     if (response.status === 410) {
       throw new UploadSessionExpiredError(sessionId);
@@ -146,7 +144,8 @@ export async function getUploadSession(
     path: { session_id: sessionId },
   });
   if (error) {
-    if (response?.status === 410) {
+    // 404: the server has already removed the session.
+    if (response?.status === 410 || response?.status === 404) {
       throw new UploadSessionExpiredError(sessionId);
     }
     throw new Error(

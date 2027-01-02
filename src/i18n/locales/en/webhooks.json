@@ -45,5 +45,7 @@
   "Failed to send test": "Failed to send test",
   "Failed to redeliver": "Failed to redeliver",
   "Test succeeded (HTTP {status})": "Test succeeded (HTTP {status})",
-  "Test failed: {error}": "Test failed: {error}"
+  "Test failed: {error}": "Test failed: {error}",
+  "Redelivery failed: {detail}": "Redelivery failed: {detail}",
+  "webhooksCreatedByAdministrators": "Webhooks are created by administrators. You see those of the repositories you can read."
 }

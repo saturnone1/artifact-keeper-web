@@ -12,6 +12,13 @@ export interface PreviewResultAlertProps {
   result: PolicyExecutionResult;
 }
 
+/** "12 artifacts", or "0 artifacts and 2 cached files" if any are cached. */
+export function countRemovals(artifacts: number, cachedFiles: number): string {
+  const count = `${artifacts} ${artifacts === 1 ? "artifact" : "artifacts"}`;
+  if (cachedFiles === 0) return count;
+  return `${count} and ${cachedFiles} cached ${cachedFiles === 1 ? "file" : "files"}`;
+}
+
 /**
  * The outcome of a policy dry run.
  *
@@ -23,21 +30,30 @@ export interface PreviewResultAlertProps {
  */
 export function PreviewResultAlert({ result }: PreviewResultAlertProps) {
   const t = useTranslations("lifecycle");
-  const { artifacts_matched: matched, bytes_matched: bytes } = result;
+  const { artifacts_matched: matched, bytes_matched: bytes, proxy_cache: cache } = result;
 
   return (
     <Alert>
       <Eye className="size-4" />
       <AlertTitle>{t("preview_feVa", { policy_name: result.policy_name })}</AlertTitle>
       <AlertDescription>
-        Would delete {matched} {matched === 1 ? "artifact" : "artifacts"}
-        {bytes !== null && <> and reclaim {formatBytes(bytes)}</>}. Nothing has
-        been deleted.
+        <p>
+          Would delete {countRemovals(matched, cache?.entries_matched ?? 0)}
+          {bytes !== null && (
+            <> and reclaim {formatBytes(bytes + (cache?.bytes_matched ?? 0))}</>
+          )}
+          . Nothing has been deleted.
+        </p>
+        {cache?.skipped_reason && <p>Cached files are not cleaned: {cache.skipped_reason}.</p>}
         {result.errors.length > 0 && (
-          <span className="text-destructive">
-            {" "}
-            {t("errorS_nfPf", { length: result.errors.length })}
-          </span>
+          <div className="text-destructive">
+            {result.errors.length} error(s):
+            <ul className="list-disc pl-4">
+              {result.errors.map((error, i) => (
+                <li key={i}>{error}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </AlertDescription>
     </Alert>

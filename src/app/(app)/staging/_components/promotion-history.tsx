@@ -54,7 +54,6 @@ const STATUS_OPTIONS: Array<{
   { value: "__all__", label: "All statuses" },
   { value: "promoted", label: "Promoted" },
   { value: "rejected", label: "Rejected" },
-  { value: "pending_approval", label: "Pending Approval" },
 ];
 
 export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
@@ -103,7 +102,7 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
             setPage(1);
           }}
         >
-          <SelectTrigger className="h-8 w-[180px] text-xs">
+          <SelectTrigger className="h-8 w-[180px] text-xs" aria-label={t("filterByStatus_9DZT")}>
             <SelectValue placeholder={t("filterByStatus_9DZT")} />
           </SelectTrigger>
           <SelectContent>
@@ -119,10 +118,16 @@ export function PromotionHistory({ repoKey }: PromotionHistoryProps) {
       {entries.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
           <ArrowRight className="size-8 mb-2 opacity-50" />
-          <p className="text-sm">{t("noPromotionHistoryYet_8Uvi")}</p>
-          <p className="text-xs mt-1">
-            {t("promotionsFromThisStaging_EJdq")}
-          </p>
+          {statusFilter === "__all__" ? (
+            <>
+              <p className="text-sm">{t("noPromotionHistoryYet_8Uvi")}</p>
+              <p className="text-xs mt-1">
+                {t("promotionsFromThisStaging_EJdq")}
+              </p>
+            </>
+          ) : (
+            <p className="text-sm">{t("noEntriesMatchThisFilter")}</p>
+          )}
         </div>
       ) : (
         <ScrollArea className="h-[400px]">
