@@ -60,6 +60,8 @@ const SCORE_COMPONENTS = [
 ];
 
 export function HealthTabContent({ artifact }: HealthTabContentProps) {
+  const t = useTranslations("repositories");
+  const td = useDyn();
   const { data: health, isLoading, error, refetch } = useQuery({
     queryKey: ["artifact-health", artifact.id],
     queryFn: () => qualityGatesApi.getArtifactHealth(artifact.id),

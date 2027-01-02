@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 

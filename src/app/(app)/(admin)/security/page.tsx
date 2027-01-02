@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import type { Repository } from "@/types";
 import { useState } from "react";
 import Link from "next/link";

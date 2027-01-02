@@ -10,7 +10,6 @@ import type {
   AccessibleUsersResponse,
   AccessibleUser,
   RepoExposure,
-  ProxyBlastRadius,
 } from "@artifact-keeper/sdk";
 
 // Re-export the generated SDK types (regenerated from the OpenAPI spec),
@@ -25,15 +24,6 @@ export type {
   AccessibleUsersResponse,
   AccessibleUser,
   RepoExposure,
-  ProxyBlastRadius,
-};
-/**
- * `proxy_exposure` (artifact-keeper#3397) is required on the SDK type but
- * absent from a backend that predates it. It stays optional here so "not
- * reported" is never read as "searched, nothing found".
- */
-export type BlastRadiusResponse = Omit<SdkBlastRadiusResponse, "proxy_exposure"> & {
-  proxy_exposure?: ProxyBlastRadius;
 };
 /**
  * `proxy_exposure` (exposure through proxy-cached content) is absent from a
@@ -169,7 +159,6 @@ const BlastRadiusSchema = z
     total_downloaders: z.number(),
     page: z.number(),
     per_page: z.number(),
-    proxy_exposure: ProxyExposureSchema.nullish(),
   })
   .passthrough();
 
@@ -178,7 +167,6 @@ export function parseBlastRadius(data: unknown): BlastRadiusResponse {
   if (!parsed.success) {
     throw new Error("Blast-radius response did not match the expected shape");
   }
-  const proxy = parsed.data.proxy_exposure;
   return {
     target: { kind: parsed.data.target.kind, value: parsed.data.target.value },
     summary: {
@@ -209,18 +197,6 @@ export function parseBlastRadius(data: unknown): BlastRadiusResponse {
     total_downloaders: parsed.data.total_downloaders,
     page: parsed.data.page,
     per_page: parsed.data.per_page,
-    ...(proxy
-      ? {
-          proxy_exposure: {
-            affected_digest_count: proxy.affected_digest_count,
-            affected_repo_count: proxy.affected_repo_count,
-            anonymous_download_present: proxy.anonymous_download_present,
-            coverage: proxy.coverage,
-            download_count: proxy.download_count,
-            downloader_user_count: proxy.downloader_user_count,
-          },
-        }
-      : {}),
   };
 }
 

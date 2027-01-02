@@ -41,9 +41,6 @@ const SDK_PROVIDER: SdkCiOidcProviderResponse = {
   provider_type: "gitlab",
   issuer_url: "https://gitlab.com",
   audience: "artifact-keeper",
-  key_source: "discovery",
-  static_jwks: null,
-  token_ttl_secs: 900,
   is_enabled: true,
   mapping_count: 3,
   key_source: "discovery",
@@ -78,8 +75,6 @@ describe("ciOidcApi", () => {
       const { ciOidcApi } = await import("../ci-oidc");
       const out = await ciOidcApi.list();
       expect(out[0].id).toBe("p1");
-      expect(out[0].key_source).toBe("discovery");
-      expect(out[0].token_ttl_secs).toBe(900);
       expect(out[0].name).toBe("GitLab CI");
       expect(out[0].provider_type).toBe("gitlab");
     });

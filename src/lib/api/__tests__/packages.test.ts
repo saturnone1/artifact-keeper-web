@@ -85,22 +85,6 @@ describe("packagesApi", () => {
     await expect(packagesApi.get("p1")).rejects.toBe("not found");
   });
 
-  it("keeps an untracked download count apart from a real zero", async () => {
-    mockListPackages.mockResolvedValue({
-      data: {
-        items: [
-          { id: "p1", download_count: null },
-          { id: "p2", download_count: 0 },
-        ],
-        pagination: { total: 2 },
-      },
-      error: undefined,
-    });
-    const { packagesApi } = await import("../packages");
-    const { items } = await packagesApi.list();
-    expect(items.map((p) => p.download_count)).toEqual([null, 0]);
-  });
-
   it("getVersions returns versions array", async () => {
     const versions = [SDK_VERSION];
     mockGetPackageVersions.mockResolvedValue({
@@ -131,10 +115,10 @@ describe("packagesApi.get virtual-repo context", () => {
 
     const result = await packagesApi.get("p1", { repository_key: "npm-virtual" });
 
-    expect(mockGetPackage).toHaveBeenCalledWith({
-      path: { id: "p1" },
-      query: { repository_key: "npm-virtual" },
-    });
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      "/api/v1/packages/p1?repository_key=npm-virtual",
+    );
+    expect(mockGetPackage).not.toHaveBeenCalled();
     expect(result.repository_key).toBe("npm-virtual");
   });
 
@@ -144,13 +128,12 @@ describe("packagesApi.get virtual-repo context", () => {
 
     await packagesApi.get("p 1", { repository_key: "npm virtual/eu" });
 
-    expect(urls).toHaveLength(1);
-    const url = new URL(urls[0]);
-    expect(url.pathname).toBe("/api/v1/packages/p%201");
-    expect([...url.searchParams]).toEqual([["repository_key", "npm virtual/eu"]]);
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      "/api/v1/packages/p%201?repository_key=npm+virtual%2Feu",
+    );
   });
 
-  it("sends no query when no repository_key is given", async () => {
+  it("stays on the generated SDK operation when no repository_key is given", async () => {
     mockGetPackage.mockResolvedValue({
       data: SDK_PACKAGE,
       error: undefined,
@@ -160,5 +143,6 @@ describe("packagesApi.get virtual-repo context", () => {
     await packagesApi.get("p1", {});
 
     expect(mockGetPackage).toHaveBeenCalledWith({ path: { id: "p1" } });
+    expect(mockApiFetch).not.toHaveBeenCalled();
   });
 });

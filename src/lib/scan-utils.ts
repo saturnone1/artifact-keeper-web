@@ -21,7 +21,7 @@ export function toastScanTriggered(
     );
     return;
   }
-  toast.success(queuedMessage?.queued ?? `Scan queued for ${res.artifacts_queued} artifact(s).`);
+  toast.success(`Scan queued for ${res.artifacts_queued} artifact(s).`);
 }
 
 /**

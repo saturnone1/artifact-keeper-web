@@ -149,6 +149,7 @@ export function Argv({ argv, label }: { argv: string[]; label: string }) {
 }
 
 function ServedFrom({ link }: { link: McpPackageLink }) {
+  const t = useTranslations("packages");
   if (!link.mirrored) {
     return (
       <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">

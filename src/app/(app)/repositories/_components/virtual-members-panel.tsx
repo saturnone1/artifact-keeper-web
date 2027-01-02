@@ -46,6 +46,7 @@ export function memberTypeLabel(repoType: string): string {
 }
 
 export function VirtualMembersPanel({ repository }: VirtualMembersPanelProps) {
+  const t = useTranslations("repositories");
   const { user } = useAuth();
   const queryClient = useQueryClient();
   // Conda virtual channels exclude remote versions of a name any hosted member
