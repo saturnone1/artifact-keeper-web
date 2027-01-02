@@ -50,6 +50,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ListError } from "@/components/common/list-error";
 
 /** Toggles a card between one combined column and separate local/remote ones. */
 function SplitToggle({
@@ -129,6 +130,9 @@ function SplitCells({
   );
 }
 
+// The server returns the largest stale artifacts up to this limit, no total.
+const STALE_LIMIT = 50;
+
 export default function AnalyticsPage() {
   const t = useTranslations("analytics");
   const { user } = useAuth();
@@ -148,31 +152,32 @@ export default function AnalyticsPage() {
   const [staleDays, setStaleDays] = useState(90);
   const [split, setSplit] = useState(false);
 
-  const { data: growth, isLoading: growthLoading } = useQuery({
+  const { data: growth, isLoading: growthLoading, error: growthError, refetch: refetchGrowth } = useQuery({
     queryKey: ["analytics-growth"],
     queryFn: () => analyticsApi.getGrowthSummary(),
     enabled: !!user?.is_admin,
   });
 
-  const { data: breakdown, isLoading: breakdownLoading } = useQuery({
+  const { data: breakdown, isLoading: breakdownLoading, error: breakdownError, refetch: refetchBreakdown } = useQuery({
     queryKey: ["analytics-breakdown"],
     queryFn: () => analyticsApi.getStorageBreakdown(),
     enabled: !!user?.is_admin,
   });
 
-  const { data: staleArtifacts, isLoading: staleLoading } = useQuery({
+  const { data: staleArtifacts, isLoading: staleLoading, error: staleError, refetch: refetchStale } = useQuery({
     queryKey: ["analytics-stale", staleDays],
-    queryFn: () => analyticsApi.getStaleArtifacts({ days: staleDays, limit: 50 }),
+    queryFn: () => analyticsApi.getStaleArtifacts({ days: staleDays, limit: STALE_LIMIT }),
     enabled: !!user?.is_admin,
   });
+  const staleCapped = (staleArtifacts?.length ?? 0) >= STALE_LIMIT;
 
-  const { data: storageTrend, isLoading: trendLoading } = useQuery({
+  const { data: storageTrend, isLoading: trendLoading, error: trendError, refetch: refetchTrend } = useQuery({
     queryKey: ["analytics-trend"],
     queryFn: () => analyticsApi.getStorageTrend(),
     enabled: !!user?.is_admin,
   });
 
-  const { data: downloadTrend, isLoading: downloadsLoading } = useQuery({
+  const { data: downloadTrend, isLoading: downloadsLoading, error: downloadsError, refetch: refetchDownloads } = useQuery({
     queryKey: ["analytics-downloads"],
     queryFn: () => analyticsApi.getDownloadTrends(),
     enabled: !!user?.is_admin,
@@ -295,13 +300,21 @@ export default function AnalyticsPage() {
           />
           <StatCard
             icon={Clock}
-            label={t("staleArtifacts_uKFJ")}
-            value={staleArtifacts?.length ?? "..."}
+            label="Stale Artifacts"
+            value={staleCapped ? `${STALE_LIMIT}+` : (staleArtifacts?.length ?? "...")}
+            unavailable={!!staleError && !staleArtifacts}
             color={
               (staleArtifacts?.length ?? 0) > 10 ? "yellow" : "green"
             }
           />
         </div>
+      ) : growthError ? (
+        <ListError
+          className="rounded-md border"
+          title="Couldn't load the storage summary"
+          error={growthError}
+          onRetry={refetchGrowth}
+        />
       ) : null}
 
       <Tabs defaultValue="breakdown">
@@ -351,8 +364,10 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={BarChart3}
-                    title={t("noDataYet_jEj4")}
-                    description={t("storageBreakdownWillAppear_v69S")}
+                    title="No data yet"
+                    error={breakdownError}
+                    onRetry={refetchBreakdown}
+                    description="Storage breakdown will appear after artifacts are uploaded."
                   />
                 </div>
               ) : (
@@ -416,7 +431,9 @@ export default function AnalyticsPage() {
                     {t("storageOverTime_UnkY")}
                   </CardTitle>
                   <CardDescription>
-                    {t("dailySnapshotsOfTotal_1wxL")}
+                    Daily snapshots of total storage usage in the last 30 days. Remote figures for
+                    snapshots predating proxy accounting are reconstructed from
+                    cache timestamps, so they read as lower bounds.
                   </CardDescription>
                 </div>
                 <SplitToggle split={split} onToggle={() => setSplit(!split)} />
@@ -433,8 +450,10 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={TrendingUp}
-                    title={t("noTrendDataYet_Toaz")}
-                    description={t("snapshotsAreCapturedDaily_Wca1")}
+                    title="No trend data yet"
+                    error={trendError}
+                    onRetry={refetchTrend}
+                    description="Snapshots are captured daily. Data will appear within 24 hours."
                   />
                 </div>
               ) : (
@@ -490,7 +509,7 @@ export default function AnalyticsPage() {
                 <div>
                   <CardTitle className="text-base">{t("downloadTrends_6GI5")}</CardTitle>
                   <CardDescription>
-                    {t("dailyDownloadCountsOver_Pha8")}
+                    Daily download counts in the last 30 days.
                   </CardDescription>
                 </div>
                 <SplitToggle split={split} onToggle={() => setSplit(!split)} />
@@ -507,8 +526,10 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={Download}
-                    title={t("noDownloadDataYet_2D9M")}
-                    description={t("downloadTrendsWillAppear_qgcM")}
+                    title="No download data yet"
+                    error={downloadsError}
+                    onRetry={refetchDownloads}
+                    description="Download trends will appear as artifacts are downloaded."
                   />
                 </div>
               ) : (
@@ -547,7 +568,8 @@ export default function AnalyticsPage() {
                 <div>
                   <CardTitle className="text-base">{t("staleArtifacts_uKFJ")}</CardTitle>
                   <CardDescription>
-                    {t("artifactsNotDownloadedIn_OqFc", { staleDays })}
+                    Artifacts not downloaded in {staleDays}+ days.
+                    {staleCapped && ` The list shows the ${STALE_LIMIT} largest.`}
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
@@ -575,8 +597,10 @@ export default function AnalyticsPage() {
                 <div className="px-6 pb-4">
                   <EmptyState
                     icon={Clock}
-                    title={t("noStaleArtifacts_cZat")}
-                    description={t("allArtifactsHaveBeen_VeaP", { staleDays })}
+                    title="No stale artifacts"
+                    error={staleError}
+                    onRetry={refetchStale}
+                    description={`No artifact has gone ${staleDays} days without a download. Newer artifacts that were never downloaded are not listed.`}
                   />
                 </div>
               ) : (

@@ -17,7 +17,6 @@ import type {
   CreatePermissionRequest,
 } from "@/lib/api/permissions";
 import { groupsApi } from "@/lib/api/groups";
-import { useRepositories } from "@/hooks/use-repositories";
 import { adminApi } from "@/lib/api/admin";
 import { serviceAccountsApi } from "@/lib/api/service-accounts";
 import { mutationErrorToast } from "@/lib/error-utils";
@@ -70,6 +69,8 @@ import { DataTable, type DataTableColumn } from "@/components/common/data-table"
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
 import { ListTruncationNotice } from "@/components/common/list-truncation-notice";
+import { RepositoryPicker } from "@/components/common/repository-picker";
+import { useAllRepositories } from "@/hooks/use-repositories";
 import { McpNamespaceGrants } from "./_components/mcp-namespace-grants";
 import { PermissionFilterBar } from "./_components/permission-filter-bar";
 import {
@@ -207,6 +208,8 @@ export default function PermissionsPage() {
     data: permissionsData,
     isLoading: permissionsLoading,
     isPlaceholderData: permissionsPageLoading,
+    error: permissionsError,
+    refetch: refetchPermissions,
   } = useQuery({
     queryKey: ["admin-permissions", page, pageSize, filters.principalType, filters.targetType, scopedAccountId],
     queryFn: () =>
@@ -254,8 +257,9 @@ export default function PermissionsPage() {
     enabled: !!currentUser?.is_admin,
   });
 
-  const { data: repositoriesData } = useRepositories(
-    { per_page: 1000 },
+  // For the namespace grants section, which lists the hosted MCP repositories.
+  const { data: mcpRepositories } = useAllRepositories(
+    { format: "mcp" },
     { enabled: !!currentUser?.is_admin },
   );
 
@@ -277,7 +281,6 @@ export default function PermissionsPage() {
   const users = usersData?.items ?? [];
   const total = usersData?.total ?? 0;
   const groups = groupsData?.items ?? [];
-  const repositories = repositoriesData?.items ?? [];
 
   // principal options based on selected type
   const principalOptions = useMemo(() => {
@@ -353,24 +356,6 @@ export default function PermissionsPage() {
       principal.value.toLowerCase().startsWith(search)
     );
   }, [principalOptions, principalSearch, form.principal_type]);
-
-  const repositoryOptions = useMemo(() =>
-    repositories.map((r: Repository) => ({
-      value: r.id,
-      label: `${r.key}${r.name ? ` — ${r.name}` : ""}`,
-    })),
-  [repositories]);
-
-  const targetOptions = useMemo(() => {
-    switch (form.target_type) {
-      case "repository":
-        return repositoryOptions;
-      case "group":
-        return groups.map((g: Group) => ({ value: g.id, label: g.name }));
-      default:
-        return [];
-    }
-  }, [form.target_type, repositoryOptions, groups]);
 
   // -- mutations --
   const createMutation = useMutation({
@@ -716,6 +701,16 @@ export default function PermissionsPage() {
               }
               disabled={editOpen}
             />
+          ) : form.target_type === "repository" ? (
+            <RepositoryPicker
+              aria-label="Repository"
+              placeholder="Select repository..."
+              value={form.target_id}
+              valueLabel={editOpen ? selectedPermission?.target_name : undefined}
+              getLabel={(r) => `${r.key}${r.name ? ` — ${r.name}` : ""}`}
+              onSelect={(r) => setForm((f) => ({ ...f, target_id: r?.id ?? "" }))}
+              disabled={editOpen}
+            />
           ) : (
             <Select
               value={form.target_id}
@@ -732,9 +727,9 @@ export default function PermissionsPage() {
                 <SelectValue placeholder={t("select_Xss2", { target_type: form.target_type })} />
               </SelectTrigger>
               <SelectContent className="max-w-[min(90vw,32rem)]">
-                {targetOptions.map((o) => (
-                  <SelectItem key={o.value} value={o.value} title={o.label}>
-                    <span className="truncate">{o.label}</span>
+                {groups.map((g: Group) => (
+                  <SelectItem key={g.id} value={g.id} title={g.name}>
+                    <span className="truncate">{g.name}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -835,7 +830,7 @@ export default function PermissionsPage() {
         />
       )}
 
-      {!permissionsLoading && permissionsTotal === 0 && !filtersActive && !scopedAccountId ? (
+      {!permissionsLoading && !permissionsError && permissionsTotal === 0 && !filtersActive && !scopedAccountId ? (
         <EmptyState
           icon={Shield}
           title={t("noPermissionsConfigured_EoAv")}
@@ -874,6 +869,8 @@ export default function PermissionsPage() {
             }}
             pageSizeOptions={[20, 50, PERMISSIONS_MAX_PER_PAGE]}
             loading={permissionsLoading}
+            error={permissionsError}
+            onRetry={refetchPermissions}
             // the previous page stays up as placeholder data until the next arrives (#1188)
             fetching={permissionsPageLoading}
             emptyMessage={
@@ -892,7 +889,7 @@ export default function PermissionsPage() {
           repository or on a backend that does not serve the grants API.
           useSearchParams() inside needs a Suspense boundary. */}
       <Suspense fallback={null}>
-        <McpNamespaceGrants repositories={repositories} />
+        <McpNamespaceGrants repositories={mcpRepositories ?? []} />
       </Suspense>
 
       {/* Create Permission Dialog */}

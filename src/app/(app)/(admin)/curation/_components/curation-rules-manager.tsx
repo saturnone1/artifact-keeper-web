@@ -1,7 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
+import type { Repository } from "@/types";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -35,7 +34,7 @@ import {
   parseList,
   clampDistance,
 } from "@/lib/api/curation-rules";
-import { useRepositories } from "@/hooks/use-repositories";
+import { useRepositoryLookup } from "@/hooks/use-repositories";
 import { isCondaFormat } from "@/lib/conda";
 import { mutationErrorToast, toUserMessage } from "@/lib/error-utils";
 
@@ -62,6 +61,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { RepositoryPicker } from "@/components/common/repository-picker";
 
 const QUERY_KEY = ["curation-rules"];
 
@@ -159,6 +159,8 @@ interface RuleFormState {
    */
   stored?: { rule_type: RuleType; config: Record<string, unknown> };
 }
+
+const STAGING = [{ repo_type: "staging" }];
 
 /**
  * Whether the rule's version constraint is evaluated with conda semantics:
@@ -405,16 +407,11 @@ export function CurationRulesManager() {
       queryFn: () => curationRulesApi.list(),
     });
 
-  const { data: repos } = useRepositories({ per_page: 1000 });
-  const stagingRepos = useMemo(
-    () => (repos?.items ?? []).filter((r) => r.repo_type === "staging"),
-    [repos?.items],
-  );
-  const repoKey = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const r of repos?.items ?? []) map.set(r.id, r.key);
-    return (id: string | null | undefined) => (id ? map.get(id) ?? id : null);
-  }, [repos?.items]);
+  const ruleRepos = useRepositoryLookup((rules ?? []).map((r) => r.staging_repo_id));
+  const repoKey = (id: string | null | undefined) =>
+    id ? (ruleRepos.get(id)?.key ?? id) : null;
+  // The repository picked for a new rule; its format decides the version help.
+  const [stagingRepo, setStagingRepo] = useState<Repository | null>(null);
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: QUERY_KEY });
@@ -727,27 +724,17 @@ export function CurationRulesManager() {
                       disabled
                     />
                   ) : (
-                    <Select
+                    <RepositoryPicker
+                      id="cr-repo"
+                      aria-label="Staging repository"
+                      disabled={form.scope === "global"}
                       value={form.staging_repo_id}
-                      onValueChange={(v) =>
-                        setForm((f) => ({ ...f, staging_repo_id: v }))
-                      }
-                    >
-                      <SelectTrigger
-                        id="cr-repo"
-                        aria-label={tk("stagingRepository_mqxK")}
-                        disabled={form.scope === "global"}
-                      >
-                        <SelectValue placeholder={tk("selectARepository_Oke7")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {stagingRepos.map((r) => (
-                          <SelectItem key={r.id} value={r.id}>
-                            {r.key}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      scopes={STAGING}
+                      onSelect={(r) => {
+                        setStagingRepo(r);
+                        setForm((f) => ({ ...f, staging_repo_id: r?.id ?? "" }));
+                      }}
+                    />
                   )}
                 </div>
               </div>
@@ -799,7 +786,7 @@ export function CurationRulesManager() {
                   />
                 </div>
               </div>
-              {condaVersionHelp(form, stagingRepos) && (
+              {condaVersionHelp(form, editing ? [...ruleRepos.values()] : stagingRepo ? [stagingRepo] : []) && (
                 <CondaVersionHelp global={form.scope === "global"} />
               )}
 

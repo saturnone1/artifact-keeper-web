@@ -14,7 +14,10 @@ import type {
   CreateApiTokenResponse as SdkCreateApiTokenResponse,
 } from '@artifact-keeper/sdk';
 import type { User } from '@/types';
-import type { RepoSelector } from '@/lib/api/service-accounts';
+import type {
+  RepoSelector,
+  PreviewRepoSelectorResponse,
+} from '@/lib/api/service-accounts';
 import { ApiError, apiFetch, assertData } from '@/lib/api/fetch';
 import { readTokenExpiryInfo, type TokenExpiryInfo } from '@/lib/api/token-policy';
 import { unwrap } from '@/lib/sdk-utils';
@@ -242,8 +245,8 @@ export const profileApi = {
   ): Promise<CreateAccessTokenResponse> => {
     // Pick the backend's fields by name rather than spreading the request, so
     // nothing else (a `repository_ids` smuggled in through a cast) reaches the
-    // wire, where `deny_unknown_fields` makes it a 400 (web #902). The selector
-    // is spread because the SDK types it as an open key/value document.
+    // wire, where `deny_unknown_fields` makes it a 400 (web #902). The SDK
+    // types `repo_selector` as free-form JSON, hence the narrowed `satisfies`.
     const body = {
       name: reqData.name,
       expires_in_days: reqData.expires_in_days,
@@ -251,7 +254,7 @@ export const profileApi = {
       ...(reqData.repo_selector !== undefined
         ? { repo_selector: { ...reqData.repo_selector } }
         : {}),
-    } satisfies Partial<SdkCreateApiTokenRequest>;
+    } satisfies Partial<Omit<SdkCreateApiTokenRequest, 'repo_selector'>> & { repo_selector?: RepoSelector };
     const data = await unwrap(sdkCreateApiToken({ body: body as SdkCreateApiTokenRequest }));
     const result = assertData(data, 'profileApi.createAccessToken');
     return {
@@ -264,6 +267,24 @@ export const profileApi = {
 
   deleteAccessToken: async (tokenId: string): Promise<void> => {
     await unwrap(sdkRevokeApiToken({ path: { token_id: tokenId } }));
+  },
+
+  /**
+   * The repositories a personal token's `repo_selector` matches, limited to
+   * the ones the caller can read. Only on a backend at or above
+   * `PERSONAL_TOKEN_PREVIEW_MIN` (artifact-keeper#7530). The service-account
+   * preview is admin only (web #1333)
+   */
+  previewAccessTokenRepoSelector: async (
+    selector: RepoSelector
+  ): Promise<PreviewRepoSelectorResponse> => {
+    return apiFetch<PreviewRepoSelectorResponse>(
+      '/api/v1/auth/tokens/repo-selector/preview',
+      {
+        method: 'POST',
+        body: JSON.stringify({ repo_selector: selector }),
+      }
+    );
   },
 };
 

@@ -69,7 +69,9 @@ export function EnvironmentLockfileTools({
       <div>
         <h3 className="text-sm font-medium">{t("lockfile_5LpM")}</h3>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {t("pixiLockCondaLock_o7pc", { repoKey })}
+          pixi.lock, conda-lock.yml, package-lock.json, Cargo.lock, poetry.lock or
+          uv.lock. Generate SBOMs from it (nothing is stored)
+          {canRegister && `, or register it as an environment of ${repoKey}`}.
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-2">

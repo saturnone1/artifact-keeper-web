@@ -12,8 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { mutationErrorToast } from "@/lib/error-utils";
-import type { RepoSelector, MatchedRepository } from "@/lib/api/service-accounts";
-import { serviceAccountsApi } from "@/lib/api/service-accounts";
+import type {
+  RepoSelector,
+  MatchedRepository,
+  PreviewRepoSelectorResponse,
+} from "@/lib/api/service-accounts";
 
 const COMMON_FORMATS = [
   "docker",
@@ -44,9 +47,15 @@ export function selectorHasFilters(selector: RepoSelector): boolean {
   );
 }
 
+export type RepoSelectorPreview = (
+  selector: RepoSelector
+) => Promise<PreviewRepoSelectorResponse>;
+
 interface RepoSelectorFormProps {
   readonly value: RepoSelector;
   readonly onChange: (selector: RepoSelector) => void;
+  /** The preview endpoint the caller may use. Without one, no Preview button */
+  readonly preview?: RepoSelectorPreview;
   /** Told whether a label is typed but not added yet, so not part of `value` (#1392). */
   readonly onPendingLabelChange?: (pending: boolean) => void;
 }
@@ -54,6 +63,7 @@ interface RepoSelectorFormProps {
 export function RepoSelectorForm({
   value,
   onChange,
+  preview,
   onPendingLabelChange,
 }: RepoSelectorFormProps) {
   const t = useTranslations("common");
@@ -68,7 +78,7 @@ export function RepoSelectorForm({
 
   const previewMutation = useMutation({
     mutationFn: (selector: RepoSelector) =>
-      serviceAccountsApi.previewRepoSelector(selector),
+      preview ? preview(selector) : Promise.reject(new Error("No preview")),
     onSuccess: (data) => {
       setPreviewResults(data.matched_repositories);
     },
@@ -219,38 +229,39 @@ export function RepoSelectorForm({
         )}
       </div>
 
-      {/* Preview */}
-      <div className="space-y-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={!hasFilters || previewMutation.isPending}
-          onClick={() => previewMutation.mutate(value)}
-        >
-          <Search className="size-4" />
-          {previewMutation.isPending ? "Checking..." : "Preview Matched Repos"}
-        </Button>
-        {previewResults !== null && (
-          <div className="rounded-md border p-3 text-sm">
-            <p className="font-medium mb-1">
-              {previewResults.length} {previewResults.length === 1 ? "repository" : "repositories"} {t("matched_0BBo")}
-            </p>
-            {previewResults.length > 0 && (
-              <div className="max-h-32 overflow-y-auto space-y-0.5">
-                {previewResults.map((r) => (
-                  <div key={r.id} className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Badge variant="outline" className="text-xs px-1 py-0">
-                      {r.format}
-                    </Badge>
-                    {r.key}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      {preview && (
+        <div className="space-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!hasFilters || previewMutation.isPending}
+            onClick={() => previewMutation.mutate(value)}
+          >
+            <Search className="size-4" />
+            {previewMutation.isPending ? "Checking..." : "Preview Matched Repos"}
+          </Button>
+          {previewResults !== null && (
+            <div className="rounded-md border p-3 text-sm">
+              <p className="font-medium mb-1">
+                {previewResults.length} {previewResults.length === 1 ? "repository" : "repositories"} matched
+              </p>
+              {previewResults.length > 0 && (
+                <div className="max-h-32 overflow-y-auto space-y-0.5">
+                  {previewResults.map((r) => (
+                    <div key={r.id} className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Badge variant="outline" className="text-xs px-1 py-0">
+                        {r.format}
+                      </Badge>
+                      {r.key}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

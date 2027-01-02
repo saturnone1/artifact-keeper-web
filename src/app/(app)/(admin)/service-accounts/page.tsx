@@ -171,7 +171,7 @@ export default function ServiceAccountsPage() {
   );
 
   // Queries
-  const { data: accounts = [], isLoading } = useQuery({
+  const { data: accounts = [], isLoading, error, refetch } = useQuery({
     queryKey: ["service-accounts"],
     queryFn: () => serviceAccountsApi.list(),
     enabled: !!currentUser?.is_admin,
@@ -200,7 +200,12 @@ export default function ServiceAccountsPage() {
     retry: false,
   });
 
-  const { data: tokens = [], isLoading: tokensLoading } = useQuery({
+  const {
+    data: tokens = [],
+    isLoading: tokensLoading,
+    error: tokensError,
+    refetch: refetchTokens,
+  } = useQuery({
     queryKey: ["service-account-tokens", tokenAccount?.id],
     queryFn: () =>
       tokenAccount ? serviceAccountsApi.listTokens(tokenAccount.id) : [],
@@ -393,7 +398,10 @@ export default function ServiceAccountsPage() {
       id: "display_name",
       header: tk("description_Vfjr"),
       cell: (a) => (
-        <span className="text-sm text-muted-foreground">
+        <span
+          className="block max-w-xs truncate text-sm text-muted-foreground"
+          title={a.display_name || undefined}
+        >
           {a.display_name || "-"}
         </span>
       ),
@@ -619,7 +627,7 @@ export default function ServiceAccountsPage() {
         }
       />
 
-      {accounts.length === 0 && !isLoading ? (
+      {accounts.length === 0 && !isLoading && !error ? (
         <EmptyState
           icon={Bot}
           title={tk("noServiceAccounts_xhNN")}
@@ -636,6 +644,8 @@ export default function ServiceAccountsPage() {
           columns={columns}
           data={accounts}
           loading={isLoading}
+          error={error}
+          onRetry={refetch}
           rowKey={(a) => a.id}
           emptyMessage={tk("noServiceAccountsFound_N845")}
         />
@@ -907,6 +917,7 @@ export default function ServiceAccountsPage() {
               showRepoSelector
               repoSelector={tokenRepoSelector}
               onRepoSelectorChange={setTokenRepoSelector}
+              repoSelectorPreview={serviceAccountsApi.previewRepoSelector}
               notice={
                 tokenAccount && (
                   <TokenAccessNotice
@@ -942,7 +953,7 @@ export default function ServiceAccountsPage() {
                 </Button>
               </div>
 
-              {tokens.length === 0 && !tokensLoading ? (
+              {tokens.length === 0 && !tokensLoading && !tokensError ? (
                 <EmptyState
                   icon={Key}
                   title={tk("noTokens_kdlJ")}
@@ -962,6 +973,8 @@ export default function ServiceAccountsPage() {
                   columns={tokenColumns}
                   data={tokens}
                   loading={tokensLoading}
+                  error={tokensError}
+                  onRetry={refetchTokens}
                   rowKey={(t) => t.id}
                   emptyMessage={tk("noTokensFound_snIP")}
                 />

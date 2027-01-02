@@ -1,16 +1,24 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ShieldAlert, AlertTriangle, Clock } from "lucide-react";
+import { ShieldAlert, Clock } from "lucide-react";
 
+import { useAuth } from "@/providers/auth-provider";
 import { securityApi } from "@/lib/api/security";
 import { scanDetailHref } from "@/lib/acknowledgements";
-import { PROXY_SCAN_AVAILABILITY_NOTE } from "@/lib/artifact-analyzable";
+import {
+  PROXY_SCAN_AVAILABILITY_NOTE,
+  SCAN_NEEDS_ADMIN,
+} from "@/lib/artifact-analyzable";
 import type { ScanResult } from "@/types/security";
-import { isScanNotCataloged, NOT_CATALOGED_EXPLANATION } from "@/lib/scan-utils";
+import { ARTIFACT_SCANS_PER_PAGE, artifactScansKey } from "@/lib/query-keys";
+import {
+  isScanIncomplete,
+  isScanNotCataloged,
+  NOT_CATALOGED_EXPLANATION,
+} from "@/lib/scan-utils";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +27,7 @@ import {
   ScanTypeBadge,
   scanTypeLabel,
 } from "@/components/common/scan-type-badge";
+import { ListError } from "@/components/common/list-error";
 
 const SCAN_STATUS_BADGE: Record<string, string> = {
   completed: "text-emerald-600 bg-emerald-100 dark:bg-emerald-950/40",
@@ -55,14 +64,28 @@ export function ArtifactScansSection({
    */
   analyzable?: boolean;
 }) {
-  const t = useTranslations("repositories");
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["security", "artifact-scans", artifactId],
-    queryFn: () => securityApi.listArtifactScans(artifactId),
+  // The per-scan page is part of the admin area.
+  const { user } = useAuth();
+  const isAdmin = !!user?.is_admin;
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, error, refetch, isPlaceholderData } = useQuery({
+    queryKey: artifactScansKey(artifactId, page),
+    queryFn: () =>
+      securityApi.listArtifactScans(artifactId, {
+        page,
+        per_page: ARTIFACT_SCANS_PER_PAGE,
+      }),
     retry: false,
+    placeholderData: (prev) => prev,
   });
 
   const scans = data?.items ?? [];
+  // `total` counts every recorded row. A page can show fewer rows than it
+  // holds, because the server folds its not_applicable rows into one.
+  const total = data?.total ?? 0;
+  // The list can shrink while a later page is open; fall back to the last page.
+  const lastPage = Math.max(1, Math.ceil(total / ARTIFACT_SCANS_PER_PAGE));
+  if (data && !isPlaceholderData && page > lastPage) setPage(lastPage);
 
   const columns: DataTableColumn<ScanResult>[] = [
     {
@@ -104,7 +127,10 @@ export function ArtifactScansSection({
       accessor: (s) => s.findings_count,
       sortable: true,
       cell: (s) =>
-        isScanNotCataloged(s.status, s.scan_completeness) ? (
+        // A scan without a result has no findings count; its 0 is a placeholder.
+        isScanIncomplete(s.status) ? (
+          <span className="text-xs text-muted-foreground">not assessed</span>
+        ) : isScanNotCataloged(s.status, s.scan_completeness) ? (
           <span className="text-xs text-muted-foreground" title={NOT_CATALOGED_EXPLANATION}>
             {t("notAssessed_Nosg")}
           </span>
@@ -153,31 +179,25 @@ export function ArtifactScansSection({
     <div className="space-y-4" data-testid="artifact-scans-section">
       <div className="flex items-center gap-3">
         <ShieldAlert className="size-5 text-muted-foreground" />
-        <h3 className="text-sm font-medium">{t("scanResults_tNIu")}</h3>
-        {scans.length > 0 && (
+        <h3 className="text-sm font-medium">Scan Results</h3>
+        {total > 0 && (
           <Badge variant="secondary" className="text-xs">
-            {t("scan_1EpO", { length: scans.length })}{scans.length === 1 ? "" : "s"}
+            {total} scan{total === 1 ? "" : "s"}
           </Badge>
         )}
       </div>
 
-      {isError ? (
-        <div className="flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/30">
-          <AlertTriangle className="size-5 text-red-600 dark:text-red-500 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-medium text-red-800 dark:text-red-400">
-              {t("couldNotLoadScan_gmWw")}
-            </p>
-            <p className="text-xs text-red-700 dark:text-red-500 mt-1">
-              {error instanceof Error
-                ? error.message
-                : "Unable to load scan results for this artifact."}
-            </p>
-          </div>
-        </div>
+      {isError && !data ? (
+        <ListError
+          className="rounded-lg border"
+          title="Could not load scan results"
+          error={error}
+          onRetry={refetch}
+          onPreviousPage={page > 1 ? () => setPage(page - 1) : undefined}
+        />
       ) : isLoading ? (
         <Skeleton className="h-24 w-full" />
-      ) : scans.length === 0 ? (
+      ) : total === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <Clock className="size-10 text-muted-foreground/50 mb-3" />
           <p className="text-sm text-muted-foreground">
@@ -187,19 +207,24 @@ export function ArtifactScansSection({
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             {analyzable
-              ? "Trigger a scan from the artifact actions menu to populate this section."
+              ? isAdmin
+                ? "Trigger a scan from the artifact actions menu to populate this section."
+                : SCAN_NEEDS_ADMIN
               : PROXY_SCAN_AVAILABILITY_NOTE}
           </p>
         </div>
       ) : (
         <DataTable
-          columns={columns}
+          columns={isAdmin ? columns : columns.filter((c) => c.id !== "actions")}
           data={scans}
-          page={1}
-          pageSize={scans.length}
-          total={scans.length}
-          onPageChange={() => {}}
-          emptyMessage={t("noScanResults_j96V")}
+          page={page}
+          pageSize={ARTIFACT_SCANS_PER_PAGE}
+          total={total}
+          onPageChange={setPage}
+          fetching={isPlaceholderData}
+          emptyMessage="No scan results"
+          error={error}
+          onRetry={refetch}
           rowKey={(s) => s.id}
         />
       )}

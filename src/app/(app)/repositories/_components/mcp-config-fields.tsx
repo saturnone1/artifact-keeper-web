@@ -44,21 +44,21 @@ import {
   isBroadNamespaceGlob,
   validateNamespacePrefix,
 } from "@/lib/mcp/format";
-import { useRepositories } from "@/hooks/use-repositories";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { mcpGlobSaveError, type McpGlobSaveError } from "@/lib/api/mcp-settings";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { RepositoryPicker } from "@/components/common/repository-picker";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 // ---------------------------------------------------------------------------
 // Value shape and pure helpers
@@ -240,8 +240,8 @@ export function mcpCreateKeys(repoType: string): ReadonlySet<McpConfigKey> {
 /**
  * The MCP fields of a create request, limited to what the backend accepts for
  * the type. A hosted repository always states its package policy (explicit
- * beats the server default in an audit trail) and sends the backing map only
- * under `own-repos`, where it means something. Everything else is sent only
+ * beats the server default in an audit trail) and sends the backing map under
+ * either policy: `open` resolves through it too (#1434). Everything else is sent only
  * when it differs from the default, so a backend that predates a setting is
  * not asked to store it; the locks only when an instance administrator set
  * them (anyone else gets 403).
@@ -260,9 +260,7 @@ export function buildMcpCreateFields(
   out.mcp_package_policy = value.mcp_package_policy;
   if (value.mcp_namespace_allow.length > 0) out.mcp_namespace_allow = value.mcp_namespace_allow;
   const repos = pruneRepos(value.mcp_package_repos);
-  if (value.mcp_package_policy === "own-repos" && Object.keys(repos).length > 0) {
-    out.mcp_package_repos = repos;
-  }
+  if (Object.keys(repos).length > 0) out.mcp_package_repos = repos;
   return out;
 }
 
@@ -532,8 +530,8 @@ const POLICY_OPTIONS: RadioOption<McpPackagePolicy>[] = [
   },
   {
     value: "open",
-    label: "Open catalog: packages are not resolved or gated",
-    hint: "packages[] is stored and served as published.",
+    label: "Open: also accept packages that name another registry",
+    hint: "Every package must still be found in a backing repository; served with Artifact Keeper coordinates and gated all the same.",
   },
 ];
 
@@ -627,40 +625,27 @@ interface BackingPickerProps {
   idPrefix: string;
   type: (typeof MCP_BACKABLE_REGISTRY_TYPES)[number];
   selected: string | undefined;
-  repositories: Repository[];
   onChange: (key: string | undefined) => void;
   readOnly: boolean;
 }
 
-function BackingPicker({ idPrefix, type, selected, repositories, onChange, readOnly }: BackingPickerProps) {
-  const t = useTranslations("repositories");
+function BackingPicker({ idPrefix, type, selected, onChange, readOnly }: BackingPickerProps) {
   const id = `${idPrefix}-mcp-backing-${type}`;
-  const formats = MCP_BACKING_FORMATS[type];
-  const options = repositories.filter((r) => formats.includes(r.format));
-  // A stored mapping may name a repository this list does not carry (no read
-  // grant, or past the first page); keep it selectable instead of blanking it.
-  const missing = selected && !options.some((r) => r.key === selected);
   return (
     <div className="space-y-1" data-testid={`mcp-backing-${type}`}>
       <Label htmlFor={id}>{REGISTRY_TYPE_LABEL[type]}</Label>
-      <Select
-        value={selected ?? NONE}
-        onValueChange={(v) => onChange(v === NONE ? undefined : v)}
+      {/* A stored mapping may name a repository the caller cannot read; its key is shown as it is. */}
+      <RepositoryPicker
+        id={id}
+        aria-label={`${REGISTRY_TYPE_LABEL[type]} backing repository`}
+        noneLabel="None"
+        value={selected ?? ""}
+        valueKind="key"
+        scopes={MCP_BACKING_FORMATS[type].map((format) => ({ format }))}
+        getLabel={(r) => `${r.key} (${r.repo_type})`}
         disabled={readOnly}
-      >
-        <SelectTrigger id={id} className="w-full" aria-label={`${REGISTRY_TYPE_LABEL[type]} backing repository`}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NONE}>{t("none_bu9m")}</SelectItem>
-          {missing && <SelectItem value={selected}>{selected}</SelectItem>}
-          {options.map((r) => (
-            <SelectItem key={r.key} value={r.key}>
-              {`${r.key} (${r.repo_type})`}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+        onSelect={(r) => onChange(r?.key)}
+      />
     </div>
   );
 }
@@ -674,8 +659,6 @@ export interface McpConfigFieldsProps {
   repoType: string;
   value: McpConfigValue;
   onChange: (next: McpConfigValue) => void;
-  /** Candidate backing repositories (filtered per registryType here). */
-  repositories: Repository[];
   /** Settings to render; defaults to every setting of the repository type. */
   visibleKeys?: ReadonlySet<McpConfigKey>;
   /** Stored lock on the posture (read from the repository, not the form). */
@@ -702,7 +685,6 @@ export function McpConfigFields({
   repoType,
   value,
   onChange,
-  repositories,
   visibleKeys,
   postureLocked = false,
   probeLocked = false,
@@ -779,13 +761,15 @@ export function McpConfigFields({
         >
           {value.mcp_package_policy === "open" && (
             <AmberNote>
-              {t("anOpenCatalogIs_aBP7")}
+              A package that names another registry is looked up by name and
+              version in the backing repository and served from there, so
+              the same name has to mean the same package.
             </AmberNote>
           )}
         </RadioField>
       )}
 
-      {shows("mcp_package_repos") && value.mcp_package_policy === "own-repos" && (
+      {shows("mcp_package_repos") && (
         <div className="space-y-3" role="group" aria-labelledby={fid("backing-heading")}>
           <p id={fid("backing-heading")} className="text-sm font-medium">
             {t("backingRepositories_Dthb")}
@@ -797,7 +781,6 @@ export function McpConfigFields({
                 idPrefix={idPrefix}
                 type={type}
                 selected={value.mcp_package_repos[type]}
-                repositories={repositories}
                 readOnly={readOnly}
                 onChange={(key) =>
                   set({ mcp_package_repos: { ...value.mcp_package_repos, [type]: key } })
@@ -1072,9 +1055,6 @@ interface McpSettingsSectionProps {
 
 /** The MCP section of the Settings tab; non-administrators see it read-only. */
 export function McpSettingsSection({ repository, form, readOnly, canLock = false }: McpSettingsSectionProps) {
-  const t = useTranslations("repositories");
-  const pickers = form.visibleKeys.has("mcp_package_repos");
-  const { data } = useRepositories({ per_page: 1000 }, { enabled: pickers });
   return (
     <section aria-labelledby="settings-mcp-heading">
       <div className="mb-4">
@@ -1092,7 +1072,6 @@ export function McpSettingsSection({ repository, form, readOnly, canLock = false
         repoType={repository.repo_type}
         value={form.value}
         onChange={form.onChange}
-        repositories={data?.items ?? []}
         visibleKeys={form.visibleKeys}
         postureLocked={repository.mcp_remote_posture_locked === true}
         probeLocked={repository.mcp_probe_remotes_locked === true}

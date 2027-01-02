@@ -18,8 +18,10 @@ import type {
   CreateAccessTokenResponse,
 } from "@/lib/api/profile";
 import type { RepoSelector } from "@/lib/api/service-accounts";
+import { serviceAccountsApi } from "@/lib/api/service-accounts";
 import {
   backendAtLeast,
+  PERSONAL_TOKEN_PREVIEW_MIN,
   PERSONAL_TOKEN_REPO_SELECTOR_MIN,
 } from "@/lib/backend-version";
 import { useAuth } from "@/providers/auth-provider";
@@ -184,7 +186,7 @@ export default function AccessTokensPage() {
     setTokenRepoSelector({});
   };
 
-  const { data: accessTokens = [], isLoading: tokensLoading } = useQuery({
+  const { data: accessTokens = [], isLoading: tokensLoading, error, refetch } = useQuery({
     queryKey: ["profile", "access-tokens"],
     queryFn: () => profileApi.listAccessTokens(),
   });
@@ -200,6 +202,12 @@ export default function AccessTokensPage() {
   const personalRepoSelector = backendAtLeast(
     health?.version,
     PERSONAL_TOKEN_REPO_SELECTOR_MIN
+  );
+  // Below this release only the admin-only service-account preview exists,
+  // and for an admin its answer is the admin's own readable set (#1333)
+  const personalPreview = backendAtLeast(
+    health?.version,
+    PERSONAL_TOKEN_PREVIEW_MIN
   );
 
   const createTokenMutation = useMutation({
@@ -294,7 +302,7 @@ export default function AccessTokensPage() {
           : "A token can do only what your account can, in every repository your account can reach."}
       </p>
 
-      {accessTokens.length === 0 && !tokensLoading ? (
+      {accessTokens.length === 0 && !tokensLoading && !error ? (
         <EmptyState
           icon={Key}
           title={tk("noAccessTokens_59SZ")}
@@ -305,6 +313,8 @@ export default function AccessTokensPage() {
           columns={tokenColumns}
           data={accessTokens}
           loading={tokensLoading}
+          error={error}
+          onRetry={refetch}
           rowKey={(t) => t.id}
           emptyMessage={tk("noAccessTokensFound_wNgB")}
         />
@@ -363,6 +373,13 @@ export default function AccessTokensPage() {
               onCancel={() => setCreateOpen(false)}
               submitLabel={tk("createToken_LS9F")}
               showRepoSelector={personalRepoSelector}
+              repoSelectorPreview={
+                personalPreview
+                  ? profileApi.previewAccessTokenRepoSelector
+                  : user?.is_admin
+                    ? serviceAccountsApi.previewRepoSelector
+                    : undefined
+              }
               repoSelector={tokenRepoSelector}
               onRepoSelectorChange={setTokenRepoSelector}
               notice={

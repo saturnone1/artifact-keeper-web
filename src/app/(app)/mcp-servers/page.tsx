@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Plug } from "lucide-react";
+import { Plug } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +24,7 @@ import {
   type McpGalleryView,
   type McpServerFilters,
 } from "@/components/mcp/server-filters";
+import { ListError } from "@/components/common/list-error";
 import { mcpApi } from "@/lib/api/mcp";
 import { packagesApi } from "@/lib/api/packages";
 import { repositoriesApi } from "@/lib/api/repositories";
@@ -99,8 +100,14 @@ export default function McpCatalogPage() {
         ))}
       </McpServerGrid>
     );
-  } else if (repos.isError) {
-    body = <EmptyState icon={AlertTriangle} title={t("couldNotLoadMcp_Qu7J")} />;
+  } else if (repos.isError && !repos.data) {
+    body = (
+      <ListError
+        title="Could not load MCP repositories"
+        error={repos.error}
+        onRetry={repos.refetch}
+      />
+    );
   } else if (repoKeys.length === 0) {
     body = (
       <EmptyState

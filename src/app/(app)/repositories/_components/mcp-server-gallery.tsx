@@ -24,6 +24,7 @@ import {
   type McpGalleryView,
   type McpServerFilters,
 } from "@/components/mcp/server-filters";
+import { ListError } from "@/components/common/list-error";
 import { mcpApi } from "@/lib/api/mcp";
 import { packagesApi } from "@/lib/api/packages";
 import { mcpKeys } from "@/lib/mcp/query-keys";
@@ -148,13 +149,9 @@ export function McpServerGallery({ repositoryKey, repositoryType }: McpServerGal
         ))}
       </McpServerGrid>
     );
-  } else if (servers.isError) {
+  } else if (servers.isError && !servers.data) {
     body = (
-      <EmptyState
-        icon={AlertTriangle}
-        title={t("couldNotLoadServers_mHle")}
-        description={servers.error instanceof Error ? servers.error.message : undefined}
-      />
+      <ListError title="Could not load servers" error={servers.error} onRetry={servers.refetch} />
     );
   } else if (shown.length === 0 && (filtered || loaded.length > 0)) {
     body = (

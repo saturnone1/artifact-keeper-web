@@ -18,7 +18,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { approvalsApi } from "@/lib/api/approvals";
-import { ApiError } from "@/lib/api/fetch";
+import { artifactsApi } from "@/lib/api/artifacts";
 import { mutationErrorToast } from "@/lib/error-utils";
 import type { ApprovalRequest } from "@/types/promotion";
 import { APPROVAL_STATUS_COLORS } from "@/types/promotion";
@@ -53,6 +53,30 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // -- helpers --
+
+/** The server leaves the name out for accounts that were deleted. */
+function requester(request: ApprovalRequest): string {
+  return request.requested_by_username ?? request.requested_by;
+}
+
+/**
+ * Name and version of the artifact (#1419). A request only carries its id, so
+ * the id stays when the artifact cannot be loaded, as when it was deleted.
+ */
+function ArtifactLabel({ id }: { id: string }) {
+  const { data } = useQuery({
+    queryKey: ["artifact", id],
+    queryFn: () => artifactsApi.getById(id),
+    staleTime: 5 * 60_000,
+  });
+  if (!data) return <span className="font-mono text-xs">{id}</span>;
+  return (
+    <span title={data.path}>
+      {data.name}
+      {data.version && ` ${data.version}`}
+    </span>
+  );
+}
 
 function PolicySummary({ request }: { request: ApprovalRequest }) {
   const t = useTranslations("approvals");
@@ -128,6 +152,8 @@ export default function ApprovalsPage() {
   const {
     data: pendingData,
     isLoading: pendingLoading,
+    error: pendingError,
+    refetch: refetchPending,
   } = useQuery({
     queryKey: ["approvals", "pending", pendingPage],
     queryFn: () =>
@@ -141,6 +167,8 @@ export default function ApprovalsPage() {
   const {
     data: historyData,
     isLoading: historyLoading,
+    error: historyError,
+    refetch: refetchHistory,
   } = useQuery({
     queryKey: ["approvals", "history", historyPage, historyStatus],
     queryFn: () =>
@@ -263,8 +291,8 @@ export default function ApprovalsPage() {
     header: t("artifact_qneL"),
     accessor: (r) => r.artifact_id,
     cell: (r) => (
-      <span className="text-sm font-medium font-mono truncate max-w-[200px] block">
-        {r.artifact_id}
+      <span className="text-sm font-medium truncate max-w-[280px] block">
+        <ArtifactLabel id={r.artifact_id} />
       </span>
     ),
   };
@@ -289,11 +317,11 @@ export default function ApprovalsPage() {
     promotionPathColumn,
     {
       id: "requested_by",
-      header: t("requestedBy_NDlZ"),
-      accessor: (r) => r.requested_by,
+      header: "Requested By",
+      accessor: requester,
       sortable: true,
       cell: (r) => (
-        <span className="text-sm text-muted-foreground">{r.requested_by}</span>
+        <span className="text-sm text-muted-foreground">{requester(r)}</span>
       ),
     },
     {
@@ -360,21 +388,21 @@ export default function ApprovalsPage() {
     },
     {
       id: "requested_by",
-      header: t("requestedBy_NDlZ"),
-      accessor: (r) => r.requested_by,
+      header: "Requested By",
+      accessor: requester,
       sortable: true,
       cell: (r) => (
-        <span className="text-sm text-muted-foreground">{r.requested_by}</span>
+        <span className="text-sm text-muted-foreground">{requester(r)}</span>
       ),
     },
     {
       id: "reviewed_by",
-      header: t("reviewedBy_Plyk"),
-      accessor: (r) => r.reviewed_by ?? "",
+      header: "Reviewed By",
+      accessor: (r) => r.reviewed_by_username ?? r.reviewed_by ?? "",
       sortable: true,
       cell: (r) => (
         <span className="text-sm text-muted-foreground">
-          {r.reviewed_by ?? "-"}
+          {r.reviewed_by_username ?? r.reviewed_by ?? "-"}
         </span>
       ),
     },
@@ -432,6 +460,7 @@ export default function ApprovalsPage() {
             icon={Clock}
             label={t("pendingRequests_Rdqg")}
             value={pendingTotal}
+            unavailable={!pendingData}
             color={pendingTotal > 0 ? "yellow" : "green"}
           />
           <StatCard
@@ -477,7 +506,7 @@ export default function ApprovalsPage() {
               data={[]}
               loading
             />
-          ) : pendingItems.length === 0 ? (
+          ) : pendingItems.length === 0 && !pendingError ? (
             <EmptyState
               icon={Inbox}
               title={t("noPendingApprovals_BU1g")}
@@ -492,7 +521,9 @@ export default function ApprovalsPage() {
               pageSize={perPage}
               onPageChange={setPendingPage}
               rowKey={(r) => r.id}
-              emptyMessage={t("noPendingApprovalRequests_PhuR")}
+              emptyMessage="No pending approval requests."
+              error={pendingError}
+              onRetry={refetchPending}
             />
           )}
         </TabsContent>
@@ -527,7 +558,7 @@ export default function ApprovalsPage() {
               data={[]}
               loading
             />
-          ) : historyItems.length === 0 ? (
+          ) : historyItems.length === 0 && !historyError ? (
             <EmptyState
               icon={ClipboardCheck}
               title={t("noApprovalHistory_THFi")}
@@ -542,7 +573,9 @@ export default function ApprovalsPage() {
               pageSize={perPage}
               onPageChange={setHistoryPage}
               rowKey={(r) => r.id}
-              emptyMessage={t("noApprovalHistoryFound_hJJg")}
+              emptyMessage="No approval history found."
+              error={historyError}
+              onRetry={refetchHistory}
             />
           )}
         </TabsContent>
@@ -572,10 +605,10 @@ export default function ApprovalsPage() {
           {actionDialog && (
             <div className="space-y-4">
               <div className="rounded-md border p-3 space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{t("artifact_qneL")}</span>
-                  <span className="font-mono text-xs">
-                    {actionDialog.request.artifact_id}
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Artifact</span>
+                  <span className="min-w-0 break-all text-right font-medium">
+                    <ArtifactLabel id={actionDialog.request.artifact_id} />
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -591,8 +624,8 @@ export default function ApprovalsPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{t("requestedBy_UQjC")}</span>
-                  <span>{actionDialog.request.requested_by}</span>
+                  <span className="text-muted-foreground">Requested by</span>
+                  <span>{requester(actionDialog.request)}</span>
                 </div>
                 {actionDialog.request.artifact_checksum_sha256 && (
                   <div className="flex items-start justify-between gap-4">

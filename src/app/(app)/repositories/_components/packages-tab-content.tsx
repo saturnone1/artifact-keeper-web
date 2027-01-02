@@ -14,6 +14,7 @@ import {
   FolderTree,
   GitBranch,
   FileJson,
+  ExternalLink,
 } from "lucide-react";
 
 import { packagesApi } from "@/lib/api/packages";
@@ -52,6 +53,7 @@ import { PackageMetadataViewer } from "./package-metadata-viewer";
 import { McpServerGallery } from "./mcp-server-gallery";
 import { isMcpFormat } from "@/lib/mcp/format";
 import { SafeText } from "@/components/common/safe-text";
+import { ListError } from "@/components/common/list-error";
 
 interface PackagesTabContentProps {
   repositoryKey: string;
@@ -81,7 +83,7 @@ function CatalogPackagesTab({
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
 
   // Fetch packages for this repository
-  const { data: packagesData, isLoading: packagesLoading } = useQuery({
+  const { data: packagesData, isLoading: packagesLoading, error: packagesError, refetch: refetchPackages } = useQuery({
     queryKey: ["repo-packages", repositoryKey, search, page, pageSize],
     queryFn: () =>
       packagesApi.list({
@@ -106,7 +108,7 @@ function CatalogPackagesTab({
   });
 
   // Fetch versions for selected package
-  const { data: packageVersions, isLoading: versionsLoading } = useQuery({
+  const { data: packageVersions, isLoading: versionsLoading, error: versionsError, refetch: refetchVersions } = useQuery({
     queryKey: ["package-versions", selectedPackageId],
     queryFn: () => packagesApi.getVersions(selectedPackageId!),
     enabled: !!selectedPackageId,
@@ -129,6 +131,8 @@ function CatalogPackagesTab({
         pkg={selectedPkg}
         versions={packageVersions ?? []}
         versionsLoading={versionsLoading}
+        versionsError={versionsError}
+        onRetryVersions={refetchVersions}
         repositoryKey={repositoryKey}
         repositoryFormat={repositoryFormat}
         repositoryType={repositoryType}
@@ -235,7 +239,9 @@ function CatalogPackagesTab({
           setPage(1);
         }}
         loading={packagesLoading}
-        emptyMessage={t("noPackagesInThis_AmoB")}
+        error={packagesError}
+        onRetry={refetchPackages}
+        emptyMessage="No packages in this repository yet."
         rowKey={(p) => p.id}
         onRowClick={handleSelectPackage}
       />
@@ -245,10 +251,22 @@ function CatalogPackagesTab({
 
 // --- Package Detail View (drill-down) ---
 
+function packageHomepage(value: unknown): string | undefined {
+  if (typeof value !== "string" || !/^https?:\/\//i.test(value.trim())) return;
+  try {
+    const url = new URL(value);
+    if (!url.username && !url.password) return url.href;
+  } catch {
+    // Malformed package metadata should not prevent the overview from loading.
+  }
+}
+
 function PackageDetailView({
   pkg,
   versions,
   versionsLoading,
+  versionsError,
+  onRetryVersions,
   repositoryKey,
   repositoryFormat,
   repositoryType,
@@ -257,6 +275,8 @@ function PackageDetailView({
   pkg: Package;
   versions: PackageVersion[];
   versionsLoading: boolean;
+  versionsError: unknown;
+  onRetryVersions: () => unknown;
   repositoryKey: string;
   repositoryFormat: string;
   repositoryType?: string;
@@ -267,9 +287,10 @@ function PackageDetailView({
   const { data: formatHandlers } = useFormatHandlers();
   // Hidden when the backend has no observed count (#1085).
   const downloads = formatPackageDownloads(pkg.download_count);
-  const license = (pkg.metadata as Record<string, unknown> | undefined)?.license as string | undefined;
-  const author = (pkg.metadata as Record<string, unknown> | undefined)?.author as string | undefined;
-  const meta = pkg.metadata as Record<string, unknown> | undefined;
+  const meta = pkg.metadata;
+  const license = typeof meta?.license === "string" ? meta.license : undefined;
+  const author = typeof meta?.author === "string" ? meta.author : undefined;
+  const homepage = packageHomepage(meta?.homepage_url);
 
   return (
     <div className="space-y-6">
@@ -334,7 +355,20 @@ function PackageDetailView({
 
           {/* Metadata grid */}
           <div>
-            <h4 className="text-sm font-medium mb-2">{t("details_3D3s")}</h4>
+            <div className="mb-2 flex items-center justify-between">
+              <h4 className="text-sm font-medium">Details</h4>
+              {homepage && (
+                <a
+                  href={homepage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                >
+                  Homepage
+                  <ExternalLink aria-hidden="true" className="size-3.5" />
+                </a>
+              )}
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <MetadataItem label={t("format_BBpd")} value={repositoryFormat} />
               <MetadataItem label={t("repository_MSOG")} value={pkg.repository_key} />
@@ -362,6 +396,8 @@ function PackageDetailView({
             <div className="flex items-center justify-center py-12">
               <Loader2 className="size-5 animate-spin text-muted-foreground" />
             </div>
+          ) : versionsError && versions.length === 0 ? (
+            <ListError error={versionsError} onRetry={onRetryVersions} />
           ) : versions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Tag className="size-8 text-muted-foreground/40 mb-2" />

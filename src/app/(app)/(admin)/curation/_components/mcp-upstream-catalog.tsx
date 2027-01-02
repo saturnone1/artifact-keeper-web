@@ -11,12 +11,13 @@ import { toast } from "sonner";
 
 import { mcpApi } from "@/lib/api/mcp";
 import { mcpKeys } from "@/lib/mcp/query-keys";
-import { mutationErrorToast, toUserMessage } from "@/lib/error-utils";
+import { mutationErrorToast } from "@/lib/error-utils";
 import type { McpCatalogItem } from "@/types/mcp";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ListError } from "@/components/common/list-error";
 import { McpCatalogNotes, McpNotAvailable, McpReviewStatusBadge, McpSummaryChips } from "./mcp-queue-parts";
 
 /**
@@ -94,9 +95,12 @@ export function McpUpstreamCatalog({ repoKey }: { repoKey: string }) {
       )}
 
       {query.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {toUserMessage(query.error, t("couldnTLoadThe_Zvnm"))}
-        </p>
+        <ListError
+          title="Couldn't load the upstream catalog"
+          error={query.error}
+          onRetry={query.refetch}
+          stale={entries.length > 0}
+        />
       )}
 
       {!query.isLoading && !query.isError && entries.length === 0 && (

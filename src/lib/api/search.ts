@@ -9,6 +9,7 @@ import type {
 } from '@artifact-keeper/sdk';
 import type { Artifact, PaginatedResponse } from '@/types';
 import { assertData, narrowEnum } from '@/lib/api/fetch';
+import type { QuarantineFields } from '@/lib/quarantine';
 import { unwrap } from '@/lib/sdk-utils';
 
 export interface SearchResult {
@@ -20,12 +21,7 @@ export interface SearchResult {
   format?: string;
   version?: string;
   size_bytes?: number;
-  /**
-   * Raw quarantine status (backend 1.11.0+); absent on an older backend, which
-   * `@/lib/quarantine` reads as "not reported". The backend withholds the
-   * reason from search results.
-   */
-  quarantine_status?: string;
+  quarantine_status?: string | null;
   quarantine_until?: string | null;
   created_at: string;
   highlights?: string[];
@@ -59,17 +55,19 @@ export interface ChecksumSearchParams {
   algorithm?: 'sha256' | 'sha1' | 'md5';
 }
 
-/** A single facet bucket: a value and how many results carry it. */
+/**
+ * A single facet bucket. `count` covers every artifact the caller can see, not
+ * the current results, so it must not be shown as a number of results.
+ */
 export interface SearchFacet {
   value: string;
   count: number;
 }
 
 /**
- * Aggregations returned alongside advanced search results. The OpenSearch
- * backend computes these server-side so the UI can show counts per format and
- * per repository without a second round trip. Each array is sorted by the
- * backend in descending count order.
+ * Aggregations returned alongside advanced search results, independent of the
+ * query and its filters (backend 1.13). Each array holds at most 20 values,
+ * sorted by the backend in descending count order.
  */
 export interface SearchFacets {
   formats: SearchFacet[];
@@ -92,6 +90,9 @@ const SEARCH_RESULT_TYPES = new Set<SearchResult['type']>(['artifact', 'package'
 // back to 'artifact' for unrecognized values rather than throwing — search
 // UIs should still render unknown items.
 function adaptSearchResult(sdk: SearchResultItem): SearchResult {
+  // The SDK type does not model the quarantine fields yet. Every 1.13 backend
+  // sends the status, and the end of a timed hold; the reason is never listed.
+  const quarantine = sdk as SearchResultItem & QuarantineFields;
   return {
     id: sdk.id,
     type: narrowEnum(sdk.type, SEARCH_RESULT_TYPES, 'artifact'),
@@ -101,16 +102,13 @@ function adaptSearchResult(sdk: SearchResultItem): SearchResult {
     format: sdk.format ?? undefined,
     version: sdk.version ?? undefined,
     size_bytes: sdk.size_bytes ?? undefined,
-    quarantine_status: sdk.quarantine_status,
-    quarantine_until: sdk.quarantine_until,
+    quarantine_status: quarantine.quarantine_status,
+    quarantine_until: quarantine.quarantine_until,
     created_at: sdk.created_at,
     highlights: sdk.highlights ?? undefined,
   };
 }
 
-// ChecksumSearchResponse.artifacts uses ChecksumArtifact, which is a strict
-// subset of the local Artifact (no checksum_sha256, content_type, etc.).
-// Adapt by filling in known fields and leaving the rest as defaults.
 function adaptChecksumArtifact(sdk: ChecksumArtifact): Artifact {
   return {
     id: sdk.id,
@@ -119,10 +117,10 @@ function adaptChecksumArtifact(sdk: ChecksumArtifact): Artifact {
     name: sdk.name,
     version: sdk.version ?? undefined,
     size_bytes: sdk.size_bytes,
-    checksum_sha256: '',
-    content_type: '',
-    download_count: 0,
-    created_at: '',
+    checksum_sha256: sdk.checksum_sha256,
+    content_type: sdk.content_type,
+    download_count: sdk.download_count,
+    created_at: sdk.created_at,
   };
 }
 

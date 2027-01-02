@@ -13,7 +13,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DataTablePagination } from "@/components/common/data-table-pagination";
+import {
+  DataTablePagination,
+  useStepBackFromEmptyPage,
+} from "@/components/common/data-table-pagination";
+import { ListError } from "@/components/common/list-error";
 import { artifactsApi } from "@/lib/api/artifacts";
 import { isPomFile, mavenFilePath } from "@/lib/maven";
 import { cn, formatBytes } from "@/lib/utils";
@@ -23,6 +27,9 @@ interface MavenComponentListProps {
   components: MavenComponent[];
   loading?: boolean;
   emptyMessage?: string;
+  /** As in `DataTable` */
+  error?: unknown;
+  onRetry?: () => unknown;
   /**
    * Total component count from the server.  Used for the "showing N of M"
    * helper text and to drive pagination when paginated.  Optional.
@@ -59,6 +66,8 @@ export function MavenComponentList({
   loading = false,
   // M7: actionable default — tells the user what to do, not just that it's empty.
   emptyMessage = "No Maven components found. Switch to Flat to see raw files, or push an artifact with valid GAV coordinates.",
+  error,
+  onRetry,
   total,
   page = 1,
   pageSize = 20,
@@ -67,7 +76,14 @@ export function MavenComponentList({
   onFileSelect,
   formatDownloadPath,
 }: MavenComponentListProps) {
-  const t = useTranslations("repositories");
+  useStepBackFromEmptyPage({
+    empty: !loading && components.length === 0,
+    total,
+    page,
+    pageSize,
+    onPageChange,
+  });
+
   if (loading) {
     return (
       // M3: announce loading to AT — without aria-live, SR users get silence
@@ -87,6 +103,17 @@ export function MavenComponentList({
     );
   }
 
+  if (!components.length && error) {
+    return (
+      <ListError
+        className="rounded-md border"
+        error={error}
+        onRetry={onRetry}
+        onPreviousPage={page > 1 && onPageChange ? () => onPageChange(page - 1) : undefined}
+      />
+    );
+  }
+
   if (!components.length) {
     return (
       <div
@@ -100,6 +127,7 @@ export function MavenComponentList({
 
   return (
     <div className="space-y-4">
+      {!!error && <ListError stale error={error} onRetry={onRetry} />}
       <div className="rounded-md border" data-testid="maven-component-list">
         <ul className="divide-y" role="list">
           {components.map((c) => (

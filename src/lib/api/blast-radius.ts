@@ -35,6 +35,12 @@ export type {
 export type BlastRadiusResponse = Omit<SdkBlastRadiusResponse, "proxy_exposure"> & {
   proxy_exposure?: ProxyBlastRadius;
 };
+/**
+ * `proxy_exposure` (exposure through proxy-cached content) is absent from a
+ * backend older than the one the SDK was generated from, so it is optional.
+ */
+export type BlastRadiusResponse = Omit<SdkBlastRadiusResponse, "proxy_exposure"> &
+  Partial<Pick<SdkBlastRadiusResponse, "proxy_exposure">>;
 export type BlastRadiusTarget = BlastRadiusTargetInfo;
 export type BlastRadiusDownloader = BlastDownloader;
 
@@ -138,22 +144,26 @@ const DownloaderSchema = z
   })
   .passthrough();
 
-const ProxyExposureSchema = z
-  .object({
-    affected_digest_count: z.number(),
-    affected_repo_count: z.number(),
-    anonymous_download_present: z.boolean(),
-    // `included` | `not_applicable`; a plain string like `access_scope`.
-    coverage: z.string(),
-    download_count: z.number(),
-    downloader_user_count: z.number(),
-  })
-  .passthrough();
+/**
+ * Files cached from remote repositories, which `summary` and `affected_repos`
+ * leave out. The server counts them only for a CVE; `coverage` is
+ * `not_applicable` and every number a placeholder for an artifact.
+ */
+const ProxyExposureSchema = z.object({
+  coverage: z.string(),
+  affected_digest_count: z.number(),
+  affected_repo_count: z.number(),
+  download_count: z.number(),
+  downloader_user_count: z.number(),
+  anonymous_download_present: z.boolean(),
+});
+export type ProxyExposure = z.infer<typeof ProxyExposureSchema>;
 
 const BlastRadiusSchema = z
   .object({
     target: TargetSchema,
     summary: SummarySchema,
+    proxy_exposure: ProxyExposureSchema.nullish(),
     affected_repos: z.array(AffectedRepoSchema),
     downloaders: z.array(DownloaderSchema),
     total_downloaders: z.number(),
@@ -180,6 +190,7 @@ export function parseBlastRadius(data: unknown): BlastRadiusResponse {
       distinct_ip_count: parsed.data.summary.distinct_ip_count,
       total_download_count: parsed.data.summary.total_download_count,
     },
+    proxy_exposure: parsed.data.proxy_exposure ?? undefined,
     affected_repos: parsed.data.affected_repos.map((r) => ({
       repository_id: r.repository_id,
       repository_key: r.repository_key,

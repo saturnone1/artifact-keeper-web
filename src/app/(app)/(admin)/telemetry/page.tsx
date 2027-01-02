@@ -84,13 +84,13 @@ export default function TelemetryPage() {
   const [detailCrash, setDetailCrash] = useState<CrashReport | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CrashReport | null>(null);
 
-  const { data: settings, isLoading: settingsLoading } = useQuery({
+  const { data: settings, isLoading: settingsLoading, error: settingsError, refetch: refetchSettings } = useQuery({
     queryKey: ["telemetry-settings"],
     queryFn: () => telemetryApi.getSettings(),
     enabled: !!user?.is_admin,
   });
 
-  const { data: crashes, isLoading: crashesLoading } = useQuery({
+  const { data: crashes, isLoading: crashesLoading, error: crashesError, refetch: refetchCrashes } = useQuery({
     queryKey: ["telemetry-crashes"],
     queryFn: () => telemetryApi.listCrashes({ per_page: 100 }),
     enabled: !!user?.is_admin,
@@ -183,24 +183,28 @@ export default function TelemetryPage() {
           icon={Radio}
           label={t("telemetry_bdTg")}
           value={settings?.enabled ? "Enabled" : "Disabled"}
+          unavailable={!settings}
           color={settings?.enabled ? "green" : "default"}
         />
         <StatCard
           icon={Bug}
           label={t("totalCrashes_v18z")}
           value={totalCrashes}
+          unavailable={!crashes}
           color={totalCrashes > 0 ? "red" : "green"}
         />
         <StatCard
           icon={Send}
           label={t("pendingSubmit_2Svg")}
           value={pendingCount}
+          unavailable={!pending}
           color={pendingCount > 0 ? "yellow" : "green"}
         />
         <StatCard
           icon={Shield}
           label={t("scrubLevel_BeFt")}
           value={settings?.scrub_level ?? "..."}
+          unavailable={!!settingsError && !settings}
           color="blue"
         />
       </div>
@@ -343,8 +347,10 @@ export default function TelemetryPage() {
             <div className="px-6 pb-4">
               <EmptyState
                 icon={Bug}
-                title={t("noCrashReports_h2mF")}
-                description={t("noCrashesHaveBeen_DTMv")}
+                title="No crash reports"
+                error={crashesError}
+                onRetry={refetchCrashes}
+                description="No crashes have been recorded. That's good news."
               />
             </div>
           ) : (

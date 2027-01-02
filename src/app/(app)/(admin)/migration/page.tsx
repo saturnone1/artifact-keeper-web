@@ -157,8 +157,12 @@ function jobScope(job: MigrationJob): string {
   return `${repos[0]} and ${others} other repo${others > 1 ? "s" : ""}`;
 }
 
+/**
+ * The server would start the transfer of an assessment too, but one is only
+ * made to look at the source (#1421).
+ */
 function isStartable(job: MigrationJob): boolean {
-  return job.status === "pending" || job.status === "ready";
+  return job.job_type !== "assessment" && (job.status === "pending" || job.status === "ready");
 }
 
 // A completed job is 100% by definition; the item-count ratio the backend
@@ -403,12 +407,14 @@ export default function MigrationPage() {
   const {
     data: connections = [],
     isLoading: connectionsLoading,
+    error: connectionsError,
+    refetch: refetchConnections,
   } = useQuery({
     queryKey: ["migration", "connections"],
     queryFn: () => migrationApi.listConnections(),
   });
 
-  const { data: migrationsData, isLoading: migrationsLoading } = useQuery({
+  const { data: migrationsData, isLoading: migrationsLoading, error: migrationsError, refetch: refetchMigrations } = useQuery({
     queryKey: ["migration", "jobs"],
     queryFn: () => migrationApi.listMigrations({ per_page: 100 }),
     refetchInterval: (q) =>
@@ -419,7 +425,7 @@ export default function MigrationPage() {
   const migrations = migrationsData?.items ?? [];
   const detailJob = migrations.find((j) => j.id === detailJobId) ?? null;
 
-  const { data: detailItems } = useQuery({
+  const { data: detailItems, error: itemsError, refetch: refetchItems } = useQuery({
     queryKey: ["migration", "items", detailJob?.id],
     queryFn: () =>
       migrationApi.listMigrationItems(detailJob!.id, { per_page: 100 }),
@@ -458,10 +464,11 @@ export default function MigrationPage() {
       : undefined;
 
   // Pre-migration assessment for assessment-type jobs.
-  const { data: assessment } = useQuery<AssessmentResult>({
-    queryKey: ["migration", "assessment", detailJob?.id],
+  const hasSavedAssessment = detailJob?.status === "ready" || detailJob?.config.assessment != null;
+  const { data: assessment, isError: assessmentFailed } = useQuery<AssessmentResult>({
+    queryKey: ["migration", "assessment", detailJob?.id, detailJob?.status],
     queryFn: () => migrationApi.getAssessment(detailJob!.id),
-    enabled: !!detailJob && detailJob.job_type === "assessment",
+    enabled: !!detailJob && detailJob.job_type === "assessment" && hasSavedAssessment,
   });
 
   // Jobs started from this page, grouped per click, alerted on once all finish
@@ -545,10 +552,26 @@ export default function MigrationPage() {
 
   const deleteConnMutation = useMutation({
     mutationFn: (id: string) => migrationApi.deleteConnection(id),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
+      const deletedJobIds = new Set(
+        migrations.filter((job) => job.source_connection_id === id).map((job) => job.id),
+      );
+      if (detailJobId && deletedJobIds.has(detailJobId)) setDetailJobId(null);
+      if (streamingJobId && deletedJobIds.has(streamingJobId)) {
+        eventSourceRef.current?.close();
+        eventSourceRef.current = null;
+        setStreamingJobId(null);
+      }
+      watchedRef.current = watchedRef.current
+        .map((ids) => ids.filter((jobId) => !deletedJobIds.has(jobId)))
+        .filter((ids) => ids.length > 0);
+      queryClient.setQueryData<typeof migrationsData>(["migration", "jobs"], (data) =>
+        data && { ...data, items: data.items.filter((job) => job.source_connection_id !== id) },
+      );
       queryClient.invalidateQueries({
         queryKey: ["migration", "connections"],
       });
+      queryClient.invalidateQueries({ queryKey: ["migration", "jobs"] });
       setDeleteConnId(null);
       toast.success(t("Connection deleted"));
     },
@@ -981,7 +1004,7 @@ export default function MigrationPage() {
               <TooltipContent>{t("cancel_d9SE")}</TooltipContent>
             </Tooltip>
           )}
-          {(TERMINAL_STATUSES.has(j.status) || j.status === "pending") && (
+          {(TERMINAL_STATUSES.has(j.status) || j.status === "pending" || j.status === "ready") && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -1173,7 +1196,7 @@ export default function MigrationPage() {
             </Button>
           </div>
 
-          {connections.length === 0 && !connectionsLoading ? (
+          {connections.length === 0 && !connectionsLoading && !connectionsError ? (
             <EmptyState
               icon={Database}
               title={t("noConnections_FBoC")}
@@ -1190,6 +1213,8 @@ export default function MigrationPage() {
               columns={connColumns}
               data={connections}
               loading={connectionsLoading}
+              error={connectionsError}
+              onRetry={refetchConnections}
               rowKey={(c) => c.id}
               emptyMessage={t("noConnectionsFound_Dfs5")}
             />
@@ -1228,7 +1253,7 @@ export default function MigrationPage() {
             </div>
           </div>
 
-          {migrations.length === 0 && !migrationsLoading ? (
+          {migrations.length === 0 && !migrationsLoading && !migrationsError ? (
             <EmptyState
               icon={ArrowRight}
               title={t("noMigrationJobs_oAEi")}
@@ -1248,6 +1273,8 @@ export default function MigrationPage() {
               columns={migColumns}
               data={migrations}
               loading={migrationsLoading}
+              error={migrationsError}
+              onRetry={refetchMigrations}
               rowKey={(j) => j.id}
               emptyMessage={t("noMigrationJobsFound_ZoUe")}
             />
@@ -1880,7 +1907,7 @@ export default function MigrationPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={runAssessmentMutation.isPending}
+                      disabled={runAssessmentMutation.isPending || detailJob.status !== "pending"}
                       onClick={() =>
                         runAssessmentMutation.mutate(detailJob.id)
                       }
@@ -1888,7 +1915,7 @@ export default function MigrationPage() {
                       {t("runAssessment_ctjd")}
                     </Button>
                   </div>
-                  {assessment ? (
+                  {hasSavedAssessment && assessment ? (
                     <div className="space-y-2 text-sm">
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
@@ -1897,12 +1924,6 @@ export default function MigrationPage() {
                           </p>
                           <p className="font-semibold">
                             {assessment.repositories.length}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground">{t("users_VKxg")}</p>
-                          <p className="font-semibold">
-                            {assessment.users_count}
                           </p>
                         </div>
                         <div>
@@ -1924,6 +1945,13 @@ export default function MigrationPage() {
                           </p>
                         </div>
                       </div>
+                      {assessment.warnings.length > 0 && (
+                        <ul className="space-y-1 text-xs text-muted-foreground">
+                          {assessment.warnings.map((warning) => (
+                            <li key={warning}>{warning}</li>
+                          ))}
+                        </ul>
+                      )}
                       {assessment.blockers.length > 0 && (
                         <div className="text-xs text-red-500">
                           {t("blockers_2FKS")} {assessment.blockers.join(", ")}
@@ -1932,7 +1960,15 @@ export default function MigrationPage() {
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      {t("noAssessmentYetRun_2TwV")}
+                      {detailJob.status === "assessing"
+                        ? "Assessment in progress."
+                        : assessmentFailed || detailJob.status === "failed" || detailJob.status === "cancelled"
+                          ? "Assessment results are unavailable."
+                          : hasSavedAssessment
+                            ? "Loading assessment results…"
+                            : detailJob.status === "pending"
+                              ? "No assessment yet. Run an assessment to estimate scope."
+                              : "No assessment was saved for this job."}
                     </p>
                   )}
                 </div>
@@ -2014,7 +2050,9 @@ export default function MigrationPage() {
               <DataTable
                 columns={itemColumns}
                 data={detailItems?.items ?? []}
-                loading={!detailItems}
+                loading={!detailItems && !itemsError}
+                error={itemsError}
+                onRetry={refetchItems}
                 rowKey={(i) => i.id}
                 emptyMessage={t("noItems_g9fl")}
               />
@@ -2034,9 +2072,9 @@ export default function MigrationPage() {
         onOpenChange={(o) => {
           if (!o) setDeleteConnId(null);
         }}
-        title={t("deleteConnection_uxLw")}
-        description={t("thisWillPermanentlyRemove_qVk9")}
-        confirmText={t("delete_9v2S")}
+        title="Delete Connection"
+        description="This permanently deletes the source connection and its migration jobs, items and reports. Save any reports you need before deleting the connection."
+        confirmText="Delete"
         danger
         loading={deleteConnMutation.isPending}
         onConfirm={() => {

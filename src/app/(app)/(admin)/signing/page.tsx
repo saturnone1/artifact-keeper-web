@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 
 import { signingApi, type SigningKey, type CreateSigningKeyRequest } from "@/lib/api/signing";
-import { mutationErrorToast, toUserMessage, isForbiddenError } from "@/lib/error-utils";
+import { mutationErrorToast, isForbiddenError } from "@/lib/error-utils";
 import { useAuth } from "@/providers/auth-provider";
 import { AttestationPolicyCard } from "./_components/attestation-policy-card";
 
@@ -46,6 +46,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { ListError } from "@/components/common/list-error";
 
 const KEY_QUERY_KEY = ["signing-keys"];
 
@@ -67,7 +68,7 @@ export default function SigningPage() {
   const [revokeTarget, setRevokeTarget] = useState<SigningKey | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<SigningKey | null>(null);
 
-  const { data: keys, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { data: keys, isLoading, isError, error, refetch } = useQuery({
     queryKey: KEY_QUERY_KEY,
     queryFn: () => signingApi.listKeys(),
     enabled: !!user?.is_admin,
@@ -179,15 +180,12 @@ export default function SigningPage() {
       )}
 
       {!isLoading && isError && !isForbiddenError(error) && (
-        <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
-          <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">{tk("couldnTLoadSigning_X8UJ")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
-          <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
-            <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {tk("retry_n1zY")}
-          </Button>
-        </div>
+        <ListError
+          title="Couldn't load signing keys"
+          error={error}
+          onRetry={refetch}
+          stale={(keys?.length ?? 0) > 0}
+        />
       )}
 
       {!isLoading && !isError && (keys?.length ?? 0) === 0 && (
@@ -198,7 +196,7 @@ export default function SigningPage() {
         </div>
       )}
 
-      {!isLoading && !isError && (keys?.length ?? 0) > 0 && (
+      {!isLoading && !isForbiddenError(error) && (keys?.length ?? 0) > 0 && (
         <ul className="divide-y rounded-md border">
           {keys!.map((key) => (
             <li key={key.id} className="flex items-center justify-between gap-4 px-4 py-3">

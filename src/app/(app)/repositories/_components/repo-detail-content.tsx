@@ -1,8 +1,6 @@
 "use client";
 
-import { useDyn } from "@/i18n/dynamic";
-import { useTranslations } from "next-intl";
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -44,8 +42,7 @@ import { repositoriesApi } from "@/lib/api/repositories";
 import { artifactsApi } from "@/lib/api/artifacts";
 import { securityApi } from "@/lib/api/security";
 import { quarantineApi } from "@/lib/api/quarantine";
-import { ApiError } from "@/lib/api/fetch";
-import { mutationErrorToast } from "@/lib/error-utils";
+import { mutationErrorToast, isNotFoundError } from "@/lib/error-utils";
 import { useFormatHandlers } from "@/hooks/use-format-handlers";
 import { isPluginBackedRepo, repoFormatLabel } from "@/lib/repo-format";
 import {
@@ -105,7 +102,7 @@ import { CacheOnlyBadge } from "./upstream-mode-badge";
 import { useUpstreamMode } from "@/hooks/use-upstream-mode";
 import { ScanOnProxyNote } from "./scan-on-proxy-note";
 import { ArtifactOriginSection } from "./artifact-origin-section";
-import { artifactDetailKey } from "@/lib/query-keys";
+import { artifactDetailKey, artifactScansKey, invalidateGroup } from "@/lib/query-keys";
 import { PackagesTabContent } from "./packages-tab-content";
 import {
   isMcpFormat,
@@ -193,6 +190,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { DataTable, type DataTableColumn } from "@/components/common/data-table";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { CopyButton } from "@/components/common/copy-button";
 import { MiddleEllipsis } from "@/components/common/middle-ellipsis";
 import {
@@ -218,11 +216,14 @@ import { effectiveMaxUpload, QuotaRefusalError } from "@/lib/quota";
 import { quotaKeys } from "@/lib/api/quota";
 import { RepoSetupGuide } from "@/components/setup/repo-setup-guide";
 import { CiTokenCard } from "@/components/setup/ci-token-dialog";
+import { ListError } from "@/components/common/list-error";
 import { repodataRootExample, validateRepodataUploadPath } from "@/lib/rpm-repodata";
 
 interface RepoDetailContentProps {
   repoKey: string;
   standalone?: boolean;
+  /** Called with the new key after a rename in Settings (#1402). */
+  onRenamed?: (newKey: string) => void;
 }
 
 /**
@@ -232,10 +233,7 @@ interface RepoDetailContentProps {
  */
 type QuarantineAction = "release" | "reject";
 
-export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailContentProps) {
-  const tk = useTranslations("repositories");
-  const t = useTranslations("repoDetail");
-  const td = useDyn();
+export function RepoDetailContent({ repoKey, standalone = false, onRenamed }: RepoDetailContentProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -280,6 +278,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     setQuarantineReason("");
   }, []);
 
+  // The artifact whose deletion waits for a confirmation (#1396).
+  const [deleteTarget, setDeleteTarget] = useState<Artifact | null>(null);
+
   // Polite live region for destructive-action outcomes (delete / cache
   // invalidate). Toasts alone are not reliably announced by screen readers,
   // so the result is also written here. Kept separate from the view-mode
@@ -292,7 +293,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   const [secEdits, setSecEdits] = useState<Partial<UpsertScanConfigRequest>>({});
 
   // --- queries ---
-  const { data: repository, isLoading: repoLoading } = useQuery({
+  const { data: repository, isLoading: repoLoading, error: repoError, refetch: refetchRepo } = useQuery({
     queryKey: ["repository", repoKey],
     queryFn: () => repositoriesApi.get(repoKey),
     enabled: !!repoKey,
@@ -306,6 +307,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   // A Remote's upstream mode for the "Cache-only" header badge (#1094).
   const { data: upstreamMode } = useUpstreamMode(repository);
   const repoFormat = repository?.format;
+  const repoType = repository?.repo_type;
   // Derive effective view mode: explicit user choice wins; otherwise default
   // to `grouped` for formats that support grouping.
   const viewMode: ArtifactViewMode =
@@ -383,6 +385,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   // (`405 mcp_read_only`), so there is no delete to send the caller to.
   const mcpDeletable =
     isMcpRepo && (repository?.repo_type === "local" || repository?.repo_type === "staging");
+  // A virtual repository has no files of its own; the server deletes only in the
+  // member repository that holds the file (#1440).
+  const offersDelete = !isMcpRepo && repoType !== "virtual";
   const openMcpServer = useCallback(
     (path: string) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -398,7 +403,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     [router, searchParams],
   );
 
-  const { data: artifactsData, isLoading: artifactsLoading } = useQuery({
+  const { data: artifactsData, isLoading: artifactsLoading, error: artifactsError, refetch: refetchArtifacts } = useQuery({
     queryKey: [
       "artifacts",
       repoKey,
@@ -424,6 +429,15 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     // A search typed in tree mode reuses this ordinary paginated search.
     enabled: !!repoKey && (!isTreeView || searchQuery.trim().length > 0),
   });
+
+  // The server says why a virtual repository is empty for a caller who can read
+  // none of its members (#1412). Same query as the Members tab.
+  const { data: virtualMembers } = useQuery({
+    queryKey: ["virtual-members", repoKey],
+    queryFn: () => repositoriesApi.listMembers(repoKey),
+    enabled: isAuthenticated && repoType === "virtual",
+  });
+  const emptyNotice = virtualMembers?.notice;
 
   // --- quarantine state for the artifact in the detail dialog ---
   //
@@ -545,7 +559,8 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     queryKey: ["health"],
     queryFn: () => adminApi.getHealth(),
     staleTime: 5 * 60 * 1000,
-    enabled: !!user?.is_admin,
+    // The Docker tag view reads the version for its multi-arch badge
+    enabled: !!user?.is_admin || isDockerGrouped,
   });
   const secFirstSaveLocks =
     !!user?.is_admin &&
@@ -611,15 +626,23 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   const showScanOnProxyNote = proxiesUpstream && !formatHandlersPending;
 
   // --- mutations ---
+  // After a file was added or deleted here. The packages are built from the
+  // files, so the Packages tab and the package pages change too (#1480).
+  const invalidateContents = useCallback(() => {
+    for (const key of ["artifacts", "artifact-tree", "repository"]) {
+      queryClient.invalidateQueries({ queryKey: [key, repoKey] });
+    }
+    invalidateGroup(queryClient, "artifacts");
+  }, [repoKey, queryClient]);
+
   const deleteMutation = useMutation({
     mutationFn: (path: string) =>
       isMcpRepo
         ? Promise.reject(new Error(MCP_GENERIC_DELETE_REASON))
         : artifactsApi.delete(repoKey, path),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["artifacts", repoKey] });
-      queryClient.invalidateQueries({ queryKey: ["artifact-tree", repoKey] });
-      queryClient.invalidateQueries({ queryKey: ["repository", repoKey] });
+      invalidateContents();
+      setDeleteTarget(null);
       setDetailOpen(false);
       setSelectedArtifact(null);
       toast.success(t("artifactDeleted"));
@@ -631,12 +654,13 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   const scanArtifactMutation = useMutation({
     mutationFn: (artifactId: string) =>
       securityApi.triggerScan({ artifact_id: artifactId }),
-    onSuccess: (res) => {
-      toastScanTriggered(res, {
-        queued: tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }),
-      });
+    onSuccess: (res, artifactId) => {
+      toastScanTriggered(res);
+      // The scan's rows exist once the request is answered. With them on screen,
+      // the Security tab follows the scan to its end (#1373).
+      queryClient.invalidateQueries({ queryKey: artifactScansKey(artifactId) });
     },
-    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
+    onError: mutationErrorToast("Failed to trigger scan"),
   });
 
   // Invalidate a single cached entry on a Remote (proxy) repository
@@ -727,7 +751,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       closeQuarantineDialog();
       const message =
         action === "release"
-          ? "Artifact released from quarantine; downloads are allowed again."
+          ? "Artifact released from quarantine. A scan policy can still refuse the download."
           : "Artifact rejected; downloads stay blocked.";
       toast.success(message);
       setActionAnnounce(message);
@@ -750,12 +774,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   const scanRepoMutation = useMutation({
     mutationFn: () =>
       securityApi.triggerScan({ repository_id: repository?.id }),
-    onSuccess: (res) => {
-      toastScanTriggered(res, {
-        queued: tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }),
-      });
-    },
-    onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
+    onSuccess: (res) =>
+      toastScanTriggered(res, { repository_id: repository?.id }),
+    onError: mutationErrorToast("Failed to trigger scan"),
   });
 
   const updateSecurityMutation = useMutation({
@@ -797,6 +818,15 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
       }
       const formatPath = formatRouteDownloadPathFor(repository, artifact.path, formatHandlers);
       const url = formatPath ?? artifactsApi.getDownloadUrl(repoKey, artifact.path);
+      // A scan policy can refuse a hosted file that has no recorded hold.
+      if (!formatPath && (repoType === "local" || repoType === "staging")) {
+        const refusal = await artifactsApi.downloadRefusal(url);
+        if (refusal) {
+          toast.error(refusal);
+          setActionAnnounce(refusal);
+          return;
+        }
+      }
       // Maven artifacts store a bare artifactId as `name`, so saving under it
       // drops the version and extension (#477). The real filename is the last
       // path segment; fall back to `name` when the path is somehow empty.
@@ -821,13 +851,13 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         document.body.removeChild(link);
       }
     },
-    [repoKey, repository, formatHandlers]
+    [repoKey, repository, repoType, formatHandlers]
   );
 
   const handleUpload = useCallback(
-    async (file: File, path?: string) => {
+    async (file: File, path: string | undefined, onProgress: (percent: number) => void) => {
       try {
-        await artifactsApi.upload(repoKey, file, path);
+        await artifactsApi.upload(repoKey, file, path, onProgress);
       } catch (err) {
         // A quota refusal means the quota banner is out of date; refresh it.
         if (err instanceof QuotaRefusalError) {
@@ -836,18 +866,10 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         }
         throw err;
       }
-      queryClient.invalidateQueries({ queryKey: ["artifacts", repoKey] });
-      queryClient.invalidateQueries({ queryKey: ["artifact-tree", repoKey] });
-      queryClient.invalidateQueries({ queryKey: ["repository", repoKey] });
+      invalidateContents();
     },
-    [repoKey, queryClient]
+    [repoKey, queryClient, invalidateContents]
   );
-
-  const handleChunkedComplete = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ["artifacts", repoKey] });
-    queryClient.invalidateQueries({ queryKey: ["artifact-tree", repoKey] });
-    queryClient.invalidateQueries({ queryKey: ["repository", repoKey] });
-  }, [repoKey, queryClient]);
 
   const showDetail = useCallback((artifact: Artifact) => {
     setSelectedArtifact(artifact);
@@ -858,19 +880,60 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
   // Grouped (Maven) view only knows a file's path, not its full Artifact
   // record.  Fetch the detail on demand so clicking a file row inside a GAV
   // group opens the same dialog as the flat list (issues #444, #445).
+  const loadArtifact = useCallback(
+    async (filePath: string): Promise<Artifact> => {
+      // For a virtual repository the by-path route streams the file itself and
+      // for a proxied file of a remote one it is a 404, so both take the
+      // listing row (#1364).
+      if (repoType !== "virtual") {
+        try {
+          return await artifactsApi.get(repoKey, filePath);
+        } catch (err) {
+          if (repoType !== "remote") throw err;
+        }
+      }
+      let row = await artifactsApi.findRow(repoKey, filePath);
+      if (!row && repoType === "virtual") {
+        // A virtual's own listing leaves out what its remote members cached.
+        const { members } = await repositoriesApi.listMembers(repoKey);
+        for (const m of members) {
+          if (m.member_repo_type !== "remote") continue;
+          row = await artifactsApi.findRow(m.member_repo_key, filePath).catch(() => undefined);
+          if (row) break;
+        }
+      }
+      if (!row) throw new Error("Artifact not found");
+      return row;
+    },
+    [repoKey, repoType],
+  );
   const showDetailByPath = useCallback(
-    async (filePath: string, filename: string) => {
+    async (filePath: string, filename: string, totalSize?: number) => {
       try {
-        const artifact = await artifactsApi.get(repoKey, filePath);
-        setSelectedArtifact(artifact);
+        const artifact = await loadArtifact(filePath);
+        // An image index is stored with size 0; the tag list knows the total of
+        // its platform images (#1441).
+        setSelectedArtifact(
+          totalSize && !artifact.size_bytes ? { ...artifact, size_bytes: totalSize } : artifact,
+        );
         setArtifactTab("details");
         setDetailOpen(true);
       } catch {
         toast.error(tk("couldNotLoadDetails_wLH6", { filename }));
       }
     },
-    [repoKey],
+    [loadArtifact],
   );
+
+  // `?path=` names one file, as the search results link to it (#1370).
+  const urlPath = searchParams.get("path");
+  useEffect(() => {
+    if (urlPath && repoType) {
+      // Sets state only after the request has been answered.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void showDetailByPath(urlPath, urlPath.split("/").pop() || urlPath);
+    }
+  }, [urlPath, repoType, showDetailByPath]);
 
   // --- artifact columns ---
   // Maven-family repos store many files per GAV that differ only by
@@ -1205,7 +1268,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
           )}
           {/* The backend refuses to delete a cached copy; the detail dialog of a
               remote repository offers "Invalidate cache" (artifact-keeper#7657). */}
-          {isAuthenticated && !isMcpRepo && !a.cache_cached_at && (
+          {isAuthenticated && offersDelete && !a.cache_cached_at && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -1213,7 +1276,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   size="icon-xs"
                   aria-label={`Delete ${a.name}`}
                   className="text-destructive hover:text-destructive"
-                  onClick={() => deleteMutation.mutate(a.path)}
+                  onClick={() => setDeleteTarget(a)}
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
@@ -1242,6 +1305,16 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     );
   }
 
+  if (!repository && repoError && !isNotFoundError(repoError)) {
+    return (
+      <ListError
+        title="Couldn't load this repository"
+        error={repoError}
+        onRetry={refetchRepo}
+      />
+    );
+  }
+
   if (!repository) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
@@ -1257,13 +1330,33 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
     );
   }
 
+  // The server refuses every upload to a remote or virtual repository (#1448).
+  const showUploadTab = isAuthenticated && (repoType === "local" || repoType === "staging");
+  // Every tab the strip below renders, with the same gates, so `?tab=` can
+  // only select a tab this repository and user get (#1444).
+  const visibleTabs = [
+    "artifacts",
+    "packages",
+    "setup",
+    showUploadTab && "upload",
+    showBuildTab && "build",
+    repository.repo_type === "virtual" && "members",
+    user?.is_admin && isPypiTracksRepo && "pypi-tracks",
+    isConda && (repository.repo_type === "local" || repository.repo_type === "staging") && "notices",
+    canCurateMcp && "curation",
+    showEnvironments && "environments",
+    showSecurityTab && "security",
+    ...(user?.is_admin ? ["notifications", "settings", "labels"] : []),
+  ];
+  const urlTab = searchParams.get("tab");
   const activeTab =
     repoTab ??
-    (canCurateMcp && searchParams.get("tab") === "curation"
-      ? "curation"
+    (urlTab && visibleTabs.includes(urlTab)
+      ? urlTab
       : resolveInitialRepoTab(
-          searchParams.get("tab"),
-          searchParams.get("view"),
+          urlTab,
+          // Like a view, a linked file belongs to the Artifacts tab.
+          searchParams.get("view") || urlPath,
           repoFormat,
         ));
 
@@ -1450,7 +1543,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
             <Rocket className="size-3.5 mr-1" />
             {t("tabSetup")}
           </TabsTrigger>
-          {isAuthenticated && (
+          {showUploadTab && (
             <TabsTrigger value="upload">
               <Upload className="size-3.5 mr-1" />
               {t("tabUpload")}
@@ -1587,6 +1680,8 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
               }
               components={artifactsData?.components ?? []}
               loading={artifactsLoading}
+              error={artifactsError}
+              onRetry={refetchArtifacts}
               total={artifactsData?.pagination?.total}
               page={page}
               pageSize={pageSize}
@@ -1596,7 +1691,10 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 setPage(1);
               }}
               onFileSelect={showDetailByPath}
-              emptyMessage={t("noMaven")}
+              emptyMessage={
+                emptyNotice ??
+                "No Maven components could be grouped — switch to flat view to see raw files."
+              }
             />
           ) : isTreeView ? (
             searchQuery.trim().length > 0 ? (
@@ -1612,7 +1710,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   setPage(1);
                 }}
                 loading={artifactsLoading}
-                emptyMessage={t("noMatch")}
+                error={artifactsError}
+                onRetry={refetchArtifacts}
+                emptyMessage={emptyNotice ?? "No artifacts match your search."}
                 rowKey={(a) => a.id}
                 onRowClick={showDetail}
               />
@@ -1621,13 +1721,16 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 repositoryKey={repoKey}
                 onFileSelect={showDetailByPath}
                 selectedPath={selectedArtifact?.path ?? null}
-                emptyMessage={t("noArtifacts")}
+                emptyMessage={emptyNotice ?? "No artifacts in this repository."}
               />
             )
           ) : isDockerGrouped ? (
             <DockerTagList
               tags={artifactsData?.docker_tags ?? []}
               loading={artifactsLoading}
+              backendVersion={health?.version}
+              error={artifactsError}
+              onRetry={refetchArtifacts}
               total={artifactsData?.pagination?.total}
               page={page}
               pageSize={pageSize}
@@ -1644,6 +1747,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 showDetailByPath(
                   `v2/${t.image}/manifests/${t.tag}`,
                   `${t.image}:${t.tag}`,
+                  t.total_size_bytes,
                 )
               }
               onScan={
@@ -1652,6 +1756,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                   : undefined
               }
               scanPending={scanArtifactMutation.isPending}
+              emptyMessage={emptyNotice}
             />
           ) : (
             <DataTable
@@ -1666,7 +1771,9 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 setPage(1);
               }}
               loading={artifactsLoading}
-              emptyMessage={t("noArtifacts")}
+              error={artifactsError}
+              onRetry={refetchArtifacts}
+              emptyMessage={emptyNotice ?? "No artifacts in this repository."}
               rowKey={(a) => a.id}
               onRowClick={showDetail}
             />
@@ -1704,7 +1811,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         </TabsContent>
 
         {/* --- Upload Tab --- */}
-        {isAuthenticated && (
+        {showUploadTab && (
           // Kept mounted so that a running upload survives a look at another tab.
           <TabsContent
             value="upload"
@@ -1720,7 +1827,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                 onUpload={handleUpload}
                 showPathInput
                 repositoryKey={repoKey}
-                onChunkedComplete={handleChunkedComplete}
+                onChunkedComplete={invalidateContents}
                 maxUploadSizeBytes={effectiveMaxUpload(
                   systemConfig.max_upload_size_bytes,
                   instanceQuota?.maxUploadBytes
@@ -1961,7 +2068,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         {/* --- Settings Tab --- */}
         {user?.is_admin && (
           <TabsContent value="settings" className="mt-4">
-            <RepoSettingsTab key={repository.id} repository={repository} />
+            <RepoSettingsTab key={repository.id} repository={repository} onRenamed={onRenamed} />
           </TabsContent>
         )}
 
@@ -2052,8 +2159,13 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                     <DetailRow label={t("version")} value={selectedArtifact.version} />
                   )}
                   <DetailRow
-                    label={t("size")}
-                    value={`${formatBytes(selectedArtifact.size_bytes)} (${selectedArtifact.size_bytes.toLocaleString()} bytes)`}
+                    label="Size"
+                    value={
+                      !selectedArtifact.size_bytes &&
+                      /\.image\.index\.|\.manifest\.list\./.test(selectedArtifact.content_type)
+                        ? "Multi-arch index, no size of its own"
+                        : `${formatBytes(selectedArtifact.size_bytes)} (${selectedArtifact.size_bytes.toLocaleString()} bytes)`
+                    }
                   />
                   <DetailRow
                     label={t("contentType")}
@@ -2315,12 +2427,10 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
                       {t("deleteInMcp")}
                     </Button>
                   )
-                ) : !selectedArtifact.cache_cached_at && (
+                ) : offersDelete && !selectedArtifact.cache_cached_at && (
                   <Button
                     variant="destructive"
-                    onClick={() => {
-                      if (selectedArtifact) deleteMutation.mutate(selectedArtifact.path);
-                    }}
+                    onClick={() => setDeleteTarget(selectedArtifact)}
                     disabled={deleteMutation.isPending}
                   >
                     <Trash2 className="size-4" />
@@ -2392,6 +2502,26 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
         </DialogContent>
       </Dialog>
 
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Delete artifact"
+        description={
+          // Empty while the dialog fades out.
+          deleteTarget
+            ? `Delete "${deleteTarget.path}" from ${repoKey}? The web interface cannot restore it, and the server may refuse to publish a different file under the same version.`
+            : ""
+        }
+        confirmText="Delete"
+        danger
+        loading={deleteMutation.isPending}
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.path);
+        }}
+      />
+
       {/* --- Quarantine decision confirmation (#650) ---
           Structured like the age gate review queue's approve/reject
           confirmation so the two admin review surfaces behave the same way.
@@ -2412,7 +2542,7 @@ export function RepoDetailContent({ repoKey, standalone = false }: RepoDetailCon
             <DialogDescription>
               {quarantineAction === "reject"
                 ? "Rejecting is permanent: the artifact stays blocked and cannot be released afterwards. The reason is stored on the artifact and recorded in the audit log."
-                : "Releasing lifts the hold and allows downloads again. The recorded quarantine reason is cleared."}
+                : "Releasing lifts the hold and clears the recorded quarantine reason. A scan policy of the repository can still refuse the download; to allow it, acknowledge the findings or change the policy."}
             </DialogDescription>
           </DialogHeader>
           {quarantineAction === "reject" && (

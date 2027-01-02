@@ -93,7 +93,7 @@ export async function createUploadSession(
     throw new Error(`Failed to create upload session: ${errorMessage(error)}`);
   }
   const session = assertData(data, 'createUploadSession');
-  // The 200 `AlreadyPresentResponse` is only for `skip_if_present` requests.
+  // Only a request that asks for deduplication is answered without a session.
   if (!('session_id' in session)) {
     throw new Error('Failed to create upload session: the server returned no session');
   }
@@ -182,10 +182,9 @@ export async function completeUploadSession(
     );
   }
   const result = assertData(data, 'completeUploadSession');
-  // The 202 `SessionStatusResponse` is only for `Prefer: respond-async`
-  // requests: the upload is still being committed, so it is not a result.
-  if (!('checksum_sha256' in result)) {
-    throw new Error('Failed to finalize upload: the server has not finished committing it');
+  // Only a request with `Prefer: respond-async` is answered with a status to poll.
+  if ('session_id' in result) {
+    throw new Error('Failed to finalize upload: the server is still processing it');
   }
   return result;
 }
