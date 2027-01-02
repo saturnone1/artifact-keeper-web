@@ -123,7 +123,14 @@ const PRINCIPAL_TYPE_LABELS: Record<PermissionPrincipalType, string> = {
   user: "User",
   service_account: "Service Account",
   group: "Group",
+  anonymous: "Anonymous",
 };
+
+/** The address ranges a rule is restricted to; empty when it applies everywhere. */
+function allowedCidrs(p: Permission): string[] {
+  const cidrs = p.conditions?.allowed_cidrs;
+  return Array.isArray(cidrs) ? cidrs : [];
+}
 
 /** Backend cap on `per_page` for the permissions listing */
 const PERMISSIONS_MAX_PER_PAGE = 100;
@@ -293,6 +300,8 @@ export default function PermissionsPage() {
           value: g.id,
           label: g.name,
         }));
+      default:
+        return [];
     }
   }, [form.principal_type, users, serviceAccountsData, groups]);
 
@@ -314,6 +323,7 @@ export default function PermissionsPage() {
   const getPrincipalLabel = useCallback(
     (permission: Permission) =>
       permission.principal_name ??
+      (permission.principal_type === "anonymous" ? "Anyone not signed in" : undefined) ??
       (permission.principal_type === "service_account"
         ? serviceAccountNames.get(permission.principal_id)
         : undefined) ??
@@ -489,6 +499,11 @@ export default function PermissionsPage() {
               {a}
             </span>
           ))}
+          {allowedCidrs(p).length > 0 && (
+            <Badge variant="outline" className="h-auto max-w-xs whitespace-normal text-xs">
+              Only from {allowedCidrs(p).join(", ")}
+            </Badge>
+          )}
         </div>
       ),
     },
@@ -511,18 +526,20 @@ export default function PermissionsPage() {
           className="flex items-center gap-1 justify-end"
           onClick={(e) => e.stopPropagation()}
         >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                onClick={() => handleEdit(p)}
-              >
-                <Pencil className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t("edit_UwFk")}</TooltipContent>
-          </Tooltip>
+          {p.principal_type !== "anonymous" && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => handleEdit(p)}
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t("edit_UwFk")}</TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -965,12 +982,27 @@ export default function PermissionsPage() {
                     target_type: form.target_type,
                     target_id: form.target_id,
                     actions: form.actions,
+                    conditions: selectedPermission.conditions,
                   },
                 });
               }
             }}
           >
             {renderFormFields()}
+            {Object.keys(selectedPermission?.conditions ?? {}).length > 0 && (
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Conditions</p>
+                {Object.entries(selectedPermission?.conditions ?? {}).map(([key, value]) => (
+                  <p key={key} className="break-words font-mono text-xs">
+                    {`${key}: ${Array.isArray(value) ? value.join(", ") : String(value)}`}
+                  </p>
+                ))}
+                <p className="text-xs text-muted-foreground">
+                  The rule applies only under these conditions. They cannot be
+                  changed here and are kept when you save.
+                </p>
+              </div>
+            )}
             <DialogFooter>
               <Button
                 variant="outline"

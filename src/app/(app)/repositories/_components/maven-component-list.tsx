@@ -41,6 +41,8 @@ interface MavenComponentListProps {
    * row does nothing.
    */
   onFileSelect?: (filePath: string, filename: string) => void;
+  /** The format route path that serves a file instead of the generic route (#1330) */
+  formatDownloadPath?: (filePath: string) => string | null;
 }
 
 /**
@@ -63,6 +65,7 @@ export function MavenComponentList({
   onPageChange,
   onPageSizeChange,
   onFileSelect,
+  formatDownloadPath,
 }: MavenComponentListProps) {
   const t = useTranslations("repositories");
   if (loading) {
@@ -104,6 +107,7 @@ export function MavenComponentList({
               key={`${c.group_id}:${c.artifact_id}:${c.version}`}
               component={c}
               onFileSelect={onFileSelect}
+              formatDownloadPath={formatDownloadPath}
             />
           ))}
         </ul>
@@ -126,9 +130,10 @@ export function MavenComponentList({
 interface MavenComponentRowProps {
   component: MavenComponent;
   onFileSelect?: (filePath: string, filename: string) => void;
+  formatDownloadPath?: (filePath: string) => string | null;
 }
 
-function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) {
+function MavenComponentRow({ component, onFileSelect, formatDownloadPath }: MavenComponentRowProps) {
   const tk = useTranslations("repositories");
   const [open, setOpen] = useState(false);
   const fileCount = component.artifact_files.length;
@@ -211,10 +216,9 @@ function MavenComponentRow({ component, onFileSelect }: MavenComponentRowProps) 
               // and a separate one-click download from #442, as a sibling of the
               // button so no interactive element nests inside another.
               if (isPom) {
-                const downloadUrl = artifactsApi.getDownloadUrl(
-                  component.repository_key,
-                  filePath,
-                );
+                const downloadUrl =
+                  formatDownloadPath?.(filePath) ??
+                  artifactsApi.getDownloadUrl(component.repository_key, filePath);
                 return (
                   <li
                     key={filename}

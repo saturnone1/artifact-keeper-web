@@ -112,6 +112,11 @@ export const WEBHOOK_EVENTS: { value: WebhookEvent; label: string; description: 
     label: "Age Gate Rejected",
     description: "Triggered when an age-gated release is rejected",
   },
+  {
+    value: "age_gate_reopened",
+    label: "Age Gate Reopened",
+    description: "Triggered when the decision on an age-gated release is withdrawn",
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -622,7 +627,7 @@ function WebhookCard({
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatEventLabel(event: WebhookEvent): string {
+function formatEventLabel(event: string): string {
   const found = WEBHOOK_EVENTS.find((e) => e.value === event);
   return found?.label ?? event;
 }

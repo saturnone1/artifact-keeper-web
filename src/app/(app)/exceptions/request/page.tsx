@@ -182,7 +182,7 @@ function RequestExceptionForm() {
         <div className="space-y-1.5">
           <Label htmlFor="req-gate">{t("whyDoYouThink_G3sI")}</Label>
           <Select value={gate} onValueChange={(v) => setGate(v as ExceptionGate)}>
-            <SelectTrigger id="req-gate" aria-label={t("reasonItIsBlocked_Ma4h")}>
+            <SelectTrigger id="req-gate" aria-describedby="req-gate-hint">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -193,7 +193,7 @@ function RequestExceptionForm() {
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">
+          <p id="req-gate-hint" className="text-xs text-muted-foreground">
             {t("ifYouAreNot_Ikse")}
           </p>
         </div>

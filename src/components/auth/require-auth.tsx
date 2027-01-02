@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
+import { redirectAfterSilentSso } from "@/lib/silent-sso";
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const t = useTranslations("auth");
@@ -14,7 +15,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.replace("/login");
+      return redirectAfterSilentSso(() => router.replace("/login"));
     }
   }, [isAuthenticated, isLoading, router]);
 

@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, RefreshCw, Zap } from "lucide-react";
-import { toast } from "sonner";
 
 import "@/lib/sdk-client";
 import { listScanConfigs } from "@artifact-keeper/sdk";
@@ -22,6 +21,7 @@ import {
   isScanNotCataloged,
   isScanRowVisible,
   NOT_CATALOGED_EXPLANATION,
+  toastScanTriggered,
 } from "@/lib/scan-utils";
 import type { ScanResult } from "@/types/security";
 
@@ -196,7 +196,9 @@ export default function SecurityScansPage() {
       setSelectedRepoId(undefined);
       setSelectedArtifactId(undefined);
       setScanMode("repo");
-      toast.success(tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }));
+      toastScanTriggered(res, {
+        queued: tk("scanQueuedForArtifact_MoPk", { artifacts_queued: res.artifacts_queued }),
+      });
     },
     onError: mutationErrorToast(tk("failedToTriggerScan_bqmf")),
   });

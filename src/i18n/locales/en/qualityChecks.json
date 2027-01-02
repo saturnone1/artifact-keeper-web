@@ -12,7 +12,7 @@
   "unknownError_5f2a": "Unknown error",
   "retry_n1zY": "Retry",
   "noQualityCheckResults_5Qvb": "No quality-check results yet.",
-  "runChecksToEvaluate_QqBX": "Run checks to evaluate your artifacts.",
+  "runChecksToEvaluate_QqBX": "Select a repository and run checks to evaluate its artifacts.",
   "passed_ap9s": "passed",
   "failed_X1HW": "failed",
   "score_ujFH": "score {score}",
@@ -20,7 +20,7 @@
   "critical_xkqy": "{critical_count} critical",
   "high_Y0xo": "{high_count} high",
   "medium_kp9A": "{medium_count} medium",
-  "viewIssuesFor_DxZQ": "View issues for {check_type}",
+  "viewIssuesFor_DxZQ": "View issues for {check_type} of {subject}",
   "viewIssues_1OBP": "View issues",
   "suppressFindingsThatAre_nnuY": "Suppress findings that are accepted or false positives.",
   "noIssues_KKxk": "No issues.",
@@ -33,5 +33,8 @@
   "aReasonIsRecorded_jhbc": "A reason is recorded for the audit trail.",
   "reason_8hnM": "Reason",
   "acceptedRiskFalsePositive_bmTE": "Accepted risk / false positive",
-  "cancel_d9SE": "Cancel"
+  "cancel_d9SE": "Cancel",
+  "repositoryToCheck": "Repository to check",
+  "selectARepository": "Select a repository",
+  "suppressedCountSuffix": ", {suppressed_count} suppressed"
 }

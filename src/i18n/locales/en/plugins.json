@@ -54,5 +54,6 @@
   "failedToLoadConfiguration_CmXX": "Failed to load configuration.",
   "noConfigurationOptionsAvailabl_Lpn5": "No configuration options available for this plugin.",
   "uninstallPlugin_628m": "Uninstall Plugin",
-  "thisWillPermanentlyRemove_Sz43": "This will permanently remove this plugin and its configuration. Any features provided by this plugin will stop working."
+  "thisWillPermanentlyRemove_Sz43": "This will permanently remove this plugin and its configuration. Any features provided by this plugin will stop working.",
+  "pluginsAreInstalledByAdministrators": "Plugins are installed by administrators."
 }

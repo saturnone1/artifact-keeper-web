@@ -80,5 +80,8 @@
   "showing_Fj2B": "표시:",
   "of_Vstp": "/ {total}",
   "targetRepository_Ayks": "대상 저장소",
-  "selectedArtifacts_ekeG": "선택한 아티팩트"
+  "selectedArtifacts_ekeG": "선택한 아티팩트",
+  "noEntriesMatchThisFilter": "이 필터와 일치하는 항목이 없습니다.",
+  "noArtifactsMatchYourSearch": "검색과 일치하는 아티팩트가 없습니다.",
+  "status_uufV": "상태"
 }

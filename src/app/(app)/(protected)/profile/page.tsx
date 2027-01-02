@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { useState } from "react";
 import Link from "next/link";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   User,
   Key,
@@ -20,12 +20,12 @@ import QRCode from "react-qr-code";
 import { profileApi } from "@/lib/api/profile";
 import { totpApi } from "@/lib/api/totp";
 import type { TotpSetupResponse } from "@/lib/api/totp";
+import { apiErrorMessage } from "@/lib/api/fetch";
 import { useAuth } from "@/providers/auth-provider";
 import {
   toUserMessage,
   isPasswordReuseError,
   PASSWORD_REUSE_MESSAGE,
-  mutationErrorToast,
 } from "@/lib/error-utils";
 
 import { Button } from "@/components/ui/button";
@@ -63,7 +63,15 @@ export default function ProfilePage() {
 
   // -- General tab state --
   const [displayName, setDisplayName] = useState(user?.display_name ?? "");
-  const [email, setEmail] = useState(user?.email ?? "");
+
+  // An account from an identity provider takes its name from there, so the
+  // backend refuses a change. Until the provider is known the field stays open.
+  const { data: authProvider } = useQuery({
+    queryKey: ["profile", "auth-provider", user?.id],
+    queryFn: () => profileApi.getAuthProvider(),
+    enabled: !!user,
+  });
+  const isExternalAccount = !!authProvider && authProvider !== "local";
 
   // -- Security tab state --
   const [currentPassword, setCurrentPassword] = useState("");
@@ -83,13 +91,14 @@ export default function ProfilePage() {
 
   // -- Mutations --
   const profileMutation = useMutation({
-    mutationFn: (data: { display_name?: string; email?: string }) =>
-      profileApi.update(data),
+    mutationFn: (data: { display_name: string }) => profileApi.update(data),
     onSuccess: () => {
       refreshUser();
       toast.success(t("profileUpdatedSuccessfully_GDLr"));
     },
-    onError: mutationErrorToast(t("failedToUpdateProfile_vI3J")),
+    onError: (err: unknown) => {
+      toast.error(apiErrorMessage(err) ?? toUserMessage(err, t("failedToUpdateProfile_vI3J")));
+    },
   });
 
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -101,7 +110,6 @@ export default function ProfilePage() {
       setNewPassword("");
       setConfirmPassword("");
       setPasswordError(null);
-      toast.success(t("passwordChangedSuccessfully_4SCB"));
     },
     onError: (err: unknown) => {
       if (isPasswordReuseError(err)) {
@@ -156,10 +164,7 @@ export default function ProfilePage() {
                 className="space-y-4 max-w-md"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  profileMutation.mutate({
-                    display_name: displayName,
-                    email,
-                  });
+                  profileMutation.mutate({ display_name: displayName });
                 }}
               >
                 <div className="space-y-2">
@@ -181,21 +186,36 @@ export default function ProfilePage() {
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder={t("yourDisplayName_M6YU")}
+                    disabled={isExternalAccount}
+                    className={isExternalAccount ? "bg-muted" : undefined}
                   />
+                  {isExternalAccount && (
+                    <p className="text-xs text-muted-foreground">
+                      Your name comes from your identity provider and is updated
+                      at the next sign-in.
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">{t("email_hK3V")}</Label>
                   <Input
                     id="email"
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    value={user?.email ?? ""}
+                    disabled
+                    className="bg-muted"
                   />
+                  <p className="text-xs text-muted-foreground">
+                    {isExternalAccount
+                      ? "Your email address comes from your identity provider."
+                      : "An administrator can change it on the Users page."}
+                  </p>
                 </div>
-                <Button type="submit" disabled={profileMutation.isPending}>
-                  {profileMutation.isPending ? "Saving..." : "Save Changes"}
-                </Button>
+                {!isExternalAccount && (
+                  <Button type="submit" disabled={profileMutation.isPending}>
+                    {profileMutation.isPending ? "Saving..." : "Save Changes"}
+                  </Button>
+                )}
               </form>
             </CardContent>
           </Card>
@@ -252,11 +272,18 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle>{t("changePassword_SSid")}</CardTitle>
-              <CardDescription>
-                {t("updateYourPasswordMust_gJHD")}
-              </CardDescription>
+              {!isExternalAccount && (
+                <CardDescription>
+                  {t("updateYourPasswordMust_gJHD")}
+                </CardDescription>
+              )}
             </CardHeader>
             <CardContent>
+              {isExternalAccount ? (
+                <p className="text-sm text-muted-foreground">
+                  Your password is managed by your identity provider.
+                </p>
+              ) : (
               <form
                 className="space-y-4 max-w-md"
                 onSubmit={(e) => {
@@ -323,6 +350,7 @@ export default function ProfilePage() {
                     : "Change Password"}
                 </Button>
               </form>
+              )}
             </CardContent>
           </Card>
 
@@ -337,7 +365,35 @@ export default function ProfilePage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {user?.totp_enabled ? (
+              {/* Before the enabled view: refreshUser() sets totp_enabled while
+                  these one-time codes are still unread (#1358). */}
+              {totpBackupCodes ? (
+                <div className="space-y-4">
+                  <Alert>
+                    <AlertTriangle className="size-4" />
+                    <AlertTitle>{t("saveYourBackupCodes_1sdC")}</AlertTitle>
+                    <AlertDescription>
+                      {t("storeTheseCodesIn_SYjZ")}
+                    </AlertDescription>
+                  </Alert>
+                  <div className="grid grid-cols-2 gap-2 rounded-lg border bg-muted p-4">
+                    {totpBackupCodes.map((code, i) => (
+                      <code key={i} className="text-sm font-mono">{code}</code>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <CopyButton value={totpBackupCodes.join("\n")} />
+                    <Button onClick={() => {
+                      setTotpBackupCodes(null);
+                      setShowTotpSetup(false);
+                      setTotpSetupData(null);
+                      setTotpVerifyCode("");
+                    }}>
+                      {t("iVeSavedThese_IdAe")}
+                    </Button>
+                  </div>
+                </div>
+              ) : user?.totp_enabled ? (
                 <div className="space-y-4">
                   <div className="flex items-center gap-2">
                     <Badge variant="default" className="bg-green-600">{t("enabled_3xdK")}</Badge>
@@ -372,16 +428,19 @@ export default function ProfilePage() {
                     >
                       <p className="text-sm font-medium">{t("confirmDisableFa_a7vQ")}</p>
                       {totpError && <p className="text-sm text-destructive">{totpError}</p>}
-                      <div className="space-y-2">
-                        <Label>{t("password_iPJQ")}</Label>
-                        <Input
-                          type="password"
-                          value={totpDisablePassword}
-                          onChange={(e) => setTotpDisablePassword(e.target.value)}
-                          placeholder={t("yourPassword_JtdF")}
-                          required
-                        />
-                      </div>
+                      {/* Only local accounts have a password to confirm. */}
+                      {!isExternalAccount && (
+                        <div className="space-y-2">
+                          <Label>{t("password_iPJQ")}</Label>
+                          <Input
+                            type="password"
+                            value={totpDisablePassword}
+                            onChange={(e) => setTotpDisablePassword(e.target.value)}
+                            placeholder={t("yourPassword_JtdF")}
+                            required
+                          />
+                        </div>
+                      )}
                       <div className="space-y-2">
                         <Label>{t("totpCode_FXjf")}</Label>
                         <Input
@@ -405,32 +464,6 @@ export default function ProfilePage() {
                       </div>
                     </form>
                   )}
-                </div>
-              ) : totpBackupCodes ? (
-                <div className="space-y-4">
-                  <Alert>
-                    <AlertTriangle className="size-4" />
-                    <AlertTitle>{t("saveYourBackupCodes_1sdC")}</AlertTitle>
-                    <AlertDescription>
-                      {t("storeTheseCodesIn_SYjZ")}
-                    </AlertDescription>
-                  </Alert>
-                  <div className="grid grid-cols-2 gap-2 rounded-lg border bg-muted p-4">
-                    {totpBackupCodes.map((code, i) => (
-                      <code key={i} className="text-sm font-mono">{code}</code>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <CopyButton value={totpBackupCodes.join("\n")} />
-                    <Button onClick={() => {
-                      setTotpBackupCodes(null);
-                      setShowTotpSetup(false);
-                      setTotpSetupData(null);
-                      setTotpVerifyCode("");
-                    }}>
-                      {t("iVeSavedThese_IdAe")}
-                    </Button>
-                  </div>
                 </div>
               ) : showTotpSetup && totpSetupData ? (
                 <div className="space-y-4">

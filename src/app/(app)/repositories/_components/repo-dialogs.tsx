@@ -129,7 +129,7 @@ interface RepoDialogsProps {
   editOpen: boolean;
   onEditOpenChange: (open: boolean) => void;
   editRepo: Repository | null;
-  onEditSubmit: (key: string, data: { key?: string; name: string; description: string; visibility?: RepositoryVisibility; quota_bytes?: number }) => void;
+  onEditSubmit: (key: string, data: { key?: string; name: string; description: string; visibility?: RepositoryVisibility; quota_bytes?: number }, upstreamAuth?: UpstreamAuthPayload) => void;
   editPending: boolean;
   onUpstreamAuthUpdate?: (key: string, payload: UpstreamAuthPayload) => void;
   upstreamAuthPending?: boolean;
@@ -407,6 +407,24 @@ export function RepoDialogs({
     // resetCreateForm only sets local state via stable setters; safe to omit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [createOpen]);
+
+  // Reset the edit form whenever the dialog is closed. Cancel and a successful
+  // save close it from the parent, without Radix's onOpenChange, so a reset
+  // there would leave the edits and credentials of this repository for the next.
+  useEffect(() => {
+    if (!editOpen) {
+      // Deliberate: same as above, a programmatic close gives no event.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEditFormOverrides({});
+      setEditQuotaOverrides({});
+      setEditAuthMode("view");
+      setEditAuthType("none");
+      setEditAuthUsername("");
+      setEditAuthPassword("");
+      setEditAuthAws(EMPTY_AWS_UPSTREAM_AUTH);
+      setRemoveAuthConfirm(false);
+    }
+  }, [editOpen]);
 
   // Build member_repos array from selected keys
   const buildMemberRepos = (): VirtualRepoMemberInput[] => {
@@ -904,18 +922,7 @@ export function RepoDialogs({
       </Dialog>
 
       {/* -- Edit Repository Dialog -- */}
-      <Dialog open={editOpen} onOpenChange={(open) => {
-        if (!open) {
-          setEditFormOverrides({});
-          setEditQuotaOverrides({});
-          setEditAuthMode("view");
-          setEditAuthType("none");
-          setEditAuthUsername("");
-          setEditAuthPassword("");
-          setRemoveAuthConfirm(false);
-        }
-        onEditOpenChange(open);
-      }}>
+      <Dialog open={editOpen} onOpenChange={onEditOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{tk("editRepository_T8Yj")} {editRepo?.key}</DialogTitle>
@@ -929,7 +936,13 @@ export function RepoDialogs({
               e.preventDefault();
               if (editRepo) {
                 const { key: formKey, visibility, ...rest } = editForm;
-                onEditSubmit(editRepo.key, {
+                // An open authentication section is saved too (#1393), except
+                // for "None" on a repository that has no credentials.
+                const saveAuth =
+                  editRepo.repo_type === "remote" &&
+                  editAuthMode === "edit" &&
+                  (editAuthType !== "none" || editRepo.upstream_auth_configured);
+                const data = {
                   ...rest,
                   ...(editKeyChanged ? { key: formKey } : {}),
                   // Only when changed: resending an unchanged `public` while
@@ -937,7 +950,16 @@ export function RepoDialogs({
                   // repository to `private` on an unrelated edit.
                   ...(visibility !== resolveVisibility(editRepo) ? { visibility } : {}),
                   quota_bytes: quotaToBytes(editQuotaValue, editQuotaUnit) ?? undefined,
-                });
+                };
+                if (saveAuth) {
+                  onEditSubmit(
+                    editRepo.key,
+                    data,
+                    buildUpstreamAuthPayload(editAuthType, editAuthFormValue),
+                  );
+                } else {
+                  onEditSubmit(editRepo.key, data);
+                }
               }
             }}
           >
@@ -1025,7 +1047,7 @@ export function RepoDialogs({
               </p>
             </div>
 
-            {/* Upstream authentication for remote repos (saved separately from main form) */}
+            {/* Upstream authentication for remote repos (own endpoint, also saved by Save Changes) */}
             {editRepo?.repo_type === "remote" && (
               <div className="space-y-3 border-t pt-4">
                 <Label>{tk("upstreamAuthentication_HjKU")}</Label>

@@ -40,5 +40,7 @@
   "noRepositoriesFound_wi3G": "No repositories found.",
   "selectAPeerTo_UMiW": "Select a peer to view connections",
   "chooseAPeerAbove_nxWe": "Choose a peer above to view its connections.",
-  "noConnectionsFoundFor_gyjb": "No connections found for this peer."
+  "noConnectionsFoundFor_gyjb": "No connections found for this peer.",
+  "peersVisibleToAdministratorsOnly": "Peers are visible to administrators only",
+  "askAnAdministratorIfYouNeedToKnow": "Ask an administrator if you need to know which peers exist."
 }

@@ -53,5 +53,7 @@
   "sendRequest_qJ1k": "Send request",
   "yourRequests_kdZy": "Your requests",
   "packageExceptionsAreNot_l4S2": "Package exceptions are not available",
-  "theExceptionQueueRequires_bFK8": "The exception queue requires backend {EXCEPTIONS_MIN} or later. Ask an administrator to upgrade the server."
+  "theExceptionQueueRequires_bFK8": "The exception queue requires backend {EXCEPTIONS_MIN} or later. Ask an administrator to upgrade the server.",
+  "msg_tdxdAllVersions": "{verb} {packageName} (all versions)",
+  "settingsForAria": "{repositoryKey} settings"
 }

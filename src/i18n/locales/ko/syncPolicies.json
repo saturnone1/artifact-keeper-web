@@ -25,5 +25,6 @@
   "filterGlobOptional_EW5G": "필터 글로브(선택)",
   "cancel_d9SE": "취소",
   "deleteSyncPolicy_bccC": "동기화 정책을 삭제할까요?",
-  "delete_9v2S": "삭제"
+  "delete_9v2S": "삭제",
+  "multipleIncludePathsNote": "이 정책에는 포함 경로가 {count}개({paths}) 있습니다. API로만 변경할 수 있으며 저장할 때 유지됩니다."
 }

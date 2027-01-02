@@ -71,5 +71,6 @@
   "expires_qZvj": "Expires",
   "lastUsed_8RCd": "Last used",
   "editUser_amWx": "Edit User:",
-  "apiTokens_hyz5": "API Tokens:"
+  "apiTokens_hyz5": "API Tokens:",
+  "passwordManagedByIdentityProvider": "The password is managed by the identity provider"
 }

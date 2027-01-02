@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,6 +76,7 @@ export function TokenCreateForm({
   notice,
 }: TokenCreateFormProps) {
   const tk = useTranslations("common");
+  const [labelPending, setLabelPending] = useState(false);
   const toggleScope = (scope: string) => {
     onScopesChange(
       scopes.includes(scope)
@@ -103,7 +104,7 @@ export function TokenCreateForm({
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (noScopes) return;
+          if (noScopes || labelPending) return;
           onSubmit();
         }}
       >
@@ -186,6 +187,7 @@ export function TokenCreateForm({
             <RepoSelectorForm
               value={repoSelector}
               onChange={onRepoSelectorChange}
+              onPendingLabelChange={setLabelPending}
             />
           </div>
         )}
@@ -196,7 +198,7 @@ export function TokenCreateForm({
           </Button>
           <Button
             type="submit"
-            disabled={isPending || !name || noScopes}
+            disabled={isPending || !name || noScopes || labelPending}
             aria-describedby={noScopes ? "token-form-scopes-hint" : undefined}
           >
             {isPending ? "Creating..." : submitLabel}
