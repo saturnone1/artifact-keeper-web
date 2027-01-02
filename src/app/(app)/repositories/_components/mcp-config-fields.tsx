@@ -630,6 +630,7 @@ interface BackingPickerProps {
 }
 
 function BackingPicker({ idPrefix, type, selected, onChange, readOnly }: BackingPickerProps) {
+  const t = useTranslations("repositories");
   const id = `${idPrefix}-mcp-backing-${type}`;
   return (
     <div className="space-y-1" data-testid={`mcp-backing-${type}`}>
@@ -1055,6 +1056,7 @@ interface McpSettingsSectionProps {
 
 /** The MCP section of the Settings tab; non-administrators see it read-only. */
 export function McpSettingsSection({ repository, form, readOnly, canLock = false }: McpSettingsSectionProps) {
+  const t = useTranslations("repositories");
   return (
     <section aria-labelledby="settings-mcp-heading">
       <div className="mb-4">

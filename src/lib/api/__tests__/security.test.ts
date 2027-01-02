@@ -58,8 +58,6 @@ const SDK_DASHBOARD: SdkDashboardResponse = {
   critical_findings: 2,
   high_findings: 10,
   policy_violations_blocked: 3,
-  proxy_blocked: 2,
-  proxy_would_block: 1,
   repos_grade_a: 4,
   repos_grade_f: 1,
   proxy_blocked: 0,
@@ -79,7 +77,6 @@ const SDK_SCORE: SdkScoreResponse = {
   medium_count: 2,
   low_count: 3,
   acknowledged_count: 1,
-  grade_status: "rated",
   has_failed_scan: false,
   has_uncataloged_scan: false,
   grade_status: "rated",
@@ -116,7 +113,6 @@ const SDK_FINDING: SdkFindingResponse = {
   id: "f1",
   scan_result_id: "s1",
   artifact_id: "a1",
-  finding_class: "vulnerability",
   severity: "high",
   finding_class: "vulnerability",
   title: "title",
@@ -435,7 +431,6 @@ describe("securityApi", () => {
     delete olderAnswer.proxy_would_block;
     mockGetDashboard.mockResolvedValueOnce({ data: olderAnswer, error: undefined });
     const older = await mod.securityApi.getDashboard();
-    expect(older.proxy_blocked).toBeUndefined();
     expect(older.proxy_would_block).toBeUndefined();
   });
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -64,6 +66,7 @@ export function ArtifactScansSection({
    */
   analyzable?: boolean;
 }) {
+  const t = useTranslations("repositories");
   // The per-scan page is part of the admin area.
   const { user } = useAuth();
   const isAdmin = !!user?.is_admin;

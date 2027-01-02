@@ -206,6 +206,7 @@ interface RepoSettingsTabProps {
 }
 
 export function RepoSettingsTab({ repository, onRenamed }: RepoSettingsTabProps) {
+  const tk = useTranslations("repositories");
   const { guestAccessEnabled } = useFeatureFlags();
   const queryClient = useQueryClient();
 

@@ -63,6 +63,7 @@ export function StatCard({
   tooltip,
   unavailable = false,
 }: StatCardProps) {
+  const t = useTranslations("common");
   const value = unavailable ? "-" : knownValue;
   const color = unavailable ? "default" : knownColor;
   const interactive = !!onClick || !!href;

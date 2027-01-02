@@ -20,6 +20,7 @@ import { ListTruncationNotice } from "@/components/common/list-truncation-notice
 import { ListError } from "@/components/common/list-error";
 
 export function SigningRepositoriesPanel() {
+  const t = useTranslations("signing");
   const { data: repoList, isLoading: reposLoading, error, refetch } = useQuery({
     queryKey: ["repositories", "signing-overview"],
     queryFn: () => repositoriesApi.list({ per_page: 200 }),

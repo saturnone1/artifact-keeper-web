@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { X } from "lucide-react";
 
 import type { PermissionAction } from "@/lib/api/permissions";
@@ -43,6 +45,7 @@ export function AccessGrantForm({
   grantedTargetIds,
   idPrefix = "grant",
 }: AccessGrantFormProps) {
+  const t = useTranslations("serviceAccounts");
   const offeredProjects = projects?.filter((p) => !grantedTargetIds?.has(p.id));
   const chosen = new Set(value.repositories.map((r) => r.id));
 

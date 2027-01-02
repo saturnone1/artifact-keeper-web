@@ -76,6 +76,7 @@ export function MavenComponentList({
   onFileSelect,
   formatDownloadPath,
 }: MavenComponentListProps) {
+  const t = useTranslations("repositories");
   useStepBackFromEmptyPage({
     empty: !loading && components.length === 0,
     total,

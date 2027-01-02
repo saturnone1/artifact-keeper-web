@@ -98,6 +98,7 @@ export function DockerTagList({
   // M7: actionable default — tells users how to add a tag, not just that there isn't one.
   emptyMessage = "No image tags found. Push an image (`docker push <registry>/<image>:<tag>`) to see it here, or switch to Flat view to inspect raw blobs.",
 }: DockerTagListProps) {
+  const tk = useTranslations("repositories");
   useStepBackFromEmptyPage({
     empty: !loading && tags.length === 0,
     total,

@@ -1,5 +1,9 @@
 "use client";
 
+import { tDyn } from "@/i18n/dynamic";
+
+import { useTranslations } from "next-intl";
+
 import { useQuery } from "@tanstack/react-query";
 
 import type { Repository, RepositoryType } from "@/types";
@@ -1607,6 +1611,7 @@ function AptSetupGuide({ repo }: { repo: Repository }) {
 }
 
 function SetupContent({ content }: { content: RepoSetupContent }) {
+  const t = useTranslations("setupSteps");
   if (content.kind === "variants") {
     return (
       <Tabs defaultValue={content.defaultKey}>

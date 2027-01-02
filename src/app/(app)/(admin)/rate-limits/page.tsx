@@ -140,6 +140,7 @@ function ConfigCard({
 // -- Add exemption dialog --
 
 function AddExemptionDialog({ disabled }: { disabled: boolean }) {
+  const t = useTranslations("rateLimits");
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<ExemptionType>("username");

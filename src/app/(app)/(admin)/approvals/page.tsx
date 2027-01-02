@@ -1,5 +1,7 @@
 "use client";
 
+import { ApiError } from "@/lib/api/fetch";
+
 import { useTranslations } from "next-intl";
 
 import { useState } from "react";

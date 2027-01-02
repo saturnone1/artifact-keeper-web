@@ -5,14 +5,15 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/fetch";
 
-const { api, getArtifact } = vi.hoisted(() => ({
+const { api, getArtifact, toastError } = vi.hoisted(() => ({
   getArtifact: vi.fn(),
+  toastError: vi.fn(),
   api: { listPending: vi.fn(), listHistory: vi.fn(), approve: vi.fn(), reject: vi.fn() },
 }));
 vi.mock("@/lib/api/approvals", () => ({ approvalsApi: api }));
 vi.mock("@/lib/api/artifacts", () => ({ artifactsApi: { getById: getArtifact } }));
 vi.mock("@/providers/auth-provider", () => ({ useAuth: () => ({ user: { is_admin: true } }) }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: toastError } }));
 
 import ApprovalsPage from "./page";
 
@@ -39,16 +40,35 @@ function served(count: number, { page = 1, per_page = 20 }: Params) {
 
 let pendingCount = 0;
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  pending = 0;
-  getArtifact.mockRejectedValue(new Error("gone"));
-  api.listPending.mockImplementation(async (params: Params) => served(pending, params));
-  api.listHistory.mockImplementation(async (params: Params) => served(0, params));
-  api.reject.mockImplementation(async () => {
-    pending -= 1;
+function pending(extra: Record<string, unknown>) {
+  api.listPending.mockResolvedValue({
+    items: [
+      {
+        id: "r1",
+        artifact_id: "a1",
+        source_repository: "staging",
+        target_repository: "release",
+        status: "pending",
+        requested_by: "u1",
+        requested_at: "2026-12-01T00:00:00Z",
+        ...extra,
+      },
+    ],
+    pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
   });
 }
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  pendingCount = 0;
+  getArtifact.mockRejectedValue(new Error("gone"));
+  api.listPending.mockImplementation(async (params: Params) => served(pendingCount, params));
+  api.listHistory.mockImplementation(async (params: Params) => served(0, params));
+  api.reject.mockImplementation(async () => {
+    pendingCount -= 1;
+  });
+});
+afterEach(cleanup);
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -65,35 +85,23 @@ async function openDialog(action: "Approve" | "Reject") {
   return within(await screen.findByRole("dialog"));
 }
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  pendingCount = 0;
-  mocks.approve.mockResolvedValue({});
-  mocks.reject.mockImplementation(async () => {
-    pendingCount -= 1;
-  });
-  mocks.listPending.mockImplementation(async (params: Params) => served(pendingCount, params));
-  mocks.listHistory.mockImplementation(async (params: Params) => served(0, params));
-});
-afterEach(cleanup);
-
 // artifact-keeper#7452: a promotion approval is bound to the reviewed content.
 describe("ApprovalsPage content binding", () => {
   it("shows the checksum and sends it with the approval", async () => {
     pending({ artifact_checksum_sha256: SHA });
-    mocks.approve.mockResolvedValue({});
+    api.approve.mockResolvedValue({});
     const dialog = await openDialog("Approve");
     expect(dialog.getByText(SHA)).toBeInTheDocument();
     fireEvent.click(dialog.getByRole("button", { name: "Approve" }));
-    await waitFor(() => expect(mocks.approve).toHaveBeenCalledWith("r1", undefined, SHA));
+    await waitFor(() => expect(api.approve).toHaveBeenCalledWith("r1", undefined, SHA));
   });
 
   it("still approves on a backend that does not report a checksum", async () => {
     pending({});
-    mocks.approve.mockResolvedValue({});
+    api.approve.mockResolvedValue({});
     const dialog = await openDialog("Approve");
     fireEvent.click(dialog.getByRole("button", { name: "Approve" }));
-    await waitFor(() => expect(mocks.approve).toHaveBeenCalledWith("r1", undefined, undefined));
+    await waitFor(() => expect(api.approve).toHaveBeenCalledWith("r1", undefined, undefined));
   });
 
   it("blocks approving, but not rejecting, a request filed before the binding", async () => {
@@ -109,12 +117,12 @@ describe("ApprovalsPage content binding", () => {
 
   it("reloads the queue and closes the dialog on a 409", async () => {
     pending({ artifact_checksum_sha256: SHA });
-    mocks.approve.mockRejectedValue(new ApiError(409, "content changed"));
+    api.approve.mockRejectedValue(new ApiError(409, "content changed"));
     const dialog = await openDialog("Approve");
     fireEvent.click(dialog.getByRole("button", { name: "Approve" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(mocks.toastError).toHaveBeenCalled();
-    await waitFor(() => expect(mocks.listPending).toHaveBeenCalledTimes(2));
+    expect(toastError).toHaveBeenCalled();
+    await waitFor(() => expect(api.listPending).toHaveBeenCalledTimes(2));
   });
 });
 
@@ -129,13 +137,13 @@ describe("ApprovalsPage", () => {
     const confirm = (await screen.findAllByRole("button", { name: "Reject" })).at(-1)!;
     fireEvent.click(confirm);
 
-    await waitFor(() => expect(mocks.reject).toHaveBeenCalled());
+    await waitFor(() => expect(api.reject).toHaveBeenCalled());
     expect(await screen.findByText("artifact-a1")).toBeInTheDocument();
     expect(screen.queryByText("No pending approvals")).not.toBeInTheDocument();
   });
 
   it("counts all approved and rejected requests before History is opened (#1507)", async () => {
-    mocks.listHistory.mockImplementation(async (params: Params) =>
+    api.listHistory.mockImplementation(async (params: Params) =>
       served(params.status === "approved" ? 31 : 24, params),
     );
     renderPage();

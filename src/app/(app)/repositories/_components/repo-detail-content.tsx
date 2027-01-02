@@ -1,5 +1,11 @@
 "use client";
 
+import { ApiError } from "@/lib/api/fetch";
+
+import { useTranslations } from "next-intl";
+
+import { useDyn } from "@/i18n/dynamic";
+
 import { useState, useCallback, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -234,6 +240,9 @@ interface RepoDetailContentProps {
 type QuarantineAction = "release" | "reject";
 
 export function RepoDetailContent({ repoKey, standalone = false, onRenamed }: RepoDetailContentProps) {
+  const tk = useTranslations("repositories");
+  const t = useTranslations("repoDetail");
+  const td = useDyn();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
