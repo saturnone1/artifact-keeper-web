@@ -20,6 +20,13 @@ import {
 import { toast } from "sonner";
 
 import { sbomApi } from "@/lib/api/sbom";
+import { securityApi } from "@/lib/api/security";
+import { ARTIFACT_SCANS_PER_PAGE, artifactScansKey } from "@/lib/query-keys";
+import {
+  hostedSbomNotice,
+  recordedCompleteness,
+  unwrapSbomDocument,
+} from "@/lib/proxy-sbom";
 import { mutationErrorToast } from "@/lib/error-utils";
 import {
   ANALYZABLE_DISABLED_REASON,
@@ -46,7 +53,8 @@ import {
 } from "@/components/ui/collapsible";
 import { DataTable, type DataTableColumn } from "@/components/common/data-table";
 import { CopyButton } from "@/components/common/copy-button";
-import { ProxySbomPanel } from "./proxy-sbom-panel";
+import { ListError } from "@/components/common/list-error";
+import { ProxySbomPanel, ProxySbomPartialBanner } from "./proxy-sbom-panel";
 
 interface SbomTabContentProps {
   artifact: Artifact;
@@ -56,6 +64,21 @@ interface SbomTabContentProps {
    * proxy panel degrades to "not supported for this format" without it.
    */
   repositoryFormat?: string | null;
+}
+
+// A wheel and an sdist can share name and version. Keep their file names
+// distinct. The live artifact's digest may be newer than the stored report.
+// Use the digest of the downloaded document to distinguish saved revisions.
+export function sbomFilename(artifact: Artifact, format: SbomFormat, contentHash?: string): string {
+  const basename = artifact.path.split(/[\\/]/).pop() || artifact.name;
+  const version = artifact.version && !basename.includes(artifact.version)
+    ? `-${artifact.version}` : "";
+  const digest = contentHash?.match(/^(?:sha256:)?([a-f0-9]{12})[a-f0-9]{52}$/i)?.[1];
+  const label = `${basename}${version}`
+    .replace(/[^a-zA-Z0-9._+-]+/g, "_")
+    .replace(/^[.]+/, "")
+    .slice(-170) || "artifact";
+  return `${label}${digest ? `-${digest}` : ""}-sbom-${format}.json`;
 }
 
 export function SbomTabContent({
@@ -74,7 +97,7 @@ export function SbomTabContent({
   const [componentsPageSize, setComponentsPageSize] = useState(10);
 
   // Fetch existing SBOMs for artifact
-  const { data: sboms, isLoading: sbomsLoading } = useQuery({
+  const { data: sboms, isLoading: sbomsLoading, error: sbomsError, refetch: refetchSboms } = useQuery({
     queryKey: ["sboms", artifact.id],
     queryFn: () => sbomApi.list({ artifact_id: artifact.id }),
   });
@@ -98,10 +121,42 @@ export function SbomTabContent({
     enabled: !!currentSbom?.id,
   });
 
+  const sbomDocument = unwrapSbomDocument(sbomContent?.content);
+  const claim = sbomDocument && recordedCompleteness(sbomDocument);
+  const completeness = claim?.toLowerCase() === "complete" ? null : claim;
+  // Zero counts are a statement only once the document does not disown them.
+  const inventoryUnknown =
+    currentSbom?.component_count === 0 &&
+    (!sbomDocument || completeness?.toLowerCase() === "none");
+  const count = (n: number) => (inventoryUnknown ? "Unknown" : n.toString());
+
+  // The stored SBOM does not follow later scans, so say when it is behind one.
+  // Same request as the Security tab's.
+  const { data: scanList } = useQuery({
+    queryKey: artifactScansKey(artifact.id, 1),
+    queryFn: () =>
+      securityApi.listArtifactScans(artifact.id, {
+        page: 1,
+        per_page: ARTIFACT_SCANS_PER_PAGE,
+      }),
+    enabled: analyzable && !!currentSbom,
+    retry: false,
+  });
+  const scannedSince =
+    !!currentSbom &&
+    (scanList?.items ?? []).some(
+      (s) =>
+        s.status === "completed" &&
+        !!s.completed_at &&
+        new Date(s.completed_at) > new Date(currentSbom.generated_at),
+    );
+
   // Fetch one page of components
   const {
     data: componentsData,
     isLoading: componentsLoading,
+    error: componentsError,
+    refetch: refetchComponents,
     isPlaceholderData: componentsStale,
   } = useQuery({
     queryKey: [
@@ -161,7 +216,7 @@ export function SbomTabContent({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${artifact.name}-sbom-${selectedFormat}.json`;
+    link.download = sbomFilename(artifact, selectedFormat, sbomContent.content_hash);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -311,6 +366,18 @@ export function SbomTabContent({
       {/* SBOM Summary */}
       {currentSbom ? (
         <div className="space-y-4">
+          {completeness && (
+            <ProxySbomPartialBanner testId="sbom-incomplete">
+              {hostedSbomNotice(completeness)}
+            </ProxySbomPartialBanner>
+          )}
+          {scannedSince && (
+            <ProxySbomPartialBanner testId="sbom-outdated">
+              A scan finished after this SBOM was generated. Regenerate the SBOM to
+              include its results.
+            </ProxySbomPartialBanner>
+          )}
+
           {/* Stats grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <StatCard
@@ -319,16 +386,16 @@ export function SbomTabContent({
               subvalue={`v${currentSbom.format_version}`}
             />
             <StatCard
-              label={t("components_kolH")}
-              value={currentSbom.component_count.toString()}
+              label="Components"
+              value={count(currentSbom.component_count)}
             />
             <StatCard
-              label={t("dependencies_BWLz")}
-              value={currentSbom.dependency_count.toString()}
+              label="Dependencies"
+              value={count(currentSbom.dependency_count)}
             />
             <StatCard
-              label={t("licenses_7pLI")}
-              value={currentSbom.license_count.toString()}
+              label="Licenses"
+              value={count(currentSbom.license_count)}
             />
           </div>
 
@@ -349,10 +416,10 @@ export function SbomTabContent({
           )}
 
           {/* Components table */}
-          {componentsTotal > 0 && (
+          {(componentsTotal > 0 || !!componentsError) && (
             <div className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">
-                Components ({componentsTotal})
+                Components{componentsData && ` (${componentsTotal})`}
               </p>
               <DataTable
                 columns={componentColumns}
@@ -366,6 +433,8 @@ export function SbomTabContent({
                   setComponentsPage(1);
                 }}
                 loading={componentsLoading}
+                error={componentsError}
+                onRetry={refetchComponents}
                 fetching={componentsStale}
                 emptyMessage={t("noComponentsFound_OD9O")}
                 rowKey={(c) => c.id}
@@ -423,6 +492,8 @@ export function SbomTabContent({
             {currentSbom.generator && ` by ${currentSbom.generator}`}
           </p>
         </div>
+      ) : sbomsError && !sboms ? (
+        <ListError error={sbomsError} onRetry={refetchSboms} />
       ) : (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <FileText className="size-12 text-muted-foreground/50 mb-4" />

@@ -62,6 +62,15 @@ export function backendAtLeast(
 export const PERSONAL_TOKEN_REPO_SELECTOR_MIN = "1.11.0";
 
 /**
+ * Backend release with the personal token selector preview
+ * (`POST /api/v1/auth/tokens/repo-selector/preview`, artifact-keeper#7530).
+ * Earlier backends only have the admin-only service-account preview, so the
+ * Create Access Token dialog shows Preview Matched Repos on them to admins
+ * only (#1333)
+ */
+export const PERSONAL_TOKEN_PREVIEW_MIN = "1.13.12";
+
+/**
  * Backend release that accepts the package age policy on Remote (proxy)
  * repositories: proxied content carries a releasable, release-date-aware
  * hold from artifact-keeper#4264 (#3912). Earlier backends answer 400.
@@ -110,3 +119,18 @@ export const OIDC_RP_LOGOUT_MIN = "1.13.0";
  * (`POST /api/v1/users/{id}/totp/reset`, artifact-keeper#7669).
  */
 export const TOTP_RESET_MIN = "1.13.9";
+
+/**
+ * Backend release whose Docker tag listing reports `platform_count`, the
+ * image platforms an index serves with attestation manifests left out
+ * (artifact-keeper#7519). Earlier backends only say whether the
+ * manifest is an index, so a single-arch BuildKit image with attestations
+ * reads as multi-arch there.
+ */
+export const OCI_PLATFORM_COUNT_MIN = "1.14.0";
+
+/**
+ * Backend release that clears an optional SSO provider setting sent as an
+ * empty string (artifact-keeper#7759). Earlier backends store the empty text.
+ */
+export const SSO_CLEAR_FIELDS_MIN = "1.13.12";

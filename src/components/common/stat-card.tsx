@@ -29,6 +29,8 @@ interface StatCardProps {
   className?: string;
   /** Hover tooltip content. */
   tooltip?: ReactNode;
+  /** The value is not known, as when its request failed: shows "-" instead of a zero */
+  unavailable?: boolean;
 }
 
 const colorMap = {
@@ -52,37 +54,40 @@ const bgColorMap = {
 export function StatCard({
   icon: Icon,
   label,
-  value,
+  value: knownValue,
   description,
-  color = "default",
+  color: knownColor = "default",
   onClick,
   href,
   className,
   tooltip,
+  unavailable = false,
 }: StatCardProps) {
-  const t = useTranslations("common");
+  const value = unavailable ? "-" : knownValue;
+  const color = unavailable ? "default" : knownColor;
   const interactive = !!onClick || !!href;
   const card = (
     <Card
       className={cn(
-        "transition-all duration-200",
+        "@container transition-all duration-200",
         interactive && "cursor-pointer hover:border-input hover:shadow-xs",
         className
       )}
       onClick={onClick}
     >
-      <CardContent className="flex flex-col items-start gap-2 px-4 sm:flex-row sm:items-center sm:gap-3 sm:px-5">
+      {/* In a narrow card the label gets a line of its own, or it would break inside words */}
+      <CardContent className="flex items-center gap-4 @max-[13rem]:flex-col @max-[13rem]:items-start @max-[13rem]:gap-3">
         <div
           className={cn(
-            "flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-lg",
+            "flex size-11 shrink-0 items-center justify-center rounded-xl",
             bgColorMap[color]
           )}
         >
           <Icon className={cn("size-5", colorMap[color])} />
         </div>
-        <div className="min-w-0 w-full flex-1">
-          <p className="text-sm text-muted-foreground sm:truncate">{label}</p>
-          <p className="font-display break-words text-xl sm:text-2xl font-bold tracking-tight tabular-nums">{value}</p>
+        <div className="min-w-0 flex-1 @max-[13rem]:w-full">
+          <p className="text-sm text-muted-foreground break-words">{label}</p>
+          <p className="text-2xl font-semibold tracking-tight">{value}</p>
           {description && (
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
               {description}

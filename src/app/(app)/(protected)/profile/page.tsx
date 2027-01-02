@@ -274,7 +274,7 @@ export default function ProfilePage() {
               <CardTitle>{t("changePassword_SSid")}</CardTitle>
               {!isExternalAccount && (
                 <CardDescription>
-                  {t("updateYourPasswordMust_gJHD")}
+                  Update your password.
                 </CardDescription>
               )}
             </CardHeader>
@@ -290,10 +290,6 @@ export default function ProfilePage() {
                   e.preventDefault();
                   if (newPassword !== confirmPassword) {
                     toast.error(t("passwordsDoNotMatch_1pw7"));
-                    return;
-                  }
-                  if (newPassword.length < 8) {
-                    toast.error(t("passwordMustBeAt_Pn1W"));
                     return;
                   }
                   passwordMutation.mutate();
@@ -322,7 +318,6 @@ export default function ProfilePage() {
                     }}
                     placeholder={t("enterNewPassword_qLEI")}
                     required
-                    minLength={8}
                     aria-invalid={!!passwordError}
                     aria-describedby={passwordError ? "new-password-error" : undefined}
                   />

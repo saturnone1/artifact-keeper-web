@@ -8,6 +8,7 @@ import { Download, X, FileWarning, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { treeApi } from "@/lib/api/tree";
+import { encodeArtifactPath } from "@/lib/artifact-download";
 import {
   classifyContent,
   shikiLanguage,
@@ -388,7 +389,8 @@ export function FileViewer({
 }: FileViewerProps) {
   const t = useTranslations("package");
   const downloadUrl =
-    downloadPath ?? `/api/v1/repositories/${repositoryKey}/download/${filePath}`;
+    downloadPath ??
+    `/api/v1/repositories/${repositoryKey}/download/${encodeArtifactPath(filePath)}`;
 
   const category = useMemo(
     () => classifyContent(fileName),

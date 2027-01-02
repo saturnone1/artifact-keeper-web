@@ -64,9 +64,9 @@ function SettingRow({
   );
 }
 
-function formatPasswordPolicy(policy: PasswordPolicy | undefined): string {
-  if (!policy) return "Loading...";
-  const parts = [`Minimum ${policy.min_length} characters`];
+function formatPasswordPolicy(policy: PasswordPolicy): string {
+  const parts: string[] = [];
+  if (policy.min_length) parts.push(`Minimum ${policy.min_length} characters`);
   const complexity: string[] = [];
   if (policy.require_uppercase) complexity.push("uppercase");
   if (policy.require_lowercase) complexity.push("lowercase");
@@ -75,10 +75,10 @@ function formatPasswordPolicy(policy: PasswordPolicy | undefined): string {
   if (complexity.length > 0) {
     parts.push(`requires ${complexity.join(", ")}`);
   }
-  if (policy.history_count > 0) {
+  if (policy.history_count) {
     parts.push(`${policy.history_count} password history`);
   }
-  return parts.join("; ");
+  return parts.join("; ") || "No requirements";
 }
 
 const STORAGE_BACKEND_LABELS: Record<string, string> = {
@@ -215,7 +215,8 @@ export default function SettingsPage() {
 
   // Same loading/error/value gating as storageValue, applied to the
   // password-policy row so a backend outage shows "Unavailable" instead
-  // of plausible-looking default policy text (#347).
+  // of plausible-looking default policy text (#347). The same when the server
+  // does not report its policy (#1379).
   function passwordPolicyValue(): string {
     if (settingsLoading) return "Loading...";
     if (settingsError || !passwordPolicy) return "Unavailable";
@@ -396,21 +397,21 @@ export default function SettingsPage() {
               />
               <Separator />
               <SettingRow
-                label={t("accessExpiry")}
-                value="1 hour"
-                description={t("accessExpiryDesc")}
+                label="Access Token Expiry"
+                value="Unavailable"
+                description="Set with JWT_ACCESS_TOKEN_EXPIRY_MINUTES on the server, 30 minutes by default. The server does not report the value in use."
               />
               <Separator />
               <SettingRow
-                label={t("refreshExpiry")}
-                value="7 days"
-                description={t("refreshExpiryDesc")}
+                label="Refresh Token Expiry"
+                value="Unavailable"
+                description="Set with JWT_REFRESH_TOKEN_EXPIRY_DAYS on the server, 7 days by default. The server does not report the value in use."
               />
               <Separator />
               <SettingRow
                 label={t("pwPolicy")}
                 value={passwordPolicyValue()}
-                description={t("pwPolicyDesc")}
+                description="Minimum password requirements for user accounts, set with the PASSWORD_* variables of the server."
               />
             </CardContent>
           </Card>

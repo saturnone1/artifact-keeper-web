@@ -5,22 +5,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/fetch";
 
-const mocks = vi.hoisted(() => ({
-  listPending: vi.fn(),
-  listHistory: vi.fn(),
-  approve: vi.fn(),
-  reject: vi.fn(),
-  toastError: vi.fn(),
-  toastSuccess: vi.fn(),
+const { api, getArtifact } = vi.hoisted(() => ({
+  getArtifact: vi.fn(),
+  api: { listPending: vi.fn(), listHistory: vi.fn(), approve: vi.fn(), reject: vi.fn() },
 }));
-
-vi.mock("@/lib/api/approvals", () => ({ approvalsApi: mocks }));
-vi.mock("@/providers/auth-provider", () => ({
-  useAuth: () => ({ user: { is_admin: true } }),
-}));
-vi.mock("sonner", () => ({
-  toast: { error: mocks.toastError, success: mocks.toastSuccess },
-}));
+vi.mock("@/lib/api/approvals", () => ({ approvalsApi: api }));
+vi.mock("@/lib/api/artifacts", () => ({ artifactsApi: { getById: getArtifact } }));
+vi.mock("@/providers/auth-provider", () => ({ useAuth: () => ({ user: { is_admin: true } }) }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import ApprovalsPage from "./page";
 
@@ -47,21 +39,14 @@ function served(count: number, { page = 1, per_page = 20 }: Params) {
 
 let pendingCount = 0;
 
-function pending(extra: Record<string, unknown>) {
-  mocks.listPending.mockResolvedValue({
-    items: [
-      {
-        id: "r1",
-        artifact_id: "a1",
-        source_repository: "staging",
-        target_repository: "release",
-        status: "pending",
-        requested_by: "u1",
-        requested_at: "2026-12-01T00:00:00Z",
-        ...extra,
-      },
-    ],
-    pagination: { page: 1, per_page: 20, total: 1, total_pages: 1 },
+beforeEach(() => {
+  vi.clearAllMocks();
+  pending = 0;
+  getArtifact.mockRejectedValue(new Error("gone"));
+  api.listPending.mockImplementation(async (params: Params) => served(pending, params));
+  api.listHistory.mockImplementation(async (params: Params) => served(0, params));
+  api.reject.mockImplementation(async () => {
+    pending -= 1;
   });
 }
 
@@ -156,5 +141,21 @@ describe("ApprovalsPage", () => {
     renderPage();
     expect(await screen.findByText("31")).toBeInTheDocument();
     expect(await screen.findByText("24")).toBeInTheDocument();
+  });
+
+  it("names the artifact and the people in the table and the dialog (#1419)", async () => {
+    getArtifact.mockResolvedValue({ name: "billing-api", version: "2.4.1", path: "billing-api/2.4.1/app.tgz" });
+    api.listPending.mockImplementation(async (params: Params) => {
+      const answer = served(1, params);
+      return { ...answer, items: answer.items.map((r) => ({ ...r, requested_by_username: "casey" })) };
+    });
+    renderPage();
+    expect(await screen.findByText("billing-api 2.4.1")).toBeInTheDocument();
+    expect(screen.getByText("casey")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await screen.findByRole("dialog");
+    expect(screen.getAllByText("billing-api 2.4.1")).toHaveLength(2);
+    expect(screen.getAllByText("casey")).toHaveLength(2);
+    expect(screen.queryByText("artifact-a1")).not.toBeInTheDocument();
   });
 });

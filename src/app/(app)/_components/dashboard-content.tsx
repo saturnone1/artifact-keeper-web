@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ListError } from "@/components/common/list-error";
 import { OPEN_SEVERITY_COUNTS_HINT } from "@/lib/severity-counts";
 
 // ---------------------------------------------------------------------------
@@ -312,6 +313,8 @@ export function DashboardContent() {
   const {
     data: stats,
     isLoading: statsLoading,
+    error: statsError,
+    refetch: refetchStats,
     isFetching: statsFetching,
   } = useQuery({
     queryKey: ["admin-stats"],
@@ -322,6 +325,8 @@ export function DashboardContent() {
   const {
     data: recentRepos,
     isLoading: reposLoading,
+    error: reposError,
+    refetch: refetchRepos,
     isFetching: reposFetching,
   } = useQuery({
     queryKey: ["recent-repositories"],
@@ -331,6 +336,8 @@ export function DashboardContent() {
   const {
     data: cveTrends,
     isLoading: cveTrendsLoading,
+    error: cveTrendsError,
+    refetch: refetchCveTrends,
     isFetching: cveTrendsFetching,
   } = useQuery({
     queryKey: ["cve-trends"],
@@ -475,9 +482,12 @@ export function DashboardContent() {
             </div>
           )}
           {!statsLoading && !stats && (
-            <div className="rounded-lg border bg-destructive/5 px-4 py-3 text-sm text-destructive">
-              {t("statsFailed")}
-            </div>
+            <ListError
+              className="rounded-lg border"
+              title="Failed to load admin statistics."
+              error={statsError}
+              onRetry={refetchStats}
+            />
           )}
           {typeof mcpPending === "number" && mcpPending > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -542,7 +552,15 @@ export function DashboardContent() {
               )}
             </div>
           )}
-          {!cveTrendsLoading && !cveTrends && (
+          {cveTrendsError && !cveTrends && !cveTrendsLoading && (
+            <ListError
+              className="rounded-lg border"
+              title="Couldn't load the CVE numbers"
+              error={cveTrendsError}
+              onRetry={refetchCveTrends}
+            />
+          )}
+          {!cveTrendsLoading && !cveTrends && !cveTrendsError && (
             <div className="rounded-lg border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
               {t("noCveData")}
             </div>
@@ -550,10 +568,10 @@ export function DashboardContent() {
         </section>
       )}
 
-      {/* Recent Repositories */}
+      {/* The first repositories by name, as the server sorts the list. */}
       <Card>
         <CardHeader>
-          <CardTitle>{t("recentRepositories")}</CardTitle>
+          <CardTitle>Repositories</CardTitle>
           <CardAction>
             <Button variant="ghost" size="sm" asChild>
               <Link href="/repositories">
@@ -587,8 +605,10 @@ export function DashboardContent() {
           <CardContent>
             <EmptyState
               icon={Package}
-              title={t("noRepos")}
-              description={t("noReposDesc")}
+              title="No repositories yet"
+              error={reposError}
+              onRetry={refetchRepos}
+              description="Create your first repository to get started with Artifact Keeper."
               action={
                 <Button asChild>
                   <Link href="/repositories">{t("createRepository")}</Link>

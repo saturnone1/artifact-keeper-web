@@ -103,14 +103,13 @@ function narrowActions(actions: string[]): PermissionAction[] {
   return narrowed;
 }
 
-/**
- * A rule as it can arrive on the wire: an older backend answers a create
- * without `updated_at` and the display names.
- */
-type WirePermission = Omit<PermissionResponse, 'updated_at'> &
-  Partial<Pick<PermissionResponse, 'updated_at'>>;
-
-function adaptPermission(sdk: WirePermission): Permission {
+function adaptPermission(sdk: PermissionResponse): Permission {
+  const created_at = sdk.created_at;
+  // Older backends answered a create without updated_at and the *_name fields;
+  // default updated_at to created_at and leave the names undefined.
+  const updated_at = 'updated_at' in sdk ? sdk.updated_at : created_at;
+  const principal_name = 'principal_name' in sdk ? (sdk.principal_name ?? undefined) : undefined;
+  const target_name = 'target_name' in sdk ? (sdk.target_name ?? undefined) : undefined;
   return {
     id: sdk.id,
     principal_type: narrowPrincipal(sdk.principal_type),

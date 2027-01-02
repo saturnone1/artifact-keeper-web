@@ -25,7 +25,7 @@ import {
   type LifecycleConfigError,
 } from "@/lib/api/lifecycle";
 import { useLifecycleCapabilities } from "@/hooks/use-lifecycle-capabilities";
-import { mutationErrorToast, toUserMessage } from "@/lib/error-utils";
+import { mutationErrorToast } from "@/lib/error-utils";
 import { formatBytes } from "@/lib/utils";
 import type {
   LifecyclePolicy,
@@ -78,13 +78,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { ExclusionsEditor } from "./_components/exclusions-editor";
 import { PreviewResultAlert, countRemovals } from "./_components/preview-result-alert";
 import { buildPolicyUpdate, splitPolicyConfig } from "./_components/policy-edit";
 import { LifecycleCapabilityNotice } from "@/components/common/lifecycle-capability-notice";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ListError } from "@/components/common/list-error";
 
 function formatDateTime(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString(undefined, {
@@ -445,17 +446,20 @@ export default function LifecyclePage() {
             icon={Recycle}
             label={t("totalPolicies_FmbU")}
             value={policies?.length ?? 0}
+            unavailable={!policies}
             color="blue"
           />
           <StatCard
             icon={CheckCircle2}
             label={t("enabled_3xdK")}
             value={enabledCount}
+            unavailable={!policies}
             color="green"
           />
           <StatCard
             icon={RefreshCw}
-            label={t("lastExecution_vrdE")}
+            label="Last Execution"
+            unavailable={!policies}
             value={
               lastRunPolicy?.last_run_at
                 ? formatDateTime(lastRunPolicy.last_run_at)
@@ -478,14 +482,12 @@ export default function LifecyclePage() {
                 <Skeleton key={i} className="h-12" />
               ))}
             </div>
-          ) : policiesError ? (
-            <Alert variant="destructive">
-              <AlertTitle>{t("couldNotLoadCleanup_tZIc")}</AlertTitle>
-              <AlertDescription>
-                {toUserMessage(policiesError, t("failedToLoadCleanup_GZFg"))}
-                <Button variant="outline" size="sm" onClick={() => refetchPolicies()}>{t("retry_n1zY")}</Button>
-              </AlertDescription>
-            </Alert>
+          ) : policiesError && !policies?.length ? (
+            <ListError
+              title="Could not load cleanup policies"
+              error={policiesError}
+              onRetry={refetchPolicies}
+            />
           ) : !policies?.length ? (
             <div className="px-6 pb-4">
               <EmptyState

@@ -65,6 +65,7 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { StatusBadge } from "@/components/common/status-badge";
 import { EmptyState } from "@/components/common/empty-state";
 import { ListTruncationNotice } from "@/components/common/list-truncation-notice";
+import { ListError } from "@/components/common/list-error";
 
 // -- constants --
 
@@ -132,12 +133,17 @@ export default function WebhooksPage() {
   const [formSecret, setFormSecret] = useState("");
 
   // -- queries --
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["webhooks"],
     queryFn: () => webhooksApi.list({ per_page: 100 }),
   });
 
-  const { data: deliveries, isLoading: deliveriesLoading } = useQuery({
+  const {
+    data: deliveries,
+    isLoading: deliveriesLoading,
+    error: deliveriesError,
+    refetch: refetchDeliveries,
+  } = useQuery({
     queryKey: ["webhook-deliveries", deliveryWebhook?.id],
     queryFn: () =>
       webhooksApi.listDeliveries(deliveryWebhook!.id, { per_page: 50 }),
@@ -426,8 +432,8 @@ export default function WebhooksPage() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">{t("total_slko")}</p>
-              <p className="text-2xl font-semibold">{webhooks.length}</p>
+              <p className="text-sm text-muted-foreground">Total</p>
+              <p className="text-2xl font-semibold">{data ? webhooks.length : "-"}</p>
             </div>
             <Send className="size-8 text-muted-foreground/30" />
           </CardContent>
@@ -437,7 +443,7 @@ export default function WebhooksPage() {
             <div>
               <p className="text-sm text-muted-foreground">{t("active_pzO4")}</p>
               <p className="text-2xl font-semibold text-success">
-                {enabledCount}
+                {data ? enabledCount : "-"}
               </p>
             </div>
             <Play className="size-8 text-success" />
@@ -448,7 +454,7 @@ export default function WebhooksPage() {
             <div>
               <p className="text-sm text-muted-foreground">{t("disabled_9PRH")}</p>
               <p className="text-2xl font-semibold">
-                {webhooks.length - enabledCount}
+                {data ? webhooks.length - enabledCount : "-"}
               </p>
             </div>
             <Pause className="size-8 text-muted-foreground/30" />
@@ -457,7 +463,7 @@ export default function WebhooksPage() {
       </div>
 
       {/* Table */}
-      {webhooks.length === 0 && !isLoading ? (
+      {webhooks.length === 0 && !isLoading && !error ? (
         <EmptyState
           icon={Webhook}
           title={t("noWebhooksConfigured_jLHd")}
@@ -480,6 +486,8 @@ export default function WebhooksPage() {
           columns={columns}
           data={webhooks}
           loading={isLoading}
+          error={error}
+          onRetry={refetch}
           rowKey={(w) => w.id}
           emptyMessage={t("noWebhooksFound_9AJq")}
         />
@@ -615,6 +623,8 @@ export default function WebhooksPage() {
                   <Skeleton key={i} className="h-16 w-full" />
                 ))}
               </div>
+            ) : deliveriesError && !deliveries ? (
+              <ListError error={deliveriesError} onRetry={refetchDeliveries} />
             ) : (deliveries?.items ?? []).length === 0 ? (
               <p className="text-center text-sm text-muted-foreground py-12">
                 {t("noDeliveriesYet_Hzcu")}

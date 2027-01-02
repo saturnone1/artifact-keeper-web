@@ -89,12 +89,7 @@ const SDK_EXECUTION_RESULT: SdkPolicyExecutionResult = {
   bytes_matched: 1024,
   bytes_freed: 1024,
   errors: [],
-  proxy_cache: {
-    entries_matched: 0,
-    entries_removed: 0,
-    bytes_matched: 0,
-    bytes_freed: 0,
-  },
+  proxy_cache: { bytes_freed: 0, bytes_matched: 0, entries_matched: 0, entries_removed: 0 },
 };
 
 const EXPECTED_EXECUTION_RESULT: PolicyExecutionResult = {
@@ -106,12 +101,7 @@ const EXPECTED_EXECUTION_RESULT: PolicyExecutionResult = {
   bytes_matched: 1024,
   bytes_freed: 1024,
   errors: [],
-  proxy_cache: {
-    entries_matched: 0,
-    entries_removed: 0,
-    bytes_matched: 0,
-    bytes_freed: 0,
-  },
+  proxy_cache: { bytes_freed: 0, bytes_matched: 0, entries_matched: 0, entries_removed: 0 },
 };
 
 describe("lifecycleApi", () => {

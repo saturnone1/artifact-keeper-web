@@ -135,24 +135,12 @@ describe("uploads API client", () => {
       expect(result).toEqual(responseData);
     });
 
-    it("rejects a 200 already-present answer, which carries no session", async () => {
+    it("refuses an answer that carries no session", async () => {
       mockCreateSession.mockResolvedValue(
-        sdkOk({
-          already_present: true,
-          artifact_id: "art-001",
-          checksum_sha256: "abc",
-          path: "a",
-          size: 100,
-        })
+        sdkOk({ already_present: true, artifact_id: "a1", checksum_sha256: "abc", path: "a", size: 1 }),
       );
-
       await expect(
-        createUploadSession({
-          repository_key: "r",
-          artifact_path: "a",
-          total_size: 100,
-          checksum_sha256: "abc",
-        })
+        createUploadSession({ repository_key: "r", artifact_path: "a", total_size: 1, checksum_sha256: "abc" }),
       ).rejects.toThrow("the server returned no session");
     });
 
@@ -342,24 +330,20 @@ describe("uploads API client", () => {
       expect(result).toEqual(completeResult);
     });
 
-    it("does not report a 202 still-committing answer as a finished upload", async () => {
-      const pending: UploadSession = {
-        session_id: "sess-001",
-        artifact_path: "a",
-        repository_key: "r",
-        status: "completing",
-        total_size: 100,
-        bytes_received: 100,
-        chunks_completed: 1,
-        chunks_total: 1,
-        created_at: "2026-03-25T00:00:00Z",
-        expires_at: "2026-03-26T00:00:00Z",
-      };
-      mockComplete.mockResolvedValue(sdkOk(pending, 202));
-
-      await expect(completeUploadSession("sess-001")).rejects.toThrow(
-        "has not finished committing"
-      );
+    it("does not report an upload that is still being processed as finished", async () => {
+      mockComplete.mockResolvedValue(sdkOk({
+          session_id: "sess-001",
+          status: "finalizing",
+          repository_key: "r",
+          artifact_path: "a",
+          total_size: 1,
+          bytes_received: 1,
+          chunks_total: 1,
+          chunks_completed: 1,
+          created_at: "2026-01-01T00:00:00Z",
+          expires_at: "2026-01-02T00:00:00Z",
+        }, 202));
+      await expect(completeUploadSession("sess-001")).rejects.toThrow("still processing");
     });
 
     it("throws ChecksumMismatchError on a 409 whose body is a checksum mismatch", async () => {

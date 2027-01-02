@@ -61,6 +61,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { ListError } from "@/components/common/list-error";
 
 /** Sentinel for "no filter"; a Radix SelectItem cannot hold "". */
 const ALL = "__all__";
@@ -618,25 +619,12 @@ function ExceptionsQueue() {
       )}
 
       {!isLoading && isError && !queueUnavailable && !queueForbidden && (
-        <div
-          className="flex flex-col items-center justify-center py-12 text-center"
-          role="alert"
-        >
-          <AlertCircle className="mb-2 size-8 text-destructive opacity-80" />
-          <p className="text-sm font-medium">{tk("couldnTLoadThe_p3p2")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {toUserMessage(error, tk("unknownError_5f2a"))}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            {tk("retry_n1zY")}
-          </Button>
-        </div>
+        <ListError
+          title="Couldn't load the queue"
+          error={error}
+          onRetry={refetch}
+          stale={rows.length > 0}
+        />
       )}
 
       {!isLoading && !isError && rows.length === 0 && (
@@ -666,7 +654,7 @@ function ExceptionsQueue() {
         </div>
       )}
 
-      {!isLoading && !isError && rows.length > 0 && (
+      {!isLoading && !queueUnavailable && !queueForbidden && rows.length > 0 && (
         <>
           {/* Compared with what the server returned, not with `rows`: the
               "Gate attempted only" filter narrows client-side, and counting

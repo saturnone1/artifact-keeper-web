@@ -1,10 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
+import { repositoriesApi } from "@/lib/api/repositories";
+import type { Repository } from "@/types";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
-import { Suspense, useState, useMemo } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,14 +12,12 @@ import {
   Check,
   Ban,
   RefreshCw,
-  AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { curationApi, type CurationPackage } from "@/lib/api/curation";
-import { useRepositories } from "@/hooks/use-repositories";
 import { isRemoteMcpRepo } from "@/lib/mcp/format";
-import { mutationErrorToast, toUserMessage } from "@/lib/error-utils";
+import { mutationErrorToast } from "@/lib/error-utils";
 import { useAuth } from "@/providers/auth-provider";
 
 import { Button } from "@/components/ui/button";
@@ -42,13 +40,19 @@ import {
 import { CurationRulesManager } from "./_components/curation-rules-manager";
 import { McpCurationQueue } from "./_components/mcp-curation-queue";
 import { ReasonDialog } from "./_components/reason-dialog";
-import { ListTruncationNotice } from "@/components/common/list-truncation-notice";
 import { DataTablePagination } from "@/components/common/data-table-pagination";
+import { ListError } from "@/components/common/list-error";
+import { RepositoryPicker } from "@/components/common/repository-picker";
 
 // "pending" was not evaluated yet; "review" was, and needs a person to decide.
 const STATUSES = ["pending", "review", "approved", "blocked"] as const;
 
 // useSearchParams() requires a Suspense boundary for static prerendering.
+// Staging repositories hold the package queue; Remote MCP repositories are
+// deny-by-default allowlists with their own approval queue (#5253).
+const CURATED_SCOPES = [{ repo_type: "staging" }, { format: "mcp", repo_type: "remote" }];
+const isCurated = (r: Repository) => r.repo_type === "staging" || isRemoteMcpRepo(r);
+
 export default function CurationPage() {
   return (
     <Suspense fallback={null}>
@@ -65,31 +69,26 @@ function CurationPageContent() {
   // `?repo=<key>` deep link (dashboard "awaiting approval" tile).
   const deepLinkKey = useSearchParams()?.get("repo") ?? "";
 
-  const [pickedRepoId, setRepoId] = useState<string>("");
+  const [pickedRepo, setPickedRepo] = useState<Repository | null>(null);
   const [status, setStatus] = useState<string>("pending");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkAction, setBulkAction] = useState<null | "approve" | "block">(null);
 
-  const { data: repos } = useRepositories(
-    { per_page: 1000 },
-    { enabled: !!user?.is_admin },
-  );
-  // Staging repositories hold the package queue; Remote MCP repositories
-  // are deny-by-default allowlists with their own approval queue (#5253).
-  const curatedRepos = useMemo(
-    () => (repos?.items ?? []).filter((r) => r.repo_type === "staging" || isRemoteMcpRepo(r)),
-    [repos?.items],
-  );
-  const repoId =
-    pickedRepoId || curatedRepos.find((r) => r.key === deepLinkKey)?.id || "";
-  const selectedRepo = curatedRepos.find((r) => r.id === repoId);
+  // `?repo=<key>` names a repository that no picker has loaded yet.
+  const { data: linkedRepo, error: linkError, refetch: retryLink } = useQuery({
+    queryKey: ["repository", deepLinkKey],
+    queryFn: () => repositoriesApi.get(deepLinkKey),
+    enabled: !!user?.is_admin && deepLinkKey !== "",
+  });
+  const selectedRepo = pickedRepo ?? (linkedRepo && isCurated(linkedRepo) ? linkedRepo : null);
+  const repoId = selectedRepo?.id ?? "";
   const mcpRepo = selectedRepo && isRemoteMcpRepo(selectedRepo) ? selectedRepo : null;
 
   const queueEnabled = !!user?.is_admin && repoId !== "" && !mcpRepo;
   const offset = (page - 1) * pageSize;
-  const { data: packages, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { data: packages, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["curation", repoId, status, page, pageSize],
     queryFn: () => curationApi.listPackages(repoId, { status, limit: pageSize, offset }),
     enabled: queueEnabled,
@@ -202,18 +201,15 @@ function CurationPageContent() {
 
         <TabsContent value="queue" className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={repoId} onValueChange={(v) => { setRepoId(v); goToPage(1); }}>
-          <SelectTrigger className="w-64" aria-label={tk("curationRepository_QVbZ")}>
-            <SelectValue placeholder={tk("selectARepository_Oke7")} />
-          </SelectTrigger>
-          <SelectContent>
-            {curatedRepos.map((r) => (
-              <SelectItem key={r.id} value={r.id}>
-                {isRemoteMcpRepo(r) ? `${r.key} (MCP remote)` : r.key}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <RepositoryPicker
+          className="w-64"
+          aria-label="Curation repository"
+          value={repoId}
+          valueLabel={selectedRepo?.key}
+          scopes={CURATED_SCOPES}
+          getLabel={(r) => (isRemoteMcpRepo(r) ? `${r.key} (MCP remote)` : r.key)}
+          onSelect={(r) => { setPickedRepo(r); goToPage(1); }}
+        />
 
         {!mcpRepo && (
           <>
@@ -261,12 +257,11 @@ function CurationPageContent() {
         )}
       </div>
 
-      <ListTruncationNotice
-        shown={repos?.items.length ?? 0}
-        total={repos?.pagination?.total ?? 0}
-      />
+      {!repoId && !!linkError && (
+        <ListError title={`Couldn't load the repository ${deepLinkKey}`} error={linkError} onRetry={retryLink} />
+      )}
 
-      {!repoId && (
+      {!repoId && !linkError && (
         <div className="rounded-md border border-dashed py-12 text-center text-sm text-muted-foreground">
           {tk("selectAStagingRepository_XlOM")}
         </div>
@@ -285,15 +280,13 @@ function CurationPageContent() {
       )}
 
       {!isLoading && isError && (
-        <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
-          <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">{tk("couldnTLoadThe_yJCg")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
-          <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {tk("retry_n1zY")}
-          </Button>
-        </div>
+        <ListError
+          title="Couldn't load the curation queue"
+          error={error}
+          onRetry={refetch}
+          stale={rows.length > 0}
+          onPreviousPage={page > 1 ? () => goToPage(page - 1) : undefined}
+        />
       )}
 
       {!isLoading && !isError && rows.length === 0 && (
@@ -302,7 +295,7 @@ function CurationPageContent() {
         </div>
       )}
 
-      {!isLoading && !isError && rows.length > 0 && (
+      {!isLoading && rows.length > 0 && (
         <div className="overflow-hidden rounded-md border">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/50 text-left">
@@ -359,7 +352,7 @@ function CurationPageContent() {
         </div>
       )}
 
-      {!isLoading && !isError && rows.length > 0 && (
+      {!isLoading && rows.length > 0 && (
         <DataTablePagination
           // Without the count, a full page may have another one after it.
           total={counts?.[status] ?? offset + rows.length + (rows.length === pageSize ? 1 : 0)}

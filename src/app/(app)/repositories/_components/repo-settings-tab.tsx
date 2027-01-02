@@ -54,7 +54,6 @@ import { SigningSettings } from "./signing-settings";
 import type {
   Repository,
   DebianRepoConfig,
-  CreateRepositoryRequest,
   RepositoryVisibility,
 } from "@/types";
 import type { McpRepositorySettings } from "@/types/mcp";
@@ -84,6 +83,7 @@ import {
   useMcpSettingsForm,
   buildDebianConfigFields,
   buildNpmScopePolicyFields,
+  effectiveNpmScopePolicy,
   formatList,
   EMPTY_RPM_CONFIG,
   type RpmConfigValue,
@@ -109,26 +109,26 @@ import {
 
 type QuotaUnit = "MB" | "GB";
 
-type AgeUnit = "hours" | "days";
+type AgeUnit = "minutes" | "hours" | "days";
 
-const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 1440;
+const MINUTES_PER: Record<AgeUnit, number> = { minutes: 1, hours: 60, days: 1440 };
 
 /** Convert an age value and unit to whole minutes. Clamps negatives to 0. */
 export function ageToMinutes(value: string, unit: AgeUnit): number {
   const num = Number(value);
   if (!num || num <= 0 || !Number.isFinite(num)) return 0;
-  const factor = unit === "days" ? MINUTES_PER_DAY : MINUTES_PER_HOUR;
-  return Math.round(num * factor);
+  return Math.round(num * MINUTES_PER[unit]);
 }
 
-/** Convert minutes back to a display value and unit. Prefers days when evenly divisible. */
+/**
+ * Convert minutes back to a display value and unit: days or hours when evenly
+ * divisible, otherwise the exact minutes, so a save never changes a stored
+ * duration (#1497). 3 days is suggested only when none is stored.
+ */
 export function minutesToAge(minutes: number | undefined | null): { value: string; unit: AgeUnit } {
-  if (!minutes || minutes <= 0) return { value: "3", unit: "days" };
-  if (minutes % MINUTES_PER_DAY === 0) {
-    return { value: String(minutes / MINUTES_PER_DAY), unit: "days" };
-  }
-  return { value: String(Math.round(minutes / MINUTES_PER_HOUR)), unit: "hours" };
+  if (minutes == null || minutes < 0) return { value: "3", unit: "days" };
+  const unit = (["days", "hours"] as const).find((u) => minutes % MINUTES_PER[u] === 0) ?? "minutes";
+  return { value: String(minutes / MINUTES_PER[unit]), unit };
 }
 
 // Backend constraints from `validate_cache_ttl` in repositories.rs: 1s..=30d.
@@ -179,6 +179,7 @@ export interface UpdateRepositoryFields extends Partial<McpRepositorySettings> {
    * `internal`.
    */
   visibility?: RepositoryVisibility;
+  /** A number to set the quota, `null` to remove it (#1401). */
   quota_bytes?: number | null;
   /** First-class artifact versioning opt-in (#571, Generic/Mlmodel only). */
   versioning_enabled?: boolean;
@@ -198,25 +199,13 @@ export interface UpdateRepositoryFields extends Partial<McpRepositorySettings> {
   npm_allow_unscoped?: boolean;
 }
 
-/** Convert UpdateRepositoryFields to the shape repositoriesApi.update expects. */
-function toUpdatePayload(
-  fields: UpdateRepositoryFields
-): Partial<CreateRepositoryRequest> {
-  const { quota_bytes, ...rest } = fields;
-  // The SDK type does not accept null for quota_bytes, so strip it. A `null`
-  // trusted_gpg_key IS preserved (three-way clear semantics, #2568).
-  if (quota_bytes != null) {
-    return { ...rest, quota_bytes };
-  }
-  return rest;
-}
-
 interface RepoSettingsTabProps {
   repository: Repository;
+  /** Called with the new key after a rename, so the page can follow it (#1402). */
+  onRenamed?: (newKey: string) => void;
 }
 
-export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
-  const tk = useTranslations("repositories");
+export function RepoSettingsTab({ repository, onRenamed }: RepoSettingsTabProps) {
   const { guestAccessEnabled } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -262,13 +251,16 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
   const [quotaOverrides, setQuotaOverrides] = useState<{
     value?: string;
     unit?: QuotaUnit;
+    /** A negative or unreadable number: its text reads as empty, which removes the quota. */
+    invalid?: boolean;
   }>({});
+  const quotaInvalid = quotaOverrides.invalid ?? false;
   const quotaValue = quotaOverrides.value ?? quotaDefaults.value;
   const quotaUnit = quotaOverrides.unit ?? quotaDefaults.unit;
 
   // -- 1.6.0 format-specific config (#602) --
   const isRpm = hasRpmTrustedKeyConfig(repository.format);
-  const isDebian = hasDebianConfig(repository.format);
+  const isDebian = hasDebianConfig(repository.format, repository.repo_type);
   const isNpmScoped = hasNpmScopePolicy(
     repository.format,
     repository.repo_type
@@ -326,22 +318,33 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     );
 
   // npm scope policy (#2424).
-  const npmDefaults = useMemo<NpmScopePolicyValue>(
-    () => ({
-      npm_allowed_scopes: formatList(repository.npm_allowed_scopes),
-      npm_allowed_name_patterns: formatList(
-        repository.npm_allowed_name_patterns
-      ),
-      npm_allow_unscoped: repository.npm_allow_unscoped ?? false,
-    }),
+  const npmDefaults = useMemo(
+    () =>
+      effectiveNpmScopePolicy({
+        npm_allowed_scopes: formatList(repository.npm_allowed_scopes),
+        npm_allowed_name_patterns: formatList(
+          repository.npm_allowed_name_patterns
+        ),
+        npm_allow_unscoped: repository.npm_allow_unscoped,
+      }),
     [repository]
   );
   const [npmOverrides, setNpmOverrides] = useState<
     Partial<NpmScopePolicyValue>
   >({});
+  // Undefined until it is stored or the switch is used, and then left out of
+  // the request: storing the shown state would turn "no policy" into one that
+  // refuses every unscoped name (#1400).
+  const npmAllowUnscoped =
+    npmOverrides.npm_allow_unscoped ?? repository.npm_allow_unscoped;
   const npmScopePolicy = useMemo(
-    () => ({ ...npmDefaults, ...npmOverrides }),
-    [npmDefaults, npmOverrides]
+    () =>
+      effectiveNpmScopePolicy({
+        ...npmDefaults,
+        ...npmOverrides,
+        npm_allow_unscoped: npmAllowUnscoped,
+      }),
+    [npmDefaults, npmOverrides, npmAllowUnscoped]
   );
   const npmChanged =
     isNpmScoped &&
@@ -431,8 +434,9 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     )
       return true;
     const currentQuotaBytes = quotaToBytes(quotaValue, quotaUnit);
-    const originalQuotaBytes = repository.quota_bytes ?? null;
-    if (currentQuotaBytes !== originalQuotaBytes) return true;
+    // 0 is the backend's other spelling of "no limit".
+    const originalQuotaBytes = repository.quota_bytes || null;
+    if (quotaInvalid || currentQuotaBytes !== originalQuotaBytes) return true;
     if (cacheTtlChanged) return true;
     if (rpmChanged || debianChanged || npmChanged || depthChanged) return true;
     if (mcpChanged) return true;
@@ -442,6 +446,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     isRemote,
     quotaValue,
     quotaUnit,
+    quotaInvalid,
     repository,
     cacheTtlChanged,
     rpmChanged,
@@ -454,14 +459,13 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
   // -- Save mutation --
   const saveMutation = useMutation({
     mutationFn: (fields: UpdateRepositoryFields) =>
-      repositoriesApi.update(repository.key, toUpdatePayload(fields)),
+      repositoriesApi.update(repository.key, fields),
     onSuccess: (updatedRepo) => {
-      queryClient.invalidateQueries({ queryKey: ["repository", repository.key] });
       queryClient.invalidateQueries({ queryKey: ["repositories"] });
-      // If the key changed, also invalidate the new key
-      if (updatedRepo.key !== repository.key) {
-        queryClient.invalidateQueries({ queryKey: ["repository", updatedRepo.key] });
-      }
+      // The old key is gone after a rename: refetching it would only show
+      // "Repository not found", so the page moves to the new key instead.
+      queryClient.invalidateQueries({ queryKey: ["repository", updatedRepo.key] });
+      if (updatedRepo.key !== repository.key) onRenamed?.(updatedRepo.key);
       setOverrides({});
       setQuotaOverrides({});
       // Reset 1.6.0 format-specific config editors (#602). The RPM key is
@@ -495,7 +499,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
   });
 
   const handleSave = useCallback(async () => {
-    if (depthInvalid) return;
+    if (depthInvalid || quotaInvalid) return;
     // The general-fields update and the cache-TTL update are two separate
     // backend endpoints, so dispatch them independently. We deliberately do
     // NOT short-circuit one on the other's failure: a bad TTL value
@@ -523,7 +527,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     }
 
     const newQuota = quotaToBytes(quotaValue, quotaUnit);
-    const originalQuota = repository.quota_bytes ?? null;
+    const originalQuota = repository.quota_bytes || null;
     if (newQuota !== originalQuota) {
       fields.quota_bytes = newQuota;
     }
@@ -537,19 +541,27 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     }
     if (depthChanged && parsedDepth !== null) fields.repodata_depth = parsedDepth;
     if (isDebian && debianChanged) {
-      Object.assign(fields, buildDebianConfigFields(debianConfig));
+      Object.assign(
+        fields,
+        buildDebianConfigFields(debianConfig, repository.repo_type, debianDefaults)
+      );
     }
     if (isNpmScoped && npmChanged) {
-      Object.assign(fields, buildNpmScopePolicyFields(npmScopePolicy));
+      Object.assign(fields, buildNpmScopePolicyFields(npmScopePolicy), {
+        npm_allow_unscoped: npmAllowUnscoped,
+      });
     }
     if (mcpChanged) Object.assign(fields, mcpChangedFields);
 
     const promises: Promise<unknown>[] = [];
-    if (Object.keys(fields).length > 0) {
-      promises.push(saveMutation.mutateAsync(fields));
-    }
     if (cacheTtlChanged && cacheTtlIsValid && parsedCacheTtl != null) {
       promises.push(setCacheTtlMutation.mutateAsync(parsedCacheTtl));
+      // A rename must come second, or the TTL would be sent to a key that no
+      // longer exists.
+      if (keyChanged) await Promise.allSettled(promises);
+    }
+    if (Object.keys(fields).length > 0) {
+      promises.push(saveMutation.mutateAsync(fields));
     }
     // Awaited via Promise.allSettled so a 4xx on one side doesn't surface
     // as an unhandled rejection — each mutation already wired its own
@@ -573,12 +585,15 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
     isDebian,
     debianChanged,
     debianConfig,
+    debianDefaults,
     isNpmScoped,
     npmChanged,
     npmScopePolicy,
+    npmAllowUnscoped,
     mcpChanged,
     mcpChangedFields,
     depthInvalid,
+    quotaInvalid,
     depthChanged,
     parsedDepth,
   ]);
@@ -632,6 +647,14 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
 
   const ageMinutes = ageToMinutes(ageValue, ageUnit);
   const ageInvalid = ageEnabled && ageMinutes <= 0;
+  // Switching the policy off keeps the stored duration, unless a valid new one
+  // was typed. With none stored the field is left out, so nothing is invented.
+  const ageDurationEdited =
+    ageValue !== ageDefaults.value || ageUnit !== ageDefaults.unit;
+  const ageDurationToSave =
+    ageEnabled || (ageDurationEdited && ageMinutes > 0)
+      ? ageMinutes
+      : repository.quarantine_duration_minutes;
 
   // Backend 1.10.0 (artifact-keeper#3647) answers 400 to
   // `quarantine_enabled: true` on the proxying types, because proxied content
@@ -894,7 +917,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
       onClick={() =>
         ageMutation.mutate({
           enabled: false,
-          duration_minutes: ageMinutes,
+          duration_minutes: repository.quarantine_duration_minutes,
         })
       }
       disabled={ageMutation.isPending}
@@ -926,7 +949,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
               onChange={(e) =>
                 setOverrides((o) => ({
                   ...o,
-                  key: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""),
+                  key: e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ""),
                 }))
               }
               required
@@ -1052,9 +1075,15 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 placeholder={tk("noLimit_EIUL")}
                 value={quotaValue}
                 onChange={(e) =>
-                  setQuotaOverrides((o) => ({ ...o, value: e.target.value }))
+                  setQuotaOverrides((o) => ({
+                    ...o,
+                    value: e.target.value,
+                    invalid: !e.target.validity.valid,
+                  }))
                 }
                 className="flex-1"
+                aria-invalid={quotaInvalid}
+                aria-describedby="settings-quota-error"
               />
               <Select
                 value={quotaUnit}
@@ -1073,6 +1102,13 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
             </div>
             <p className="text-xs text-muted-foreground">
               {tk("maximumStorageForThis_mMMF")}
+            </p>
+            <p
+              id="settings-quota-error"
+              role="alert"
+              className="text-sm text-destructive empty:hidden"
+            >
+              {quotaInvalid ? "Enter a positive number, or leave the field empty for no limit." : ""}
             </p>
           </div>
 
@@ -1216,11 +1252,14 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 {tk("debianAptConfiguration_M8iO")}
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {tk("proxyDistroComponentArchitectu_ymxm")}
+                {repository.repo_type === "remote"
+                  ? "Proxy distro/component/architecture filters."
+                  : "Release-file metadata."}
               </p>
             </div>
             <DebianConfigFields
               idPrefix="settings"
+              repoType={repository.repo_type}
               value={debianConfig}
               onChange={(v) => setDebianOverrides(v)}
             />
@@ -1244,7 +1283,17 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
             <NpmScopePolicyFields
               idPrefix="settings"
               value={npmScopePolicy}
-              onChange={(v) => setNpmOverrides(v)}
+              onChange={(v) =>
+                setNpmOverrides((prev) => ({
+                  ...prev,
+                  npm_allowed_scopes: v.npm_allowed_scopes,
+                  npm_allowed_name_patterns: v.npm_allowed_name_patterns,
+                  // Only a use of the switch itself counts as a choice.
+                  ...(v.npm_allow_unscoped !== npmScopePolicy.npm_allow_unscoped
+                    ? { npm_allow_unscoped: v.npm_allow_unscoped }
+                    : {}),
+                }))
+              }
             />
           </section>
           <Separator />
@@ -1365,8 +1414,12 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="hours">{tk("hours_niWj")}</SelectItem>
-                    <SelectItem value="days">{tk("days_9rsP")}</SelectItem>
+                    {/* Listed only for a stored duration that needs it. */}
+                    {ageDefaults.unit === "minutes" && (
+                      <SelectItem value="minutes">Minutes</SelectItem>
+                    )}
+                    <SelectItem value="hours">Hours</SelectItem>
+                    <SelectItem value="days">Days</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1374,7 +1427,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                   stays associated with the input via aria-describedby. */}
               <p id="settings-age-error" role="alert" className="text-sm text-destructive empty:hidden">
                 {ageInvalid
-                  ? `Enter a cooldown period of at least one ${ageUnit === "days" ? "day" : "hour"}.`
+                  ? `Enter a cooldown period of at least one ${ageUnit.slice(0, -1)}.`
                   : ""}
               </p>
               {!ageInvalid && (
@@ -1390,7 +1443,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 onClick={() =>
                   ageMutation.mutate({
                     enabled: ageEnabled,
-                    duration_minutes: ageMinutes,
+                    duration_minutes: ageDurationToSave,
                   })
                 }
                 disabled={
@@ -1986,6 +2039,7 @@ export function RepoSettingsTab({ repository }: RepoSettingsTabProps) {
                 !form.name.trim() ||
                 !form.key.trim() ||
                 depthInvalid ||
+                quotaInvalid ||
                 (cacheTtlChanged && !cacheTtlIsValid)
               }
             >

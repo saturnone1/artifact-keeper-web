@@ -116,7 +116,7 @@ function ReplicationContent() {
   const [topologyPeerId, setTopologyPeerId] = useState<string>("__none__");
   const [repoModes, setRepoModes] = useState<Record<string, ReplicationModeOption>>({});
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["peers"],
     queryFn: () => peersApi.list({ per_page: 100 }),
   });
@@ -128,14 +128,22 @@ function ReplicationContent() {
   const totalCacheSize = peers.reduce((a, p) => a + p.cache_size_bytes, 0);
 
   // Subscriptions tab queries
-  const { data: reposData } = useRepositories({ per_page: 200 });
+  const { data: reposData, error: reposError, refetch: refetchRepos } = useRepositories({ per_page: 200 });
   const repositories = reposData?.items ?? [];
 
-  const { data: assignedSubs = [], isFetching: subsFetching } = useQuery({
+  const {
+    data: loadedSubs,
+    isFetching: subsFetching,
+    error: subsError,
+    refetch: refetchSubs,
+  } = useQuery({
     queryKey: ["peer-repos", selectedPeerId],
     queryFn: () => peersApi.getRepositories(selectedPeerId),
     enabled: selectedPeerId !== "__none__",
   });
+  const assignedSubs = loadedSubs ?? [];
+  // Without the subscriptions every repository would look unassigned.
+  const subsMissing = !!subsError && !loadedSubs;
 
   // The endpoint lists every subscription row, sync on or off, so a repo counts
   // as "assigned" only while its sync is enabled. The mode is read from the API
@@ -153,6 +161,8 @@ function ReplicationContent() {
   const {
     data: connections = [],
     isLoading: connectionsLoading,
+    error: connectionsError,
+    refetch: refetchConnections,
     isFetching: connectionsFetching,
   } = useQuery({
     queryKey: ["peer-connections", topologyPeerId],
@@ -433,8 +443,8 @@ function ReplicationContent() {
         <Card className="py-4">
           <CardContent className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">{t("totalPeers_O4Wx")}</p>
-              <p className="text-2xl font-semibold">{peers.length}</p>
+              <p className="text-sm text-muted-foreground">Total Peers</p>
+              <p className="text-2xl font-semibold">{data ? peers.length : "-"}</p>
             </div>
             <Server className="size-8 text-muted-foreground/30" />
           </CardContent>
@@ -444,7 +454,7 @@ function ReplicationContent() {
             <div>
               <p className="text-sm text-muted-foreground">{t("online_wg53")}</p>
               <p className="text-2xl font-semibold text-success">
-                {onlineCount}
+                {data ? onlineCount : "-"}
               </p>
             </div>
             <Wifi className="size-8 text-success" />
@@ -455,7 +465,7 @@ function ReplicationContent() {
             <div>
               <p className="text-sm text-muted-foreground">{t("syncing_Sub6")}</p>
               <p className="text-2xl font-semibold text-info">
-                {syncingCount}
+                {data ? syncingCount : "-"}
               </p>
             </div>
             <Loader2 className="size-8 text-info" />
@@ -493,8 +503,10 @@ function ReplicationContent() {
           ) : peers.length === 0 ? (
             <EmptyState
               icon={Server}
-              title={t("noPeers_EiKE")}
-              description={t("registerPeersFromThe_VWjP")}
+              title="No peers"
+              description="Register peers from the Peers page to see them here."
+              error={error}
+              onRetry={refetch}
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -603,8 +615,10 @@ function ReplicationContent() {
           ) : (
             <DataTable
               columns={repoColumns}
-              data={repositories}
+              data={subsMissing ? [] : repositories}
               loading={isLoading}
+              error={subsError ?? reposError}
+              onRetry={subsError ? refetchSubs : refetchRepos}
               rowKey={(r) => r.id}
               emptyMessage={t("noRepositoriesFound_wi3G")}
             />
@@ -649,6 +663,8 @@ function ReplicationContent() {
               columns={connectionColumns}
               data={connections}
               loading={connectionsLoading}
+              error={connectionsError}
+              onRetry={refetchConnections}
               rowKey={(c) => c.id}
               emptyMessage={t("noConnectionsFoundFor_gyjb")}
             />

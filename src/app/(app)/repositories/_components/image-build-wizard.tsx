@@ -1,8 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hammer, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -32,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useDebounced } from "@/hooks/use-debounced";
 
 const ALL_MANAGERS: PackageManager[] = ["apt", "dnf", "microdnf", "yum", "apk", "pip", "conda"];
 
@@ -149,15 +148,6 @@ export function errorMessage(err: unknown): string {
     return err.body || `HTTP ${err.status}`;
   }
   return err instanceof Error ? err.message : String(err);
-}
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
 }
 
 const SELECT_CLASS =

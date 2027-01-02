@@ -36,11 +36,8 @@ import {
 } from "@/components/ui/dialog";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
 } from "@/components/ui/select";
+import { RepositoryPicker } from "@/components/common/repository-picker";
 import { SEVERITY_COLORS } from "@/types/promotion";
 
 import { ArtifactListPreview } from "./artifact-list-preview";
@@ -55,7 +52,7 @@ function SkipPolicyCheckbox({
 }) {
   const t = useTranslations("staging");
   return (
-    <div className="flex items-center gap-3 p-3 rounded-md bg-chart-2/10 border border-chart-2/30">
+    <div className="flex items-center gap-3 p-3 rounded-md bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900">
       <Checkbox
         id="skip-policy"
         checked={checked}
@@ -111,14 +108,6 @@ export function PromotionDialog({
     releaseTarget?.linked && releaseTarget.release_repository_key
       ? releaseTarget.release_repository_key
       : null;
-
-  // Fetch release repositories matching the source format. Skipped when a
-  // linked target locks the picker — the list is never shown in that case.
-  const { data: releaseRepos, isLoading: reposLoading } = useQuery({
-    queryKey: ["release-repos", sourceRepoFormat],
-    queryFn: () => promotionApi.listReleaseRepos({ format: sourceRepoFormat }),
-    enabled: open && !lockedKey,
-  });
 
   // Collect all policy violations from selected artifacts
   const allViolations = useMemo(() => {
@@ -218,8 +207,6 @@ export function PromotionDialog({
     });
   };
 
-  const targetRepoList = releaseRepos?.items ?? [];
-
   if (outcome) {
     return (
       <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -287,24 +274,17 @@ export function PromotionDialog({
                 </p>
               </>
             ) : (
-              <Select value={targetRepo} onValueChange={setTargetRepo} disabled={reposLoading}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={reposLoading ? "Loading..." : "Select target repository"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {targetRepoList.length === 0 ? (
-                    <div className="p-2 text-sm text-muted-foreground">
-                      {t("noReleaseRepositoriesFound_KdeA", { sourceRepoFormat })}
-                    </div>
-                  ) : (
-                    targetRepoList.map((repo: Repository) => (
-                      <SelectItem key={repo.id} value={repo.key}>
-                        {repo.key} ({repo.name})
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
+              // Local repositories of the source format, as the backend requires.
+              <RepositoryPicker
+                aria-label="Target repository"
+                placeholder="Select target repository"
+                value={targetRepo}
+                valueKind="key"
+                scopes={[{ repo_type: "local", format: sourceRepoFormat }]}
+                getLabel={(r) => `${r.key} (${r.name})`}
+                emptyMessage={`No release repositories found for ${sourceRepoFormat}`}
+                onSelect={(r) => setTargetRepo(r?.key ?? "")}
+              />
             )}
           </div>
 

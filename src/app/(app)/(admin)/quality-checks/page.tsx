@@ -6,7 +6,7 @@ import { useDocumentTitle } from "@/hooks/use-document-title";
 
 import { useState } from "react";
 import { useQueries, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, PlayCircle, EyeOff, Eye, AlertCircle, RotateCcw, Loader2, ListChecks } from "lucide-react";
+import { ShieldCheck, PlayCircle, EyeOff, Eye, Loader2, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -15,10 +15,9 @@ import {
   type QualityIssue,
 } from "@/lib/api/quality-checks";
 import { artifactsApi } from "@/lib/api/artifacts";
-import { mutationErrorToast, toUserMessage } from "@/lib/error-utils";
+import { mutationErrorToast } from "@/lib/error-utils";
 import { useAuth } from "@/providers/auth-provider";
-import { useRepositories } from "@/hooks/use-repositories";
-import { ListTruncationNotice } from "@/components/common/list-truncation-notice";
+import { useRepositoryLookup } from "@/hooks/use-repositories";
 import { DataTablePagination } from "@/components/common/data-table-pagination";
 
 import { Button } from "@/components/ui/button";
@@ -28,10 +27,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import {
   Dialog,
@@ -41,7 +36,11 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { ListError } from "@/components/common/list-error";
+import { RepositoryPicker } from "@/components/common/repository-picker";
 
+// A virtual repository has no artifacts of its own to check.
+const CHECKABLE = [{ repo_type: "local" }, { repo_type: "remote" }, { repo_type: "staging" }];
 const CHECKS_KEY = ["quality-checks"];
 
 function severityVariant(sev: string): "destructive" | "secondary" | "outline" {
@@ -62,19 +61,16 @@ export default function QualityChecksPage() {
   const [reason, setReason] = useState("");
   const [runRepoId, setRunRepoId] = useState("");
 
-  const { data: repos } = useRepositories({ per_page: 1000 }, { enabled: !!user?.is_admin });
-  // A virtual repository has no artifacts of its own to check.
-  const checkableRepos = (repos?.items ?? []).filter((repo) => repo.repo_type !== "virtual");
-
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
-  const { data: checks, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const { data: checks, isLoading, isError, error, refetch } = useQuery({
     queryKey: [...CHECKS_KEY, page, pageSize],
     queryFn: () => qualityChecksApi.list({ page, per_page: pageSize }),
     enabled: !!user?.is_admin,
   });
   const rows = checks?.items ?? [];
+  const repos = useRepositoryLookup(rows.map((c) => c.repository_id));
 
   // A check carries the ids only, so the paths are read per artifact.
   const artifactIds = [...new Set(rows.map((c) => c.artifact_id))];
@@ -88,12 +84,12 @@ export default function QualityChecksPage() {
   });
   /** "npm-local / cookie/0.4.0/cookie-0.4.0.tgz", with the id for what is unknown. */
   const subject = (c: QualityCheck) => {
-    const repo = repos?.items.find((r) => r.id === c.repository_id)?.key ?? c.repository_id;
+    const repo = repos.get(c.repository_id)?.key ?? c.repository_id;
     const path = artifacts[artifactIds.indexOf(c.artifact_id)]?.data?.path ?? c.artifact_id;
     return `${repo} / ${path}`;
   };
 
-  const { data: issues, isLoading: issuesLoading } = useQuery({
+  const { data: issues, isLoading: issuesLoading, error: issuesError, refetch: refetchIssues } = useQuery({
     queryKey: ["quality-check-issues", selected?.id],
     queryFn: () => qualityChecksApi.listIssues(selected!.id),
     enabled: !!selected,
@@ -158,27 +154,19 @@ export default function QualityChecksPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={runRepoId} onValueChange={setRunRepoId}>
-            <SelectTrigger className="w-56" aria-label={tk("repositoryToCheck")}>
-              <SelectValue placeholder={tk("selectARepository")} />
-            </SelectTrigger>
-            <SelectContent>
-              {checkableRepos.map((repo) => (
-                <SelectItem key={repo.id} value={repo.id}>{repo.key}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <RepositoryPicker
+            className="w-56"
+            aria-label="Repository to check"
+            value={runRepoId}
+            scopes={CHECKABLE}
+            onSelect={(r) => setRunRepoId(r?.id ?? "")}
+          />
           <Button onClick={() => triggerMutation.mutate(runRepoId)} disabled={!runRepoId || triggerMutation.isPending}>
             {triggerMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <PlayCircle className="size-4" />}
             {tk("runChecks_wDgh")}
           </Button>
         </div>
       </div>
-
-      <ListTruncationNotice
-        shown={repos?.items.length ?? 0}
-        total={repos?.pagination?.total ?? 0}
-      />
 
       {isLoading && (
         <div className="space-y-2" role="status" aria-busy="true">
@@ -188,15 +176,13 @@ export default function QualityChecksPage() {
       )}
 
       {!isLoading && isError && (
-        <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
-          <AlertCircle className="size-8 mb-2 text-destructive opacity-80" />
-          <p className="text-sm font-medium">{tk("couldnTLoadQuality_BZ6K")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{toUserMessage(error, tk("unknownError_5f2a"))}</p>
-          <Button variant="outline" size="sm" className="mt-4" onClick={() => refetch()} disabled={isFetching}>
-            <RotateCcw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {tk("retry_n1zY")}
-          </Button>
-        </div>
+        <ListError
+          title="Couldn't load quality checks"
+          error={error}
+          onRetry={refetch}
+          stale={rows.length > 0}
+          onPreviousPage={page > 1 ? () => setPage(page - 1) : undefined}
+        />
       )}
 
       {!isLoading && !isError && rows.length === 0 && (
@@ -207,7 +193,7 @@ export default function QualityChecksPage() {
         </div>
       )}
 
-      {!isLoading && !isError && rows.length > 0 && (
+      {!isLoading && rows.length > 0 && (
         <ul className="divide-y rounded-md border">
           {rows.map((c) => {
             const openIssues = c.issues_count - c.suppressed_count;
@@ -242,7 +228,7 @@ export default function QualityChecksPage() {
         </ul>
       )}
 
-      {!isLoading && !isError && rows.length > 0 && (
+      {!isLoading && rows.length > 0 && (
         <DataTablePagination
           total={checks?.total ?? 0}
           page={page}
@@ -262,8 +248,11 @@ export default function QualityChecksPage() {
           </DialogHeader>
           <div className="space-y-2 py-2">
             {issuesLoading && <Skeleton className="h-16 w-full" />}
-            {!issuesLoading && (issues?.length ?? 0) === 0 && (
-              <p className="py-6 text-center text-sm text-muted-foreground">{tk("noIssues_KKxk")}</p>
+            {!issuesLoading && issuesError && !issues && (
+              <ListError error={issuesError} onRetry={refetchIssues} />
+            )}
+            {!issuesLoading && (issues?.length ?? 0) === 0 && !(issuesError && !issues) && (
+              <p className="py-6 text-center text-sm text-muted-foreground">No issues.</p>
             )}
             {!issuesLoading &&
               (issues ?? []).map((iss) => (

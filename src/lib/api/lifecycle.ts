@@ -31,14 +31,8 @@ import { unwrap } from '@/lib/sdk-utils';
 
 const LIFECYCLE_URL = '/api/v1/admin/lifecycle';
 
-/**
- * A policy as it can arrive on the wire. The SDK marks both scope fields
- * required, but a backend that predates explicit assignment
- * (artifact-keeper#3943) sends neither.
- */
-type WireLifecyclePolicy = Omit<
-  SdkLifecyclePolicy, 'applies_to_all' | 'repository_ids'
-> & {
+// The SDK requires the scope fields; a backend before 1.11.0 does not send them.
+type WireLifecyclePolicy = Omit<SdkLifecyclePolicy, 'applies_to_all' | 'repository_ids'> & {
   applies_to_all?: unknown;
   repository_ids?: unknown;
 };

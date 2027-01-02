@@ -8,7 +8,7 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { securityApi } from "@/lib/api/security";
-import { useRepositories } from "@/hooks/use-repositories";
+import { useRepositoryLookup } from "@/hooks/use-repositories";
 import { mutationErrorToast } from "@/lib/error-utils";
 import type {
   ScanPolicy,
@@ -53,6 +53,7 @@ import {
 } from "./_components/predicate-fields";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/common/data-table";
+import { RepositoryPicker } from "@/components/common/repository-picker";
 
 // -- severity colors --
 
@@ -100,10 +101,6 @@ const DEFAULT_FORM: PolicyFormState = {
   predicatesSupported: true,
 };
 
-// Radix Select can't hold an empty-string value, so a global (unscoped) policy
-// is represented by this sentinel in the picker and mapped back to "" on change.
-const GLOBAL_VALUE = "__global__";
-
 // Most repos are created with name == key; only show the "(key)" suffix when it
 // adds information, so the common case reads "anti-abuse-builds", not
 // "anti-abuse-builds (anti-abuse-builds)".
@@ -118,15 +115,11 @@ function PolicyFormFields({
   setForm,
   showEnabled,
   showRepoId,
-  repos,
-  reposLoading,
 }: {
   form: PolicyFormState;
   setForm: React.Dispatch<React.SetStateAction<PolicyFormState>>;
   showEnabled?: boolean;
   showRepoId?: boolean;
-  repos?: Repository[];
-  reposLoading?: boolean;
 }) {
   const t = useTranslations("security");
   return (
@@ -216,29 +209,14 @@ function PolicyFormFields({
       )}
       {showRepoId && (
         <div className="space-y-2">
-          <Label htmlFor="policy-repo-id">{t("repositoryOptional_8LUt")}</Label>
-          <Select
-            value={form.repository_id || GLOBAL_VALUE}
-            onValueChange={(v) =>
-              setForm((f) => ({
-                ...f,
-                repository_id: v === GLOBAL_VALUE ? "" : v,
-              }))
-            }
-            disabled={reposLoading}
-          >
-            <SelectTrigger id="policy-repo-id" className="w-full">
-              <SelectValue placeholder={reposLoading ? "Loading..." : "Select a repository"} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={GLOBAL_VALUE}>{t("globalAllRepositories_fkZk")}</SelectItem>
-              {(repos ?? []).map((repo) => (
-                <SelectItem key={repo.id} value={repo.id}>
-                  {repoLabel(repo)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Label htmlFor="policy-repo-id">Repository (optional)</Label>
+          <RepositoryPicker
+            id="policy-repo-id"
+            noneLabel="Global (all repositories)"
+            value={form.repository_id}
+            getLabel={repoLabel}
+            onSelect={(r) => setForm((f) => ({ ...f, repository_id: r?.id ?? "" }))}
+          />
           <p className="text-xs text-muted-foreground">
             {t("scopeThisPolicyTo_gAXA")}
           </p>
@@ -268,20 +246,13 @@ export default function SecurityPoliciesPage() {
   });
 
   // -- queries --
-  const { data: policies, isLoading } = useQuery({
+  const { data: policies, isLoading, error, refetch } = useQuery({
     queryKey: ["security", "policies"],
     queryFn: securityApi.listPolicies,
   });
 
-  // Repositories for the scope picker and to resolve a policy's repository_id
-  // (a UUID) to a human name+key in the list. Same call the release-target
-  // picker uses.
-  const { data: repoList, isLoading: reposLoading } = useRepositories({ per_page: 200 });
-  const repoById = useMemo(() => {
-    const map = new Map<string, Repository>();
-    for (const repo of repoList?.items ?? []) map.set(repo.id, repo);
-    return map;
-  }, [repoList]);
+  // Names for the repository ids of scoped policies.
+  const repoById = useRepositoryLookup((policies ?? []).map((p) => p.repository_id));
 
   // -- mutations --
   const createMutation = useMutation({
@@ -506,7 +477,9 @@ export default function SecurityPoliciesPage() {
         columns={columns}
         data={policies ?? []}
         loading={isLoading}
-        emptyMessage={t("noSecurityPoliciesDefined_CvTg")}
+        error={error}
+        onRetry={refetch}
+        emptyMessage="No security policies defined yet."
         rowKey={(r) => r.id}
       />
 
@@ -546,8 +519,6 @@ export default function SecurityPoliciesPage() {
               form={createForm}
               setForm={setCreateForm}
               showRepoId
-              repos={repoList?.items ?? []}
-              reposLoading={reposLoading}
             />
             <DialogFooter>
               <Button

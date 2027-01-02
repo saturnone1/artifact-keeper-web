@@ -1,3 +1,4 @@
+import { offContract } from "../../../../contract/off-contract";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type {
   DashboardResponse as SdkDashboardResponse,
@@ -61,6 +62,8 @@ const SDK_DASHBOARD: SdkDashboardResponse = {
   proxy_would_block: 1,
   repos_grade_a: 4,
   repos_grade_f: 1,
+  proxy_blocked: 0,
+  proxy_would_block: 0,
   repos_incomplete: 0,
   repos_rated: 5,
   repos_unrated: 0,
@@ -79,6 +82,7 @@ const SDK_SCORE: SdkScoreResponse = {
   grade_status: "rated",
   has_failed_scan: false,
   has_uncataloged_scan: false,
+  grade_status: "rated",
   total_findings: 6,
   last_scan_at: "2026-05-01T00:00:00Z",
   calculated_at: "2026-05-01T00:00:00Z",
@@ -114,6 +118,7 @@ const SDK_FINDING: SdkFindingResponse = {
   artifact_id: "a1",
   finding_class: "vulnerability",
   severity: "high",
+  finding_class: "vulnerability",
   title: "title",
   description: "desc",
   cve_id: "CVE-2024-001",
@@ -415,6 +420,7 @@ describe("securityApi", () => {
   });
 
   it("carries the proxy tiles of the dashboard, and leaves them unset on an older backend", async () => {
+    offContract("older backend");
     mockGetDashboard.mockResolvedValueOnce({
       data: { ...SDK_DASHBOARD, proxy_blocked: 1, proxy_would_block: 3 },
       error: undefined,
@@ -424,10 +430,10 @@ describe("securityApi", () => {
     expect(out.proxy_blocked).toBe(1);
     expect(out.proxy_would_block).toBe(3);
 
-    const olderBody: Partial<SdkDashboardResponse> = { ...SDK_DASHBOARD };
-    delete olderBody.proxy_blocked;
-    delete olderBody.proxy_would_block;
-    mockGetDashboard.mockResolvedValueOnce({ data: olderBody, error: undefined });
+    const olderAnswer: Partial<SdkDashboardResponse> = { ...SDK_DASHBOARD };
+    delete olderAnswer.proxy_blocked;
+    delete olderAnswer.proxy_would_block;
+    mockGetDashboard.mockResolvedValueOnce({ data: olderAnswer, error: undefined });
     const older = await mod.securityApi.getDashboard();
     expect(older.proxy_blocked).toBeUndefined();
     expect(older.proxy_would_block).toBeUndefined();
